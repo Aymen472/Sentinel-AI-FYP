@@ -158,7 +158,7 @@ cd (Join-Path $Project "phase-4")
    ```
    **Expected:** `--mode health` returns `"index": "sentinel-insider-alerts"` and `"doc_count": 30` (or `31`+ if `sentinel-auth-*` has recent events).
 
-3. **View in Kibana (`http://localhost:5601`):**
+3. **View in Kibana (`https://localhost:5601`):** *(HTTPS only — import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into Windows trusted roots to avoid the browser warning; for `curl.exe` use `--ssl-revoke-best-effort --cacert <that file>`)*
    - Sign in with `elastic` and your local `.env` password.
    - Go to **☰ → Analytics → Discover**.
    - Click the Data View dropdown → **Create data view**:

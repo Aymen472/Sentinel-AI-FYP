@@ -24,7 +24,7 @@ The Logstash file input reads `data/logs/auth.log`. The expected index pattern i
 sentinel-auth-YYYY.MM.dd
 ```
 
-Open Kibana at `http://localhost:5601`, create a data view named `sentinel-auth-*`, and select `@timestamp` as the time field.
+Open Kibana at `https://localhost:5601`, create a data view named `sentinel-auth-*`, and select `@timestamp` as the time field. Kibana is HTTPS only: import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into the Windows Trusted Root Certification Authorities store to avoid the browser warning, and for command-line checks use `curl.exe --ssl-revoke-best-effort --cacert <that file> https://localhost:5601/api/status`.
 
 ## 4. Fields to verify
 

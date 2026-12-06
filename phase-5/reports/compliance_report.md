@@ -1,6 +1,6 @@
 # Sentinel-AI Compliance Assessment Report (NIST CSF 2.0 & ISO/IEC 27001:2022)
 
-**Generated (UTC):** `2026-12-03T16:14:54.414360+00:00`  
+**Generated (UTC):** `2026-12-06T15:19:45.665068+00:00`  
 **Posture Band:** **MODERATE — Remediation Needed**  
 > **Disclaimer:** Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.
 
@@ -12,6 +12,10 @@
 | Conservative Readiness Score (unassessed = 0%) | **78.9%** |
 | Evidence Coverage | **100.0%** (29/29 applicable) |
 | Status Breakdown | Compliant: 17, Partially compliant: 11, Non-compliant: 1, Insufficient evidence: 0, Not applicable: 1 |
+| Manual (self-attested) rows with verified, hashed evidence | **20/20** |
+| Manual claims capped by automated probes | **0** |
+
+> Manual rows are self-attested by the FYP team and backed by hashed policy files in phase-5/docs/policies; they are not an independent third-party audit.
 
 ## Control-by-Control Results
 
@@ -25,13 +29,13 @@
 | `ID.RA-03` | NIST CSF 2.0 | IDENTIFY | Vulnerability scanning performed | **Partially compliant** | `manual-auditor` | SHA-256 integrity zip secret audit and 401 checks run; Trivy/OpenVAS pending. |
 | `PR.AA-03` | NIST CSF 2.0 | PROTECT | MFA enabled | **Non-compliant** | `manual-auditor` | Honest prototype gap: single-factor Elastic auth used locally without IdP MFA. |
 | `PR.DS-01` | NIST CSF 2.0 | PROTECT | Data encryption at rest and in transit | **Partially compliant** | `automated-live` | Encryption in transit (live HTTPS verified via http.p12 + elasticsearch-ca.pem) verified; host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone. |
-| `PR.AA-05` | NIST CSF 2.0 | PROTECT | Access control implemented | **Compliant** | `automated-live` | xpack.security.enabled=true verified in elasticsearch.yml; live unauthenticated GET / rejected with HTTP 401; .gitignore protects .env and .p12 secrets. |
+| `PR.AA-05` | NIST CSF 2.0 | PROTECT | Access control implemented | **Compliant** | `automated-live` | xpack.security.enabled=true verified in elasticsearch.yml; live unauthenticated GET / rejected with HTTP 401; .gitignore protects .env and .p12 secrets. Audit probe authenticates as `sentinel_compliance` (roles: sentinel_compliance; least-privilege service account, not superuser). |
 | `PR.AA-01` | NIST CSF 2.0 | PROTECT | Password policy enforced | **Partially compliant** | `manual-auditor` | Auth 401 enforced and .env protected; enterprise IAM password rotation pending. |
-| `DE.CM-01` | NIST CSF 2.0 | DETECT | Logging enabled | **Compliant** | `automated-live` | Logstash auth.log + Beats (5044) configured; live ES contains 20 auth docs and 203882 Windows docs. |
+| `DE.CM-01` | NIST CSF 2.0 | DETECT | Logging enabled | **Compliant** | `automated-live` | Logstash auth.log + Beats (5044) configured; live ES contains 26 auth docs and 219888 Windows docs. |
 | `DE.CM-09` | NIST CSF 2.0 | DETECT | Continuous monitoring active | **Compliant** | `automated-live` | All 3 Compose healthchecks configured; live ES cluster=yellow and Kibana /api/status available. |
-| `DE.AE-02` | NIST CSF 2.0 | DETECT | Anomaly detection system deployed | **Compliant** | `automated-live` | Phase 3 network API and Phase 4 UEBA bundle verified; ES holds 2137 network alerts and 48 insider docs. |
+| `DE.AE-02` | NIST CSF 2.0 | DETECT | Anomaly detection system deployed | **Compliant** | `automated-live` | Phase 3 network API and Phase 4 UEBA bundle verified; ES holds 2397 network alerts and 50 insider docs. |
 | `RS.MA-01` | NIST CSF 2.0 | RESPOND | Incident response plan exists | **Compliant** | `manual-auditor` | 4-step CNI SOC incident triage containment and recovery playbook documented. |
-| `RS.AN-03` | NIST CSF 2.0 | RESPOND | Alerting system configured | **Compliant** | `automated-live` | Live alerting active in Kibana/ES: 19 insider alerts (sentinel.alert=true) and 2137 ML network alert docs. |
+| `RS.AN-03` | NIST CSF 2.0 | RESPOND | Alerting system configured | **Compliant** | `automated-live` | Live alerting active in Kibana/ES: 21 insider alerts (sentinel.alert=true) and 2397 ML network alert docs. |
 | `RS.CO-02` | NIST CSF 2.0 | RESPOND | Response team designated | **Compliant** | `manual-auditor` | Primary CNI SOC operator DESKTOP-839O98J and escalation contacts designated. |
 | `RC.RP-01` | NIST CSF 2.0 | RECOVER | Backup system in place | **Partially compliant** | `manual-auditor` | Local ES volume & archive backups verified; scheduled off-host snapshots pending. |
 | `RC.RP-05` | NIST CSF 2.0 | RECOVER | Disaster recovery plan tested | **Partially compliant** | `manual-auditor` | Full ELK data migration C:->D: verified zero loss; recurring automated drill pending. |
@@ -43,7 +47,7 @@
 | `A.6.1` | ISO/IEC 27001:2022 | People Controls | Background verification checks performed | **Not applicable** | `manual-auditor` | HR employee background screening not applicable to academic FYP research lab. |
 | `A.7.2` | ISO/IEC 27001:2022 | Physical Controls | Physical entry controls implemented | **Partially compliant** | `manual-auditor` | Host OS lock active on DESKTOP-839O98J; enterprise badge/CCTV logs pending prod. |
 | `A.7.13` | ISO/IEC 27001:2022 | Physical Controls | Equipment maintenance secured | **Partially compliant** | `manual-auditor` | Host Windows 11 patches active; formal ITAD hardware sanitization log pending prod. |
-| `A.8.5` | ISO/IEC 27001:2022 | Technological Controls | Access rights and secure authentication managed | **Compliant** | `automated-live` | xpack.security.enabled=true verified in elasticsearch.yml; live unauthenticated GET / rejected with HTTP 401; .gitignore protects .env and .p12 secrets. |
+| `A.8.5` | ISO/IEC 27001:2022 | Technological Controls | Access rights and secure authentication managed | **Compliant** | `automated-live` | xpack.security.enabled=true verified in elasticsearch.yml; live unauthenticated GET / rejected with HTTP 401; .gitignore protects .env and .p12 secrets. Audit probe authenticates as `sentinel_compliance` (roles: sentinel_compliance; least-privilege service account, not superuser). |
 | `A.8.7` | ISO/IEC 27001:2022 | Technological Controls | Malware protection deployed | **Compliant** | `manual-auditor` | Windows Defender verified active on DESKTOP-839O98J (Antivirus & RealTime=True). |
 | `A.8.13` | ISO/IEC 27001:2022 | Technological Controls | Data backup and artifact integrity performed | **Partially compliant** | `automated-config` | SHA-256 model manifest verified for Phase 4 artifacts; scheduled off-host Elasticsearch snapshot backups require manual auditor confirmation. |
-| `A.8.20` | ISO/IEC 27001:2022 | Technological Controls | Network security and TLS controls in place | **Compliant** | `automated-live` | Elasticsearch HTTPS (http.p12) and Logstash ssl_enabled=>true verified with live TLS handshake. |
+| `A.8.20` | ISO/IEC 27001:2022 | Technological Controls | Network security and TLS controls in place | **Compliant** | `automated-live` | Encrypted hops: Elasticsearch HTTPS (http.p12), Logstash -> Elasticsearch output TLS, Winlogbeat -> Logstash Beats input (5044) TLS, Kibana server HTTPS (5601). Plaintext / unverified hops: none. |

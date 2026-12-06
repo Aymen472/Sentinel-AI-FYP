@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 from datetime import datetime, timezone
@@ -30,6 +31,42 @@ STATUS_POINTS = {
 }
 
 SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+# Ordering used to stop a manual claim from masking a worse automated probe result.
+STATUS_STRENGTH = {"Non-compliant": 0, "Partially compliant": 1, "Compliant": 2}
+
+# Positive claims need verifiable evidence; a recorded gap (Non-compliant) never does,
+# so known weaknesses such as PR.AA-03 MFA can't disappear for lack of a file.
+CLAIMS_REQUIRING_EVIDENCE = {"Compliant", "Partially compliant", "Not applicable"}
+
+
+def verify_evidence_ref(control_id: str, evidence_ref: str) -> Dict[str, Any]:
+    """Check a manual row's evidence_ref: file exists inside phase-5, is non-empty, names the control, hash it."""
+    out: Dict[str, Any] = {"verified": False, "sha256": "", "reason": ""}
+    ref = (evidence_ref or "").strip()
+    if not ref:
+        out["reason"] = "no evidence_ref given"
+        return out
+    path = (PHASE5_ROOT / ref).resolve()
+    try:
+        path.relative_to(PHASE5_ROOT.resolve())
+    except ValueError:
+        out["reason"] = "evidence_ref points outside phase-5"
+        return out
+    if not path.is_file():
+        out["reason"] = f"evidence file not found: {ref}"
+        return out
+    data = path.read_bytes()
+    if not data.strip():
+        out["reason"] = f"evidence file is empty: {ref}"
+        return out
+    out["sha256"] = hashlib.sha256(data).hexdigest()
+    if control_id not in data.decode("utf-8", errors="ignore"):
+        out["reason"] = f"evidence file does not reference {control_id}"
+        return out
+    out["verified"] = True
+    out["reason"] = "file present, non-empty, references control"
+    return out
 
 
 def normalize_status(raw: Any) -> str:
@@ -132,25 +169,50 @@ def evaluate_compliance(
         probe_key = item.get("probe_key")
         probe = probes.get(probe_key) if probe_key else None
 
-        # Precedence:
-        # 1. Explicit manual auditor override (anything other than Insufficient evidence)
-        #    wins for hybrid controls, and for automated controls if auditor explicitly marked N/A or verified.
-        # 2. Otherwise, use real automated probe result if available.
-        # 3. Otherwise, remain honestly 'Insufficient evidence' (never random/hardcoded!).
-        if m_status != "Insufficient evidence":
+        # Precedence (evidence-backed):
+        # 1. A manual auditor status counts only if it is a recorded gap (Non-compliant) or its
+        #    evidence_ref verifies (exists, non-empty, names the control; SHA-256 recorded).
+        # 2. A manual claim can never be BETTER than an available automated probe for the same
+        #    control: the probe caps it (manual can only be equal or more conservative).
+        # 3. Otherwise use the automated probe; otherwise remain 'Insufficient evidence'.
+        ev = verify_evidence_ref(cid, m_ref) if m_status != "Insufficient evidence" else {"verified": False, "sha256": "", "reason": ""}
+        manual_usable = m_status != "Insufficient evidence" and (
+            m_status not in CLAIMS_REQUIRING_EVIDENCE or ev["verified"]
+        )
+        capped = False
+        attestation = ""
+        if manual_usable:
             final_status = m_status
             source = "manual-auditor"
+            attestation = "self-attested (FYP team auditor)"
             evidence_text = m_notes or f"Manual auditor status: {m_status}"
-            if probe and item["assessment_mode"] in {"automated", "hybrid"}:
-                evidence_text = f"{evidence_text} | Automated probe note: {probe['evidence']}"
+            if probe is not None:
+                probe_rank = STATUS_STRENGTH.get(probe["status"])
+                manual_rank = STATUS_STRENGTH.get(m_status)
+                if m_status == "Not applicable" or (
+                    probe_rank is not None and manual_rank is not None and manual_rank > probe_rank
+                ):
+                    final_status = probe["status"]
+                    source = probe["source"]
+                    capped = True
+                    attestation = ""
+                    evidence_text = (
+                        f"Manual claim '{m_status}' capped by automated probe: {probe['evidence']}"
+                    )
+                elif item["assessment_mode"] in {"automated", "hybrid"}:
+                    evidence_text = f"{evidence_text} | Automated probe note: {probe['evidence']}"
         elif probe is not None:
             final_status = probe["status"]
             source = probe["source"]
             evidence_text = probe["evidence"]
+            if m_status != "Insufficient evidence":
+                evidence_text = f"{evidence_text} | Manual claim ignored: {ev['reason']}"
         else:
             final_status = "Insufficient evidence"
             source = "unassessed"
             evidence_text = m_notes or "No automated probe or manual auditor evidence provided yet."
+            if m_status != "Insufficient evidence":
+                evidence_text = f"Manual claim '{m_status}' not counted: {ev['reason']}"
 
         pts = STATUS_POINTS.get(final_status)
         rows.append(
@@ -167,6 +229,10 @@ def evaluate_compliance(
                 "source": source,
                 "evidence_summary": evidence_text,
                 "evidence_ref": m_ref,
+                "evidence_verified": bool(ev.get("verified")) if source == "manual-auditor" else None,
+                "evidence_sha256": ev.get("sha256", "") if source == "manual-auditor" else "",
+                "attestation": attestation,
+                "manual_capped_by_probe": capped,
                 "reviewed_by": m_by,
                 "reviewed_date": m_date,
                 "remediation": item["remediation"],
@@ -228,6 +294,17 @@ def evaluate_compliance(
         "function_scores": function_scores,
         "gaps_count": len(prioritized_gaps),
         "prioritized_gaps": prioritized_gaps,
+        "evidence_integrity": {
+            "manual_rows_counted": int((results_df["source"] == "manual-auditor").sum()),
+            "manual_rows_evidence_verified": int((results_df["evidence_verified"] == True).sum()),  # noqa: E712
+            "manual_rows_capped_by_probe": int(results_df["manual_capped_by_probe"].sum()),
+            "attestation": "Manual rows are self-attested by the FYP team and backed by hashed policy files in phase-5/docs/policies; they are not an independent third-party audit.",
+            "evidence_files": {
+                r["evidence_ref"]: r["evidence_sha256"]
+                for _, r in results_df.iterrows()
+                if r["source"] == "manual-auditor" and r["evidence_sha256"]
+            },
+        },
         "telemetry_snapshot": {
             "discovered_dirs": collected_evidence.get("discovered_dirs", {}),
             "live_elk_checks": collected_evidence.get("live_elk_checks", {}),
@@ -330,6 +407,10 @@ def render_reports(results_df: pd.DataFrame, summary: Dict[str, Any], out_dir: P
         f"| Conservative Readiness Score (unassessed = 0%) | **{cons_str}** |",
         f"| Evidence Coverage | **{ov['evidence_coverage_pct']}%** ({ov['assessed_controls']}/{ov['applicable_controls']} applicable) |",
         f"| Status Breakdown | " + ", ".join(f"{k}: {v}" for k, v in summary["status_counts"].items()) + " |",
+        f"| Manual (self-attested) rows with verified, hashed evidence | **{summary['evidence_integrity']['manual_rows_evidence_verified']}/{summary['evidence_integrity']['manual_rows_counted']}** |",
+        f"| Manual claims capped by automated probes | **{summary['evidence_integrity']['manual_rows_capped_by_probe']}** |",
+        "",
+        f"> {summary['evidence_integrity']['attestation']}",
         "",
         "## Control-by-Control Results",
         "",
@@ -362,7 +443,9 @@ def render_reports(results_df: pd.DataFrame, summary: Dict[str, Any], out_dir: P
             f"<td>{html.escape(r['function'])}</td>"
             f"<td>{html.escape(r['control'])}</td>"
             f"<td><span style='background:{bg};color:#fff;padding:2px 8px;border-radius:10px;font-size:12px'>{html.escape(r['status'])}</span></td>"
-            f"<td><code>{html.escape(r['source'])}</code></td>"
+            f"<td><code>{html.escape(r['source'])}</code>"
+            + (f"<br><small>{html.escape(str(r['attestation']))}; sha256 {html.escape(str(r['evidence_sha256'])[:12])}…</small>" if r.get("evidence_sha256") else "")
+            + "</td>"
             f"<td>{html.escape(str(r['evidence_summary']))}</td>"
             f"</tr>"
         )
@@ -394,7 +477,10 @@ def render_reports(results_df: pd.DataFrame, summary: Dict[str, Any], out_dir: P
     <div class="card"><div>Conservative Readiness</div><div class="kpi">{cons_str}</div></div>
     <div class="card"><div>Evidence Coverage</div><div class="kpi">{ov['evidence_coverage_pct']}%</div></div>
     <div class="card"><div>Identified Gaps</div><div class="kpi">{summary['gaps_count']} / {ov['total_controls']}</div></div>
+    <div class="card"><div>Manual Rows w/ Verified Evidence</div><div class="kpi">{summary['evidence_integrity']['manual_rows_evidence_verified']} / {summary['evidence_integrity']['manual_rows_counted']}</div></div>
   </div>
+  <div class="card" style="color:#475569">{html.escape(summary['evidence_integrity']['attestation'])}
+    Manual claims capped by automated probes: <strong>{summary['evidence_integrity']['manual_rows_capped_by_probe']}</strong>.</div>
   <div class="card">
     <h2>30 Controls Assessment</h2>
     <table>
@@ -432,6 +518,11 @@ def build_es_documents(results_df: pd.DataFrame, summary: Dict[str, Any]) -> Dic
                     "score_points": float(r["score_points"]) if pd.notna(r["score_points"]) else None,
                     "source": r["source"],
                     "evidence_summary": r["evidence_summary"],
+                    "evidence_ref": r["evidence_ref"],
+                    "evidence_sha256": r["evidence_sha256"],
+                    "evidence_verified": r["evidence_verified"],
+                    "attestation": r["attestation"],
+                    "manual_capped_by_probe": bool(r["manual_capped_by_probe"]),
                     "remediation": r["remediation"],
                 },
             }

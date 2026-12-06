@@ -84,7 +84,9 @@ Starts `app.py` + `live_flow_receiver.py`, replays 20 balanced flows into live `
 
 ---
 
-## 5. View Live Alerts in Kibana (`http://localhost:5601`)
+## 5. View Live Alerts in Kibana (`https://localhost:5601`)
+
+*(HTTPS only — import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into Windows trusted roots to avoid the browser warning; for `curl.exe` use `--ssl-revoke-best-effort --cacert <that file>`)*
 
 1. Open **☰ → Analytics → Discover**.
 2. Select (or create) data view **`sentinel-ml-alerts`** (`@timestamp`).

@@ -63,3 +63,17 @@ desktop.ini
 ~$*.docx
 ~$*.xlsx
 *.tmp
+
+# TLS change backups (2026-12-06)
+*.bak-tls-20261206*
+
+# Refinement backups (2026-12-06)
+*.bak-20261206-*
+
+# Elasticsearch snapshot repository (contains index data)
+phase-1/Sentinel AI/es-snapshots/
+
+# Env backups & generic timestamped backups
+.env.bak*
+*.env.bak*
+*.bak-*

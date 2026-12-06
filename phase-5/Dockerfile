@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir -r requirements-docker.txt
 
 COPY config/ ./config/
 COPY data/ ./data/
+COPY docs/ ./docs/
 COPY src/ ./src/
 RUN mkdir -p /app/reports
 

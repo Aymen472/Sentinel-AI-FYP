@@ -1,29 +1,29 @@
 # Sentinel-AI Unified Executive Security & Compliance Report
 
-- **Generated (UTC):** `2026-12-06T10:35:22.106403+00:00`
-- **Runtime Mode:** `docker`
-- **Security Posture Score (As-a-Whole):** **`18.7/100` (Grade `F`, Risk `MODERATE` — At Risk)**
-- **System Operational Health:** **`15.0/100`** | **Penalty Points:** `-5.0`
-- **Formula:** `0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance - Penalties`
+- **Generated (UTC):** `2026-12-06T15:21:40.506403+00:00`
+- **Runtime Mode:** `host`
+- **Security Posture Score (As-a-Whole):** **`66.2/100` (Grade `C`, Risk `HIGH` — Moderate — Active Threats / Gaps)**
+- **System Operational Health:** **`100.0/100`** | **Penalty Points:** `-5.0`
+- **Formula:** `(0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance) / sum(weights of available pillars) - Penalties`
 - **Posture Band:** `MODERATE — Remediation Needed`
-- **TLS Verification:** `False` (`elasticsearch-ca.pem`)
+- **TLS Verification:** `True` (`elasticsearch-ca.pem`)
 
 ## 1. Cross-Module Status & Data Provenance
 
 | Module | Status | Observed Metric | Data Provenance |
 |---|---|---|---|
-| Phase 1: ELK Telemetry Foundation | Degraded | 0 events indexed | ES N/A | HTTPS Verified | LIVE_ELK |
+| Phase 1: ELK Telemetry Foundation | Operational | 222,453 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
 | Phase 2: AI Models & Calibration | Prototype (Limited Generalization) | 79 features | Hybrid dev accuracy 99.26% | OFFLINE_EVAL |
-| Phase 3: Real-Time Network Inference | Standby | 0 flows indexed | 0 ATTACK alerts | LIVE_ELK (0 tagged replay/test flows) |
-| Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 0 sessions | 0 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
+| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 2,417 flows indexed | 335 ATTACK alerts | LIVE_ELK (471 tagged replay/test flows) |
+| Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 50 sessions | 21 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
 | Phase 5: Automated Compliance Audit | Full Prototype Evidence | Assessed 78.9% | Conservative 78.9% | Coverage 100.0% | 10 Automated + 20 Manual |
 
 ## 2. Live Telemetry Counts (Phase 1 Elasticsearch)
 
-- `sentinel-windows-*`: **0**
-- `sentinel-ml-alerts`: **0** (`ATTACK`: **0**, `BENIGN`: **0**, Replay `test_run=true`: **0**)
-- `sentinel-insider-alerts`: **0** (`active alerts`: **0**)
-- `sentinel-auth-*`: **0**
+- `sentinel-windows-*`: **219,960**
+- `sentinel-ml-alerts`: **2,417** (`ATTACK`: **335**, `BENIGN`: **2,082**, Replay `test_run=true`: **471**)
+- `sentinel-insider-alerts`: **50** (`active alerts`: **21**)
+- `sentinel-auth-*`: **26**
 
 ## 3. Compliance Metrics (Phase 5)
 
@@ -35,6 +35,14 @@
 
 | User | Sessions | Alerts | Max Risk | Avg Risk |
 |---|---:|---:|---:|---:|
+| `EMP_0008` | 3 | 2 | 100.0 | 53.14 |
+| `EMP_0012` | 1 | 1 | 100.0 | 100.0 |
+| `EMP_0045` | 1 | 1 | 100.0 | 100.0 |
+| `EMP_0046` | 1 | 1 | 100.0 | 100.0 |
+| `EMP_0061` | 1 | 1 | 100.0 | 100.0 |
+| `EMP_0063` | 2 | 1 | 100.0 | 51.78 |
+| `EMP_0001` | 1 | 1 | 99.17 | 99.17 |
+| `EMP_0032` | 1 | 1 | 98.69 | 98.69 |
 
 ## 5. Priority Recommendations
 

@@ -18,6 +18,9 @@ if str(SRC_DIR) not in sys.path:
 
 from aggregator import discover_paths, load_elastic_credentials  # noqa: E402
 
+# Kibana serves HTTPS signed by the Sentinel CA; main() points this at the CA PEM.
+KB_VERIFY: Any = True
+
 DASHBOARD_ID = "sentinel-ai-unified-executive-v1"
 DASHBOARD_TITLE = "Sentinel-AI Unified Executive Dashboard (Phases 1-5)"
 
@@ -268,7 +271,7 @@ def _build_terms_bar_panel(
 
 def ensure_data_views(kb_url: str, auth: Tuple[str, str]) -> Dict[str, str]:
     """Resolve or create Kibana data views by index pattern title."""
-    r = requests.get(f"{kb_url}/api/data_views", auth=auth, timeout=15)
+    r = requests.get(f"{kb_url}/api/data_views", auth=auth, verify=KB_VERIFY, timeout=15)
     r.raise_for_status()
     existing = r.json().get("data_view", [])
     by_title: Dict[str, List[Dict[str, Any]]] = {}
@@ -294,6 +297,7 @@ def ensure_data_views(kb_url: str, auth: Tuple[str, str]) -> Dict[str, str]:
                 auth=auth,
                 headers={"kbn-xsrf": "true"},
                 json={"data_view": {"title": pattern, "name": pattern, "timeFieldName": time_field}},
+                verify=KB_VERIFY,
                 timeout=15,
             )
             cr.raise_for_status()
@@ -396,6 +400,7 @@ def provision_dashboard(kb_url: str, auth: Tuple[str, str]) -> Dict[str, Any]:
         auth=auth,
         headers={"kbn-xsrf": "true", "Content-Type": "application/json"},
         json=payload,
+        verify=KB_VERIFY,
         timeout=20,
     )
     resp.raise_for_status()
@@ -403,6 +408,7 @@ def provision_dashboard(kb_url: str, auth: Tuple[str, str]) -> Dict[str, Any]:
     verify = requests.get(
         f"{kb_url}/api/saved_objects/dashboard/{DASHBOARD_ID}",
         auth=auth,
+        verify=KB_VERIFY,
         timeout=15,
     )
     verify.raise_for_status()
@@ -413,17 +419,19 @@ def provision_dashboard(kb_url: str, auth: Tuple[str, str]) -> Dict[str, Any]:
         "title": vjson.get("attributes", {}).get("title"),
         "panel_count": len(json.loads(vjson.get("attributes", {}).get("panelsJSON", "[]"))),
         "data_views": dv_ids,
-        "url": f"http://localhost:5601/app/dashboards#/view/{DASHBOARD_ID}",
+        "url": f"https://localhost:5601/app/dashboards#/view/{DASHBOARD_ID}",
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Provision consolidated Kibana dashboard for Phase 6.")
-    parser.add_argument("--kibana-url", default=os.environ.get("KIBANA_URL", "http://localhost:5601"))
+    parser.add_argument("--kibana-url", default=os.environ.get("KIBANA_URL", "https://localhost:5601"))
     args = parser.parse_args()
 
     paths = discover_paths()
-    auth = load_elastic_credentials(paths["phase1"])
+    global KB_VERIFY
+    KB_VERIFY = str(paths["ca_path"]) if paths.get("ca_path") else True
+    auth = load_elastic_credentials(paths["phase1"], role="admin")
     result = provision_dashboard(args.kibana_url.rstrip("/"), auth)
     print(json.dumps(result, indent=2))
 

@@ -11,8 +11,34 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+try:
+    from mitre_attack import NETWORK_FAMILY_MAP, tags_for_insider, tags_for_network  # metadata only
+except Exception:  # pragma: no cover
+    NETWORK_FAMILY_MAP = {}
+    tags_for_insider = None
+    tags_for_network = None
+
 PHASE6_ROOT = Path(__file__).resolve().parents[1]
 VALID_TRIAGE_STATUSES = {"open", "investigating", "resolved", "false_positive"}
+CLOSING_TRIAGE_STATUSES = {"resolved", "false_positive"}
+MIN_JUSTIFICATION_CHARS = 10
+
+# Posture constants (documented; the sensitivity table in each snapshot shows their effect at +/-20%).
+DEFAULT_POSTURE_PARAMS: Dict[str, float] = {
+    "w_platform": 0.20,          # pillar weights (renormalised over pillars whose data is available)
+    "w_network": 0.25,
+    "w_insider": 0.25,
+    "w_compliance": 0.30,
+    "net_attack_rate_cap": 60.0,  # max points lost for live attack rate
+    "net_per_open_alert": 3.0,    # points per open/investigating network alert
+    "net_open_alert_cap": 25.0,
+    "ins_per_open_high": 5.5,     # points per open high-severity insider alert
+    "ins_high_cap": 55.0,
+    "ins_per_open_medium": 2.0,
+    "ins_medium_cap": 20.0,
+    "pen_per_noncompliant": 5.0,  # penalty points per Non-compliant control
+    "pen_cluster_red": 10.0,
+}
 
 
 def _default_reports_dir() -> Path:
@@ -31,11 +57,21 @@ def _load_triage_state(reports_dir: Optional[Path] = None) -> Dict[str, Dict[str
         return {}
 
 
+def _triage_justified(entry: Dict[str, Any]) -> bool:
+    """A closure only counts if a named analyst gave a written justification."""
+    return bool(
+        str(entry.get("analyst", "")).strip()
+        and len(str(entry.get("note", "")).strip()) >= MIN_JUSTIFICATION_CHARS
+    )
+
+
 def save_triage_entry(
     reports_dir: Path,
     alert_id: str,
     status: str,
     note: str = "",
+    analyst: str = "",
+    client: str = "",
 ) -> Dict[str, Any]:
     clean_status = str(status or "").strip().lower()
     if clean_status not in VALID_TRIAGE_STATUSES:
@@ -43,17 +79,134 @@ def save_triage_entry(
     clean_id = str(alert_id or "").strip()
     if not clean_id:
         raise ValueError("alert_id is required.")
+    clean_analyst = str(analyst or "").strip()[:80]
+    clean_note = str(note or "").strip()[:1000]
+    if clean_status in CLOSING_TRIAGE_STATUSES and not _triage_justified({"analyst": clean_analyst, "note": clean_note}):
+        raise ValueError(
+            f"Closing an alert as '{clean_status}' requires an analyst name and a justification note "
+            f"of at least {MIN_JUSTIFICATION_CHARS} characters."
+        )
 
     reports_dir.mkdir(parents=True, exist_ok=True)
     state = _load_triage_state(reports_dir)
+    previous = state.get(clean_id, {}).get("status", "open")
     entry = {
         "status": clean_status,
-        "note": str(note or "").strip(),
+        "note": clean_note,
+        "analyst": clean_analyst,
         "updated_utc": datetime.now(timezone.utc).isoformat(),
     }
     state[clean_id] = entry
     (reports_dir / "alert_triage_state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
+    # Append-only audit trail: every triage change is kept, never rewritten.
+    audit = {"alert_id": clean_id, "from": previous, "to": clean_status, "client": str(client or "")[:64], **entry}
+    with (reports_dir / "alert_triage_audit.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(audit) + "\n")
     return {"alert_id": clean_id, **entry}
+
+
+def _grade(score: Optional[float]) -> str:
+    if score is None:
+        return "?"
+    return "A" if score >= 85 else ("B" if score >= 75 else ("C" if score >= 65 else ("D" if score >= 50 else "F")))
+
+
+def compute_posture(inp: Dict[str, Any], params: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """Pure security-posture calculation. Pillars whose data source is unavailable are marked
+    'unknown' and excluded (weights renormalised) instead of being scored 0, so an outage shows up
+    in Operational Health, not as a fake security failure. Triage closures count only if justified."""
+    P = dict(DEFAULT_POSTURE_PARAMS)
+    P.update(params or {})
+
+    pillars: List[Dict[str, Any]] = []
+    platform = (
+        (30.0 if inp["es_reachable"] else 0.0)
+        + (25.0 if (inp["ca_ok"] and inp["es_reachable"]) else 0.0)
+        + (20.0 if inp["kibana_reachable"] else 0.0)
+        + (25.0 if inp["local_live_win"] else 0.0)
+    )
+    pillars.append({"key": "platform", "name": "Platform & Live CNI Telemetry", "score": round(platform, 1), "known": True})
+
+    if not inp["es_reachable"]:
+        net, net_known = None, False
+    elif inp["network_total_docs"] <= 0:
+        net, net_known = 0.0, True
+    else:
+        rate = float(inp["live_attack_count"]) / float(max(inp["live_flow_count"], 1))
+        raw = 100.0 - min(P["net_attack_rate_cap"], P["net_attack_rate_cap"] * rate) - min(
+            P["net_open_alert_cap"], P["net_per_open_alert"] * inp["open_net_alerts"]
+        )
+        net, net_known = round(max(10.0, min(100.0, raw)), 1), True
+    pillars.append({"key": "network", "name": "Network AI Defense", "score": net, "known": net_known})
+
+    if not inp["es_reachable"]:
+        ins, ins_known = None, False
+    elif inp["insider_total_docs"] <= 0:
+        ins, ins_known = 0.0, True
+    else:
+        raw = 100.0 - min(P["ins_high_cap"], P["ins_per_open_high"] * inp["effective_high_in"]) - min(
+            P["ins_medium_cap"], P["ins_per_open_medium"] * inp["effective_med_in"]
+        )
+        ins, ins_known = round(max(10.0, min(100.0, raw)), 1), True
+    pillars.append({"key": "insider", "name": "Insider Threat UEBA", "score": ins, "known": ins_known})
+
+    comp = inp.get("comp_score")
+    pillars.append({"key": "compliance", "name": "Compliance & Governance", "score": (round(float(comp), 1) if comp is not None else None), "known": comp is not None})
+
+    weights = {"platform": P["w_platform"], "network": P["w_network"], "insider": P["w_insider"], "compliance": P["w_compliance"]}
+    known_w = sum(weights[p["key"]] for p in pillars if p["known"])
+    raw_weighted = (
+        sum(weights[p["key"]] * p["score"] for p in pillars if p["known"]) / known_w if known_w > 0 else 0.0
+    )
+    for p in pillars:
+        p["weight"] = weights[p["key"]]
+        p["effective_weight"] = round(weights[p["key"]] / known_w, 4) if (p["known"] and known_w > 0) else 0.0
+
+    penalties: List[Dict[str, Any]] = []
+    if inp["non_comp_cnt"] > 0:
+        penalties.append({
+            "reason": f"Critical Non-Compliant Controls ({inp['non_comp_cnt']}, e.g., PR.AA-03 MFA)",
+            "points": round(P["pen_per_noncompliant"] * inp["non_comp_cnt"], 1),
+        })
+    if inp.get("cluster_red"):
+        penalties.append({"reason": "Elasticsearch cluster health RED", "points": P["pen_cluster_red"]})
+    total_pen = round(sum(x["points"] for x in penalties), 1)
+    overall = round(max(0.0, raw_weighted - total_pen), 1)
+    return {
+        "overall_score": overall,
+        "raw_weighted_score": round(raw_weighted, 1),
+        "grade": _grade(overall),
+        "pillars": pillars,
+        "penalties": penalties,
+        "total_penalty_points": total_pen,
+        "known_weight_share": round(known_w, 4),
+    }
+
+
+def posture_sensitivity(inp: Dict[str, Any], delta: float = 0.20) -> Dict[str, Any]:
+    """Re-score with each constant moved by +/-delta (one at a time) to show how fragile the grade is."""
+    base = compute_posture(inp)
+    rows: List[Dict[str, Any]] = []
+    for key, val in DEFAULT_POSTURE_PARAMS.items():
+        lo = compute_posture(inp, {key: val * (1 - delta)})["overall_score"]
+        hi = compute_posture(inp, {key: val * (1 + delta)})["overall_score"]
+        rows.append({
+            "parameter": key, "base_value": val, "score_at_minus": lo, "score_at_plus": hi,
+            "max_abs_change": round(max(abs(lo - base["overall_score"]), abs(hi - base["overall_score"])), 2),
+        })
+    rows.sort(key=lambda r: -r["max_abs_change"])
+    all_scores = [base["overall_score"]] + [r["score_at_minus"] for r in rows] + [r["score_at_plus"] for r in rows]
+    grades = sorted({_grade(x) for x in all_scores})
+    return {
+        "delta_pct": int(delta * 100),
+        "base_score": base["overall_score"],
+        "min_score": min(all_scores),
+        "max_score": max(all_scores),
+        "grades_observed": grades,
+        "grade_stable": len(grades) == 1,
+        "most_influential": rows[:5],
+        "rows": rows,
+    }
 
 
 def _pick_existing(candidates: List[Path], marker: Optional[str] = None) -> Optional[Path]:
@@ -146,12 +299,25 @@ def parse_env_file(env_path: Path) -> Dict[str, str]:
     return values
 
 
-def load_elastic_credentials(phase1_dir: Optional[Path]) -> Tuple[str, str]:
+_ES_ROLE_VARS = {
+    "dashboard": ("SENTINEL_DASHBOARD_ES_USER", "SENTINEL_DASHBOARD_ES_PASSWORD"),  # read-only
+    "report": ("SENTINEL_REPORT_ES_USER", "SENTINEL_REPORT_ES_PASSWORD"),  # + sentinel-executive-reports
+    "admin": (None, None),  # elastic: Kibana provisioning only
+}
+
+
+def load_elastic_credentials(phase1_dir: Optional[Path], role: str = "dashboard") -> Tuple[str, str]:
+    """Least privilege: each caller gets its own service account; fall back to elastic only for
+    role="admin" or when the service-account variables are not configured yet."""
+    env_vals = parse_env_file(phase1_dir / ".env") if phase1_dir is not None else {}
+    uvar, pvar = _ES_ROLE_VARS.get(role, (None, None))
+    if uvar and pvar:
+        user = (os.environ.get(uvar) or env_vals.get(uvar) or "").strip()
+        password = (os.environ.get(pvar) or env_vals.get(pvar) or "").strip()
+        if user and password:
+            return user, password
     user = os.environ.get("ELASTIC_USER", "elastic").strip() or "elastic"
-    password = os.environ.get("ELASTIC_PASSWORD", "").strip()
-    if not password and phase1_dir is not None:
-        env_vals = parse_env_file(phase1_dir / ".env")
-        password = env_vals.get("ELASTIC_PASSWORD", "").strip()
+    password = (os.environ.get("ELASTIC_PASSWORD") or env_vals.get("ELASTIC_PASSWORD") or "").strip()
     return user, password
 
 
@@ -229,7 +395,7 @@ def collect_unified_snapshot(
     paths = discover_paths()
     in_docker = Path("/.dockerenv").exists()
     default_es = os.environ.get("ELASTICSEARCH_URL", "https://elasticsearch:9200" if in_docker else "https://127.0.0.1:9200")
-    default_kb = os.environ.get("KIBANA_URL", "http://kibana:5601" if in_docker else "http://localhost:5601")
+    default_kb = os.environ.get("KIBANA_URL", "https://kibana:5601" if in_docker else "https://localhost:5601")
     es_base = (es_url or default_es).rstrip("/")
     kb_base = (kibana_url or default_kb).rstrip("/")
     service_host = os.environ.get("SERVICE_PROBE_HOST", "host.docker.internal" if in_docker else "127.0.0.1")
@@ -257,7 +423,12 @@ def collect_unified_snapshot(
     kibana_reachable = False
     kibana_status = None
     try:
-        kr = requests.get(f"{kb_base}/api/status", auth=(user, password), timeout=5) if password else requests.get(f"{kb_base}/api/status", timeout=5)
+        kb_verify = ca_path if ca_path else True
+        kr = (
+            requests.get(f"{kb_base}/api/status", auth=(user, password), verify=kb_verify, timeout=5)
+            if password
+            else requests.get(f"{kb_base}/api/status", verify=kb_verify, timeout=5)
+        )
         kibana_reachable = kr.status_code == 200
         if kibana_reachable:
             kibana_status = kr.json().get("status", {}).get("overall", {}).get("level")
@@ -542,6 +713,51 @@ def collect_unified_snapshot(
         except Exception as exc:
             insider_ueba["es_query_error"] = str(exc)
 
+    # MITRE ATT&CK coverage (read-time tagging, so alerts indexed before tagging existed are included)
+    attack_coverage: Dict[str, Any] = {
+        "framework": "MITRE ATT&CK (Enterprise; ICS analogues shown as CNI context only)",
+        "note": "Analyst-defined mapping of model outputs/reasons to techniques; 'approximate' tags are loose matches. Not vendor-validated detections.",
+        "techniques": {},
+        "network_alert_docs_tagged": 0,
+        "insider_alerts_tagged": 0,
+        "insider_alerts_total": 0,
+    }
+
+    def _add_tech(tag: Dict[str, str], source: str, n: int) -> None:
+        t = attack_coverage["techniques"].setdefault(
+            tag["id"],
+            {"id": tag["id"], "name": tag["name"], "tactic": tag["tactic"], "confidence": tag["confidence"],
+             "ics_analogue": tag.get("ics_analogue", ""), "network_alerts": 0, "insider_alerts": 0},
+        )
+        t["network_alerts" if source == "network" else "insider_alerts"] += int(n)
+
+    if tags_for_network is not None:
+        for ttype, cnt in (network_detection.get("threat_type_counts") or {}).items():
+            tags = tags_for_network(ttype)
+            for tg in tags:
+                _add_tech(tg, "network", cnt)
+            if tags:
+                attack_coverage["network_alert_docs_tagged"] += int(cnt)
+    if tags_for_insider is not None and es_reachable and ca_path:
+        try:
+            all_in_q = {"size": 1000, "_source": ["sentinel.reasons"], "query": {"term": {"sentinel.alert": True}}}
+            all_in = _es_request("POST", es_base, "sentinel-insider-alerts/_search", (user, password), ca_path, payload=all_in_q)
+            hits_in = all_in.get("hits", {}).get("hits", []) if all_in else []
+            attack_coverage["insider_alerts_total"] = len(hits_in)
+            for h in hits_in:
+                tags = tags_for_insider(((h.get("_source") or {}).get("sentinel") or {}).get("reasons") or [])
+                for tg in tags:
+                    _add_tech(tg, "insider", 1)
+                if tags:
+                    attack_coverage["insider_alerts_tagged"] += 1
+        except Exception as exc:
+            attack_coverage["es_query_error"] = str(exc)
+    attack_coverage["techniques_observed"] = len(attack_coverage["techniques"])
+    attack_coverage["tactics_observed"] = sorted({t["tactic"] for t in attack_coverage["techniques"].values()})
+    attack_coverage["techniques"] = sorted(
+        attack_coverage["techniques"].values(), key=lambda t: -(t["network_alerts"] + t["insider_alerts"])
+    )
+
     # Phase 5 Compliance (latest ES doc + local compliance_summary.json for complete gaps/functions)
     p5_file_summary = _read_json(paths["phase5_reports"] / "compliance_summary.json") if paths["phase5_reports"] else None
     es_comp_latest: Optional[Dict[str, Any]] = None
@@ -605,6 +821,7 @@ def collect_unified_snapshot(
                 "summary": f"{a.get('prediction')} — {a.get('threat_type')} (risk={a.get('risk_score')})",
                 "severity": str(a.get("severity") or "medium").lower(),
                 "provenance": "REPLAY_TEST" if a.get("test_run") else "LIVE_ELK",
+                "mitre": [t["id"] for t in (tags_for_network(a.get("threat_type")) if tags_for_network else [])],
             }
         )
     for ia in insider_ueba.get("recent_alerts", [])[:8]:
@@ -616,6 +833,7 @@ def collect_unified_snapshot(
                 "summary": f"Risk {ia.get('risk_score')}/100 — {', '.join((ia.get('reasons') or [])[:2])}",
                 "severity": str(ia.get("severity") or "medium").lower(),
                 "provenance": "LIVE_WINDOWS" if "live_windows" in str(ia.get("dataset", "")) else "UEBA_BATCH",
+                "mitre": [t["id"] for t in (tags_for_insider(ia.get("reasons") or []) if tags_for_insider else [])],
             }
         )
     for g in compliance_posture.get("prioritized_gaps", [])[:5]:
@@ -653,6 +871,8 @@ def collect_unified_snapshot(
         item["alert_id"] = aid
         item["triage_status"] = t_status
         item["triage_note"] = t_entry.get("note", "")
+        item["triage_analyst"] = t_entry.get("analyst", "")
+        item["triage_justified"] = _triage_justified(t_entry) if t_status in CLOSING_TRIAGE_STATUSES else None
         item["triage_updated_utc"] = t_entry.get("updated_utc")
 
     # Sort newest-first within each severity level
@@ -665,7 +885,8 @@ def collect_unified_snapshot(
         st_k = item.get("triage_status", "open")
         triage_counts[st_k] = triage_counts.get(st_k, 0) + 1
 
-    # Dual Scoring Model: Separate Infrastructure Operational Health from Honest Threat/Compliance Posture
+    # Dual Scoring Model: Operational Health (is the platform up?) is kept separate from Security Posture
+    # (how exposed are we?). Unavailable data is excluded from posture, never scored as 0.
     artifacts_ready = bool(v3_eval is not None and (p5_file_summary is not None or es_comp_latest is not None))
     p5_api_reachable = bool(probes.get("phase5_compliance_api", {}).get("reachable"))
     operational_health_score = round(
@@ -678,79 +899,81 @@ def collect_unified_snapshot(
         1,
     )
 
-    p1_score = round(
-        (30.0 if es_reachable else 0.0)
-        + (25.0 if (ca_path and es_reachable) else 0.0)
-        + (20.0 if kibana_reachable else 0.0)
-        + (25.0 if local_live_win else 0.0),
-        1,
+    def _closed_justified(item: Dict[str, Any]) -> bool:
+        return item.get("triage_status") in CLOSING_TRIAGE_STATUSES and bool(item.get("triage_justified"))
+
+    open_net_alerts = sum(
+        1
+        for item in unified_feed
+        if item.get("source") == "NETWORK AI" and not _closed_justified(item)
+        and item.get("triage_status", "open") in {"open", "investigating", "resolved", "false_positive"}
     )
-
-    if int(network_detection.get("total_docs", 0)) <= 0:
-        p3_score = 0.0
-    else:
-        live_attack_rate = float(live_attack_count) / float(max(live_flow_count, 1))
-        open_net_alerts = sum(
-            1
-            for item in unified_feed
-            if item.get("source") == "NETWORK AI" and item.get("triage_status", "open") in {"open", "investigating"}
-        )
-        p3_raw = 100.0 - min(60.0, 60.0 * live_attack_rate) - min(25.0, 3.0 * open_net_alerts)
-        p3_score = round(max(10.0, min(100.0, p3_raw)), 1)
-
     high_in = int(insider_ueba.get("severity_counts", {}).get("high", 0))
     med_in = int(insider_ueba.get("severity_counts", {}).get("medium", 0))
     resolved_high_ueba = sum(
-        1
-        for item in unified_feed
-        if item.get("source") == "INSIDER UEBA"
-        and item.get("severity") == "high"
-        and item.get("triage_status") in {"resolved", "false_positive"}
+        1 for item in unified_feed
+        if item.get("source") == "INSIDER UEBA" and item.get("severity") == "high" and _closed_justified(item)
     )
     resolved_med_ueba = sum(
-        1
-        for item in unified_feed
-        if item.get("source") == "INSIDER UEBA"
-        and item.get("severity") == "medium"
-        and item.get("triage_status") in {"resolved", "false_positive"}
+        1 for item in unified_feed
+        if item.get("source") == "INSIDER UEBA" and item.get("severity") == "medium" and _closed_justified(item)
+    )
+    unjustified_closures = sum(
+        1 for item in unified_feed
+        if item.get("triage_status") in CLOSING_TRIAGE_STATUSES and not item.get("triage_justified")
     )
     effective_high_in = max(0, high_in - resolved_high_ueba)
     effective_med_in = max(0, med_in - resolved_med_ueba)
-    if int(insider_ueba.get("total_docs", 0)) <= 0:
-        p4_score = 0.0
-    else:
-        p4_raw = 100.0 - min(55.0, 5.5 * effective_high_in) - min(20.0, 2.0 * effective_med_in)
-        p4_score = round(max(10.0, min(100.0, p4_raw)), 1)
 
-    p5_score = round(float(comp_overall.get("conservative_readiness_pct") or 0.0), 1)
+    comp_score_raw = comp_overall.get("conservative_readiness_pct")
+    posture_inputs = {
+        "es_reachable": bool(es_reachable),
+        "ca_ok": bool(ca_path),
+        "kibana_reachable": bool(kibana_reachable),
+        "local_live_win": bool(local_live_win),
+        "network_total_docs": int(network_detection.get("total_docs", 0) or 0),
+        "live_attack_count": live_attack_count,
+        "live_flow_count": live_flow_count,
+        "open_net_alerts": open_net_alerts,
+        "insider_total_docs": int(insider_ueba.get("total_docs", 0) or 0),
+        "effective_high_in": effective_high_in,
+        "effective_med_in": effective_med_in,
+        "comp_score": float(comp_score_raw) if comp_score_raw is not None else None,
+        "non_comp_cnt": non_comp_cnt,
+        "cluster_red": es_cluster_health.get("status") == "red",
+    }
+    posture = compute_posture(posture_inputs)
+    sensitivity = posture_sensitivity(posture_inputs)
 
+    details = {
+        "platform": f"ES HTTPS + Kibana + Winlogbeat ({local_cni_entry.get('events', 0) if local_cni_entry else 0:,} local events)",
+        "network": f"{network_detection['total_docs']:,} flows ({live_attack_count} live capture / {attack_count} total ATTACK)",
+        "insider": f"{insider_ueba['total_docs']} sessions | {effective_high_in} open high ({resolved_high_ueba} closed with justification)",
+        "compliance": f"Coverage {comp_overall.get('evidence_coverage_pct', 0)}% | Conservative {comp_score_raw}%",
+    }
     pillar_scores = [
-        {"name": "Platform & Live CNI Telemetry", "weight": 0.20, "score": p1_score, "detail": f"ES HTTPS + Kibana + Winlogbeat ({local_cni_entry.get('events', 0) if local_cni_entry else 0:,} local events)"},
-        {"name": "Network AI Defense", "weight": 0.25, "score": p3_score, "detail": f"{network_detection['total_docs']:,} flows ({live_attack_count} live capture / {attack_count} total ATTACK)"},
-        {"name": "Insider Threat UEBA", "weight": 0.25, "score": p4_score, "detail": f"{insider_ueba['total_docs']} sessions | {effective_high_in} open high ({resolved_high_ueba} triaged)"},
-        {"name": "Compliance & Governance", "weight": 0.30, "score": p5_score, "detail": f"Coverage {comp_overall.get('evidence_coverage_pct', 0)}% | Conservative {p5_score}%"},
+        {
+            "name": p["name"],
+            "weight": p["weight"],
+            "effective_weight": p["effective_weight"],
+            "score": p["score"] if p["known"] else "UNKNOWN",
+            "detail": details[p["key"]] if p["known"] else "Data source unavailable - excluded from posture (see Operational Health)",
+        }
+        for p in posture["pillars"]
     ]
-
-    penalties: List[Dict[str, Any]] = []
-    if non_comp_cnt > 0:
-        penalties.append(
-            {
-                "reason": f"Critical Non-Compliant Controls ({non_comp_cnt}, e.g., PR.AA-03 MFA)",
-                "points": round(5.0 * non_comp_cnt, 1),
-            }
-        )
-    if es_cluster_health.get("status") == "red":
-        penalties.append({"reason": "Elasticsearch cluster health RED", "points": 10.0})
-
-    raw_weighted = sum(p["weight"] * p["score"] for p in pillar_scores)
-    total_penalty = round(sum(p["points"] for p in penalties), 1)
-    overall_score = round(max(0.0, raw_weighted - total_penalty), 1)
-    grade = "A" if overall_score >= 85 else ("B" if overall_score >= 75 else ("C" if overall_score >= 65 else ("D" if overall_score >= 50 else "F")))
+    excluded = [p["name"] for p in posture["pillars"] if not p["known"]]
+    penalties = posture["penalties"]
+    total_penalty = posture["total_penalty_points"]
+    overall_score = posture["overall_score"]
+    raw_weighted = posture["raw_weighted_score"]
+    grade = posture["grade"]
     status_label = (
         "Strong CNI Prototype Posture" if overall_score >= 85
         else ("Good — Targeted Remediation Needed" if overall_score >= 75
               else ("Moderate — Active Threats / Gaps" if overall_score >= 60 else "At Risk"))
     )
+    if excluded:
+        status_label = f"{status_label} (PARTIAL: {len(excluded)} pillar(s) unknown)"
     active_threat_risk_level = (
         "HIGH"
         if ((effective_high_in > 0 and overall_score < 72) or non_comp_cnt >= 2)
@@ -763,13 +986,22 @@ def collect_unified_snapshot(
         "active_threat_risk_level": active_threat_risk_level,
         "grade": grade,
         "status_label": status_label,
-        "formula": "0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance - Penalties",
+        "formula": "(0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance) / sum(weights of available pillars) - Penalties",
         "penalties": penalties,
         "total_penalty_points": total_penalty,
         "triage_counts": triage_counts,
         "total_active_threats": int(attack_count + insider_ueba.get("active_alerts_count", 0) + non_comp_cnt),
         "open_feed_alerts": int(triage_counts["open"] + triage_counts["investigating"]),
         "pillar_scores": pillar_scores,
+        "pillars_excluded_unknown": excluded,
+        "score_completeness_pct": round(posture["known_weight_share"] * 100.0, 1),
+        "triage_integrity": {
+            "rule": f"Resolved/false-positive closures reduce risk only with a named analyst and a >= {MIN_JUSTIFICATION_CHARS}-char justification; every change is appended to alert_triage_audit.jsonl.",
+            "closures_counted": int(resolved_high_ueba + resolved_med_ueba),
+            "closures_ignored_unjustified": int(unjustified_closures),
+        },
+        "sensitivity": sensitivity,
+        "constants": DEFAULT_POSTURE_PARAMS,
     }
 
     if unassessed_cnt > 0:
@@ -897,6 +1129,7 @@ def collect_unified_snapshot(
             "module_statuses": module_statuses,
             "recommendations": recommendations,
         },
+        "attack_coverage": attack_coverage,
         "verification_scorecard": _load_phase7_scorecard(paths.get("phase7_reports")),
     }
 

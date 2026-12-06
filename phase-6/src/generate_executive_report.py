@@ -70,7 +70,7 @@ def main() -> None:
     es_push = None
     if args.push_es:
         paths = discover_paths()
-        auth = load_elastic_credentials(paths["phase1"])
+        auth = load_elastic_credentials(paths["phase1"], role="report")
         if paths["ca_path"] and auth[1]:
             es_push = push_executive_snapshot_to_es(snapshot, snapshot["metadata"]["es_url"], paths["ca_path"], auth)
         else:

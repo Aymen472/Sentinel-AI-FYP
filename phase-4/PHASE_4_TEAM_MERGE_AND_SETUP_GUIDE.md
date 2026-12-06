@@ -178,8 +178,10 @@ cd (Join-Path $Project "phase-4")
 - `--mode live-auth --hours 168` → indexes any recent `sentinel-auth-*` user login events
 - `--mode health` → `"index": "sentinel-insider-alerts"`, `"doc_count": 30` (or `31`+)
 
-### 5.3 View live alerts in Kibana (`http://localhost:5601`)
-1. Open **http://localhost:5601** and sign in (`elastic` + your local `.env` password).
+### 5.3 View live alerts in Kibana (`https://localhost:5601`)
+
+*(HTTPS only — import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into Windows trusted roots to avoid the browser warning; for `curl.exe` use `--ssl-revoke-best-effort --cacert <that file>`)*
+1. Open **https://localhost:5601** and sign in (`elastic` + your local `.env` password).
 2. Open **☰ → Analytics → Discover**.
 3. Click the Data View dropdown → **Create data view**:
    - **Name:** `sentinel-insider-alerts`

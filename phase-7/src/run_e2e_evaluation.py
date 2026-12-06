@@ -71,6 +71,83 @@ def add_check(checks: List[Dict[str, Any]], phase: str, name: str, status: str, 
     )
 
 
+EXPECTED_HASHES_PATH = PHASE7_ROOT / "config" / "expected_hashes.json"
+
+
+def load_pinned_hashes() -> Dict[str, str]:
+    """Pinned SHA-256 values for frozen models (phase-7/config/expected_hashes.json)."""
+    if not EXPECTED_HASHES_PATH.exists():
+        return {}
+    data = json.loads(EXPECTED_HASHES_PATH.read_text(encoding="utf-8"))
+    return {str(k): str(v).lower() for k, v in data.get("artifacts", {}).items()}
+
+
+def verify_pinned(rel_paths: List[str], pinned: Dict[str, str]) -> Dict[str, Any]:
+    """Compare actual SHA-256 of each artifact against its pinned value."""
+    results: Dict[str, Any] = {}
+    for rel in rel_paths:
+        path = PROJECT_ROOT / rel
+        actual = sha256_file(path) if path.exists() else None
+        expected = pinned.get(rel)
+        results[rel] = {
+            "expected": expected,
+            "actual": actual,
+            "match": bool(actual and expected and actual == expected),
+        }
+    return results
+
+
+def log(msg: str) -> None:
+    """Progress goes to stderr so stdout stays pure JSON for verify_all_phases.ps1."""
+    print(msg, file=sys.stderr, flush=True)
+
+
+def wait_for_stack_ready(timeout_s: int, poll_s: int = 10) -> Dict[str, Any]:
+    """Block until all 5 containers are healthy, ES answers over verified TLS (cluster not red)
+    and Kibana /api/status is 200, or until timeout. Prevents cold-start false FAILs."""
+    p1_dir = PROJECT_ROOT / "phase-1" / "Sentinel AI"
+    ca_path = p1_dir / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
+    password = parse_env(p1_dir / ".env").get("ELASTIC_PASSWORD", "")
+    expected = ["sentinel-elasticsearch", "sentinel-logstash", "sentinel-kibana", "sentinel-compliance", "sentinel-dashboard"]
+    t0 = time.perf_counter()
+    state: Dict[str, Any] = {}
+    while True:
+        containers: Dict[str, str] = {}
+        try:
+            proc = subprocess.run(["docker", "ps", "--format", "{{.Names}}|{{.Status}}"], capture_output=True, text=True, timeout=20)
+            for line in proc.stdout.strip().splitlines():
+                if "|" in line:
+                    name, st = line.split("|", 1)
+                    containers[name.strip()] = st.strip()
+        except Exception as exc:  # docker CLI missing / daemon down
+            containers = {"error": str(exc)}
+        healthy = [c for c in expected if "(healthy)" in containers.get(c, "")]
+        r_h, _, _ = timed_http(
+            "GET", "https://127.0.0.1:9200/_cluster/health", auth=("elastic", password), verify=str(ca_path), timeout=10
+        )
+        cluster = r_h.json().get("status") if (r_h is not None and r_h.status_code == 200) else None
+        r_k, _, _ = timed_http("GET", "https://localhost:5601/api/status", auth=("elastic", password), verify=str(ca_path), timeout=10)
+        kibana_ok = bool(r_k is not None and r_k.status_code == 200)
+        waited = round(time.perf_counter() - t0, 1)
+        state = {
+            "healthy_containers": f"{len(healthy)}/{len(expected)}",
+            "es_cluster_status": cluster,
+            "kibana_ok": kibana_ok,
+            "waited_seconds": waited,
+        }
+        ready = len(healthy) == len(expected) and cluster in {"green", "yellow"} and kibana_ok
+        if ready:
+            state["ready"] = True
+            log(f"[phase7] Stack ready after {waited}s: {state}")
+            return state
+        if waited >= timeout_s:
+            state["ready"] = False
+            log(f"[phase7] Stack NOT ready after {waited}s: {state}")
+            return state
+        log(f"[phase7] Waiting for stack ({waited}s/{timeout_s}s): {state}")
+        time.sleep(poll_s)
+
+
 def evaluate_phase1(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
     p1_dir = PROJECT_ROOT / "phase-1" / "Sentinel AI"
     ca_path = p1_dir / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
@@ -138,7 +215,7 @@ def evaluate_phase1(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
     )
 
     # 4. Kibana status + live index counts
-    r_kb, kb_ms, kb_err = timed_http("GET", "http://localhost:5601/api/status", auth=("elastic", password), timeout=10)
+    r_kb, kb_ms, kb_err = timed_http("GET", "https://localhost:5601/api/status", auth=("elastic", password), verify=str(ca_path), timeout=10)
     kb_ok = bool(r_kb is not None and r_kb.status_code == 200)
     add_check(
         checks,
@@ -193,30 +270,54 @@ def evaluate_phase1(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+PHASE2_PINNED = [
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn.keras",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn_scaler.pkl",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/hybrid_config.pkl",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/random_forest.pkl",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/xgboost.pkl",
+    "phase-2/sentinel-ai-ml/models/xgboost_cicids_dev.pkl",
+]
+
+
+def _comparison_row(name: str, test_m: Dict[str, Any], val_m: Dict[str, Any]) -> Dict[str, Any]:
+    cm = test_m.get("confusion_matrix", {})
+    return {
+        "model": name,
+        "threshold": test_m.get("threshold"),
+        "test_accuracy": test_m.get("accuracy"),
+        "test_attack_recall": test_m.get("attack_recall"),
+        "test_fpr": test_m.get("false_positive_rate"),
+        "test_macro_f1": test_m.get("macro_f1"),
+        "test_fp": cm.get("fp"),
+        "test_fn": cm.get("fn"),
+        "validation_attack_recall": val_m.get("attack_recall"),
+        "validation_fpr": val_m.get("false_positive_rate"),
+    }
+
+
 def evaluate_phase2(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
     p2_dir = PROJECT_ROOT / "phase-2" / "sentinel-ai-ml"
-    hyb_models = p2_dir / "runs" / "cicids_hybrid_v4" / "models"
-    required = [
-        hyb_models / "dnn.keras",
-        hyb_models / "dnn_scaler.pkl",
-        hyb_models / "hybrid_config.pkl",
-        hyb_models / "random_forest.pkl",
-        hyb_models / "xgboost.pkl",
-        p2_dir / "models" / "xgboost_cicids_dev.pkl",
-    ]
-    hashes = {p.name: sha256_file(p) for p in required if p.exists()}
-    all_present = len(hashes) == len(required)
+    pinned = load_pinned_hashes()
+    integrity = verify_pinned(PHASE2_PINNED, pinned)
+    matched = sum(1 for v in integrity.values() if v["match"])
+    mismatched = [Path(k).name for k, v in integrity.items() if not v["match"]]
+    hashes = {Path(k).name: v["actual"] for k, v in integrity.items() if v["actual"]}
 
     res_path = p2_dir / "runs" / "cicids_hybrid_v4" / "reports" / "hybrid_results.json"
     hyb_res = json.loads(res_path.read_text(encoding="utf-8")) if res_path.exists() else {}
     test_m = hyb_res.get("hybrid", {}).get("test", {})
 
+    if not pinned:
+        detail = "NO pinned hash file (phase-7/config/expected_hashes.json) - integrity cannot be verified"
+    else:
+        detail = f"{matched}/{len(PHASE2_PINNED)} artifacts match pinned SHA-256" + (f"; MISMATCH/MISSING: {mismatched}" if mismatched else "")
     add_check(
         checks,
         "Phase 2",
         "Frozen Model Artifacts & SHA-256 Check",
-        "PASS" if all_present else "FAIL",
-        f"{len(hashes)}/{len(required)} artifacts hashed; dev_acc={round(test_m.get('accuracy', 0)*100, 2)}%, fpr={round(test_m.get('false_positive_rate', 0)*100, 2)}%",
+        "PASS" if (pinned and matched == len(PHASE2_PINNED)) else "FAIL",
+        f"{detail}; dev_acc={round(test_m.get('accuracy', 0)*100, 2)}%, fpr={round(test_m.get('false_positive_rate', 0)*100, 2)}%",
     )
     add_check(
         checks,
@@ -225,11 +326,36 @@ def evaluate_phase2(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
         "WARN",
         "Dev split passes; unseen-day Friday recall (0% / 2.14%) and CICDDoS2019 Portmap (0.0113% recall) remain documented limitations.",
     )
+
+    # Model comparison (same grouped test split, thresholds chosen on validation only)
+    comparison: List[Dict[str, Any]] = []
+    labels = {"random_forest": "Random Forest", "xgboost": "XGBoost", "dnn": "DNN (Keras)"}
+    for key, label in labels.items():
+        bm = hyb_res.get("base_models", {}).get(key, {})
+        if bm:
+            comparison.append(_comparison_row(label, bm.get("test_at_validation_threshold", {}), bm.get("validation_operating_point", {})))
+    if test_m:
+        w = hyb_res.get("hybrid", {}).get("weights", {})
+        comparison.append(
+            _comparison_row(
+                f"Hybrid (RF {w.get('random_forest')} / XGB {w.get('xgboost')} / DNN {w.get('dnn')})",
+                test_m,
+                hyb_res.get("hybrid", {}).get("validation_operating_point", {}),
+            )
+        )
+
+    op_path = p2_dir / "runs" / "operating_point_analysis_v1" / "operating_point_analysis.json"
+    operating_point = json.loads(op_path.read_text(encoding="utf-8")) if op_path.exists() else None
+
     return {
         "artifact_hashes": hashes,
+        "pinned_integrity": integrity,
         "hybrid_dev_test": test_m,
         "weights": hyb_res.get("hybrid", {}).get("weights"),
         "threshold": test_m.get("threshold"),
+        "model_comparison": comparison,
+        "selection_rule": "Validation only: maximise attack recall subject to FPR <= 5%, then macro-F1, then accuracy (train_hybrid_cicids.py choose_threshold).",
+        "operating_point_analysis": operating_point,
     }
 
 
@@ -324,18 +450,22 @@ def evaluate_phase4(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
     bundle_rel = manifest.get("artifacts", {}).get("bundle_path", "")
     expected_sha = manifest.get("artifacts", {}).get("bundle_sha256", "")
     actual_sha = sha256_file(p4_dir / bundle_rel) if (p4_dir / bundle_rel).exists() else ""
-    sha_ok = bool(expected_sha and actual_sha == expected_sha)
+    pinned_p4 = load_pinned_hashes().get("phase-4/models/insider_model_bundle.pkl")
+    sha_ok = bool(expected_sha and actual_sha == expected_sha and pinned_p4 and actual_sha == pinned_p4)
     add_check(
         checks,
         "Phase 4",
         "Model Manifest SHA-256 Integrity",
         "PASS" if sha_ok else "FAIL",
-        f"bundle_sha256_match={sha_ok} ({actual_sha[:16]}...)",
+        f"bundle_sha256_match(manifest+pinned)={sha_ok} ({actual_sha[:16]}...)",
     )
 
     spedia = json.loads((p4_dir / "reports" / "spedia_evaluation.json").read_text(encoding="utf-8"))
     v3_eval = json.loads((p4_dir / "reports" / "sentinel_v3_evaluation.json").read_text(encoding="utf-8"))
+    ci_path = p4_dir / "reports" / "bootstrap_ci.json"
+    bootstrap_ci = json.loads(ci_path.read_text(encoding="utf-8")) if ci_path.exists() else None
     return {
+        "bootstrap_ci": bootstrap_ci,
         "es_health": h_json,
         "dry_run": b_json,
         "manifest_sha_ok": sha_ok,
@@ -390,6 +520,7 @@ def evaluate_phase5(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def evaluate_phase6(checks: List[Dict[str, Any]], password: str) -> Dict[str, Any]:
+    ca_path = PROJECT_ROOT / "phase-1" / "Sentinel AI" / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
     r_h, h_ms, h_err = timed_http("GET", "http://127.0.0.1:8080/health", timeout=8)
     h_json = r_h.json() if (r_h is not None and r_h.status_code == 200) else {}
     add_check(
@@ -427,8 +558,9 @@ def evaluate_phase6(checks: List[Dict[str, Any]], password: str) -> Dict[str, An
 
     r_kd, kd_ms, _ = timed_http(
         "GET",
-        "http://localhost:5601/api/saved_objects/dashboard/sentinel-ai-unified-executive-v1",
+        "https://localhost:5601/api/saved_objects/dashboard/sentinel-ai-unified-executive-v1",
         auth=("elastic", password),
+        verify=str(ca_path),
         timeout=10,
     )
     kd_ok = bool(r_kd is not None and r_kd.status_code == 200)
@@ -561,6 +693,116 @@ def render_charts(summary: Dict[str, Any], out_png: Path) -> None:
     plt.close(fig)
 
 
+def _pct(v: Any, nd: int = 2) -> str:
+    return "n/a" if v is None else f"{float(v) * 100:.{nd}f}%"
+
+
+def _ci_str(entry: Optional[Dict[str, Any]], pct: bool = True) -> str:
+    if not entry:
+        return "n/a"
+    if pct:
+        return f"{entry['point']*100:.2f}% [{entry['ci95_low']*100:.2f}, {entry['ci95_high']*100:.2f}]"
+    return f"{entry['point']:.4f} [{entry['ci95_low']:.4f}, {entry['ci95_high']:.4f}]"
+
+
+def build_evidence_sections_html(summary: Dict[str, Any]) -> str:
+    """Model comparison + statistical uncertainty sections (read from report files, never invented)."""
+    p2 = summary["phases"]["phase2"]
+    p4 = summary["phases"]["phase4"]
+    out: List[str] = []
+    comp = p2.get("model_comparison") or []
+    if comp:
+        best_fpr = min(r["test_fpr"] for r in comp if r.get("test_fpr") is not None)
+        tr_list = []
+        for r in comp:
+            fpr_style = " style='color:#22c55e;font-weight:700'" if r["test_fpr"] == best_fpr else ""
+            tr_list.append(
+                f"<tr><td>{html.escape(r['model'])}</td><td>{_pct(r['test_accuracy'])}</td><td>{_pct(r['test_attack_recall'], 3)}</td>"
+                f"<td{fpr_style}>{_pct(r['test_fpr'])}</td>"
+                f"<td>{r['test_macro_f1']:.4f}</td><td>{r['test_fp']}</td><td>{r['test_fn']}</td>"
+                f"<td>{_pct(r['validation_attack_recall'], 3)}</td><td>{_pct(r['validation_fpr'])}</td></tr>"
+            )
+        trs = "".join(tr_list)
+        out.append(
+            "<div class='card'><h2>Phase 2 Model Comparison (same grouped test split)</h2>"
+            "<table><thead><tr><th>Model</th><th>Test Acc</th><th>Test Recall</th><th>Test FPR</th><th>Macro-F1</th><th>FP</th><th>FN</th>"
+            f"<th>Val Recall</th><th>Val FPR</th></tr></thead><tbody>{trs}</tbody></table>"
+            f"<p style='color:#94a3b8;font-size:12px;'>Selection rule: {html.escape(p2.get('selection_rule', ''))} "
+            "The hybrid was chosen because it reached 100% validation recall; XGBoost alone missed a validation attack row but has a lower test FPR. "
+            "Source: phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/reports/hybrid_results.json. Frozen models; no retraining.</p></div>"
+        )
+    op = p2.get("operating_point_analysis")
+    if op:
+        rep_m = op.get("reproduced_hybrid_test", {})
+        cis = op.get("bootstrap_ci_hybrid_test", {})
+        ci_rows = "".join(f"<tr><td>{html.escape(k)}</td><td>{_ci_str(v)}</td></tr>" for k, v in cis.items())
+        br = op.get("base_rate_table", [])
+        br_rows = "".join(
+            f"<tr><td>{r['prevalence']*100:g}%</td><td>{html.escape(r['model'])}</td><td>{_pct(r['expected_precision'])}</td>"
+            f"<td>{r['false_alerts_per_true_alert']:.1f}</td><td>{r['false_alerts_per_100k_flows']:,.0f}</td></tr>"
+            for r in br
+        )
+        out.append(
+            "<div class='card'><h2>Phase 2 Reproduction, 95% Bootstrap CIs & Base-Rate Analysis</h2>"
+            f"<p>Frozen models re-scored on the regenerated test split: reproduced={op.get('reproduction_matches_report')} "
+            f"(acc {_pct(rep_m.get('accuracy'))}, FPR {_pct(rep_m.get('false_positive_rate'))}).</p>"
+            f"<table><thead><tr><th>Hybrid metric</th><th>Point [95% CI]</th></tr></thead><tbody>{ci_rows}</tbody></table>"
+            "<h3>Expected precision at realistic attack prevalence (derived from test recall/FPR)</h3>"
+            "<table><thead><tr><th>Prevalence</th><th>Model</th><th>Precision</th><th>False alerts per true alert</th><th>False alerts / 100k flows</th></tr></thead>"
+            f"<tbody>{br_rows}</tbody></table></div>"
+        )
+    bc = p4.get("bootstrap_ci")
+    if bc:
+        rows = []
+        for track, block in bc.get("tracks", {}).items():
+            c = block.get("ci", {})
+            rows.append(
+                f"<tr><td>{html.escape(track)}</td><td>{block.get('reproduction_matches_report')}</td><td>{_ci_str(c.get('f1'), pct=False)}</td>"
+                f"<td>{_ci_str(c.get('precision'))}</td><td>{_ci_str(c.get('recall'))}</td><td>{_ci_str(c.get('fpr'))}</td>"
+                f"<td>{_ci_str(c.get('roc_auc'), pct=False)}</td></tr>"
+            )
+        out.append(
+            "<div class='card'><h2>Phase 4 UEBA 95% Bootstrap Confidence Intervals</h2>"
+            "<table><thead><tr><th>Track</th><th>Reproduced</th><th>F1</th><th>Precision</th><th>Recall</th><th>FPR</th><th>ROC-AUC</th></tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>"
+            f"<p style='color:#94a3b8;font-size:12px;'>{html.escape(bc.get('method', ''))}</p></div>"
+        )
+    return "\n".join(out)
+
+
+def build_evidence_sections_text(summary: Dict[str, Any]) -> List[Tuple[str, bool]]:
+    p2 = summary["phases"]["phase2"]
+    p4 = summary["phases"]["phase4"]
+    lines: List[Tuple[str, bool]] = [("MODEL COMPARISON & STATISTICAL EVIDENCE", True)]
+    comp = p2.get("model_comparison") or []
+    if comp:
+        lines.append(("Phase 2 - same grouped test split, thresholds chosen on validation only", True))
+        lines.append((f"{'Model':<34}{'Acc':>9}{'Recall':>10}{'FPR':>8}{'FP':>6}{'FN':>5}", False))
+        for r in comp:
+            lines.append((f"{r['model'][:33]:<34}{_pct(r['test_accuracy']):>9}{_pct(r['test_attack_recall'],2):>10}{_pct(r['test_fpr']):>8}{r['test_fp']:>6}{r['test_fn']:>5}", False))
+        lines.append(("Hybrid chosen by recall-first rule on validation; XGBoost alone has lower test FPR.", False))
+    op = p2.get("operating_point_analysis")
+    if op:
+        lines.append(("Phase 2 hybrid 95% bootstrap CIs (frozen models re-scored)", True))
+        lines.append((f"reproduced_matches_report={op.get('reproduction_matches_report')}", False))
+        for k, v in op.get("bootstrap_ci_hybrid_test", {}).items():
+            lines.append((f"  {k:<22}{_ci_str(v)}", False))
+        lines.append(("Base-rate analysis (expected precision at prevalence)", True))
+        for r in op.get("base_rate_table", []):
+            lines.append((f"  prev {r['prevalence']*100:>5g}%  {r['model'][:20]:<21} precision {_pct(r['expected_precision']):>8}  FP/100k {r['false_alerts_per_100k_flows']:>8,.0f}", False))
+    bc = p4.get("bootstrap_ci")
+    if bc:
+        lines.append(("Phase 4 UEBA 95% bootstrap CIs", True))
+        for track, block in bc.get("tracks", {}).items():
+            c = block.get("ci", {})
+            lines.append((f"  {track} (reproduced={block.get('reproduction_matches_report')})", False))
+            lines.append((f"    F1 {_ci_str(c.get('f1'), pct=False)}  Recall {_ci_str(c.get('recall'))}", False))
+            lines.append((f"    FPR {_ci_str(c.get('fpr'))}  AUC {_ci_str(c.get('roc_auc'), pct=False)}", False))
+    if len(lines) == 1:
+        lines.append(("No comparison / CI artifacts found yet.", False))
+    return lines
+
+
 def render_html_and_pdf(summary: Dict[str, Any], out_png: Path, out_html: Path, out_pdf: Path) -> None:
     rows = "".join(
         f"<tr><td><strong>{html.escape(c['phase'])}</strong></td>"
@@ -572,6 +814,7 @@ def render_html_and_pdf(summary: Dict[str, Any], out_png: Path, out_html: Path, 
     )
     b64 = base64.b64encode(out_png.read_bytes()).decode("ascii") if out_png.exists() else ""
     cc = summary["check_counts"]
+    extra_html = build_evidence_sections_html(summary)
     html_doc = f"""<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8" /><title>Sentinel-AI Phase 7 Verification Scorecard</title>
@@ -603,6 +846,7 @@ def render_html_and_pdf(summary: Dict[str, Any], out_png: Path, out_html: Path, 
   <div class="card"><h2>Detailed 7-Phase Verification Matrix</h2>
     <table><thead><tr><th>Phase</th><th>Verification Check</th><th>Status</th><th>Latency</th><th>Observed Evidence</th></tr></thead><tbody>{rows}</tbody></table>
   </div>
+  {extra_html}
 </div></body></html>"""
     out_html.write_text(html_doc, encoding="utf-8")
 
@@ -631,13 +875,64 @@ def render_html_and_pdf(summary: Dict[str, Any], out_png: Path, out_html: Path, 
         pdf.savefig(fig2)
         plt.close(fig2)
 
+        lines = build_evidence_sections_text(summary)
+        fig3 = plt.figure(figsize=(8.27, 11.69), dpi=150)
+        ax3 = fig3.add_axes([0.05, 0.04, 0.90, 0.92])
+        ax3.axis("off")
+        y3 = 0.985
+        for ln, bold in lines:
+            ax3.text(0.0, y3, ln, fontsize=8.6 if bold else 7.4, fontweight="bold" if bold else "normal",
+                     family="monospace" if not bold else None, color="#0f172a")
+            y3 -= 0.024 if bold else 0.019
+            if y3 < 0.02:
+                break
+        pdf.savefig(fig3)
+        plt.close(fig3)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Sentinel-AI Phase 7 Complete E2E Evaluation.")
     parser.add_argument("--reports-dir", default=str(PHASE7_ROOT / "reports"))
+    parser.add_argument("--ready-timeout", type=int, default=420, help="Seconds to wait for the Docker/ELK stack to become healthy (default 420).")
+    parser.add_argument("--no-wait", action="store_true", help="Skip the readiness gate (not recommended).")
     args = parser.parse_args()
 
+    out_dir = Path(args.reports_dir)
+    history_dir = out_dir / "history"
+    history_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
     t_start = time.perf_counter()
+
+    # 0. Readiness gate: never score a stack that is still starting (prevents cold-start false FAILs)
+    readiness: Dict[str, Any] = {"ready": True, "skipped": True}
+    if not args.no_wait:
+        readiness = wait_for_stack_ready(args.ready_timeout)
+    if not readiness.get("ready"):
+        not_ready = {
+            "module": "phase-7-final-e2e-evaluation",
+            "generated_utc": datetime.now(timezone.utc).isoformat(),
+            "total_eval_seconds": round(time.perf_counter() - t_start, 2),
+            "verdict": "NOT READY (STACK STARTING) - NO CHECKS RUN",
+            "readiness": readiness,
+            "check_counts": {"PASS": 0, "WARN": 0, "FAIL": 0},
+            "checks": [],
+            "promoted": False,
+        }
+        hist_json = history_dir / f"phase7_e2e_{stamp}_NOT_READY.json"
+        hist_json.write_text(json.dumps(not_ready, indent=2), encoding="utf-8")
+        not_ready["outputs"] = {"history_json": str(hist_json), "json": "(unchanged - last promoted run kept)", "html": "(unchanged)", "pdf": "(unchanged)"}
+        print(json.dumps(not_ready, indent=2))
+        sys.exit(2)
+
+    # The Phase 6 dashboard caches its snapshot; one built while ES/Kibana were still booting stays
+    # degraded until refreshed. Rebuild it once now that the stack is confirmed ready.
+    r_ref, ref_ms, ref_err = timed_http("GET", "http://127.0.0.1:8080/api/snapshot?refresh=1", timeout=90)
+    readiness["dashboard_snapshot_refresh"] = {
+        "http": r_ref.status_code if r_ref is not None else ref_err,
+        "ms": ref_ms,
+    }
+    log(f"[phase7] Dashboard snapshot refresh: {readiness['dashboard_snapshot_refresh']}")
     checks: List[Dict[str, Any]] = []
     p1_env = parse_env(PROJECT_ROOT / "phase-1" / "Sentinel AI" / ".env")
     password = p1_env.get("ELASTIC_PASSWORD", "")
@@ -660,6 +955,7 @@ def main() -> None:
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "total_eval_seconds": round(time.perf_counter() - t_start, 2),
         "verdict": verdict,
+        "readiness": readiness,
         "check_counts": counts,
         "checks": checks,
         "phases": {
@@ -670,15 +966,18 @@ def main() -> None:
             "phase5": p5_data,
             "phase6": p6_data,
         },
+        "promoted": True,
     }
 
-    out_dir = Path(args.reports_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_json = out_dir / "phase7_e2e_evaluation.json"
     out_png = out_dir / "phase7_evaluation_charts.png"
     out_html = out_dir / "phase7_evaluation_report.html"
     out_pdf = out_dir / "phase7_evaluation_report.pdf"
+    hist_json = history_dir / f"phase7_e2e_{stamp}_{'VERIFIED' if counts['FAIL'] == 0 else 'ATTENTION'}.json"
 
+    # History is append-only: every completed run is kept, so one bad run never erases a good one.
+    hist_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     render_charts(summary, out_png)
     render_html_and_pdf(summary, out_png, out_html, out_pdf)
@@ -688,10 +987,12 @@ def main() -> None:
             {
                 "verdict": verdict,
                 "total_eval_seconds": summary["total_eval_seconds"],
+                "readiness": readiness,
                 "check_counts": counts,
                 "checks": checks,
                 "outputs": {
                     "json": str(out_json),
+                    "history_json": str(hist_json),
                     "png": str(out_png),
                     "html": str(out_html),
                     "pdf": str(out_pdf),

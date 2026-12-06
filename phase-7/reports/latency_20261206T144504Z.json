@@ -1,0 +1,76 @@
+{
+  "module": "phase-7-latency-measurement",
+  "generated_utc": "2026-12-06T14:45:04.468589+00:00",
+  "host_note": "Single Windows 11 workstation, Docker Desktop ELK 9.5.2; numbers are for this host only.",
+  "phase3": {
+    "test_batch_id": "p3-e2e-6a81d27e23",
+    "flows": 20,
+    "correct": {
+      "benign": "10/10",
+      "attack": "10/10"
+    },
+    "es_retrieved": 20,
+    "api_inference": {
+      "count": 20,
+      "median_ms": 510.9,
+      "p95_ms": 640.18,
+      "min_ms": 360.39,
+      "max_ms": 954.05,
+      "mean_ms": 543.3
+    },
+    "flow_to_es_indexed": {
+      "count": 20,
+      "median_ms": 586.25,
+      "p95_ms": 741.82,
+      "min_ms": 411.62,
+      "max_ms": 1054.85,
+      "mean_ms": 620.16
+    },
+    "es_index_overhead": {
+      "count": 20,
+      "median_ms": 80.3,
+      "p95_ms": 100.79,
+      "min_ms": 46.17,
+      "max_ms": 109.95,
+      "mean_ms": 76.87
+    },
+    "replay_wall_ms_incl_startup": 51275.3
+  },
+  "phase4": {
+    "batch_dry_run_wall_incl_python_startup": {
+      "count": 5,
+      "median_ms": 8487.17,
+      "p95_ms": 10165.76,
+      "min_ms": 8142.8,
+      "max_ms": 10165.76,
+      "mean_ms": 8751.67
+    },
+    "scored_alerts_per_run": [
+      "30/14",
+      "30/14",
+      "30/14",
+      "30/14",
+      "30/14"
+    ],
+    "all_runs_30_14": true
+  },
+  "phase6": {
+    "refresh_snapshot": {
+      "count": 20,
+      "median_ms": 7007.54,
+      "p95_ms": 13086.11,
+      "min_ms": 4478.42,
+      "max_ms": 16095.13,
+      "mean_ms": 7556.7
+    },
+    "cached_snapshot": {
+      "count": 20,
+      "median_ms": 26.12,
+      "p95_ms": 40.46,
+      "min_ms": 14.78,
+      "max_ms": 43.94,
+      "mean_ms": 27.46
+    },
+    "http_ok": true
+  }
+}

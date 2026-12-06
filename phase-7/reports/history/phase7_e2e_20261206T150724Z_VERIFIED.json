@@ -1,0 +1,890 @@
+{
+  "module": "phase-7-final-e2e-evaluation",
+  "generated_utc": "2026-12-06T15:08:47.884673+00:00",
+  "total_eval_seconds": 83.8,
+  "verdict": "VERIFIED (FYP READY)",
+  "readiness": {
+    "healthy_containers": "5/5",
+    "es_cluster_status": "yellow",
+    "kibana_ok": true,
+    "waited_seconds": 1.0,
+    "ready": true,
+    "dashboard_snapshot_refresh": {
+      "http": 200,
+      "ms": 14884.42
+    }
+  },
+  "check_counts": {
+    "PASS": 18,
+    "WARN": 2,
+    "FAIL": 0
+  },
+  "checks": [
+    {
+      "phase": "Phase 1",
+      "check": "Docker Containers Healthy (All 5)",
+      "status": "PASS",
+      "latency_ms": 322.46,
+      "detail": "healthy=5/5: {'sentinel-elasticsearch': 'Up 12 minutes (healthy)', 'sentinel-dashboard': 'Up 25 minutes (healthy)', 'sentinel-compliance': 'Up 25 minutes (healthy)', 'sentinel-logstash': 'Up 27 minutes (healthy)', 'sentinel-kibana': 'Up 54 minutes (healthy)'}"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Elasticsearch Verified HTTPS (CA Cert)",
+      "status": "PASS",
+      "latency_ms": 60.74,
+      "detail": "ES 9.5.2 HTTP 200"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Elasticsearch Auth Enforced (401 Unauth)",
+      "status": "PASS",
+      "latency_ms": 58.47,
+      "detail": "Unauthenticated HTTP=401"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Kibana API Status",
+      "status": "PASS",
+      "latency_ms": 197.3,
+      "detail": "HTTP 200"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Secret Hygiene (.gitignore & Share Zips)",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": ".gitignore_protected=True, zip_secret_leaks=0"
+    },
+    {
+      "phase": "Phase 2",
+      "check": "Frozen Model Artifacts & SHA-256 Check",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": "6/6 artifacts match pinned SHA-256; dev_acc=99.26%, fpr=4.4%"
+    },
+    {
+      "phase": "Phase 2",
+      "check": "Generalization Boundary Logged (Honest Scope)",
+      "status": "WARN",
+      "latency_ms": null,
+      "detail": "Dev split passes; unseen-day Friday recall (0% / 2.14%) and CICDDoS2019 Portmap (0.0113% recall) remain documented limitations."
+    },
+    {
+      "phase": "Phase 3",
+      "check": "Standalone 20-Flow Live Inference -> ES E2E",
+      "status": "PASS",
+      "latency_ms": 598.19,
+      "detail": "batch=p3-e2e-abbc670daa, benign=10/10, attack=10/10, ES retrieved=20/20, API med=496.88ms, E2E med=598.19ms"
+    },
+    {
+      "phase": "Phase 3",
+      "check": "Live Wi-Fi Exporter Compatibility Gate",
+      "status": "WARN",
+      "latency_ms": null,
+      "detail": "Live CICFlowMeter exports seconds vs CICIDS microseconds (35/79 features differ); validated path uses CICIDS-contract flows."
+    },
+    {
+      "phase": "Phase 4",
+      "check": "Insider ES Index Health (sentinel-insider-alerts)",
+      "status": "PASS",
+      "latency_ms": 5871.49,
+      "detail": "index=sentinel-insider-alerts, doc_count=50"
+    },
+    {
+      "phase": "Phase 4",
+      "check": "UEBA Batch Scoring Dry-Run (30 Sessions)",
+      "status": "PASS",
+      "latency_ms": 9011.19,
+      "detail": "scored=30, alerts=14"
+    },
+    {
+      "phase": "Phase 4",
+      "check": "Model Manifest SHA-256 Integrity",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": "bundle_sha256_match(manifest+pinned)=True (82c453fb428a7b9c...)"
+    },
+    {
+      "phase": "Phase 5",
+      "check": "Compliance Container /health (Port 8002)",
+      "status": "PASS",
+      "latency_ms": 39.56,
+      "detail": "status=ready, controls=30"
+    },
+    {
+      "phase": "Phase 5",
+      "check": "NIST CSF 2.0 + ISO 27001 Dual Audit Endpoint",
+      "status": "PASS",
+      "latency_ms": 36.04,
+      "detail": "assessed=78.9%, conservative=78.9%, coverage=100.0%"
+    },
+    {
+      "phase": "Phase 5",
+      "check": "Live HTML Report & Read-Only Auditor CSV",
+      "status": "PASS",
+      "latency_ms": 28.93,
+      "detail": "/report HTTP=200, manual_csv=True"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Unified Dashboard Container /health (Port 8080)",
+      "status": "PASS",
+      "latency_ms": 30.87,
+      "detail": "status=ready, es=True, kibana=True"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Unified /api/snapshot Multi-Phase Data",
+      "status": "PASS",
+      "latency_ms": 22.48,
+      "detail": "mode=docker, telemetry=221991"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Dashboard UI & PDF/HTML/MD/PNG Routes",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": "routes={'/': 200, '/report/pdf': 200, '/report/html': 200, '/report/md': 200, '/report/chart.png': 200}"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Kibana Unified Executive Dashboard",
+      "status": "PASS",
+      "latency_ms": 114.66,
+      "detail": "id=sentinel-ai-unified-executive-v1, panels=6"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Live Local CNI Host Connected (DESKTOP-839O98J)",
+      "status": "PASS",
+      "latency_ms": 48.69,
+      "detail": "winlogbeat_events=46017, channels=['Security', 'System', 'Windows PowerShell', 'Application'], ueba_live_sessions=19"
+    }
+  ],
+  "phases": {
+    "phase1": {
+      "containers": {
+        "sentinel-elasticsearch": "Up 12 minutes (healthy)",
+        "sentinel-dashboard": "Up 25 minutes (healthy)",
+        "sentinel-compliance": "Up 25 minutes (healthy)",
+        "sentinel-logstash": "Up 27 minutes (healthy)",
+        "sentinel-kibana": "Up 54 minutes (healthy)"
+      },
+      "es_version": "9.5.2",
+      "es_latency_ms": 60.74,
+      "kibana_latency_ms": 197.3,
+      "index_counts": {
+        "sentinel-auth-*": 24,
+        "sentinel-windows-*": 219540,
+        "sentinel-ml-alerts": 2377,
+        "sentinel-insider-alerts": 50,
+        "sentinel-compliance-controls": 180,
+        "sentinel-compliance-summary": 6,
+        "sentinel-executive-reports": 1
+      },
+      "ca_path": "D:\\Sentinel_AI_Project\\phase-1\\Sentinel AI\\elasticsearch\\config\\certs\\kibana\\elasticsearch-ca.pem"
+    },
+    "phase2": {
+      "artifact_hashes": {
+        "dnn.keras": "e848f9b2bbabed9020caf780acdc22df91f2b2142cb0df58c100e1724cd3f3af",
+        "dnn_scaler.pkl": "05345bc16845a17b59d7ac9e4f82c3226f92d0f9024db418847f9b33e33c88f4",
+        "hybrid_config.pkl": "88e86096db83df410f42f8a9c04ef67ad1892ea3faa1c7a01f402d23a7ae2205",
+        "random_forest.pkl": "b4287f9470f6786233b0f2d2efd7b5f7f7bed9cb559c54506c53ec9164a594e9",
+        "xgboost.pkl": "e2c0abb2fecd1ed7183e76f328bed6ad5ab4a78818242235307c5e347e2b1bf0",
+        "xgboost_cicids_dev.pkl": "c42b1aed9625cca2b48cc25fbe4f2564e9c0532b43517f2ed9918320c36ed2ef"
+      },
+      "pinned_integrity": {
+        "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn.keras": {
+          "expected": "e848f9b2bbabed9020caf780acdc22df91f2b2142cb0df58c100e1724cd3f3af",
+          "actual": "e848f9b2bbabed9020caf780acdc22df91f2b2142cb0df58c100e1724cd3f3af",
+          "match": true
+        },
+        "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn_scaler.pkl": {
+          "expected": "05345bc16845a17b59d7ac9e4f82c3226f92d0f9024db418847f9b33e33c88f4",
+          "actual": "05345bc16845a17b59d7ac9e4f82c3226f92d0f9024db418847f9b33e33c88f4",
+          "match": true
+        },
+        "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/hybrid_config.pkl": {
+          "expected": "88e86096db83df410f42f8a9c04ef67ad1892ea3faa1c7a01f402d23a7ae2205",
+          "actual": "88e86096db83df410f42f8a9c04ef67ad1892ea3faa1c7a01f402d23a7ae2205",
+          "match": true
+        },
+        "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/random_forest.pkl": {
+          "expected": "b4287f9470f6786233b0f2d2efd7b5f7f7bed9cb559c54506c53ec9164a594e9",
+          "actual": "b4287f9470f6786233b0f2d2efd7b5f7f7bed9cb559c54506c53ec9164a594e9",
+          "match": true
+        },
+        "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/xgboost.pkl": {
+          "expected": "e2c0abb2fecd1ed7183e76f328bed6ad5ab4a78818242235307c5e347e2b1bf0",
+          "actual": "e2c0abb2fecd1ed7183e76f328bed6ad5ab4a78818242235307c5e347e2b1bf0",
+          "match": true
+        },
+        "phase-2/sentinel-ai-ml/models/xgboost_cicids_dev.pkl": {
+          "expected": "c42b1aed9625cca2b48cc25fbe4f2564e9c0532b43517f2ed9918320c36ed2ef",
+          "actual": "c42b1aed9625cca2b48cc25fbe4f2564e9c0532b43517f2ed9918320c36ed2ef",
+          "match": true
+        }
+      },
+      "hybrid_dev_test": {
+        "threshold": 0.02011871886248357,
+        "rows": 17939,
+        "accuracy": 0.9926417303082669,
+        "balanced_accuracy": 0.978,
+        "macro_f1": 0.9865532893261891,
+        "attack_precision": 0.9912414571030456,
+        "attack_recall": 1.0,
+        "false_positive_rate": 0.044,
+        "confusion_matrix": {
+          "tn": 2868,
+          "fp": 132,
+          "fn": 0,
+          "tp": 14939
+        },
+        "classification_report": {
+          "BENIGN": {
+            "precision": 1.0,
+            "recall": 0.956,
+            "f1-score": 0.9775051124744376,
+            "support": 3000.0
+          },
+          "ATTACK": {
+            "precision": 0.9912414571030456,
+            "recall": 1.0,
+            "f1-score": 0.9956014661779407,
+            "support": 14939.0
+          },
+          "accuracy": 0.9926417303082669,
+          "macro avg": {
+            "precision": 0.9956207285515228,
+            "recall": 0.978,
+            "f1-score": 0.9865532893261891,
+            "support": 17939.0
+          },
+          "weighted avg": {
+            "precision": 0.9927061780290093,
+            "recall": 0.9926417303082669,
+            "f1-score": 0.9925751513827733,
+            "support": 17939.0
+          }
+        }
+      },
+      "weights": {
+        "random_forest": 0.1,
+        "xgboost": 0.1,
+        "dnn": 0.8
+      },
+      "threshold": 0.02011871886248357,
+      "model_comparison": [
+        {
+          "model": "Random Forest",
+          "threshold": 0.045,
+          "test_accuracy": 0.9923072635040973,
+          "test_attack_recall": 1.0,
+          "test_fpr": 0.046,
+          "test_macro_f1": 0.9859304992983613,
+          "test_fp": 138,
+          "test_fn": 0,
+          "validation_attack_recall": 1.0,
+          "validation_fpr": 0.04466666666666667
+        },
+        {
+          "model": "XGBoost",
+          "threshold": 0.008869279194623244,
+          "test_accuracy": 0.9978259657728971,
+          "test_attack_recall": 1.0,
+          "test_fpr": 0.013,
+          "test_macro_f1": 0.9960769334666036,
+          "test_fp": 39,
+          "test_fn": 0,
+          "validation_attack_recall": 0.9999330790336612,
+          "validation_fpr": 0.013333333333333334
+        },
+        {
+          "model": "DNN (Keras)",
+          "threshold": 0.01944043166935445,
+          "test_accuracy": 0.992195774569374,
+          "test_attack_recall": 0.9998661222304036,
+          "test_fpr": 0.046,
+          "test_macro_f1": 0.9857305108457345,
+          "test_fp": 138,
+          "test_fn": 2,
+          "validation_attack_recall": 0.9999330790336612,
+          "validation_fpr": 0.043333333333333335
+        },
+        {
+          "model": "Hybrid (RF 0.1 / XGB 0.1 / DNN 0.8)",
+          "threshold": 0.02011871886248357,
+          "test_accuracy": 0.9926417303082669,
+          "test_attack_recall": 1.0,
+          "test_fpr": 0.044,
+          "test_macro_f1": 0.9865532893261891,
+          "test_fp": 132,
+          "test_fn": 0,
+          "validation_attack_recall": 1.0,
+          "validation_fpr": 0.043
+        }
+      ],
+      "selection_rule": "Validation only: maximise attack recall subject to FPR <= 5%, then macro-F1, then accuracy (train_hybrid_cicids.py choose_threshold).",
+      "operating_point_analysis": {
+        "module": "phase-2-operating-point-analysis",
+        "generated_utc": "2026-12-06T13:21:43.433669+00:00",
+        "frozen_run": "runs/cicids_hybrid_v4 (read-only)",
+        "test_rows": 17939,
+        "test_benign": 3000,
+        "test_attack": 14939,
+        "thresholds_from_validation": {
+          "random_forest": 0.045,
+          "xgboost": 0.008869279194623244,
+          "dnn": 0.01944043166935445,
+          "hybrid": 0.02011871886248357
+        },
+        "weights": {
+          "random_forest": 0.1,
+          "xgboost": 0.1,
+          "dnn": 0.8
+        },
+        "reproduced_confusion": {
+          "random_forest": {
+            "tn": 2862,
+            "fp": 138,
+            "fn": 0,
+            "tp": 14939
+          },
+          "xgboost": {
+            "tn": 2961,
+            "fp": 39,
+            "fn": 0,
+            "tp": 14939
+          },
+          "dnn": {
+            "tn": 2862,
+            "fp": 138,
+            "fn": 2,
+            "tp": 14937
+          },
+          "hybrid": {
+            "tn": 2868,
+            "fp": 132,
+            "fn": 0,
+            "tp": 14939
+          }
+        },
+        "reproduction_match_per_model": {
+          "random_forest": true,
+          "xgboost": true,
+          "dnn": true,
+          "hybrid": true
+        },
+        "reproduction_matches_report": true,
+        "reproduced_hybrid_test": {
+          "accuracy": 0.9926417303082669,
+          "attack_recall": 1.0,
+          "false_positive_rate": 0.044,
+          "attack_precision": 0.9912414571030456,
+          "balanced_accuracy": 0.978
+        },
+        "bootstrap": {
+          "resamples": 2000,
+          "seed": 2026,
+          "method": "percentile, rows resampled with replacement (paired across models)"
+        },
+        "bootstrap_ci_hybrid_test": {
+          "accuracy": {
+            "point": 0.992642,
+            "ci95_low": 0.991248,
+            "ci95_high": 0.993868
+          },
+          "attack_recall": {
+            "point": 1.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0
+          },
+          "false_positive_rate": {
+            "point": 0.044,
+            "ci95_low": 0.036844,
+            "ci95_high": 0.052136
+          },
+          "attack_precision": {
+            "point": 0.991241,
+            "ci95_low": 0.989599,
+            "ci95_high": 0.992687
+          },
+          "balanced_accuracy": {
+            "point": 0.978,
+            "ci95_low": 0.973932,
+            "ci95_high": 0.981578
+          }
+        },
+        "bootstrap_ci_per_model": {
+          "random_forest": {
+            "accuracy": {
+              "point": 0.992307,
+              "ci95_low": 0.990914,
+              "ci95_high": 0.993534
+            },
+            "attack_recall": {
+              "point": 1.0,
+              "ci95_low": 1.0,
+              "ci95_high": 1.0
+            },
+            "false_positive_rate": {
+              "point": 0.046,
+              "ci95_low": 0.038936,
+              "ci95_high": 0.054045
+            }
+          },
+          "xgboost": {
+            "accuracy": {
+              "point": 0.997826,
+              "ci95_low": 0.997101,
+              "ci95_high": 0.998439
+            },
+            "attack_recall": {
+              "point": 1.0,
+              "ci95_low": 1.0,
+              "ci95_high": 1.0
+            },
+            "false_positive_rate": {
+              "point": 0.013,
+              "ci95_low": 0.009343,
+              "ci95_high": 0.017395
+            }
+          },
+          "dnn": {
+            "accuracy": {
+              "point": 0.992196,
+              "ci95_low": 0.990802,
+              "ci95_high": 0.993478
+            },
+            "attack_recall": {
+              "point": 0.999866,
+              "ci95_low": 0.999665,
+              "ci95_high": 1.0
+            },
+            "false_positive_rate": {
+              "point": 0.046,
+              "ci95_low": 0.038512,
+              "ci95_high": 0.053761
+            }
+          },
+          "hybrid": {
+            "accuracy": {
+              "point": 0.992642,
+              "ci95_low": 0.991248,
+              "ci95_high": 0.993868
+            },
+            "attack_recall": {
+              "point": 1.0,
+              "ci95_low": 1.0,
+              "ci95_high": 1.0
+            },
+            "false_positive_rate": {
+              "point": 0.044,
+              "ci95_low": 0.036844,
+              "ci95_high": 0.052136
+            }
+          }
+        },
+        "paired_fpr_difference_hybrid_minus_xgboost": {
+          "point": 0.031,
+          "ci95_low": 0.024557,
+          "ci95_high": 0.038197,
+          "share_of_resamples_hybrid_fpr_higher": 1.0
+        },
+        "hybrid_threshold_sweep_descriptive": [
+          {
+            "threshold": 0.005,
+            "attack_recall": 1.0,
+            "false_positive_rate": 0.095,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.01,
+            "attack_recall": 1.0,
+            "false_positive_rate": 0.07,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.020119,
+            "attack_recall": 1.0,
+            "false_positive_rate": 0.044,
+            "is_frozen_threshold": true
+          },
+          {
+            "threshold": 0.05,
+            "attack_recall": 1.0,
+            "false_positive_rate": 0.028,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.1,
+            "attack_recall": 0.999933,
+            "false_positive_rate": 0.02,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.2,
+            "attack_recall": 0.999799,
+            "false_positive_rate": 0.013,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.3,
+            "attack_recall": 0.999464,
+            "false_positive_rate": 0.01,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.5,
+            "attack_recall": 0.998795,
+            "false_positive_rate": 0.007,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.7,
+            "attack_recall": 0.997322,
+            "false_positive_rate": 0.005667,
+            "is_frozen_threshold": false
+          },
+          {
+            "threshold": 0.9,
+            "attack_recall": 0.993038,
+            "false_positive_rate": 0.000333,
+            "is_frozen_threshold": false
+          }
+        ],
+        "base_rate_table": [
+          {
+            "prevalence": 0.001,
+            "model": "Hybrid (frozen)",
+            "recall": 1.0,
+            "fpr": 0.044,
+            "expected_precision": 0.022244,
+            "false_alerts_per_true_alert": 43.956,
+            "false_alerts_per_100k_flows": 4395.6
+          },
+          {
+            "prevalence": 0.001,
+            "model": "XGBoost alone",
+            "recall": 1.0,
+            "fpr": 0.013,
+            "expected_precision": 0.071495,
+            "false_alerts_per_true_alert": 12.987,
+            "false_alerts_per_100k_flows": 1298.7
+          },
+          {
+            "prevalence": 0.01,
+            "model": "Hybrid (frozen)",
+            "recall": 1.0,
+            "fpr": 0.044,
+            "expected_precision": 0.186706,
+            "false_alerts_per_true_alert": 4.356,
+            "false_alerts_per_100k_flows": 4356.0
+          },
+          {
+            "prevalence": 0.01,
+            "model": "XGBoost alone",
+            "recall": 1.0,
+            "fpr": 0.013,
+            "expected_precision": 0.437254,
+            "false_alerts_per_true_alert": 1.287,
+            "false_alerts_per_100k_flows": 1287.0
+          },
+          {
+            "prevalence": 0.05,
+            "model": "Hybrid (frozen)",
+            "recall": 1.0,
+            "fpr": 0.044,
+            "expected_precision": 0.544662,
+            "false_alerts_per_true_alert": 0.836,
+            "false_alerts_per_100k_flows": 4180.0
+          },
+          {
+            "prevalence": 0.05,
+            "model": "XGBoost alone",
+            "recall": 1.0,
+            "fpr": 0.013,
+            "expected_precision": 0.801925,
+            "false_alerts_per_true_alert": 0.247,
+            "false_alerts_per_100k_flows": 1235.0
+          }
+        ],
+        "base_rate_note": "Derived arithmetic from test recall/FPR, assuming they transfer to the deployment traffic mix (unseen-day results show they may not)."
+      }
+    },
+    "phase3": {
+      "replay_result": {
+        "test_batch_id": "p3-e2e-abbc670daa",
+        "api_feature_count": 79,
+        "snake_case_mapper_check": {
+          "input_format": "cicflowmeter_snake_case",
+          "mapped_count": 6,
+          "prediction": "ATTACK"
+        },
+        "summary": {
+          "total_replayed": 20,
+          "benign_count": 10,
+          "benign_predicted_benign": 10,
+          "attack_count": 10,
+          "attack_detected": 10,
+          "api_inference_median_ms": 496.88,
+          "api_inference_p95_ms": 717.99,
+          "e2e_median_ms": 598.19,
+          "e2e_p95_ms": 809.47
+        },
+        "elasticsearch_verification": {
+          "checked": true,
+          "index": "sentinel-ml-alerts",
+          "test_batch_id": "p3-e2e-abbc670daa",
+          "retrieved_count": 20
+        }
+      },
+      "wall_ms": 51389.37
+    },
+    "phase4": {
+      "bootstrap_ci": {
+        "module": "phase-4-bootstrap-ci",
+        "generated_utc": "2026-12-06T13:23:00.723858+00:00",
+        "resamples": 2000,
+        "bootstrap_seed": 2026,
+        "method": "Percentile bootstrap (2000 resamples, seed 2026) over held-out test rows, re-scored with the frozen engine bundles (no retraining). Assumes rows are independent; hourly windows from the same user are correlated, so true intervals may be somewhat wider.",
+        "tracks": {
+          "Track A - SPEDIA 2025 (real logs)": {
+            "bundle": "models/spedia_bundle.pkl",
+            "bundle_sha256": "fe709ffb6c082a1feccf01b2cce5cc74f8163871a81edfbe59890c76f8179d59",
+            "test_rows": 454,
+            "test_malicious": 77,
+            "published_confusion": {
+              "tn": 366,
+              "fp": 11,
+              "fn": 23,
+              "tp": 54
+            },
+            "reproduced_confusion": {
+              "tn": 366,
+              "fp": 11,
+              "fn": 23,
+              "tp": 54
+            },
+            "reproduction_matches_report": true,
+            "ci": {
+              "accuracy": {
+                "point": 0.9251,
+                "ci95_low": 0.8987,
+                "ci95_high": 0.9471,
+                "bootstrap_std": 0.0122
+              },
+              "precision": {
+                "point": 0.8308,
+                "ci95_low": 0.7353,
+                "ci95_high": 0.918,
+                "bootstrap_std": 0.0467
+              },
+              "recall": {
+                "point": 0.7013,
+                "ci95_low": 0.5972,
+                "ci95_high": 0.7973,
+                "bootstrap_std": 0.0507
+              },
+              "f1": {
+                "point": 0.7606,
+                "ci95_low": 0.6759,
+                "ci95_high": 0.8333,
+                "bootstrap_std": 0.0394
+              },
+              "fpr": {
+                "point": 0.0292,
+                "ci95_low": 0.0132,
+                "ci95_high": 0.0474,
+                "bootstrap_std": 0.0087
+              },
+              "roc_auc": {
+                "point": 0.9206,
+                "ci95_low": 0.8816,
+                "ci95_high": 0.952,
+                "bootstrap_std": 0.0187
+              }
+            }
+          },
+          "Track B - Sentinel-AI V3 (synthetic)": {
+            "bundle": "models/insider_model_bundle.pkl",
+            "bundle_sha256": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91",
+            "test_rows": 1040,
+            "test_malicious": 140,
+            "published_confusion": {
+              "tn": 891,
+              "fp": 9,
+              "fn": 12,
+              "tp": 128
+            },
+            "reproduced_confusion": {
+              "tn": 891,
+              "fp": 9,
+              "fn": 12,
+              "tp": 128
+            },
+            "reproduction_matches_report": true,
+            "ci": {
+              "accuracy": {
+                "point": 0.9798,
+                "ci95_low": 0.9712,
+                "ci95_high": 0.9875,
+                "bootstrap_std": 0.0043
+              },
+              "precision": {
+                "point": 0.9343,
+                "ci95_low": 0.8898,
+                "ci95_high": 0.9712,
+                "bootstrap_std": 0.0211
+              },
+              "recall": {
+                "point": 0.9143,
+                "ci95_low": 0.8618,
+                "ci95_high": 0.9556,
+                "bootstrap_std": 0.0243
+              },
+              "f1": {
+                "point": 0.9242,
+                "ci95_low": 0.8872,
+                "ci95_high": 0.954,
+                "bootstrap_std": 0.0168
+              },
+              "fpr": {
+                "point": 0.01,
+                "ci95_low": 0.0044,
+                "ci95_high": 0.0168,
+                "bootstrap_std": 0.0032
+              },
+              "roc_auc": {
+                "point": 0.9981,
+                "ci95_low": 0.9965,
+                "ci95_high": 0.9992,
+                "bootstrap_std": 0.0007
+              }
+            }
+          }
+        }
+      },
+      "es_health": {
+        "cluster": "yellow",
+        "index": "sentinel-insider-alerts",
+        "doc_count": 50
+      },
+      "dry_run": {
+        "mode": "batch",
+        "total_scored": 30,
+        "alerts_triggered": 14,
+        "severity_breakdown": {
+          "none": 14,
+          "low": 3,
+          "high": 12,
+          "medium": 1
+        },
+        "dry_run_output": "D:\\Sentinel_AI_Project\\phase-4\\reports\\sample_elk_alerts.jsonl"
+      },
+      "manifest_sha_ok": true,
+      "spedia_hybrid": {
+        "support_normal": 377,
+        "support_malicious": 77,
+        "accuracy": 0.9251,
+        "precision": 0.8308,
+        "recall": 0.7013,
+        "f1": 0.7606,
+        "fpr": 0.0292,
+        "tn": 366,
+        "fp": 11,
+        "fn": 23,
+        "tp": 54,
+        "roc_auc": 0.9206,
+        "pr_auc": 0.8254
+      },
+      "v3_hybrid": {
+        "support_normal": 900,
+        "support_malicious": 140,
+        "accuracy": 0.9798,
+        "precision": 0.9343,
+        "recall": 0.9143,
+        "f1": 0.9242,
+        "fpr": 0.01,
+        "tn": 891,
+        "fp": 9,
+        "fn": 12,
+        "tp": 128,
+        "roc_auc": 0.9981,
+        "pr_auc": 0.9872
+      },
+      "v3_five_seed": {
+        "seeds": [
+          42,
+          101,
+          202,
+          303,
+          404
+        ],
+        "f1_mean": 0.9311,
+        "f1_std": 0.0151,
+        "recall_mean": 0.9514,
+        "recall_std": 0.0439,
+        "precision_mean": 0.9137,
+        "fpr_mean": 0.0142,
+        "roc_auc_mean": 0.9976
+      },
+      "health_ms": 5871.49,
+      "dry_run_ms": 9011.19
+    },
+    "phase5": {
+      "health": {
+        "status": "ready",
+        "service": "sentinel-compliance",
+        "controls_count": 30,
+        "frameworks": [
+          "NIST CSF 2.0",
+          "ISO/IEC 27001:2022"
+        ]
+      },
+      "audit_overall": {
+        "total_controls": 30,
+        "applicable_controls": 29,
+        "assessed_controls": 29,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 78.9,
+        "conservative_readiness_pct": 78.9
+      },
+      "health_ms": 39.56,
+      "audit_ms": 36.04
+    },
+    "phase6": {
+      "health": {
+        "status": "ready",
+        "service": "sentinel-dashboard",
+        "port": 8080,
+        "es_reachable": true,
+        "kibana_reachable": true,
+        "last_generated_utc": "2026-12-06T15:07:32.154054+00:00"
+      },
+      "routes": {
+        "/": 200,
+        "/report/pdf": 200,
+        "/report/html": 200,
+        "/report/md": 200,
+        "/report/chart.png": 200
+      },
+      "kibana_panels": 6,
+      "snapshot_ms": 22.48,
+      "local_cni_host": {
+        "host": "DESKTOP-839O98J",
+        "events": 46017,
+        "latest_timestamp": "2026-12-06T15:07:18.379Z",
+        "channels": [
+          "Security",
+          "System",
+          "Windows PowerShell",
+          "Application"
+        ],
+        "is_local_node": true
+      },
+      "local_ueba_sessions": 19
+    }
+  },
+  "promoted": true
+}

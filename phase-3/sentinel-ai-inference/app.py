@@ -21,6 +21,11 @@ if str(INFERENCE_DIR) not in sys.path:
 
 from flow_feature_map import map_flow_to_cicids  # noqa: E402
 
+try:  # ATT&CK tagging is metadata only
+    from mitre_attack import tags_for_network  # noqa: E402
+except Exception:  # pragma: no cover
+    tags_for_network = None
+
 
 def discover_phase2_dir(explicit: Optional[Path] = None) -> Path:
     """Locate phase-2/sentinel-ai-ml directory containing hybrid_engine.py and models."""
@@ -139,6 +144,7 @@ class Phase3Predictor:
             "model_weights": res["weights"],
             "family_hypothesis": family_hypothesis,
             "family_hypothesis_score": round(family_score, 6),
+            "mitre_attack": (tags_for_network(threat_type) if (is_alert and tags_for_network) else []),
             "inference_ms": inference_ms,
             "unit_normalized_sec_to_us": bool(map_meta.get("unit_normalized_sec_to_us", False)),
             "feature_mapping": map_meta,

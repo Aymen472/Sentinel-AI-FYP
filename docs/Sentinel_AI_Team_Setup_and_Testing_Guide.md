@@ -96,7 +96,7 @@ docker compose logs --tail 50 elasticsearch
 docker compose logs --tail 50 logstash
 ```
 
-Expected: Compose validation exits without an error, and services eventually show healthy. The first start can take time. Kibana is at http://localhost:5601. If TLS, passwords, ports or Docker fail, read the log and fix the indicated prerequisite; do not disable authentication or certificate verification.
+Expected: Compose validation exits without an error, and services eventually show healthy. The first start can take time. Kibana is at https://localhost:5601. Kibana is HTTPS only: import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into the Windows Trusted Root Certification Authorities store to avoid the browser warning, and for command-line checks use `curl.exe --ssl-revoke-best-effort --cacert <that file> https://localhost:5601/api/status`. If TLS, passwords, ports or Docker fail, read the log and fix the indicated prerequisite; do not disable authentication or certificate verification.
 
 ### 4.3 Test authentication events
 
@@ -148,7 +148,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health | Format-List
 
 Expected: ready status and feature_count 79. This confirms model loading and API availability, not detection accuracy or live measurement compatibility. Stop the API with Ctrl+C in its own window. If it fails, capture the traceback; missing model artifacts, incompatible package versions or port 8000 in use are possible causes.
 
-1. For Kibana, sign in to http://localhost:5601 once Phase 1 is running. Open the existing Sentinel dashboard if the copied Elasticsearch database has restored it; otherwise create a data view for the actual alert index. Choose a time range covering the events and refresh. A dashboard view proves only that indexed events are displayed.
+1. For Kibana, sign in to https://localhost:5601 once Phase 1 is running. Open the existing Sentinel dashboard if the copied Elasticsearch database has restored it; otherwise create a data view for the actual alert index. Choose a time range covering the events and refresh. A dashboard view proves only that indexed events are displayed.
 
 Live capture instructions in phase-3/sentinel-ai-inference/flow-extractor/LIVE_PIPELINE.md contain the original laptop path and Wi-Fi adapter identifier. They must be changed for each laptop. The Python collector and existing model have not been proven numerically compatible. Family names, confidence and severity are prototype fields; do not interpret them as confirmed attack attribution. The saved offline and Logstash checks do not prove a new installation works end to end.
 

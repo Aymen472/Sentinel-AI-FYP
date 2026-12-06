@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+import re
 import os
+import socket
+import ssl
+from urllib.parse import urlparse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -13,6 +17,23 @@ import yaml
 
 PHASE5_ROOT = Path(__file__).resolve().parents[1]
 
+
+
+def _logstash_block(text: str, name: str) -> str:
+    """Return the body of the first `name { ... }` block, honouring nested braces (e.g. %{field})."""
+    m = re.search(r"\b" + re.escape(name) + r"\s*\{", text)
+    if not m:
+        return ""
+    depth, start = 1, m.end()
+    for i in range(start, len(text)):
+        ch = text[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:i]
+    return text[start:]
 
 def find_existing_dir(candidates: List[Path], marker: str) -> Optional[Path]:
     for cand in candidates:
@@ -64,14 +85,24 @@ def parse_env_file(env_path: Path) -> Dict[str, str]:
     return values
 
 
+def resolve_es_user(phase1_dir: Optional[Path]) -> Tuple[str, Optional[str]]:
+    """Least privilege: prefer the dedicated sentinel_compliance account; fall back to elastic
+    only when the service-account variables are not configured yet."""
+    env_vals = parse_env_file(phase1_dir / ".env") if phase1_dir is not None else {}
+    user = (os.environ.get("SENTINEL_COMPLIANCE_ES_USER") or env_vals.get("SENTINEL_COMPLIANCE_ES_USER") or "").strip()
+    password = (os.environ.get("SENTINEL_COMPLIANCE_ES_PASSWORD") or env_vals.get("SENTINEL_COMPLIANCE_ES_PASSWORD") or "").strip()
+    if user and password:
+        return user, password
+    password = (os.environ.get("ELASTIC_PASSWORD") or env_vals.get("ELASTIC_PASSWORD") or "").strip()
+    return "elastic", (password or None)
+
+
 def resolve_es_credentials(phase1_dir: Optional[Path]) -> Tuple[Optional[str], Optional[Path]]:
-    password = os.environ.get("ELASTIC_PASSWORD", "").strip() or None
+    _user, password = resolve_es_user(phase1_dir)
     ca_env = os.environ.get("ES_CA_PATH", "").strip()
     ca_path = Path(ca_env) if ca_env and Path(ca_env).exists() else None
 
     if phase1_dir is not None:
-        if not password:
-            password = parse_env_file(phase1_dir / ".env").get("ELASTIC_PASSWORD") or None
         if ca_path is None:
             candidate_ca = phase1_dir / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
             if candidate_ca.exists():
@@ -96,6 +127,9 @@ def inspect_disk_configs(dirs: Dict[str, Optional[Path]]) -> Dict[str, Any]:
         "logstash_auth_input": False,
         "logstash_beats_input": False,
         "logstash_ssl_enabled": False,
+        "logstash_beats_tls": False,
+        "logstash_es_output_tls": False,
+        "kibana_https": False,
         "compose_services": [],
         "compose_healthchecks": 0,
         "gitignore_secret_hygiene": False,
@@ -125,6 +159,16 @@ def inspect_disk_configs(dirs: Dict[str, Optional[Path]]) -> Dict[str, Any]:
             info["logstash_auth_input"] = "/logs/auth.log" in txt
             info["logstash_beats_input"] = "beats" in txt and "5044" in txt
             info["logstash_ssl_enabled"] = "ssl_enabled => true" in txt
+            # Check TLS per hop instead of anywhere in the file (A.8.20 must not over-claim).
+            beats_block = _logstash_block(txt, "beats")
+            info["logstash_beats_tls"] = bool(
+                beats_block and re.search(r"\bssl(_enabled)?\s*=>\s*true", beats_block)
+            )
+            out_section = txt[txt.find("output"):] if "output" in txt else ""
+            out_block = _logstash_block(out_section, "elasticsearch")
+            info["logstash_es_output_tls"] = bool(
+                out_block and "https://" in out_block and re.search(r"ssl_enabled\s*=>\s*true", out_block)
+            )
 
         comp_path = p1 / "docker-compose.yml"
         if comp_path.exists():
@@ -132,6 +176,9 @@ def inspect_disk_configs(dirs: Dict[str, Optional[Path]]) -> Dict[str, Any]:
             svcs = comp.get("services", {}) or {}
             info["compose_services"] = sorted(svcs.keys())
             info["compose_healthchecks"] = sum(1 for s in svcs.values() if isinstance(s, dict) and "healthcheck" in s)
+            kb_env = (svcs.get("kibana") or {}).get("environment") or []
+            kb_env_txt = " ".join(kb_env) if isinstance(kb_env, list) else " ".join(f"{k}={v}" for k, v in kb_env.items())
+            info["kibana_https"] = "SERVER_SSL_ENABLED=true" in kb_env_txt.replace(" ", "").replace('"', "")
 
         gi_path = p1 / ".gitignore"
         if gi_path.exists():
@@ -150,12 +197,22 @@ def inspect_disk_configs(dirs: Dict[str, Optional[Path]]) -> Dict[str, Any]:
     return info
 
 
+def _identity_note(live: Dict[str, Any]) -> str:
+    ident = live.get("probe_identity") or {}
+    if not ident.get("username"):
+        return ""
+    roles = ", ".join(ident.get("roles") or []) or "none"
+    kind = "superuser" if ident.get("superuser") else "least-privilege service account, not superuser"
+    return f" Audit probe authenticates as `{ident['username']}` (roles: {roles}; {kind})."
+
+
 def inspect_live_elk(
     es_url: str,
     kibana_url: str,
     password: Optional[str],
     ca_path: Optional[Path],
     timeout_sec: float = 5.0,
+    es_user: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Probe running Elasticsearch & Kibana over verified TLS without disabling verification."""
     live: Dict[str, Any] = {
@@ -163,6 +220,8 @@ def inspect_live_elk(
         "unauth_rejected_401": False,
         "cluster_status": None,
         "kibana_available": False,
+        "kibana_https_verified": False,
+        "beats_tls_verified": False,
         "indices": {
             "sentinel_auth_count": 0,
             "sentinel_windows_count": 0,
@@ -190,11 +249,21 @@ def inspect_live_elk(
         live["error"] = "ELASTIC_PASSWORD unavailable; authenticated live probe skipped."
         return live
 
-    auth = ("elastic", password)
+    auth = (es_user or "elastic", password)
     try:
         h_resp = requests.get(f"{base_es}/_cluster/health", auth=auth, verify=str(ca_path), timeout=timeout_sec)
         if h_resp.status_code == 200:
             live["cluster_status"] = h_resp.json().get("status")
+
+        # Least-privilege evidence: which identity does the audit probe itself run as?
+        who = requests.get(f"{base_es}/_security/_authenticate", auth=auth, verify=str(ca_path), timeout=timeout_sec)
+        if who.status_code == 200:
+            wj = who.json()
+            live["probe_identity"] = {
+                "username": wj.get("username"),
+                "roles": wj.get("roles", []),
+                "superuser": "superuser" in (wj.get("roles") or []),
+            }
 
         index_map = {
             "sentinel_auth_count": "sentinel-auth-*",
@@ -222,12 +291,27 @@ def inspect_live_elk(
         live["error"] = f"Authenticated ES probe warning: {exc}"
 
     try:
-        kb_resp = requests.get(f"{kibana_url.rstrip('/')}/api/status", timeout=timeout_sec)
+        kb_verify = str(ca_path) if ca_path else True
+        kb_resp = requests.get(f"{kibana_url.rstrip('/')}/api/status", verify=kb_verify, timeout=timeout_sec)
         if kb_resp.status_code == 200:
             level = kb_resp.json().get("status", {}).get("overall", {}).get("level", "")
             live["kibana_available"] = level in {"available", "degraded"}
+            # A 200 over https:// with CA verification proves the Kibana hop is TLS-encrypted.
+            live["kibana_https_verified"] = kibana_url.lower().startswith("https://")
     except Exception:
         live["kibana_available"] = False
+
+    # Live Beats (5044) TLS handshake, verified against the CA (no verification bypass).
+    es_host = urlparse(es_url).hostname or "127.0.0.1"
+    beats_host = "logstash" if es_host == "elasticsearch" else "127.0.0.1"
+    if ca_path:
+        try:
+            ctx = ssl.create_default_context(cafile=str(ca_path))
+            with socket.create_connection((beats_host, 5044), timeout=timeout_sec) as sock:
+                with ctx.wrap_socket(sock, server_hostname=beats_host) as tls:
+                    live["beats_tls_verified"] = tls.version() is not None
+        except Exception as exc:
+            live["beats_tls_error"] = f"{type(exc).__name__}: {exc}"
 
     return live
 
@@ -246,6 +330,7 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
             "evidence": (
                 "xpack.security.enabled=true verified in elasticsearch.yml; live unauthenticated GET / "
                 "rejected with HTTP 401; .gitignore protects .env and .p12 secrets."
+                + _identity_note(live)
             ),
         }
     elif disk["es_security_enabled"]:
@@ -282,18 +367,29 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
             "evidence": "HTTP TLS or required PKCS#12/CA certificates missing in Phase 1 config.",
         }
 
-    # 3. Network security & TLS controls (A.8.20)
-    if disk["es_http_ssl_enabled"] and disk["logstash_ssl_enabled"] and es_live_ok:
+    # 3. Network security & TLS controls (A.8.20) - every hop checked separately
+    hops = {
+        "Elasticsearch HTTPS (http.p12)": bool(disk["es_http_ssl_enabled"] and es_live_ok),
+        "Logstash -> Elasticsearch output TLS": bool(disk["logstash_es_output_tls"]),
+        "Winlogbeat -> Logstash Beats input (5044) TLS": bool(disk["logstash_beats_tls"] and live.get("beats_tls_verified")),
+        "Kibana server HTTPS (5601)": bool(disk["kibana_https"] and live.get("kibana_https_verified")),
+    }
+    enc = [h for h, ok in hops.items() if ok]
+    plain = [h for h, ok in hops.items() if not ok]
+    if disk["phase1_found"]:
+        if not plain:
+            a820_status = "Compliant"
+        elif enc:
+            a820_status = "Partially compliant"
+        else:
+            a820_status = "Non-compliant"
         probes["network_tls_and_hygiene"] = {
-            "status": "Compliant",
-            "source": "automated-live",
-            "evidence": "Elasticsearch HTTPS (http.p12) and Logstash ssl_enabled=>true verified with live TLS handshake.",
-        }
-    elif disk["es_http_ssl_enabled"] and disk["logstash_ssl_enabled"]:
-        probes["network_tls_and_hygiene"] = {
-            "status": "Partially compliant",
-            "source": "automated-config",
-            "evidence": "Elasticsearch & Logstash TLS configured on disk; live TLS handshake pending Docker start.",
+            "status": a820_status,
+            "source": "automated-live" if es_live_ok else "automated-config",
+            "evidence": (
+                f"Encrypted hops: {', '.join(enc) or 'none'}. "
+                f"Plaintext / unverified hops: {', '.join(plain) or 'none'}."
+            ),
         }
 
     # 4. Logging enabled (DE.CM-01)
@@ -407,13 +503,14 @@ def collect_all_evidence(
     phase3_dir: Optional[Path] = None,
     phase4_dir: Optional[Path] = None,
     es_url: str = "https://127.0.0.1:9200",
-    kibana_url: str = "http://127.0.0.1:5601",
+    kibana_url: str = "https://127.0.0.1:5601",
 ) -> Dict[str, Any]:
     """Collect full configuration and live ELK evidence snapshot."""
     dirs = discover_project_dirs(phase1_dir, phase3_dir, phase4_dir)
     disk = inspect_disk_configs(dirs)
     password, ca_path = resolve_es_credentials(dirs["phase1"])
-    live = inspect_live_elk(es_url, kibana_url, password, ca_path)
+    es_user, _ = resolve_es_user(dirs["phase1"])
+    live = inspect_live_elk(es_url, kibana_url, password, ca_path, es_user=es_user)
     probes = evaluate_technical_probes(disk, live)
     return {
         "collected_at_utc": datetime.now(timezone.utc).isoformat(),

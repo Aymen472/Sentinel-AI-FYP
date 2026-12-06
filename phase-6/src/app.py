@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -33,9 +34,21 @@ def refresh_and_generate() -> Dict[str, Any]:
     return snap
 
 
+_LAST_REFRESH_MONO = 0.0
+DEGRADED_RETRY_SECONDS = 60.0
+
+
 def get_snapshot(force_refresh: bool = False) -> Dict[str, Any]:
-    global _LATEST_SNAPSHOT
-    if force_refresh or _LATEST_SNAPSHOT is None:
+    """Serve the cached snapshot, but rebuild it if it was taken while Elasticsearch was unreachable
+    (e.g. at container boot) and is older than DEGRADED_RETRY_SECONDS, so a cold-start view never sticks."""
+    global _LATEST_SNAPSHOT, _LAST_REFRESH_MONO
+    degraded = bool(
+        _LATEST_SNAPSHOT is not None
+        and not _LATEST_SNAPSHOT.get("platform_health", {}).get("es_reachable")
+        and (time.monotonic() - _LAST_REFRESH_MONO) > DEGRADED_RETRY_SECONDS
+    )
+    if force_refresh or _LATEST_SNAPSHOT is None or degraded:
+        _LAST_REFRESH_MONO = time.monotonic()
         return refresh_and_generate()
     with _STATE_LOCK:
         return _LATEST_SNAPSHOT
@@ -149,7 +162,7 @@ DASHBOARD_HTML = r"""<!doctype html>
       <button class="btn btn-primary" id="btnRefresh" onclick="refreshAll()">↻ Refresh Live Data</button>
       <a class="btn" href="/report/pdf" target="_blank">⬇ Executive PDF</a>
       <a class="btn" href="/report/html" target="_blank">📄 Standalone HTML</a>
-      <a class="btn" href="http://localhost:5601/app/dashboards#/view/sentinel-ai-unified-executive-v1" target="_blank">📊 Kibana</a>
+      <a class="btn" href="https://localhost:5601/app/dashboards#/view/sentinel-ai-unified-executive-v1" target="_blank">📊 Kibana</a>
       <a class="btn" href="http://127.0.0.1:8002/report" target="_blank">🛡 Phase 5</a>
     </div>
   </div>
@@ -189,6 +202,7 @@ DASHBOARD_HTML = r"""<!doctype html>
       <button class="tab" onclick="showTab('phase5', this)">Phase 5: Compliance</button>
       <button class="tab" onclick="showTab('platform', this)">Phases 1–2: Platform & ML</button>
       <button class="tab" onclick="showTab('phase7', this)">Phase 7: Verification</button>
+      <button class="tab" onclick="showTab('attack', this)">MITRE ATT&amp;CK</button>
     </div>
 
     <div id="tab-overview" class="tab-pane">
@@ -279,6 +293,14 @@ DASHBOARD_HTML = r"""<!doctype html>
       </div>
     </div>
 
+    <div id="tab-attack" class="tab-pane hidden">
+      <div class="card">
+        <h2>MITRE ATT&amp;CK Technique Coverage <span class="prov-tag">sentinel-ml-alerts + sentinel-insider-alerts</span></h2>
+        <div id="attackSummary" style="font-size:12px;color:#94a3b8;margin-bottom:8px;"></div>
+        <table id="attackTable"></table>
+      </div>
+    </div>
+
     <div id="tab-phase7" class="tab-pane hidden">
       <div class="card">
         <h2>Phase 7 Complete End-to-End Verification Matrix <span class="prov-tag" id="p7VerdictBadge">LOADING</span></h2>
@@ -308,11 +330,32 @@ function triageLabel(st) {
 }
 
 async function triageAlert(alertId, newStatus) {
-  const res = await fetch('/api/alerts/triage', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({alert_id: alertId, status: newStatus})
-  });
+  const payload = {alert_id: alertId, status: newStatus};
+  if (newStatus === 'resolved' || newStatus === 'false_positive') {
+    const analyst = window.prompt('Analyst name (required to close an alert):', sessionStorage.getItem('sentinelAnalyst') || '');
+    if (!analyst) return;
+    const note = window.prompt('Justification (min 10 characters) - why is this ' + (newStatus === 'resolved' ? 'resolved' : 'a false positive') + '?', '');
+    if (!note || note.trim().length < 10) { window.alert('Not saved: a justification of at least 10 characters is required.'); return; }
+    sessionStorage.setItem('sentinelAnalyst', analyst);
+    payload.analyst = analyst; payload.note = note.trim();
+  }
+  const headers = {'Content-Type': 'application/json'};
+  const tok = sessionStorage.getItem('sentinelTriageToken');
+  if (tok) headers['X-Sentinel-Token'] = tok;
+  let res = await fetch('/api/alerts/triage', {method: 'POST', headers, body: JSON.stringify(payload)});
+  if (res.status === 401) {
+    const t = window.prompt('Triage token required:', '');
+    if (!t) return;
+    sessionStorage.setItem('sentinelTriageToken', t);
+    headers['X-Sentinel-Token'] = t;
+    res = await fetch('/api/alerts/triage', {method: 'POST', headers, body: JSON.stringify(payload)});
+  }
+  if (!res.ok) {
+    let msg = 'Triage update rejected.';
+    try { msg = (await res.json()).error || msg; } catch (e) {}
+    window.alert(msg);
+    return;
+  }
   if (res.ok) {
     await loadSnapshot(false);
     document.getElementById('chartImg').src = '/report/chart.png?t=' + Date.now();
@@ -348,6 +391,8 @@ function renderAlertsStream() {
         </div>
       </div>
       <div style="font-size:12.5px;color:#e2e8f0;margin-bottom:4px;">${esc(f.summary)}</div>
+      ${(f.mitre && f.mitre.length) ? `<div style="font-size:11px;margin-bottom:4px;">ATT&amp;CK: ${f.mitre.map(t => `<a href="https://attack.mitre.org/techniques/${esc(t).replace('.', '/')}/" target="_blank" rel="noopener" class="prov-tag" style="text-decoration:none;">${esc(t)}</a>`).join(' ')}</div>` : ''}
+      ${(st==='resolved'||st==='false_positive') ? `<div style="font-size:11px;color:${f.triage_justified ? '#86efac' : '#fca5a5'};margin-bottom:4px;">${f.triage_justified ? `Closed by ${esc(f.triage_analyst)}: ${esc(f.triage_note)}` : 'Closed WITHOUT analyst justification - still counted as open in posture score'}</div>` : ''}
       <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;">
         <span>Source: <code>${esc(f.provenance)}</code></span>
         <span>${esc(f.timestamp)}</span>
@@ -463,7 +508,16 @@ function render(data) {
       <div class="pillars-grid">${pillarsHtml}</div>
       ${penaltiesHtml}
       <div style="font-size:11px;color:#64748b;margin-top:4px;">Formula: <code>${esc(up.formula)}</code></div>
+      ${(up.pillars_excluded_unknown && up.pillars_excluded_unknown.length) ? `<div style="font-size:11px;color:#fbbf24;margin-top:4px;">Partial score (${esc(up.score_completeness_pct)}% of weight available): ${esc(up.pillars_excluded_unknown.join(', '))} unknown.</div>` : ''}
+      ${up.sensitivity ? `<div style="font-size:11px;color:#94a3b8;margin-top:4px;">Sensitivity (each constant ±${esc(up.sensitivity.delta_pct)}%): score ${esc(up.sensitivity.min_score)}–${esc(up.sensitivity.max_score)}, grades ${esc((up.sensitivity.grades_observed||[]).join('/'))}${up.sensitivity.grade_stable ? ' (stable)' : ''}. Most influential: ${esc((up.sensitivity.most_influential||[]).slice(0,3).map(r => r.parameter).join(', '))}.</div>` : ''}
+      ${up.triage_integrity ? `<div style="font-size:11px;color:#94a3b8;margin-top:4px;">Triage integrity: ${esc(up.triage_integrity.closures_counted)} justified closure(s) counted, ${esc(up.triage_integrity.closures_ignored_unjustified)} unjustified ignored.</div>` : ''}
     </div>`;
+
+  // MITRE ATT&CK coverage tab
+  const ac = data.attack_coverage || {};
+  document.getElementById('attackSummary').innerHTML = `${esc(ac.note || '')}<br>Techniques observed: <strong>${fmt(ac.techniques_observed || 0)}</strong> · Tactics: ${esc((ac.tactics_observed || []).join(', ') || 'none')} · Network alert docs tagged: ${fmt(ac.network_alert_docs_tagged || 0)} (includes replay tests) · Insider alerts tagged: ${fmt(ac.insider_alerts_tagged || 0)}/${fmt(ac.insider_alerts_total || 0)}`;
+  document.getElementById('attackTable').innerHTML = '<tr><th>Technique</th><th>Name</th><th>Tactic</th><th>Network alerts</th><th>Insider alerts</th><th>Confidence</th><th>ICS analogue (CNI context)</th></tr>' +
+    ((ac.techniques || []).map(t => `<tr><td><a href="https://attack.mitre.org/techniques/${esc(t.id).replace('.', '/')}/" target="_blank" rel="noopener"><code>${esc(t.id)}</code></a></td><td>${esc(t.name)}</td><td>${esc(t.tactic)}</td><td>${fmt(t.network_alerts)}</td><td>${fmt(t.insider_alerts)}</td><td>${esc(t.confidence)}</td><td>${esc(t.ics_analogue || '')}</td></tr>`).join('') || '<tr><td colspan="7" style="color:#94a3b8;">No tagged alerts yet.</td></tr>');
 
   // KPI cards
   const atk = nd.prediction_counts?.ATTACK || 0;
@@ -711,12 +765,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except json.JSONDecodeError:
                 self._send_json(400, {"error": "Invalid JSON body"})
                 return
+            required_token = os.environ.get("SENTINEL_TRIAGE_TOKEN", "").strip()
+            if required_token and self.headers.get("X-Sentinel-Token", "") != required_token:
+                self._send_json(401, {"error": "Triage token required (X-Sentinel-Token)."})
+                return
             try:
                 entry = save_triage_entry(
                     REPORTS_DIR,
                     alert_id=str(body.get("alert_id") or ""),
                     status=str(body.get("status") or ""),
                     note=str(body.get("note") or ""),
+                    analyst=str(body.get("analyst") or ""),
+                    client=str(self.client_address[0] if self.client_address else ""),
                 )
             except ValueError as exc:
                 self._send_json(400, {"error": str(exc)})

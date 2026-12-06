@@ -94,7 +94,7 @@ cd "D:\Sentinel_AI_Project\phase-4"
    .\.venv-phase4\Scripts\python.exe .\src\run_elk_pipeline.py --mode health
    ```
    *(Optional for live auth logs from Phase 1: `.\.venv-phase4\Scripts\python.exe .\src\run_elk_pipeline.py --mode live-auth --hours 48`)*
-3. In Kibana (`http://localhost:5601`), open **Discover -> Create data view**:
+3. In Kibana (`https://localhost:5601`), open **Discover -> Create data view**: *(HTTPS only — import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into Windows trusted roots to avoid the browser warning; for `curl.exe` use `--ssl-revoke-best-effort --cacert <that file>`)*
    - **Name / Index pattern:** `sentinel-insider-alerts`
    - **Timestamp field:** `@timestamp`
    - Inspect `sentinel.risk_score`, `sentinel.severity`, `sentinel.alert`, `sentinel.reasons`, and `user.name`.

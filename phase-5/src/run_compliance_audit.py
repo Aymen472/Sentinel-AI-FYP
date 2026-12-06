@@ -21,6 +21,7 @@ from evidence_collector import (  # noqa: E402
     collect_all_evidence,
     discover_project_dirs,
     resolve_es_credentials,
+    resolve_es_user,
 )
 
 
@@ -49,7 +50,7 @@ def push_to_elasticsearch(
         f"{es_url.rstrip('/')}/_bulk",
         data=payload.encode("utf-8"),
         headers={"Content-Type": "application/x-ndjson"},
-        auth=("elastic", password),
+        auth=(resolve_es_user(phase1_dir)[0], password),
         verify=str(ca_path),
         timeout=30,
     )
@@ -70,7 +71,7 @@ def run_audit(
     phase3_dir: Optional[Path] = None,
     phase4_dir: Optional[Path] = None,
     es_url: str = os.environ.get("ELASTICSEARCH_URL", "https://127.0.0.1:9200"),
-    kibana_url: str = os.environ.get("KIBANA_URL", "http://127.0.0.1:5601"),
+    kibana_url: str = os.environ.get("KIBANA_URL", "https://127.0.0.1:5601"),
     out_dir: Path = PHASE5_ROOT / "reports",
     push_es: bool = False,
     dry_run: bool = False,
@@ -114,7 +115,7 @@ def main() -> None:
     parser.add_argument("--phase3-dir", type=Path, default=None)
     parser.add_argument("--phase4-dir", type=Path, default=None)
     parser.add_argument("--es-url", default=os.environ.get("ELASTICSEARCH_URL", "https://127.0.0.1:9200"))
-    parser.add_argument("--kibana-url", default=os.environ.get("KIBANA_URL", "http://127.0.0.1:5601"))
+    parser.add_argument("--kibana-url", default=os.environ.get("KIBANA_URL", "https://127.0.0.1:5601"))
     parser.add_argument("--out-dir", type=Path, default=PHASE5_ROOT / "reports")
     parser.add_argument("--push-es", action="store_true")
     parser.add_argument("--dry-run", action="store_true")

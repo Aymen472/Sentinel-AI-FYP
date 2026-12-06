@@ -1,0 +1,14 @@
+{
+  "description": "Pinned SHA-256 hashes of frozen Sentinel-AI model artifacts. Phase 7 FAILS if any file is missing or its hash differs. Never edit these values to make a check pass; a mismatch means a frozen model changed.",
+  "pinned_utc": "2026-12-06",
+  "pinned_from": "Phase 2: hashes observed on the unchanged frozen files (phase7_e2e_evaluation.json, 2026-12-06 run). Phase 4: phase-4/models/model_manifest.json bundle_sha256.",
+  "artifacts": {
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn.keras": "e848f9b2bbabed9020caf780acdc22df91f2b2142cb0df58c100e1724cd3f3af",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn_scaler.pkl": "05345bc16845a17b59d7ac9e4f82c3226f92d0f9024db418847f9b33e33c88f4",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/hybrid_config.pkl": "88e86096db83df410f42f8a9c04ef67ad1892ea3faa1c7a01f402d23a7ae2205",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/random_forest.pkl": "b4287f9470f6786233b0f2d2efd7b5f7f7bed9cb559c54506c53ec9164a594e9",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/xgboost.pkl": "e2c0abb2fecd1ed7183e76f328bed6ad5ab4a78818242235307c5e347e2b1bf0",
+    "phase-2/sentinel-ai-ml/models/xgboost_cicids_dev.pkl": "c42b1aed9625cca2b48cc25fbe4f2564e9c0532b43517f2ed9918320c36ed2ef",
+    "phase-4/models/insider_model_bundle.pkl": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91"
+  }
+}

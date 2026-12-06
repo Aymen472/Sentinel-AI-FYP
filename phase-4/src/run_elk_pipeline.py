@@ -22,6 +22,12 @@ if str(SRC_DIR) not in sys.path:
 
 from insider_engine import InsiderThreatEngine  # noqa: E402
 
+try:  # ATT&CK tagging is metadata only; scoring/alert counts are unaffected
+    from mitre_attack import ecs_threat_block, tags_for_insider  # noqa: E402
+except Exception:  # pragma: no cover
+    ecs_threat_block = None
+    tags_for_insider = None
+
 
 def find_phase1_dir(explicit: Optional[Path] = None) -> Optional[Path]:
     """Locate Phase 1 'Sentinel AI' directory containing .env and CA cert."""
@@ -54,12 +60,16 @@ def parse_env_file(env_path: Path) -> Dict[str, str]:
 
 
 def resolve_es_auth_and_ca(phase1_dir: Optional[Path]) -> Tuple[Tuple[str, str], Path]:
-    password = os.environ.get("ELASTIC_PASSWORD", "")
+    # Least privilege: prefer the dedicated sentinel_ueba_writer account; fall back to elastic
+    # only when the service-account variables are not configured yet.
+    env_vals = parse_env_file(phase1_dir / ".env") if phase1_dir is not None else {}
+    user = (os.environ.get("SENTINEL_UEBA_ES_USER") or env_vals.get("SENTINEL_UEBA_ES_USER") or "").strip()
+    password = (os.environ.get("SENTINEL_UEBA_ES_PASSWORD") or env_vals.get("SENTINEL_UEBA_ES_PASSWORD") or "").strip()
+    if not (user and password):
+        user = "elastic"
+        password = (os.environ.get("ELASTIC_PASSWORD") or env_vals.get("ELASTIC_PASSWORD") or "").strip()
     ca_path: Optional[Path] = None
     if phase1_dir is not None:
-        env_vals = parse_env_file(phase1_dir / ".env")
-        if not password:
-            password = env_vals.get("ELASTIC_PASSWORD", "")
         candidate_ca = phase1_dir / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
         if candidate_ca.exists():
             ca_path = candidate_ca
@@ -72,7 +82,7 @@ def resolve_es_auth_and_ca(phase1_dir: Optional[Path]) -> Tuple[Tuple[str, str],
         raise FileNotFoundError(
             "elasticsearch-ca.pem not found. Ensure Phase 1 directory exists or pass --phase1-dir."
         )
-    return ("elastic", password), ca_path
+    return (user, password), ca_path
 
 
 def bulk_index_docs(
@@ -476,6 +486,10 @@ def main() -> None:
         if score_dict["alert"]:
             alert_count += 1
         ecs_doc = engine.to_es_alert(rec_with_ts, score_dict)
+        if score_dict["alert"] and tags_for_insider is not None:
+            attack_tags = tags_for_insider(score_dict["reasons"])
+            if attack_tags:
+                ecs_doc["threat"] = ecs_threat_block(attack_tags)
         if win_meta:
             ecs_doc["host"] = {"name": win_meta["host_name"]}
             ecs_doc["event"]["dataset"] = "sentinel.insider_threat_live_windows"

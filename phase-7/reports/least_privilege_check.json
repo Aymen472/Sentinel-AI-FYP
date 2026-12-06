@@ -1,0 +1,114 @@
+{
+  "generated_utc": "2026-12-06T15:16:42.347268+00:00",
+  "overall": "PASS",
+  "results": {
+    "LOGSTASH_ES": {
+      "user": "sentinel_logstash_writer",
+      "roles": [
+        "sentinel_logstash_writer"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-windows-x:index": true,
+        "sentinel-auth-x:create_index": true,
+        "cluster:monitor": true
+      },
+      "must_not_have": {
+        "sentinel-ml-alerts:index": false,
+        "sentinel-windows-x:delete_index": false,
+        "cluster:manage_security": false
+      }
+    },
+    "SENTINEL_ML_ES": {
+      "user": "sentinel_ml_writer",
+      "roles": [
+        "sentinel_ml_writer"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-ml-alerts:index": true,
+        "sentinel-ml-alerts:read": true,
+        "sentinel-ml-alerts:maintenance": true
+      },
+      "must_not_have": {
+        "sentinel-windows-x:read": false,
+        "sentinel-insider-alerts:index": false,
+        "sentinel-ml-alerts:delete_index": false
+      }
+    },
+    "SENTINEL_UEBA_ES": {
+      "user": "sentinel_ueba_writer",
+      "roles": [
+        "sentinel_ueba_writer"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-auth-x:read": true,
+        "sentinel-windows-x:read": true,
+        "sentinel-insider-alerts:index": true,
+        "cluster:monitor": true
+      },
+      "must_not_have": {
+        "sentinel-windows-x:index": false,
+        "sentinel-ml-alerts:index": false,
+        "cluster:manage_security": false
+      }
+    },
+    "SENTINEL_COMPLIANCE_ES": {
+      "user": "sentinel_compliance",
+      "roles": [
+        "sentinel_compliance"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-compliance-controls:index": true,
+        "sentinel-compliance-summary:index": true,
+        "sentinel-ml-alerts:read": true,
+        "sentinel-insider-alerts:read": true,
+        "cluster:monitor": true
+      },
+      "must_not_have": {
+        "sentinel-ml-alerts:index": false,
+        "sentinel-windows-x:index": false,
+        "cluster:manage_security": false
+      }
+    },
+    "SENTINEL_DASHBOARD_ES": {
+      "user": "sentinel_dashboard_reader",
+      "roles": [
+        "sentinel_dashboard_reader"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-ml-alerts:read": true,
+        "sentinel-windows-x:read": true,
+        "cluster:monitor": true
+      },
+      "must_not_have": {
+        "sentinel-ml-alerts:index": false,
+        "sentinel-executive-reports:index": false,
+        "sentinel-ml-alerts:delete": false
+      }
+    },
+    "SENTINEL_REPORT_ES": {
+      "user": "sentinel_report_writer",
+      "roles": [
+        "sentinel_report_writer"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-executive-reports:index": true,
+        "sentinel-ml-alerts:read": true
+      },
+      "must_not_have": {
+        "sentinel-ml-alerts:index": false,
+        "sentinel-insider-alerts:index": false
+      }
+    },
+    "dashboard_write_denied": {
+      "status": "PASS",
+      "write_http": 403,
+      "read_http": 200
+    }
+  }
+}

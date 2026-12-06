@@ -1,0 +1,123 @@
+{
+  "module": "phase-4-bootstrap-ci",
+  "generated_utc": "2026-12-06T13:23:00.723858+00:00",
+  "resamples": 2000,
+  "bootstrap_seed": 2026,
+  "method": "Percentile bootstrap (2000 resamples, seed 2026) over held-out test rows, re-scored with the frozen engine bundles (no retraining). Assumes rows are independent; hourly windows from the same user are correlated, so true intervals may be somewhat wider.",
+  "tracks": {
+    "Track A - SPEDIA 2025 (real logs)": {
+      "bundle": "models/spedia_bundle.pkl",
+      "bundle_sha256": "fe709ffb6c082a1feccf01b2cce5cc74f8163871a81edfbe59890c76f8179d59",
+      "test_rows": 454,
+      "test_malicious": 77,
+      "published_confusion": {
+        "tn": 366,
+        "fp": 11,
+        "fn": 23,
+        "tp": 54
+      },
+      "reproduced_confusion": {
+        "tn": 366,
+        "fp": 11,
+        "fn": 23,
+        "tp": 54
+      },
+      "reproduction_matches_report": true,
+      "ci": {
+        "accuracy": {
+          "point": 0.9251,
+          "ci95_low": 0.8987,
+          "ci95_high": 0.9471,
+          "bootstrap_std": 0.0122
+        },
+        "precision": {
+          "point": 0.8308,
+          "ci95_low": 0.7353,
+          "ci95_high": 0.918,
+          "bootstrap_std": 0.0467
+        },
+        "recall": {
+          "point": 0.7013,
+          "ci95_low": 0.5972,
+          "ci95_high": 0.7973,
+          "bootstrap_std": 0.0507
+        },
+        "f1": {
+          "point": 0.7606,
+          "ci95_low": 0.6759,
+          "ci95_high": 0.8333,
+          "bootstrap_std": 0.0394
+        },
+        "fpr": {
+          "point": 0.0292,
+          "ci95_low": 0.0132,
+          "ci95_high": 0.0474,
+          "bootstrap_std": 0.0087
+        },
+        "roc_auc": {
+          "point": 0.9206,
+          "ci95_low": 0.8816,
+          "ci95_high": 0.952,
+          "bootstrap_std": 0.0187
+        }
+      }
+    },
+    "Track B - Sentinel-AI V3 (synthetic)": {
+      "bundle": "models/insider_model_bundle.pkl",
+      "bundle_sha256": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91",
+      "test_rows": 1040,
+      "test_malicious": 140,
+      "published_confusion": {
+        "tn": 891,
+        "fp": 9,
+        "fn": 12,
+        "tp": 128
+      },
+      "reproduced_confusion": {
+        "tn": 891,
+        "fp": 9,
+        "fn": 12,
+        "tp": 128
+      },
+      "reproduction_matches_report": true,
+      "ci": {
+        "accuracy": {
+          "point": 0.9798,
+          "ci95_low": 0.9712,
+          "ci95_high": 0.9875,
+          "bootstrap_std": 0.0043
+        },
+        "precision": {
+          "point": 0.9343,
+          "ci95_low": 0.8898,
+          "ci95_high": 0.9712,
+          "bootstrap_std": 0.0211
+        },
+        "recall": {
+          "point": 0.9143,
+          "ci95_low": 0.8618,
+          "ci95_high": 0.9556,
+          "bootstrap_std": 0.0243
+        },
+        "f1": {
+          "point": 0.9242,
+          "ci95_low": 0.8872,
+          "ci95_high": 0.954,
+          "bootstrap_std": 0.0168
+        },
+        "fpr": {
+          "point": 0.01,
+          "ci95_low": 0.0044,
+          "ci95_high": 0.0168,
+          "bootstrap_std": 0.0032
+        },
+        "roc_auc": {
+          "point": 0.9981,
+          "ci95_low": 0.9965,
+          "ci95_high": 0.9992,
+          "bootstrap_std": 0.0007
+        }
+      }
+    }
+  }
+}

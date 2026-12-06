@@ -92,13 +92,13 @@ To test how all 5 statuses affect scoring using the sample auditor CSV (without 
 
 ### B. Live Phase 1 ELK Push & Kibana View
 1. Start Phase 1 ELK (`docker compose up -d` in `phase-1\Sentinel AI`) and wait until `sentinel-elasticsearch` and `sentinel-kibana` show **`(healthy)`** in `docker compose ps`.
-2. Run the audit with `--push-es` (connects to `https://127.0.0.1:9200` using `elasticsearch-ca.pem` and `.env`):
+2. Run the audit with `--push-es` (connects to `https://127.0.0.1:9200` using `elasticsearch-ca.pem` and `.env`). It authenticates as the least-privilege `sentinel_compliance` account (`SENTINEL_COMPLIANCE_ES_USER` / `_PASSWORD` in `.env`, created by `scripts\es_least_privilege.py`; falls back to `elastic` if missing). Latest run: `78.9%` overall (NIST `77.5%`, ISO `82.4%`); `PR.AA-05` / `A.8.5` evidence names the audit identity (`sentinel_compliance`, not superuser).
    ```powershell
    cd (Join-Path $Project "phase-5")
    & $Py .\src\run_compliance_audit.py --push-es
    ```
    *(If your Phase 1 or Phase 4 folders are elsewhere, pass `--phase1-dir "<path>"` and `--phase4-dir "<path>"`.)*
-3. In **Kibana (`http://localhost:5601`) → Analytics → Discover**, create data views for:
+3. In **Kibana (`https://localhost:5601`) → Analytics → Discover**, create data views for: *(HTTPS only — import `phase-1\Sentinel AI\elasticsearch\config\certs\kibana\elasticsearch-ca.pem` into Windows trusted roots to avoid the browser warning; for `curl.exe` use `--ssl-revoke-best-effort --cacert <that file>`)*
    - `sentinel-compliance-controls` (`@timestamp`)
    - `sentinel-compliance-summary` (`@timestamp`)
 

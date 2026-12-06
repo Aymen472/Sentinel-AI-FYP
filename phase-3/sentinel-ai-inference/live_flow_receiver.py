@@ -22,6 +22,12 @@ if str(INFERENCE_DIR) not in sys.path:
 
 from flow_feature_map import map_flow_to_cicids  # noqa: E402
 
+try:  # ATT&CK tagging is metadata only; never block alerting if the module is missing
+    from mitre_attack import ecs_threat_block, tags_for_network  # noqa: E402
+except Exception:  # pragma: no cover
+    ecs_threat_block = None
+    tags_for_network = None
+
 
 def find_phase1_dir(explicit: Optional[Path] = None) -> Optional[Path]:
     candidates: List[Path] = []
@@ -53,19 +59,24 @@ def parse_env_file(env_path: Path) -> Dict[str, str]:
 
 
 def resolve_es_auth_and_ca(phase1_dir: Optional[Path]) -> Tuple[Optional[Tuple[str, str]], Optional[Path]]:
-    password = os.environ.get("ELASTIC_PASSWORD", "").strip()
+    # Least privilege: prefer the dedicated sentinel_ml_writer account; fall back to elastic
+    # only when the service-account variables are not configured yet.
+    env_vals = parse_env_file(phase1_dir / ".env") if phase1_dir is not None else {}
+    user = (os.environ.get("SENTINEL_ML_ES_USER") or env_vals.get("SENTINEL_ML_ES_USER") or "").strip()
+    password = (os.environ.get("SENTINEL_ML_ES_PASSWORD") or env_vals.get("SENTINEL_ML_ES_PASSWORD") or "").strip()
+    if not (user and password):
+        user = "elastic"
+        password = (os.environ.get("ELASTIC_PASSWORD") or env_vals.get("ELASTIC_PASSWORD") or "").strip()
     ca_env = os.environ.get("ES_CA_PATH", "").strip()
     ca_path = Path(ca_env) if ca_env and Path(ca_env).exists() else None
 
     if phase1_dir is not None:
-        if not password:
-            password = parse_env_file(phase1_dir / ".env").get("ELASTIC_PASSWORD", "")
         if ca_path is None:
             cand = phase1_dir / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
             if cand.exists():
                 ca_path = cand
 
-    auth = ("elastic", password) if password else None
+    auth = (user, password) if password else None
     return auth, ca_path
 
 
@@ -118,7 +129,7 @@ def build_es_flow_doc(
     if payload.get("ground_truth_label"):
         sentinel_block["ground_truth_label"] = str(payload["ground_truth_label"])
 
-    return {
+    doc: Dict[str, Any] = {
         "@timestamp": ts,
         "event": {
             "kind": "alert" if is_alert else "event",
@@ -127,6 +138,11 @@ def build_es_flow_doc(
         },
         "sentinel": sentinel_block,
     }
+    if is_alert and tags_for_network is not None:
+        tags = tags_for_network(pred.get("threat_type", ""))
+        if tags:
+            doc["threat"] = ecs_threat_block(tags)
+    return doc
 
 
 class ReceiverState:

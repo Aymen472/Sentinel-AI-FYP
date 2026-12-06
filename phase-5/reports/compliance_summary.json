@@ -1,6 +1,6 @@
 {
   "module": "phase-5-compliance-audit",
-  "generated_utc": "2026-12-03T16:14:54.414360+00:00",
+  "generated_utc": "2026-12-06T15:19:45.665068+00:00",
   "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.",
   "posture_band": "MODERATE \u2014 Remediation Needed",
   "overall": {
@@ -258,25 +258,47 @@
       "remediation": "Maintain a complete hardware/software/data asset register beyond tracked ELK indices and Docker services."
     }
   ],
+  "evidence_integrity": {
+    "manual_rows_counted": 20,
+    "manual_rows_evidence_verified": 20,
+    "manual_rows_capped_by_probe": 0,
+    "attestation": "Manual rows are self-attested by the FYP team and backed by hashed policy files in phase-5/docs/policies; they are not an independent third-party audit.",
+    "evidence_files": {
+      "docs/policies/01_Information_Security_Policy_and_RACI.md": "ac8c39d4a7ef2b1a32ee6d7e49e356d7f3ee210170ed39d01fb8d3dec0ce7f80",
+      "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "983850e37cfa86bbc00c7f0c3466f365fcdd9b58d32b88c294931773cd4ddc22",
+      "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "ea5dfacdbd7bdb02fe11f5afa890499dd6fdf3a40311ddcd38ffe4280693116e",
+      "docs/policies/03_Incident_Response_Playbook_and_Roster.md": "ef6ceac3435baa600385ff796f58bf5767dcf786c8a89f1929663b89e33c4c22",
+      "docs/policies/04_Backup_DR_and_RTO_Policy.md": "d99657166c8ff81dde67aa39002a790a7142c722dd8674ea3c1861d3dfe47f02"
+    }
+  },
   "telemetry_snapshot": {
     "discovered_dirs": {
-      "phase1": "/app/external/phase-1",
-      "phase3": "/app/external/phase-3",
-      "phase4": "/app/external/phase-4"
+      "phase1": "D:\\Sentinel_AI_Project\\phase-1\\Sentinel AI",
+      "phase3": "D:\\Sentinel_AI_Project\\phase-3\\sentinel-ai-inference",
+      "phase4": "D:\\Sentinel_AI_Project\\phase-4"
     },
     "live_elk_checks": {
       "es_reachable": true,
       "unauth_rejected_401": true,
       "cluster_status": "yellow",
       "kibana_available": true,
+      "kibana_https_verified": true,
+      "beats_tls_verified": true,
       "indices": {
-        "sentinel_auth_count": 20,
-        "sentinel_windows_count": 203882,
-        "sentinel_ml_alerts_count": 2137,
-        "sentinel_insider_alerts_count": 48,
-        "sentinel_insider_active_alerts": 19
+        "sentinel_auth_count": 26,
+        "sentinel_windows_count": 219888,
+        "sentinel_ml_alerts_count": 2397,
+        "sentinel_insider_alerts_count": 50,
+        "sentinel_insider_active_alerts": 21
       },
-      "error": null
+      "error": null,
+      "probe_identity": {
+        "username": "sentinel_compliance",
+        "roles": [
+          "sentinel_compliance"
+        ],
+        "superuser": false
+      }
     }
   }
 }

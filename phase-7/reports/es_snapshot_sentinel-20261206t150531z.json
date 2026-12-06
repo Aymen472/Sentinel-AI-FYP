@@ -1,0 +1,27 @@
+{
+  "generated_utc": "2026-12-06T15:06:57.874834+00:00",
+  "repository": "sentinel_fs",
+  "repository_verified_nodes": [
+    "r1BnlTkUR9e9kQanGmmgNQ"
+  ],
+  "snapshot": "sentinel-20261206t150531z",
+  "state": "SUCCESS",
+  "status_api_state": "SUCCESS",
+  "indices": 147,
+  "shards": {
+    "total": 147,
+    "failed": 0,
+    "successful": 147
+  },
+  "files_total": 4149,
+  "size_total_bytes": 328484900,
+  "failures": [],
+  "restore_test": {
+    "index": "sentinel-compliance-summary",
+    "restored_as": "restored-check-sentinel-compliance-summary",
+    "live_count": 6,
+    "restored_count": 6,
+    "match": true,
+    "renamed_copy_deleted": true
+  }
+}

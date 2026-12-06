@@ -55,6 +55,16 @@ Testing all 5 official statuses simultaneously:
 - **ECS Dry-Run (`reports/sample_es_compliance_docs.jsonl`):** `31` valid ECS records (`30` controls + `1` summary).
 - **Docker Compose (`docker-compose.yml`):** Validated YAML defining `sentinel-compliance` container.
 
+### D. Current Live Verified Result (2026-12-06 — supersedes A/B as the project's reported score)
+Sections A and B above are kept as development-stage tests. The live audit on `2026-12-06` (`reports/compliance_summary.json`) gives:
+- **Posture Band:** `MODERATE — Remediation Needed`
+- **Total / Applicable / Assessed Controls:** `30` / `29` / `29` — **Evidence Coverage `100.0%`**
+- **Assessed Compliance = Conservative Readiness:** **`78.9%`** — NIST CSF 2.0 `77.5%`, ISO/IEC 27001:2022 `82.4%`
+- **Status Counts:** `Compliant: 17`, `Partially compliant: 11`, `Non-compliant: 1` (`PR.AA-03` MFA), `Not applicable: 1`, `Insufficient evidence: 0`
+- **`A.8.20` = `Compliant`:** all 4 hops encrypted — ES HTTPS, Logstash → ES TLS, Winlogbeat → Logstash Beats (`5044`) TLS, Kibana HTTPS (`5601`). Beats and Kibana count only when a live CA-verified TLS connection succeeds (`beats_tls_verified`, `kibana_https_verified` in `src/evidence_collector.py`), not on a config string match.
+- **History (kept honest):** earlier on 2026-12-06 the per-hop probe marked `A.8.20` `Partially compliant` (`76.3%` overall, ISO `73.5%`) because Beats and Kibana were plaintext; TLS was then enabled on both hops and the score returned to `78.9%` on live evidence.
+- **Evidence integrity:** `20/20` manual rows have a verified evidence file (SHA-256 recorded), `0` capped by probe. Manual rows are self-attested by the FYP team, not a third-party audit; this is not an official NIST/ISO certification.
+
 ---
 
 ## 4. Viva Defense Q&A & Honest Limitations
