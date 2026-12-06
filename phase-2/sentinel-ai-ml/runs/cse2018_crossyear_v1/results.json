@@ -1,0 +1,3062 @@
+{
+  "complete": true,
+  "data_2018": {
+    "cse_14-02": {
+      "file": "Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv",
+      "finite_rows": 1044751,
+      "repeated_header_rows_dropped": 0,
+      "full_label_counts": {
+        "BENIGN": 663808,
+        "FTP-BruteForce": 193354,
+        "SSH-Bruteforce": 187589
+      },
+      "sampled_rows": 270000,
+      "sampled_label_counts": {
+        "BENIGN": 150000,
+        "FTP-BruteForce": 60000,
+        "SSH-Bruteforce": 60000
+      }
+    },
+    "cse_15-02": {
+      "file": "Thursday-15-02-2018_TrafficForML_CICFlowMeter.csv",
+      "finite_rows": 1040548,
+      "repeated_header_rows_dropped": 0,
+      "full_label_counts": {
+        "BENIGN": 988050,
+        "DoS attacks-GoldenEye": 41508,
+        "DoS attacks-Slowloris": 10990
+      },
+      "sampled_rows": 202498,
+      "sampled_label_counts": {
+        "BENIGN": 150000,
+        "DoS attacks-GoldenEye": 41508,
+        "DoS attacks-Slowloris": 10990
+      }
+    },
+    "cse_16-02": {
+      "file": "Friday-16-02-2018_TrafficForML_CICFlowMeter.csv",
+      "finite_rows": 1048574,
+      "repeated_header_rows_dropped": 1,
+      "full_label_counts": {
+        "DoS attacks-Hulk": 461912,
+        "BENIGN": 446772,
+        "DoS attacks-SlowHTTPTest": 139890
+      },
+      "sampled_rows": 270000,
+      "sampled_label_counts": {
+        "BENIGN": 150000,
+        "DoS attacks-SlowHTTPTest": 60000,
+        "DoS attacks-Hulk": 60000
+      }
+    },
+    "cse_21-02": {
+      "file": "Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv",
+      "finite_rows": 1048575,
+      "repeated_header_rows_dropped": 0,
+      "full_label_counts": {
+        "DDOS attack-HOIC": 686012,
+        "BENIGN": 360833,
+        "DDOS attack-LOIC-UDP": 1730
+      },
+      "sampled_rows": 211730,
+      "sampled_label_counts": {
+        "BENIGN": 150000,
+        "DDOS attack-HOIC": 60000,
+        "DDOS attack-LOIC-UDP": 1730
+      }
+    },
+    "cse_23-02": {
+      "file": "Friday-23-02-2018_TrafficForML_CICFlowMeter.csv",
+      "finite_rows": 1042867,
+      "repeated_header_rows_dropped": 0,
+      "full_label_counts": {
+        "BENIGN": 1042301,
+        "Brute Force -Web": 362,
+        "Brute Force -XSS": 151,
+        "SQL Injection": 53
+      },
+      "sampled_rows": 150566,
+      "sampled_label_counts": {
+        "BENIGN": 150000,
+        "Brute Force -Web": 362,
+        "Brute Force -XSS": 151,
+        "SQL Injection": 53
+      }
+    },
+    "cse_02-03": {
+      "file": "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv",
+      "finite_rows": 1044525,
+      "repeated_header_rows_dropped": 0,
+      "full_label_counts": {
+        "BENIGN": 758334,
+        "Bot": 286191
+      },
+      "sampled_rows": 210000,
+      "sampled_label_counts": {
+        "BENIGN": 150000,
+        "Bot": 60000
+      }
+    }
+  },
+  "A": {
+    "cse_14-02": {
+      "unseen_labels": [
+        "FTP-BruteForce",
+        "SSH-Bruteforce"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 117589,
+        "fp": 74255,
+        "fn": 2411,
+        "tn": 75745,
+        "recall": 0.9799083333333334,
+        "precision": 0.6129407226705031,
+        "f1": 0.7541527173843332,
+        "fpr": 0.4950333333333333,
+        "pr_auc": 0.5369277692620301,
+        "precision_at_0.01_prevalence": 0.01960278965789432,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "FTP-BruteForce": {
+            "rows": 60000,
+            "recall": 0.9759833333333333
+          },
+          "SSH-Bruteforce": {
+            "rows": 60000,
+            "recall": 0.9838333333333333
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 0,
+        "fp": 0,
+        "fn": 120000,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.28538143280555556,
+      "fusion_iforest_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 117589,
+        "fp": 74255,
+        "fn": 2411,
+        "tn": 75745,
+        "recall": 0.9799083333333334,
+        "precision": 0.6129407226705031,
+        "f1": 0.7541527173843332,
+        "fpr": 0.4950333333333333,
+        "precision_at_0.01_prevalence": 0.01960278965789432,
+        "alerts_known_route": 191844,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "FTP-BruteForce": {
+          "rows": 60000,
+          "recall": 0.9759833333333333
+        },
+        "SSH-Bruteforce": {
+          "rows": 60000,
+          "recall": 0.9838333333333333
+        }
+      },
+      "iforest_alone_family_recall": {
+        "FTP-BruteForce": {
+          "rows": 60000,
+          "recall": 0.0
+        },
+        "SSH-Bruteforce": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 89888,
+        "fp": 6021,
+        "fn": 30112,
+        "tn": 143979,
+        "recall": 0.7490666666666667,
+        "precision": 0.937221741442409,
+        "f1": 0.8326470874303527,
+        "fpr": 0.04014,
+        "precision_at_0.01_prevalence": 0.1586022226331413,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 95909,
+        "tp_anomaly_only": 89888,
+        "fp_anomaly_only": 6021,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.8551271924722222,
+      "fusion_iforest_ref_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 119916,
+        "fp": 77792,
+        "fn": 84,
+        "tn": 72208,
+        "recall": 0.9993,
+        "precision": 0.6065308434661217,
+        "f1": 0.7548818411875055,
+        "fpr": 0.5186133333333334,
+        "precision_at_0.01_prevalence": 0.019091735473716908,
+        "alerts_known_route": 191844,
+        "alerts_unknown_route": 5864,
+        "tp_anomaly_only": 2327,
+        "fp_anomaly_only": 3537,
+        "share_of_tp_from_anomaly_only": 0.019405250341906002,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "FTP-BruteForce": {
+          "rows": 60000,
+          "recall": 0.9999666666666667
+        },
+        "SSH-Bruteforce": {
+          "rows": 60000,
+          "recall": 0.9986333333333334
+        }
+      }
+    },
+    "cse_15-02": {
+      "unseen_labels": [
+        "DoS attacks-GoldenEye",
+        "DoS attacks-Slowloris"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 45827,
+        "fp": 88611,
+        "fn": 6671,
+        "tn": 61389,
+        "recall": 0.8729284925140005,
+        "precision": 0.34087832309317306,
+        "f1": 0.49029614413489114,
+        "fpr": 0.59074,
+        "pr_auc": 0.3137551116697365,
+        "precision_at_0.01_prevalence": 0.014706612986514357,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "DoS attacks-GoldenEye": {
+            "rows": 41508,
+            "recall": 0.8405126722559506
+          },
+          "DoS attacks-Slowloris": {
+            "rows": 10990,
+            "recall": 0.9953594176524113
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 0,
+        "fp": 0,
+        "fn": 52498,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.78013270391253,
+      "fusion_iforest_1pct": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 45827,
+        "fp": 88611,
+        "fn": 6671,
+        "tn": 61389,
+        "recall": 0.8729284925140005,
+        "precision": 0.34087832309317306,
+        "f1": 0.49029614413489114,
+        "fpr": 0.59074,
+        "precision_at_0.01_prevalence": 0.014706612986514357,
+        "alerts_known_route": 134438,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "DoS attacks-GoldenEye": {
+          "rows": 41508,
+          "recall": 0.8405126722559506
+        },
+        "DoS attacks-Slowloris": {
+          "rows": 10990,
+          "recall": 0.9953594176524113
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DoS attacks-GoldenEye": {
+          "rows": 41508,
+          "recall": 0.0
+        },
+        "DoS attacks-Slowloris": {
+          "rows": 10990,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 4477,
+        "fp": 6627,
+        "fn": 48021,
+        "tn": 143373,
+        "recall": 0.08527943921673206,
+        "precision": 0.40318804034582134,
+        "f1": 0.1407817364233829,
+        "fpr": 0.04418,
+        "precision_at_0.01_prevalence": 0.01912481216873511,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 11104,
+        "tp_anomaly_only": 4477,
+        "fp_anomaly_only": 6627,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.6311940882192337,
+      "fusion_iforest_ref_1pct": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 45829,
+        "fp": 88877,
+        "fn": 6669,
+        "tn": 61123,
+        "recall": 0.8729665892033982,
+        "precision": 0.340214986711802,
+        "f1": 0.48961560650413455,
+        "fpr": 0.5925133333333333,
+        "precision_at_0.01_prevalence": 0.01466387352402621,
+        "alerts_known_route": 134438,
+        "alerts_unknown_route": 268,
+        "tp_anomaly_only": 2,
+        "fp_anomaly_only": 266,
+        "share_of_tp_from_anomaly_only": 4.364048964629383e-05,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "DoS attacks-GoldenEye": {
+          "rows": 41508,
+          "recall": 0.8405608557386528
+        },
+        "DoS attacks-Slowloris": {
+          "rows": 10990,
+          "recall": 0.9953594176524113
+        }
+      }
+    },
+    "cse_16-02": {
+      "unseen_labels": [
+        "DoS attacks-Hulk",
+        "DoS attacks-SlowHTTPTest"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 61069,
+        "fp": 6174,
+        "fn": 58931,
+        "tn": 143826,
+        "recall": 0.5089083333333333,
+        "precision": 0.9081837514685543,
+        "f1": 0.6522967480760296,
+        "fpr": 0.04116,
+        "pr_auc": 0.7605429934787248,
+        "precision_at_0.01_prevalence": 0.11102449269138903,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "DoS attacks-Hulk": {
+            "rows": 60000,
+            "recall": 0.017816666666666668
+          },
+          "DoS attacks-SlowHTTPTest": {
+            "rows": 60000,
+            "recall": 1.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 0,
+        "fp": 0,
+        "fn": 120000,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.029979537111111107,
+      "fusion_iforest_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 61069,
+        "fp": 6174,
+        "fn": 58931,
+        "tn": 143826,
+        "recall": 0.5089083333333333,
+        "precision": 0.9081837514685543,
+        "f1": 0.6522967480760296,
+        "fpr": 0.04116,
+        "precision_at_0.01_prevalence": 0.11102449269138903,
+        "alerts_known_route": 67243,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "DoS attacks-Hulk": {
+          "rows": 60000,
+          "recall": 0.017816666666666668
+        },
+        "DoS attacks-SlowHTTPTest": {
+          "rows": 60000,
+          "recall": 1.0
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DoS attacks-Hulk": {
+          "rows": 60000,
+          "recall": 0.0
+        },
+        "DoS attacks-SlowHTTPTest": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 60001,
+        "fp": 61,
+        "fn": 59999,
+        "tn": 149939,
+        "recall": 0.5000083333333334,
+        "precision": 0.9989843828044355,
+        "f1": 0.6664482233897213,
+        "fpr": 0.00040666666666666667,
+        "precision_at_0.01_prevalence": 0.9254814737121368,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 60062,
+        "tp_anomaly_only": 60001,
+        "fp_anomaly_only": 61,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.9754761134444445,
+      "fusion_iforest_ref_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 61070,
+        "fp": 6174,
+        "fn": 58930,
+        "tn": 143826,
+        "recall": 0.5089166666666667,
+        "precision": 0.908185116887752,
+        "f1": 0.6523039456537993,
+        "fpr": 0.04116,
+        "precision_at_0.01_prevalence": 0.11102610886121791,
+        "alerts_known_route": 67243,
+        "alerts_unknown_route": 1,
+        "tp_anomaly_only": 1,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 1.637465203864418e-05,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "DoS attacks-Hulk": {
+          "rows": 60000,
+          "recall": 0.017833333333333333
+        },
+        "DoS attacks-SlowHTTPTest": {
+          "rows": 60000,
+          "recall": 1.0
+        }
+      }
+    },
+    "cse_21-02": {
+      "unseen_labels": [
+        "DDOS attack-HOIC",
+        "DDOS attack-LOIC-UDP"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 48437,
+        "fp": 149328,
+        "fn": 13293,
+        "tn": 672,
+        "recall": 0.7846589988660295,
+        "precision": 0.24492200338785933,
+        "f1": 0.3733174049596331,
+        "fpr": 0.99552,
+        "pr_auc": 0.2877105129486891,
+        "precision_at_0.01_prevalence": 0.007898630987862807,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "DDOS attack-HOIC": {
+            "rows": 60000,
+            "recall": 0.8072833333333334
+          },
+          "DDOS attack-LOIC-UDP": {
+            "rows": 1730,
+            "recall": 0.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 0,
+        "fp": 0,
+        "fn": 61730,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.10844259792645392,
+      "fusion_iforest_1pct": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 48437,
+        "fp": 149328,
+        "fn": 13293,
+        "tn": 672,
+        "recall": 0.7846589988660295,
+        "precision": 0.24492200338785933,
+        "f1": 0.3733174049596331,
+        "fpr": 0.99552,
+        "precision_at_0.01_prevalence": 0.007898630987862807,
+        "alerts_known_route": 197765,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "DDOS attack-HOIC": {
+          "rows": 60000,
+          "recall": 0.8072833333333334
+        },
+        "DDOS attack-LOIC-UDP": {
+          "rows": 1730,
+          "recall": 0.0
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DDOS attack-HOIC": {
+          "rows": 60000,
+          "recall": 0.0
+        },
+        "DDOS attack-LOIC-UDP": {
+          "rows": 1730,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 0,
+        "fp": 784,
+        "fn": 61730,
+        "tn": 149216,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.005226666666666667,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 784,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 784,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.7652363694043954,
+      "fusion_iforest_ref_1pct": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 48437,
+        "fp": 149938,
+        "fn": 13293,
+        "tn": 62,
+        "recall": 0.7846589988660295,
+        "precision": 0.2441688720856963,
+        "f1": 0.3724418984640818,
+        "fpr": 0.9995866666666666,
+        "precision_at_0.01_prevalence": 0.007866749399427971,
+        "alerts_known_route": 197765,
+        "alerts_unknown_route": 610,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 610,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "DDOS attack-HOIC": {
+          "rows": 60000,
+          "recall": 0.8072833333333334
+        },
+        "DDOS attack-LOIC-UDP": {
+          "rows": 1730,
+          "recall": 0.0
+        }
+      }
+    },
+    "cse_23-02": {
+      "unseen_labels": [
+        "Brute Force -Web",
+        "Brute Force -XSS",
+        "SQL Injection"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 534,
+        "fp": 70973,
+        "fn": 32,
+        "tn": 79027,
+        "recall": 0.9434628975265018,
+        "precision": 0.00746780035520998,
+        "f1": 0.014818309214268867,
+        "fpr": 0.4731533333333333,
+        "pr_auc": 0.00894817936192922,
+        "precision_at_0.01_prevalence": 0.019743647679904663,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "Brute Force -Web": {
+            "rows": 362,
+            "recall": 0.9281767955801105
+          },
+          "Brute Force -XSS": {
+            "rows": 151,
+            "recall": 0.9801324503311258
+          },
+          "SQL Injection": {
+            "rows": 53,
+            "recall": 0.9433962264150944
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 0,
+        "fp": 0,
+        "fn": 566,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.6999144346289752,
+      "fusion_iforest_1pct": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 534,
+        "fp": 70973,
+        "fn": 32,
+        "tn": 79027,
+        "recall": 0.9434628975265018,
+        "precision": 0.00746780035520998,
+        "f1": 0.014818309214268867,
+        "fpr": 0.4731533333333333,
+        "precision_at_0.01_prevalence": 0.019743647679904663,
+        "alerts_known_route": 71507,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "Brute Force -Web": {
+          "rows": 362,
+          "recall": 0.9281767955801105
+        },
+        "Brute Force -XSS": {
+          "rows": 151,
+          "recall": 0.9801324503311258
+        },
+        "SQL Injection": {
+          "rows": 53,
+          "recall": 0.9433962264150944
+        }
+      },
+      "iforest_alone_family_recall": {
+        "Brute Force -Web": {
+          "rows": 362,
+          "recall": 0.0
+        },
+        "Brute Force -XSS": {
+          "rows": 151,
+          "recall": 0.0
+        },
+        "SQL Injection": {
+          "rows": 53,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 151,
+        "fp": 17603,
+        "fn": 415,
+        "tn": 132397,
+        "recall": 0.2667844522968198,
+        "precision": 0.008505125605497352,
+        "f1": 0.01648471615720524,
+        "fpr": 0.11735333333333334,
+        "precision_at_0.01_prevalence": 0.0224476011592524,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 17754,
+        "tp_anomaly_only": 151,
+        "fp_anomaly_only": 17603,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.755875824499411,
+      "fusion_iforest_ref_1pct": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 555,
+        "fp": 84802,
+        "fn": 11,
+        "tn": 65198,
+        "recall": 0.980565371024735,
+        "precision": 0.006502102932389845,
+        "f1": 0.012918543346950176,
+        "fpr": 0.5653466666666667,
+        "precision_at_0.01_prevalence": 0.01721803941546882,
+        "alerts_known_route": 71507,
+        "alerts_unknown_route": 13850,
+        "tp_anomaly_only": 21,
+        "fp_anomaly_only": 13829,
+        "share_of_tp_from_anomaly_only": 0.03783783783783784,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "Brute Force -Web": {
+          "rows": 362,
+          "recall": 0.9861878453038674
+        },
+        "Brute Force -XSS": {
+          "rows": 151,
+          "recall": 0.9801324503311258
+        },
+        "SQL Injection": {
+          "rows": 53,
+          "recall": 0.9433962264150944
+        }
+      }
+    },
+    "cse_02-03": {
+      "unseen_labels": [
+        "Bot"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 59960,
+        "fp": 71555,
+        "fn": 40,
+        "tn": 78445,
+        "recall": 0.9993333333333333,
+        "precision": 0.4559175759419078,
+        "f1": 0.6261650523457692,
+        "fpr": 0.4770333333333333,
+        "pr_auc": 0.646858623458113,
+        "precision_at_0.01_prevalence": 0.02072203648267277,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "Bot": {
+            "rows": 60000,
+            "recall": 0.9993333333333333
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 0,
+        "fp": 0,
+        "fn": 60000,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.13215528150000003,
+      "fusion_iforest_1pct": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 59960,
+        "fp": 71555,
+        "fn": 40,
+        "tn": 78445,
+        "recall": 0.9993333333333333,
+        "precision": 0.4559175759419078,
+        "f1": 0.6261650523457692,
+        "fpr": 0.4770333333333333,
+        "precision_at_0.01_prevalence": 0.02072203648267277,
+        "alerts_known_route": 131515,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "Bot": {
+          "rows": 60000,
+          "recall": 0.9993333333333333
+        }
+      },
+      "iforest_alone_family_recall": {
+        "Bot": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 39,
+        "fp": 12128,
+        "fn": 59961,
+        "tn": 137872,
+        "recall": 0.00065,
+        "precision": 0.0032053916331059424,
+        "f1": 0.0010808264165061592,
+        "fpr": 0.08085333333333333,
+        "precision_at_0.01_prevalence": 8.119793182621642e-05,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 12167,
+        "tp_anomaly_only": 39,
+        "fp_anomaly_only": 12128,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.7326529936111111,
+      "fusion_iforest_ref_1pct": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 59960,
+        "fp": 79703,
+        "fn": 40,
+        "tn": 70297,
+        "recall": 0.9993333333333333,
+        "precision": 0.4293191468033767,
+        "f1": 0.6006120312726945,
+        "fpr": 0.5313533333333333,
+        "precision_at_0.01_prevalence": 0.01864312616496219,
+        "alerts_known_route": 131515,
+        "alerts_unknown_route": 8148,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 8148,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "Bot": {
+          "rows": 60000,
+          "recall": 0.9993333333333333
+        }
+      }
+    }
+  },
+  "B1": {
+    "monday": {
+      "unseen_labels": [],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 371621,
+        "attack_rows": 0,
+        "tp": 0,
+        "fp": 708,
+        "fn": 0,
+        "tn": 370913,
+        "recall": null,
+        "precision": 0.0,
+        "f1": null,
+        "fpr": 0.0019051668231881405,
+        "pr_auc": null,
+        "precision_at_0.01_prevalence": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {}
+      },
+      "iforest_alone": {
+        "rows": 371621,
+        "attack_rows": 0,
+        "tp": 0,
+        "fp": 7174,
+        "fn": 0,
+        "tn": 364447,
+        "recall": null,
+        "precision": 0.0,
+        "f1": null,
+        "fpr": 0.01930461410953633,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 7174,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 7174,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": null,
+      "fusion_iforest_1pct": {
+        "rows": 371621,
+        "attack_rows": 0,
+        "tp": 0,
+        "fp": 7857,
+        "fn": 0,
+        "tn": 363764,
+        "recall": null,
+        "precision": 0.0,
+        "f1": null,
+        "fpr": 0.02114250809292263,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 708,
+        "alerts_unknown_route": 7149,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 7149,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {},
+      "iforest_alone_family_recall": {},
+      "iforest_ref_alone": {
+        "rows": 371621,
+        "attack_rows": 0,
+        "tp": 0,
+        "fp": 4357,
+        "fn": 0,
+        "tn": 367264,
+        "recall": null,
+        "precision": 0.0,
+        "f1": null,
+        "fpr": 0.01172431052066487,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 4357,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 4357,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": null,
+      "fusion_iforest_ref_1pct": {
+        "rows": 371621,
+        "attack_rows": 0,
+        "tp": 0,
+        "fp": 5016,
+        "fn": 0,
+        "tn": 366605,
+        "recall": null,
+        "precision": 0.0,
+        "f1": null,
+        "fpr": 0.013497622577841402,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 708,
+        "alerts_unknown_route": 4308,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 4308,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {},
+      "threshold": 0.009962951644665187,
+      "fit": {
+        "train_rows_sampled": 557297,
+        "fit_seconds": 149.6,
+        "validation_rows": 605031,
+        "validation_at_threshold": {
+          "rows": 605031,
+          "attack_rows": 183795,
+          "tp": 183766,
+          "fp": 4186,
+          "fn": 29,
+          "tn": 417050,
+          "recall": 0.9998422155118475,
+          "precision": 0.9777283561760449,
+          "f1": 0.9886616435371368,
+          "fpr": 0.009937422252608989,
+          "pr_auc": 0.999825578086288
+        }
+      },
+      "v5_same_day_2017_only": {
+        "recall": null,
+        "fpr": 0.0384208642676275,
+        "f1": null,
+        "precision": 0.0
+      }
+    },
+    "tuesday": {
+      "unseen_labels": [
+        "FTP-Patator",
+        "SSH-Patator"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 322039,
+        "attack_rows": 6933,
+        "tp": 0,
+        "fp": 255,
+        "fn": 6933,
+        "tn": 314851,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0008092514899748021,
+        "pr_auc": 0.04545194190710516,
+        "precision_at_0.01_prevalence": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "FTP-Patator": {
+            "rows": 3972,
+            "recall": 0.0
+          },
+          "SSH-Patator": {
+            "rows": 2961,
+            "recall": 0.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 322039,
+        "attack_rows": 6933,
+        "tp": 0,
+        "fp": 6092,
+        "fn": 6933,
+        "tn": 309014,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.019333176772260763,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 6092,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 6092,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.7427816974790848,
+      "fusion_iforest_1pct": {
+        "rows": 322039,
+        "attack_rows": 6933,
+        "tp": 0,
+        "fp": 6339,
+        "fn": 6933,
+        "tn": 308767,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.02011703998019714,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 255,
+        "alerts_unknown_route": 6084,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 6084,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "FTP-Patator": {
+          "rows": 3972,
+          "recall": 0.0
+        },
+        "SSH-Patator": {
+          "rows": 2961,
+          "recall": 0.0
+        }
+      },
+      "iforest_alone_family_recall": {
+        "FTP-Patator": {
+          "rows": 3972,
+          "recall": 0.0
+        },
+        "SSH-Patator": {
+          "rows": 2961,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 322039,
+        "attack_rows": 6933,
+        "tp": 0,
+        "fp": 4078,
+        "fn": 6933,
+        "tn": 311028,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.012941676769087227,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 4078,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 4078,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.8248157821375747,
+      "fusion_iforest_ref_1pct": {
+        "rows": 322039,
+        "attack_rows": 6933,
+        "tp": 0,
+        "fp": 4333,
+        "fn": 6933,
+        "tn": 310773,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.01375092825906203,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 255,
+        "alerts_unknown_route": 4078,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 4078,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "FTP-Patator": {
+          "rows": 3972,
+          "recall": 0.0
+        },
+        "SSH-Patator": {
+          "rows": 2961,
+          "recall": 0.0
+        }
+      },
+      "threshold": 0.007937459134922244,
+      "fit": {
+        "train_rows_sampled": 551779,
+        "fit_seconds": 154.0,
+        "validation_rows": 615532,
+        "validation_at_threshold": {
+          "rows": 615532,
+          "attack_rows": 182380,
+          "tp": 182352,
+          "fp": 4330,
+          "fn": 28,
+          "tn": 428822,
+          "recall": 0.9998464743941221,
+          "precision": 0.9768054766929859,
+          "f1": 0.9881916859497861,
+          "fpr": 0.0099964908392435,
+          "pr_auc": 0.9998609071047204
+        }
+      },
+      "v5_same_day_2017_only": {
+        "recall": 0.0007211885186787826,
+        "fpr": 0.006013849307851961,
+        "f1": 0.0011321181931393635,
+        "precision": 0.002631578947368421
+      }
+    },
+    "wednesday": {
+      "unseen_labels": [
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS Slowloris",
+        "Heartbleed"
+      ],
+      "unseen_family_group_labels": [
+        "Heartbleed"
+      ],
+      "supervised": {
+        "rows": 490764,
+        "attack_rows": 171645,
+        "tp": 124381,
+        "fp": 12410,
+        "fn": 47264,
+        "tn": 306709,
+        "recall": 0.7246409741035277,
+        "precision": 0.909277657155807,
+        "f1": 0.8065271239414337,
+        "fpr": 0.038888314390556504,
+        "pr_auc": 0.9217104014097662,
+        "precision_at_0.01_prevalence": 0.1584058700109121,
+        "unseen_attack_rows": 11,
+        "unseen_recall": 0.0,
+        "family_recall": {
+          "DoS GoldenEye": {
+            "rows": 7567,
+            "recall": 0.19215012554513017
+          },
+          "DoS Hulk": {
+            "rows": 158468,
+            "recall": 0.7621412524926168
+          },
+          "DoS Slowhttptest": {
+            "rows": 1740,
+            "recall": 0.22586206896551725
+          },
+          "DoS Slowloris": {
+            "rows": 3859,
+            "recall": 0.4558175693184763
+          },
+          "Heartbleed": {
+            "rows": 11,
+            "recall": 0.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 490764,
+        "attack_rows": 171645,
+        "tp": 2362,
+        "fp": 10041,
+        "fn": 169283,
+        "tn": 309078,
+        "recall": 0.013760960121180343,
+        "precision": 0.1904377973071031,
+        "f1": 0.02566721724767452,
+        "fpr": 0.031464751393680726,
+        "precision_at_0.01_prevalence": 0.004398199353735579,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 12403,
+        "tp_anomaly_only": 2362,
+        "fp_anomaly_only": 10041,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 11,
+        "unseen_recall": 0.09090909090909091
+      },
+      "iforest_auroc": 0.0932431044608426,
+      "fusion_iforest_1pct": {
+        "rows": 490764,
+        "attack_rows": 171645,
+        "tp": 125202,
+        "fp": 22359,
+        "fn": 46443,
+        "tn": 296760,
+        "recall": 0.7294241020711352,
+        "precision": 0.8484762233923597,
+        "f1": 0.784458938741753,
+        "fpr": 0.07006477207562069,
+        "precision_at_0.01_prevalence": 0.09515257708632767,
+        "alerts_known_route": 136791,
+        "alerts_unknown_route": 10770,
+        "tp_anomaly_only": 821,
+        "fp_anomaly_only": 9949,
+        "share_of_tp_from_anomaly_only": 0.006557403236370026,
+        "unseen_attack_rows": 11,
+        "unseen_recall": 0.09090909090909091
+      },
+      "fusion_family_recall": {
+        "DoS GoldenEye": {
+          "rows": 7567,
+          "recall": 0.2008722082727633
+        },
+        "DoS Hulk": {
+          "rows": 158468,
+          "recall": 0.7623368755837141
+        },
+        "DoS Slowhttptest": {
+          "rows": 1740,
+          "recall": 0.36091954022988504
+        },
+        "DoS Slowloris": {
+          "rows": 3859,
+          "recall": 0.5822752008292303
+        },
+        "Heartbleed": {
+          "rows": 11,
+          "recall": 0.09090909090909091
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DoS GoldenEye": {
+          "rows": 7567,
+          "recall": 0.01704770714946478
+        },
+        "DoS Hulk": {
+          "rows": 158468,
+          "recall": 0.00024610646944493524
+        },
+        "DoS Slowhttptest": {
+          "rows": 1740,
+          "recall": 0.23275862068965517
+        },
+        "DoS Slowloris": {
+          "rows": 3859,
+          "recall": 0.4633324695516973
+        },
+        "Heartbleed": {
+          "rows": 11,
+          "recall": 0.09090909090909091
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 490764,
+        "attack_rows": 171645,
+        "tp": 2184,
+        "fp": 3469,
+        "fn": 169461,
+        "tn": 315650,
+        "recall": 0.012723936030761164,
+        "precision": 0.3863435344065098,
+        "f1": 0.02463648772123769,
+        "fpr": 0.010870552991203907,
+        "precision_at_0.01_prevalence": 0.011685034970537746,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 5653,
+        "tp_anomaly_only": 2184,
+        "fp_anomaly_only": 3469,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 11,
+        "unseen_recall": 1.0
+      },
+      "iforest_ref_auroc": 0.8803319792896958,
+      "fusion_iforest_ref_1pct": {
+        "rows": 490764,
+        "attack_rows": 171645,
+        "tp": 125104,
+        "fp": 15743,
+        "fn": 46541,
+        "tn": 303376,
+        "recall": 0.728853156223601,
+        "precision": 0.8882262313006312,
+        "f1": 0.8006860975640976,
+        "fpr": 0.04933269407337075,
+        "precision_at_0.01_prevalence": 0.12985577104638293,
+        "alerts_known_route": 136791,
+        "alerts_unknown_route": 4056,
+        "tp_anomaly_only": 723,
+        "fp_anomaly_only": 3333,
+        "share_of_tp_from_anomaly_only": 0.005779191712495204,
+        "unseen_attack_rows": 11,
+        "unseen_recall": 1.0
+      },
+      "fusion_ref_family_recall": {
+        "DoS GoldenEye": {
+          "rows": 7567,
+          "recall": 0.1934716532311352
+        },
+        "DoS Hulk": {
+          "rows": 158468,
+          "recall": 0.7622863922053664
+        },
+        "DoS Slowhttptest": {
+          "rows": 1740,
+          "recall": 0.3511494252873563
+        },
+        "DoS Slowloris": {
+          "rows": 3859,
+          "recall": 0.5752785695776108
+        },
+        "Heartbleed": {
+          "rows": 11,
+          "recall": 1.0
+        }
+      },
+      "threshold": 0.00990922868557537,
+      "fit": {
+        "train_rows_sampled": 516869,
+        "fit_seconds": 144.6,
+        "validation_rows": 580639,
+        "validation_at_threshold": {
+          "rows": 580639,
+          "attack_rows": 148697,
+          "tp": 148679,
+          "fp": 4257,
+          "fn": 18,
+          "tn": 427685,
+          "recall": 0.9998789484656718,
+          "precision": 0.9721648271172255,
+          "f1": 0.9858271475601145,
+          "fpr": 0.009855489857434563,
+          "pr_auc": 0.9997877440132763
+        }
+      },
+      "v5_same_day_2017_only": {
+        "recall": 0.49876197966733665,
+        "fpr": 0.019149596232126573,
+        "f1": 0.6501218836144377,
+        "precision": 0.9333740364801953
+      }
+    },
+    "thursday": {
+      "unseen_labels": [
+        "Infiltration",
+        "Infiltration - Portscan",
+        "Web Attack - Brute Force",
+        "Web Attack - SQL Injection",
+        "Web Attack - XSS"
+      ],
+      "unseen_family_group_labels": [
+        "Infiltration",
+        "Infiltration - Portscan"
+      ],
+      "supervised": {
+        "rows": 360078,
+        "attack_rows": 71907,
+        "tp": 216,
+        "fp": 396,
+        "fn": 71691,
+        "tn": 287775,
+        "recall": 0.0030038800116817554,
+        "precision": 0.35294117647058826,
+        "f1": 0.005957059529226822,
+        "fpr": 0.0013741840782035665,
+        "pr_auc": 0.7024828027605083,
+        "precision_at_0.01_prevalence": 0.02160317135284134,
+        "unseen_attack_rows": 71803,
+        "unseen_recall": 0.0030082308538640448,
+        "family_recall": {
+          "Infiltration": {
+            "rows": 36,
+            "recall": 0.05555555555555555
+          },
+          "Infiltration - Portscan": {
+            "rows": 71767,
+            "recall": 0.0029818718909805342
+          },
+          "Web Attack - Brute Force": {
+            "rows": 73,
+            "recall": 0.0
+          },
+          "Web Attack - SQL Injection": {
+            "rows": 13,
+            "recall": 0.0
+          },
+          "Web Attack - XSS": {
+            "rows": 18,
+            "recall": 0.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 360078,
+        "attack_rows": 71907,
+        "tp": 72,
+        "fp": 6114,
+        "fn": 71835,
+        "tn": 282057,
+        "recall": 0.0010012933372272519,
+        "precision": 0.011639185257032008,
+        "f1": 0.001843955284084361,
+        "fpr": 0.021216569328627793,
+        "precision_at_0.01_prevalence": 0.0004764792464987941,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 6186,
+        "tp_anomaly_only": 72,
+        "fp_anomaly_only": 6114,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 71803,
+        "unseen_recall": 0.0010027436179546815
+      },
+      "iforest_auroc": 0.7696798568483348,
+      "fusion_iforest_1pct": {
+        "rows": 360078,
+        "attack_rows": 71907,
+        "tp": 287,
+        "fp": 6506,
+        "fn": 71620,
+        "tn": 281665,
+        "recall": 0.0039912664970030735,
+        "precision": 0.04224937435595466,
+        "f1": 0.0072935196950444725,
+        "fpr": 0.022576872759576778,
+        "precision_at_0.01_prevalence": 0.001782530266946994,
+        "alerts_known_route": 612,
+        "alerts_unknown_route": 6181,
+        "tp_anomaly_only": 71,
+        "fp_anomaly_only": 6110,
+        "share_of_tp_from_anomaly_only": 0.24738675958188153,
+        "unseen_attack_rows": 71803,
+        "unseen_recall": 0.003997047477124911
+      },
+      "fusion_family_recall": {
+        "Infiltration": {
+          "rows": 36,
+          "recall": 0.9444444444444444
+        },
+        "Infiltration - Portscan": {
+          "rows": 71767,
+          "recall": 0.003525297142140538
+        },
+        "Web Attack - Brute Force": {
+          "rows": 73,
+          "recall": 0.0
+        },
+        "Web Attack - SQL Injection": {
+          "rows": 13,
+          "recall": 0.0
+        },
+        "Web Attack - XSS": {
+          "rows": 18,
+          "recall": 0.0
+        }
+      },
+      "iforest_alone_family_recall": {
+        "Infiltration": {
+          "rows": 36,
+          "recall": 0.9166666666666666
+        },
+        "Infiltration - Portscan": {
+          "rows": 71767,
+          "recall": 0.0005434252511600039
+        },
+        "Web Attack - Brute Force": {
+          "rows": 73,
+          "recall": 0.0
+        },
+        "Web Attack - SQL Injection": {
+          "rows": 13,
+          "recall": 0.0
+        },
+        "Web Attack - XSS": {
+          "rows": 18,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 360078,
+        "attack_rows": 71907,
+        "tp": 449,
+        "fp": 2838,
+        "fn": 71458,
+        "tn": 285333,
+        "recall": 0.00624417650576439,
+        "precision": 0.1365987222391238,
+        "f1": 0.011942442216134266,
+        "fpr": 0.009848319227125561,
+        "precision_at_0.01_prevalence": 0.0063636360823583924,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 3287,
+        "tp_anomaly_only": 449,
+        "fp_anomaly_only": 2838,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 71803,
+        "unseen_recall": 0.0062532206175229445
+      },
+      "iforest_ref_auroc": 0.8639283847963868,
+      "fusion_iforest_ref_1pct": {
+        "rows": 360078,
+        "attack_rows": 71907,
+        "tp": 664,
+        "fp": 3228,
+        "fn": 71243,
+        "tn": 284943,
+        "recall": 0.009234149665540212,
+        "precision": 0.17060637204522097,
+        "f1": 0.017520020053035,
+        "fpr": 0.011201682334447256,
+        "precision_at_0.01_prevalence": 0.008258043175195177,
+        "alerts_known_route": 612,
+        "alerts_unknown_route": 3280,
+        "tp_anomaly_only": 448,
+        "fp_anomaly_only": 2832,
+        "share_of_tp_from_anomaly_only": 0.6746987951807228,
+        "unseen_attack_rows": 71803,
+        "unseen_recall": 0.009247524476693175
+      },
+      "fusion_ref_family_recall": {
+        "Infiltration": {
+          "rows": 36,
+          "recall": 0.8888888888888888
+        },
+        "Infiltration - Portscan": {
+          "rows": 71767,
+          "recall": 0.008806275864951859
+        },
+        "Web Attack - Brute Force": {
+          "rows": 73,
+          "recall": 0.0
+        },
+        "Web Attack - SQL Injection": {
+          "rows": 13,
+          "recall": 0.0
+        },
+        "Web Attack - XSS": {
+          "rows": 18,
+          "recall": 0.0
+        }
+      },
+      "threshold": 0.006874347751488659,
+      "fit": {
+        "train_rows_sampled": 527182,
+        "fit_seconds": 168.2,
+        "validation_rows": 606787,
+        "validation_at_threshold": {
+          "rows": 606787,
+          "attack_rows": 169438,
+          "tp": 169411,
+          "fp": 4313,
+          "fn": 27,
+          "tn": 433036,
+          "recall": 0.999840649677168,
+          "precision": 0.9751732633372476,
+          "f1": 0.987352912035715,
+          "fpr": 0.009861689405943537,
+          "pr_auc": 0.9998531746079858
+        }
+      },
+      "v5_same_day_2017_only": {
+        "recall": 0.5169454990473806,
+        "fpr": 0.13115476574672677,
+        "f1": 0.5061753611939485,
+        "precision": 0.4958448383955607
+      }
+    },
+    "friday": {
+      "unseen_labels": [
+        "Botnet",
+        "DDoS",
+        "Portscan"
+      ],
+      "unseen_family_group_labels": [
+        "Portscan"
+      ],
+      "supervised": {
+        "rows": 543490,
+        "attack_rows": 254946,
+        "tp": 158669,
+        "fp": 1945,
+        "fn": 96277,
+        "tn": 286599,
+        "recall": 0.622363167102053,
+        "precision": 0.9878902212758539,
+        "f1": 0.7636394263162961,
+        "fpr": 0.006740739713873794,
+        "pr_auc": 0.9471456994937049,
+        "precision_at_0.01_prevalence": 0.4825656392410852,
+        "unseen_attack_rows": 159066,
+        "unseen_recall": 0.9951843888700288,
+        "family_recall": {
+          "Botnet": {
+            "rows": 736,
+            "recall": 0.0
+          },
+          "DDoS": {
+            "rows": 95144,
+            "recall": 0.0038783317918103088
+          },
+          "Portscan": {
+            "rows": 159066,
+            "recall": 0.9951843888700288
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 543490,
+        "attack_rows": 254946,
+        "tp": 0,
+        "fp": 1172,
+        "fn": 254946,
+        "tn": 287372,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.004061772208051458,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 1172,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 1172,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 159066,
+        "unseen_recall": 0.0
+      },
+      "iforest_auroc": 0.5405433526394829,
+      "fusion_iforest_1pct": {
+        "rows": 543490,
+        "attack_rows": 254946,
+        "tp": 158669,
+        "fp": 3067,
+        "fn": 96277,
+        "tn": 285477,
+        "recall": 0.622363167102053,
+        "precision": 0.9810369985655636,
+        "f1": 0.7615831737392063,
+        "fpr": 0.010629228124653433,
+        "precision_at_0.01_prevalence": 0.37163625714097975,
+        "alerts_known_route": 160614,
+        "alerts_unknown_route": 1122,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 1122,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 159066,
+        "unseen_recall": 0.9951843888700288
+      },
+      "fusion_family_recall": {
+        "Botnet": {
+          "rows": 736,
+          "recall": 0.0
+        },
+        "DDoS": {
+          "rows": 95144,
+          "recall": 0.0038783317918103088
+        },
+        "Portscan": {
+          "rows": 159066,
+          "recall": 0.9951843888700288
+        }
+      },
+      "iforest_alone_family_recall": {
+        "Botnet": {
+          "rows": 736,
+          "recall": 0.0
+        },
+        "DDoS": {
+          "rows": 95144,
+          "recall": 0.0
+        },
+        "Portscan": {
+          "rows": 159066,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 543490,
+        "attack_rows": 254946,
+        "tp": 44,
+        "fp": 3222,
+        "fn": 254902,
+        "tn": 285322,
+        "recall": 0.00017258556713970803,
+        "precision": 0.013472137170851195,
+        "f1": 0.00034080522981116295,
+        "fpr": 0.011166407896196074,
+        "precision_at_0.01_prevalence": 0.00015609464164012362,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 3266,
+        "tp_anomaly_only": 44,
+        "fp_anomaly_only": 3222,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 159066,
+        "unseen_recall": 0.0
+      },
+      "iforest_ref_auroc": 0.8788034154704856,
+      "fusion_iforest_ref_1pct": {
+        "rows": 543490,
+        "attack_rows": 254946,
+        "tp": 158713,
+        "fp": 5019,
+        "fn": 96233,
+        "tn": 283525,
+        "recall": 0.6225357526691927,
+        "precision": 0.9693462487479539,
+        "f1": 0.7581625975093031,
+        "fpr": 0.01739422757014528,
+        "precision_at_0.01_prevalence": 0.26552300460194245,
+        "alerts_known_route": 160614,
+        "alerts_unknown_route": 3118,
+        "tp_anomaly_only": 44,
+        "fp_anomaly_only": 3074,
+        "share_of_tp_from_anomaly_only": 0.00027722996855960127,
+        "unseen_attack_rows": 159066,
+        "unseen_recall": 0.9951843888700288
+      },
+      "fusion_ref_family_recall": {
+        "Botnet": {
+          "rows": 736,
+          "recall": 0.059782608695652176
+        },
+        "DDoS": {
+          "rows": 95144,
+          "recall": 0.0038783317918103088
+        },
+        "Portscan": {
+          "rows": 159066,
+          "recall": 0.9951843888700288
+        }
+      },
+      "threshold": 0.009091700330148736,
+      "fit": {
+        "train_rows_sampled": 496710,
+        "fit_seconds": 127.8,
+        "validation_rows": 570502,
+        "validation_at_threshold": {
+          "rows": 570502,
+          "attack_rows": 132831,
+          "tp": 132816,
+          "fp": 4376,
+          "fn": 15,
+          "tn": 433295,
+          "recall": 0.9998870745533799,
+          "precision": 0.9681030963904601,
+          "f1": 0.9837384222825464,
+          "fpr": 0.009998377776914624,
+          "pr_auc": 0.9998565627464997
+        }
+      },
+      "v5_same_day_2017_only": {
+        "recall": 0.29643924595796756,
+        "fpr": 0.16892397693246092,
+        "f1": 0.39854033074586565,
+        "precision": 0.6079248379156679
+      }
+    }
+  },
+  "B2": {
+    "cse_14-02": {
+      "unseen_labels": [
+        "FTP-BruteForce",
+        "SSH-Bruteforce"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 47068,
+        "fp": 19911,
+        "fn": 72932,
+        "tn": 130089,
+        "recall": 0.3922333333333333,
+        "precision": 0.7027277206288538,
+        "f1": 0.5034576075388144,
+        "fpr": 0.13274,
+        "pr_auc": 0.6214643256081751,
+        "precision_at_0.01_prevalence": 0.028982415971436793,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "FTP-BruteForce": {
+            "rows": 60000,
+            "recall": 0.78435
+          },
+          "SSH-Bruteforce": {
+            "rows": 60000,
+            "recall": 0.00011666666666666667
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 0,
+        "fp": 0,
+        "fn": 120000,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.18292366861111115,
+      "fusion_iforest_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 47068,
+        "fp": 19911,
+        "fn": 72932,
+        "tn": 130089,
+        "recall": 0.3922333333333333,
+        "precision": 0.7027277206288538,
+        "f1": 0.5034576075388144,
+        "fpr": 0.13274,
+        "precision_at_0.01_prevalence": 0.028982415971436793,
+        "alerts_known_route": 66979,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "FTP-BruteForce": {
+          "rows": 60000,
+          "recall": 0.78435
+        },
+        "SSH-Bruteforce": {
+          "rows": 60000,
+          "recall": 0.00011666666666666667
+        }
+      },
+      "iforest_alone_family_recall": {
+        "FTP-BruteForce": {
+          "rows": 60000,
+          "recall": 0.0
+        },
+        "SSH-Bruteforce": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 0,
+        "fp": 744,
+        "fn": 120000,
+        "tn": 149256,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.00496,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 744,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 744,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.8796680351388888,
+      "fusion_iforest_ref_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 47068,
+        "fp": 20556,
+        "fn": 72932,
+        "tn": 129444,
+        "recall": 0.3922333333333333,
+        "precision": 0.6960250798533065,
+        "f1": 0.5017268579712617,
+        "fpr": 0.13704,
+        "precision_at_0.01_prevalence": 0.02809856730021171,
+        "alerts_known_route": 66979,
+        "alerts_unknown_route": 645,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 645,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "FTP-BruteForce": {
+          "rows": 60000,
+          "recall": 0.78435
+        },
+        "SSH-Bruteforce": {
+          "rows": 60000,
+          "recall": 0.00011666666666666667
+        }
+      },
+      "threshold": 0.006221611885941852,
+      "fit": {
+        "train_rows_sampled": 497297,
+        "fit_seconds": 103.9,
+        "validation_rows": 625271,
+        "validation_at_threshold": {
+          "rows": 625271,
+          "attack_rows": 159822,
+          "tp": 159798,
+          "fp": 4654,
+          "fn": 24,
+          "tn": 460795,
+          "recall": 0.9998498329391448,
+          "precision": 0.9716999489212658,
+          "f1": 0.9855739282211955,
+          "fpr": 0.009998947253082507,
+          "pr_auc": 0.9998412161725159
+        }
+      }
+    },
+    "cse_15-02": {
+      "unseen_labels": [
+        "DoS attacks-GoldenEye",
+        "DoS attacks-Slowloris"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 142,
+        "fp": 5339,
+        "fn": 52356,
+        "tn": 144661,
+        "recall": 0.002704864947236085,
+        "precision": 0.025907681080094874,
+        "f1": 0.004898325255696028,
+        "fpr": 0.03559333333333333,
+        "pr_auc": 0.309342381648783,
+        "precision_at_0.01_prevalence": 0.0007670231779666734,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "DoS attacks-GoldenEye": {
+            "rows": 41508,
+            "recall": 0.0004336513443191674
+          },
+          "DoS attacks-Slowloris": {
+            "rows": 10990,
+            "recall": 0.011282984531392174
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 0,
+        "fp": 0,
+        "fn": 52498,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.7122548384065425,
+      "fusion_iforest_1pct": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 142,
+        "fp": 5339,
+        "fn": 52356,
+        "tn": 144661,
+        "recall": 0.002704864947236085,
+        "precision": 0.025907681080094874,
+        "f1": 0.004898325255696028,
+        "fpr": 0.03559333333333333,
+        "precision_at_0.01_prevalence": 0.0007670231779666734,
+        "alerts_known_route": 5481,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "DoS attacks-GoldenEye": {
+          "rows": 41508,
+          "recall": 0.0004336513443191674
+        },
+        "DoS attacks-Slowloris": {
+          "rows": 10990,
+          "recall": 0.011282984531392174
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DoS attacks-GoldenEye": {
+          "rows": 41508,
+          "recall": 0.0
+        },
+        "DoS attacks-Slowloris": {
+          "rows": 10990,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 435,
+        "fp": 775,
+        "fn": 52063,
+        "tn": 149225,
+        "recall": 0.008286029943997866,
+        "precision": 0.359504132231405,
+        "f1": 0.016198704103671708,
+        "fpr": 0.005166666666666667,
+        "precision_at_0.01_prevalence": 0.015941232481547475,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 1210,
+        "tp_anomaly_only": 435,
+        "fp_anomaly_only": 775,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.6184315035493415,
+      "fusion_iforest_ref_1pct": {
+        "rows": 202498,
+        "attack_rows": 52498,
+        "tp": 560,
+        "fp": 6111,
+        "fn": 51938,
+        "tn": 143889,
+        "recall": 0.010667073031353575,
+        "precision": 0.08394543546694648,
+        "f1": 0.018928830975679833,
+        "fpr": 0.04074,
+        "precision_at_0.01_prevalence": 0.002637800543558633,
+        "alerts_known_route": 5481,
+        "alerts_unknown_route": 1190,
+        "tp_anomaly_only": 418,
+        "fp_anomaly_only": 772,
+        "share_of_tp_from_anomaly_only": 0.7464285714285714,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "DoS attacks-GoldenEye": {
+          "rows": 41508,
+          "recall": 0.0012527705502553724
+        },
+        "DoS attacks-Slowloris": {
+          "rows": 10990,
+          "recall": 0.046223839854413105
+        }
+      },
+      "threshold": 0.006347728887448822,
+      "fit": {
+        "train_rows_sampled": 518490,
+        "fit_seconds": 111.4,
+        "validation_rows": 639517,
+        "validation_at_threshold": {
+          "rows": 639517,
+          "attack_rows": 173732,
+          "tp": 173707,
+          "fp": 4657,
+          "fn": 25,
+          "tn": 461128,
+          "recall": 0.9998561002003086,
+          "precision": 0.9738904711713126,
+          "f1": 0.9867024902299373,
+          "fpr": 0.009998175123715878,
+          "pr_auc": 0.9998579601038415
+        }
+      }
+    },
+    "cse_16-02": {
+      "unseen_labels": [
+        "DoS attacks-Hulk",
+        "DoS attacks-SlowHTTPTest"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 22310,
+        "fp": 210,
+        "fn": 97690,
+        "tn": 149790,
+        "recall": 0.18591666666666667,
+        "precision": 0.9906749555950266,
+        "f1": 0.3130788661240528,
+        "fpr": 0.0014,
+        "pr_auc": 0.9469166236685542,
+        "precision_at_0.01_prevalence": 0.5729032920753941,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "DoS attacks-Hulk": {
+            "rows": 60000,
+            "recall": 0.37183333333333335
+          },
+          "DoS attacks-SlowHTTPTest": {
+            "rows": 60000,
+            "recall": 0.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 0,
+        "fp": 0,
+        "fn": 120000,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.028921410888888905,
+      "fusion_iforest_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 22310,
+        "fp": 210,
+        "fn": 97690,
+        "tn": 149790,
+        "recall": 0.18591666666666667,
+        "precision": 0.9906749555950266,
+        "f1": 0.3130788661240528,
+        "fpr": 0.0014,
+        "precision_at_0.01_prevalence": 0.5729032920753941,
+        "alerts_known_route": 22520,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "DoS attacks-Hulk": {
+          "rows": 60000,
+          "recall": 0.37183333333333335
+        },
+        "DoS attacks-SlowHTTPTest": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DoS attacks-Hulk": {
+          "rows": 60000,
+          "recall": 0.0
+        },
+        "DoS attacks-SlowHTTPTest": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 0,
+        "fp": 1,
+        "fn": 120000,
+        "tn": 149999,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 6.666666666666667e-06,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 1,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 1,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.8658742248888889,
+      "fusion_iforest_ref_1pct": {
+        "rows": 270000,
+        "attack_rows": 120000,
+        "tp": 22310,
+        "fp": 211,
+        "fn": 97690,
+        "tn": 149789,
+        "recall": 0.18591666666666667,
+        "precision": 0.9906309666533457,
+        "f1": 0.31307666940310547,
+        "fpr": 0.0014066666666666667,
+        "precision_at_0.01_prevalence": 0.5717404897850399,
+        "alerts_known_route": 22520,
+        "alerts_unknown_route": 1,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 1,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "DoS attacks-Hulk": {
+          "rows": 60000,
+          "recall": 0.37183333333333335
+        },
+        "DoS attacks-SlowHTTPTest": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "threshold": 0.008153244075837054,
+      "fit": {
+        "train_rows_sampled": 497297,
+        "fit_seconds": 107.8,
+        "validation_rows": 625966,
+        "validation_at_threshold": {
+          "rows": 625966,
+          "attack_rows": 160389,
+          "tp": 160363,
+          "fp": 4652,
+          "fn": 26,
+          "tn": 460925,
+          "recall": 0.999837894119921,
+          "precision": 0.9718086234584735,
+          "f1": 0.9856240242898059,
+          "fpr": 0.009991902520957866,
+          "pr_auc": 0.9999000556771184
+        }
+      }
+    },
+    "cse_21-02": {
+      "unseen_labels": [
+        "DDOS attack-HOIC",
+        "DDOS attack-LOIC-UDP"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 36954,
+        "fp": 142536,
+        "fn": 24776,
+        "tn": 7464,
+        "recall": 0.5986392353798802,
+        "precision": 0.20588333611900383,
+        "f1": 0.30639250476743224,
+        "fpr": 0.95024,
+        "pr_auc": 0.4287060314304954,
+        "precision_at_0.01_prevalence": 0.006323270987265353,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "DDOS attack-HOIC": {
+            "rows": 60000,
+            "recall": 0.6159
+          },
+          "DDOS attack-LOIC-UDP": {
+            "rows": 1730,
+            "recall": 0.0
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 0,
+        "fp": 0,
+        "fn": 61730,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.14166726740104754,
+      "fusion_iforest_1pct": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 36954,
+        "fp": 142536,
+        "fn": 24776,
+        "tn": 7464,
+        "recall": 0.5986392353798802,
+        "precision": 0.20588333611900383,
+        "f1": 0.30639250476743224,
+        "fpr": 0.95024,
+        "precision_at_0.01_prevalence": 0.006323270987265353,
+        "alerts_known_route": 179490,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "DDOS attack-HOIC": {
+          "rows": 60000,
+          "recall": 0.6159
+        },
+        "DDOS attack-LOIC-UDP": {
+          "rows": 1730,
+          "recall": 0.0
+        }
+      },
+      "iforest_alone_family_recall": {
+        "DDOS attack-HOIC": {
+          "rows": 60000,
+          "recall": 0.0
+        },
+        "DDOS attack-LOIC-UDP": {
+          "rows": 1730,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 0,
+        "fp": 728,
+        "fn": 61730,
+        "tn": 149272,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.004853333333333334,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 728,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 728,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.04803996986878343,
+      "fusion_iforest_ref_1pct": {
+        "rows": 211730,
+        "attack_rows": 61730,
+        "tp": 36954,
+        "fp": 143264,
+        "fn": 24776,
+        "tn": 6736,
+        "recall": 0.5986392353798802,
+        "precision": 0.20505165965663807,
+        "f1": 0.3054705969877825,
+        "fpr": 0.9550933333333333,
+        "precision_at_0.01_prevalence": 0.006291341262506887,
+        "alerts_known_route": 179490,
+        "alerts_unknown_route": 728,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 728,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "DDOS attack-HOIC": {
+          "rows": 60000,
+          "recall": 0.6159
+        },
+        "DDOS attack-LOIC-UDP": {
+          "rows": 1730,
+          "recall": 0.0
+        }
+      },
+      "threshold": 0.009813074397653039,
+      "fit": {
+        "train_rows_sampled": 525917,
+        "fit_seconds": 108.6,
+        "validation_rows": 636858,
+        "validation_at_threshold": {
+          "rows": 636858,
+          "attack_rows": 170965,
+          "tp": 170936,
+          "fp": 4436,
+          "fn": 29,
+          "tn": 461457,
+          "recall": 0.9998303746380838,
+          "precision": 0.9747051980931962,
+          "f1": 0.9871079324472983,
+          "fpr": 0.009521499571790088,
+          "pr_auc": 0.9998507014173827
+        }
+      }
+    },
+    "cse_23-02": {
+      "unseen_labels": [
+        "Brute Force -Web",
+        "Brute Force -XSS",
+        "SQL Injection"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 486,
+        "fp": 62280,
+        "fn": 80,
+        "tn": 87720,
+        "recall": 0.8586572438162544,
+        "precision": 0.007743045597935188,
+        "f1": 0.015347691530348009,
+        "fpr": 0.4152,
+        "pr_auc": 0.009435564799551505,
+        "precision_at_0.01_prevalence": 0.020462023394003992,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "Brute Force -Web": {
+            "rows": 362,
+            "recall": 0.8176795580110497
+          },
+          "Brute Force -XSS": {
+            "rows": 151,
+            "recall": 0.9602649006622517
+          },
+          "SQL Injection": {
+            "rows": 53,
+            "recall": 0.8490566037735849
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 0,
+        "fp": 0,
+        "fn": 566,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.7570133097762073,
+      "fusion_iforest_1pct": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 486,
+        "fp": 62280,
+        "fn": 80,
+        "tn": 87720,
+        "recall": 0.8586572438162544,
+        "precision": 0.007743045597935188,
+        "f1": 0.015347691530348009,
+        "fpr": 0.4152,
+        "precision_at_0.01_prevalence": 0.020462023394003992,
+        "alerts_known_route": 62766,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "Brute Force -Web": {
+          "rows": 362,
+          "recall": 0.8176795580110497
+        },
+        "Brute Force -XSS": {
+          "rows": 151,
+          "recall": 0.9602649006622517
+        },
+        "SQL Injection": {
+          "rows": 53,
+          "recall": 0.8490566037735849
+        }
+      },
+      "iforest_alone_family_recall": {
+        "Brute Force -Web": {
+          "rows": 362,
+          "recall": 0.0
+        },
+        "Brute Force -XSS": {
+          "rows": 151,
+          "recall": 0.0
+        },
+        "SQL Injection": {
+          "rows": 53,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 130,
+        "fp": 802,
+        "fn": 436,
+        "tn": 149198,
+        "recall": 0.22968197879858657,
+        "precision": 0.13948497854077252,
+        "f1": 0.1735647530040053,
+        "fpr": 0.005346666666666666,
+        "precision_at_0.01_prevalence": 0.3026105138252036,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 932,
+        "tp_anomaly_only": 130,
+        "fp_anomaly_only": 802,
+        "share_of_tp_from_anomaly_only": 1.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.7530850471142521,
+      "fusion_iforest_ref_1pct": {
+        "rows": 150566,
+        "attack_rows": 566,
+        "tp": 486,
+        "fp": 62759,
+        "fn": 80,
+        "tn": 87241,
+        "recall": 0.8586572438162544,
+        "precision": 0.007684401929006246,
+        "f1": 0.015232483427622198,
+        "fpr": 0.41839333333333334,
+        "precision_at_0.01_prevalence": 0.020309021367081268,
+        "alerts_known_route": 62766,
+        "alerts_unknown_route": 479,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 479,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "Brute Force -Web": {
+          "rows": 362,
+          "recall": 0.8176795580110497
+        },
+        "Brute Force -XSS": {
+          "rows": 151,
+          "recall": 0.9602649006622517
+        },
+        "SQL Injection": {
+          "rows": 53,
+          "recall": 0.8490566037735849
+        }
+      },
+      "threshold": 0.0010250086687980304,
+      "fit": {
+        "train_rows_sampled": 556835,
+        "fit_seconds": 147.3,
+        "validation_rows": 649340,
+        "validation_at_threshold": {
+          "rows": 649340,
+          "attack_rows": 183691,
+          "tp": 183670,
+          "fp": 4566,
+          "fn": 21,
+          "tn": 461083,
+          "recall": 0.9998856775781068,
+          "precision": 0.9757432159629401,
+          "f1": 0.9876669346403998,
+          "fpr": 0.009805669076922747,
+          "pr_auc": 0.999841374828585
+        }
+      }
+    },
+    "cse_02-03": {
+      "unseen_labels": [
+        "Bot"
+      ],
+      "unseen_family_group_labels": [],
+      "supervised": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 29872,
+        "fp": 18649,
+        "fn": 30128,
+        "tn": 131351,
+        "recall": 0.4978666666666667,
+        "precision": 0.6156509552564868,
+        "f1": 0.550529390624856,
+        "fpr": 0.12432666666666667,
+        "pr_auc": 0.5696753810458387,
+        "precision_at_0.01_prevalence": 0.0388769820467263,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null,
+        "family_recall": {
+          "Bot": {
+            "rows": 60000,
+            "recall": 0.4978666666666667
+          }
+        }
+      },
+      "iforest_alone": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 0,
+        "fp": 0,
+        "fn": 60000,
+        "tn": 150000,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "precision_at_0.01_prevalence": null,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_auroc": 0.21141787061111111,
+      "fusion_iforest_1pct": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 29872,
+        "fp": 18649,
+        "fn": 30128,
+        "tn": 131351,
+        "recall": 0.4978666666666667,
+        "precision": 0.6156509552564868,
+        "f1": 0.550529390624856,
+        "fpr": 0.12432666666666667,
+        "precision_at_0.01_prevalence": 0.0388769820467263,
+        "alerts_known_route": 48521,
+        "alerts_unknown_route": 0,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 0,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_family_recall": {
+        "Bot": {
+          "rows": 60000,
+          "recall": 0.4978666666666667
+        }
+      },
+      "iforest_alone_family_recall": {
+        "Bot": {
+          "rows": 60000,
+          "recall": 0.0
+        }
+      },
+      "iforest_ref_alone": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 0,
+        "fp": 1109,
+        "fn": 60000,
+        "tn": 148891,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "fpr": 0.007393333333333333,
+        "precision_at_0.01_prevalence": 0.0,
+        "alerts_known_route": 0,
+        "alerts_unknown_route": 1109,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 1109,
+        "share_of_tp_from_anomaly_only": null,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "iforest_ref_auroc": 0.6562661121111112,
+      "fusion_iforest_ref_1pct": {
+        "rows": 210000,
+        "attack_rows": 60000,
+        "tp": 29872,
+        "fp": 19758,
+        "fn": 30128,
+        "tn": 130242,
+        "recall": 0.4978666666666667,
+        "precision": 0.6018940157163006,
+        "f1": 0.5449603210799964,
+        "fpr": 0.13172,
+        "precision_at_0.01_prevalence": 0.036775097723863726,
+        "alerts_known_route": 48521,
+        "alerts_unknown_route": 1109,
+        "tp_anomaly_only": 0,
+        "fp_anomaly_only": 1109,
+        "share_of_tp_from_anomaly_only": 0.0,
+        "unseen_attack_rows": 0,
+        "unseen_recall": null
+      },
+      "fusion_ref_family_recall": {
+        "Bot": {
+          "rows": 60000,
+          "recall": 0.4978666666666667
+        }
+      },
+      "threshold": 0.008385481218476234,
+      "fit": {
+        "train_rows_sampled": 527297,
+        "fit_seconds": 141.2,
+        "validation_rows": 637897,
+        "validation_at_threshold": {
+          "rows": 637897,
+          "attack_rows": 172210,
+          "tp": 172184,
+          "fp": 4624,
+          "fn": 26,
+          "tn": 461063,
+          "recall": 0.9998490215434643,
+          "precision": 0.97384733722456,
+          "f1": 0.9866769049160788,
+          "fpr": 0.00992941610996227,
+          "pr_auc": 0.9998570679984334
+        }
+      }
+    }
+  },
+  "B3_portmap": {
+    "unseen_labels": [
+      "Portmap"
+    ],
+    "unseen_family_group_labels": [
+      "Portmap"
+    ],
+    "supervised": {
+      "rows": 181894,
+      "attack_rows": 177197,
+      "tp": 153324,
+      "fp": 423,
+      "fn": 23873,
+      "tn": 4274,
+      "recall": 0.8652742427919209,
+      "precision": 0.9972487268044254,
+      "f1": 0.9265857667762522,
+      "fpr": 0.09005748350010645,
+      "pr_auc": 0.9978376866859427,
+      "precision_at_0.01_prevalence": 0.0884651190472991,
+      "unseen_attack_rows": 177197,
+      "unseen_recall": 0.8652742427919209,
+      "family_recall": {
+        "Portmap": {
+          "rows": 177197,
+          "recall": 0.8652742427919209
+        }
+      }
+    },
+    "iforest_alone": {
+      "rows": 181894,
+      "attack_rows": 177197,
+      "tp": 174,
+      "fp": 1407,
+      "fn": 177023,
+      "tn": 3290,
+      "recall": 0.0009819579338250647,
+      "precision": 0.11005692599620494,
+      "f1": 0.0019465482330040607,
+      "fpr": 0.2995529061102832,
+      "precision_at_0.01_prevalence": 3.311080743212034e-05,
+      "alerts_known_route": 0,
+      "alerts_unknown_route": 1581,
+      "tp_anomaly_only": 174,
+      "fp_anomaly_only": 1407,
+      "share_of_tp_from_anomaly_only": 1.0,
+      "unseen_attack_rows": 177197,
+      "unseen_recall": 0.0009819579338250647
+    },
+    "iforest_auroc": 0.002326616293131475,
+    "fusion_iforest_1pct": {
+      "rows": 181894,
+      "attack_rows": 177197,
+      "tp": 153498,
+      "fp": 1830,
+      "fn": 23699,
+      "tn": 2867,
+      "recall": 0.8662562007257459,
+      "precision": 0.98821847960445,
+      "f1": 0.923226825050748,
+      "fpr": 0.38961038961038963,
+      "precision_at_0.01_prevalence": 0.02196518902492424,
+      "alerts_known_route": 153747,
+      "alerts_unknown_route": 1581,
+      "tp_anomaly_only": 174,
+      "fp_anomaly_only": 1407,
+      "share_of_tp_from_anomaly_only": 0.0011335652581792597,
+      "unseen_attack_rows": 177197,
+      "unseen_recall": 0.8662562007257459
+    },
+    "fusion_family_recall": {
+      "Portmap": {
+        "rows": 177197,
+        "recall": 0.8662562007257459
+      }
+    },
+    "iforest_alone_family_recall": {
+      "Portmap": {
+        "rows": 177197,
+        "recall": 0.0009819579338250647
+      }
+    },
+    "iforest_ref_alone": {
+      "rows": 181894,
+      "attack_rows": 177197,
+      "tp": 21,
+      "fp": 95,
+      "fn": 177176,
+      "tn": 4602,
+      "recall": 0.00011851216442716299,
+      "precision": 0.1810344827586207,
+      "f1": 0.00023686926508490635,
+      "fpr": 0.02022567596338088,
+      "precision_at_0.01_prevalence": 5.918327398703639e-05,
+      "alerts_known_route": 0,
+      "alerts_unknown_route": 116,
+      "tp_anomaly_only": 21,
+      "fp_anomaly_only": 95,
+      "share_of_tp_from_anomaly_only": 1.0,
+      "unseen_attack_rows": 177197,
+      "unseen_recall": 0.00011851216442716299
+    },
+    "iforest_ref_auroc": 0.8902082604532142,
+    "fusion_iforest_ref_1pct": {
+      "rows": 181894,
+      "attack_rows": 177197,
+      "tp": 153345,
+      "fp": 518,
+      "fn": 23852,
+      "tn": 4179,
+      "recall": 0.865392754956348,
+      "precision": 0.9966333686461333,
+      "f1": 0.9263879659276265,
+      "fpr": 0.11028315946348734,
+      "precision_at_0.01_prevalence": 0.07344152614054694,
+      "alerts_known_route": 153747,
+      "alerts_unknown_route": 116,
+      "tp_anomaly_only": 21,
+      "fp_anomaly_only": 95,
+      "share_of_tp_from_anomaly_only": 0.0001369461019270273,
+      "unseen_attack_rows": 177197,
+      "unseen_recall": 0.865392754956348
+    },
+    "fusion_ref_family_recall": {
+      "Portmap": {
+        "rows": 177197,
+        "recall": 0.865392754956348
+      }
+    },
+    "threshold": 0.008409925236026563,
+    "fit": {
+      "train_rows_sampled": 557297,
+      "fit_seconds": 273.2,
+      "validation_rows": 679334,
+      "validation_at_threshold": {
+        "rows": 679334,
+        "attack_rows": 183795,
+        "tp": 183770,
+        "fp": 4914,
+        "fn": 25,
+        "tn": 490625,
+        "recall": 0.9998639788895236,
+        "precision": 0.9739564562973013,
+        "f1": 0.986740192064519,
+        "fpr": 0.009916474788059062,
+        "pr_auc": 0.9998495836835337
+      }
+    },
+    "data": {
+      "raw_rows": 191694,
+      "nonfinite_excluded": 9800,
+      "kept_rows": 181894,
+      "families": {
+        "Portmap": 177197,
+        "BENIGN": 4697
+      }
+    },
+    "v5_all_days_2017_only": {
+      "recall": 0.15609180742337625,
+      "fpr": 0.34468809878645945,
+      "f1": 0.2679162126165396
+    }
+  },
+  "finished_utc": "2026-12-06T20:26:13.410771+00:00"
+}

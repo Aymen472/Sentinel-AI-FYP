@@ -1,0 +1,27 @@
+﻿{
+    "source":  "https://cse-cic-ids2018.s3.amazonaws.com/Processed%20Traffic%20Data%20for%20ML%20Algorithms/",
+    "verification":  "Byte length matched S3 listing; SHA256 recorded locally (no published SHA256 to compare).",
+    "downloaded_utc":  "2026-12-06T19:40:47.4364865Z",
+    "files":  [
+                  {
+                      "file":  "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv",
+                      "bytes":  352368373,
+                      "sha256":  "d96f38e7496aba83475031e6fb8c6fdf1abf6aa1b71325a917798f3c7de93de1"
+                  },
+                  {
+                      "file":  "Friday-16-02-2018_TrafficForML_CICFlowMeter.csv",
+                      "bytes":  333723605,
+                      "sha256":  "1a4919faa0c49c7af97230b0c2d076eba23ee6dd81103a3801d51ac316355d8b"
+                  },
+                  {
+                      "file":  "Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv",
+                      "bytes":  358223333,
+                      "sha256":  "acff8bc61376ee031d80878ee6099e0b1a87a1bd711d8068298421418c9f8147"
+                  },
+                  {
+                      "file":  "Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv",
+                      "bytes":  328893673,
+                      "sha256":  "a5f4a1c2689e0aa6566c03a58466de9c407c0be0cbd3cc69306544026611be04"
+                  }
+              ]
+}
