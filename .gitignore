@@ -1,0 +1,65 @@
+# =============================================================================
+# Sentinel-AI Root .gitignore (Protects Secrets, Runtime Data & Large Datasets)
+# =============================================================================
+
+# 1. Secrets, credentials, certificates & private keys (NEVER push to GitHub)
+.env
+*.env
+!.env.example
+*.p12
+*.key
+*.pem
+*.crt
+
+# 2. Python virtual environments & bytecode caches
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 3. Phase 1 ELK runtime data, Winlogbeat binaries & logs
+elasticsearch/data/
+phase-1/Sentinel AI/elasticsearch/data/
+winlogbeat-*/
+*.log
+*.pid
+
+# 4. Large archives, packet captures & binary experiment artifacts (>50MB)
+*.zip
+*.tar.gz
+*.gz
+*.7z
+*.pcap
+*.pcapng
+*.sqlite
+*.db
+*.float64
+*.npy
+*.part
+*.attempt*
+
+# 5. Phase 2 heavy raw datasets & large experimental runs (~15 GB kept locally)
+phase-2/module2_release_gate_v1/
+phase-2/exporter_lifecycle_v1/
+phase-2/label_orientation_adapter_v1/
+phase-2/reference_first_packet_v1/
+phase-2/sentinel-ai-ml/data/
+phase-2/sentinel-ai-ml/models/
+phase-2/sentinel-ai-ml/runs/*
+!phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/
+phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/
+
+# 6. Phase 4 heavy raw SPEDIA archives (keep small models, baselines & reports)
+phase-4/data/raw/
+phase-4/data/spedia*/
+
+# 7. OS / IDE temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+~$*.xlsx
+*.tmp

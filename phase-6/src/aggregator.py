@@ -1,0 +1,915 @@
+"""Multi-phase live telemetry, AI metrics, and compliance aggregator for Phase 6."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+
+PHASE6_ROOT = Path(__file__).resolve().parents[1]
+VALID_TRIAGE_STATUSES = {"open", "investigating", "resolved", "false_positive"}
+
+
+def _default_reports_dir() -> Path:
+    return Path(os.environ.get("PHASE6_REPORTS_OUT", str(PHASE6_ROOT / "reports")))
+
+
+def _load_triage_state(reports_dir: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+    rdir = reports_dir or _default_reports_dir()
+    path = rdir / "alert_triage_state.json"
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_triage_entry(
+    reports_dir: Path,
+    alert_id: str,
+    status: str,
+    note: str = "",
+) -> Dict[str, Any]:
+    clean_status = str(status or "").strip().lower()
+    if clean_status not in VALID_TRIAGE_STATUSES:
+        raise ValueError(f"Invalid triage status '{status}'. Must be one of {sorted(VALID_TRIAGE_STATUSES)}.")
+    clean_id = str(alert_id or "").strip()
+    if not clean_id:
+        raise ValueError("alert_id is required.")
+
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    state = _load_triage_state(reports_dir)
+    entry = {
+        "status": clean_status,
+        "note": str(note or "").strip(),
+        "updated_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    state[clean_id] = entry
+    (reports_dir / "alert_triage_state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
+    return {"alert_id": clean_id, **entry}
+
+
+def _pick_existing(candidates: List[Path], marker: Optional[str] = None) -> Optional[Path]:
+    for cand in candidates:
+        if not cand:
+            continue
+        if marker:
+            if (cand / marker).exists():
+                return cand
+        elif cand.exists():
+            return cand
+    return None
+
+
+def discover_paths() -> Dict[str, Optional[Path]]:
+    """Locate Phase 1-5 directories/reports on Windows host or inside Docker mounts."""
+    parent = PHASE6_ROOT.parent
+    phase1 = _pick_existing(
+        [
+            Path(os.environ["PHASE1_DIR"]) if os.environ.get("PHASE1_DIR") else None,
+            parent / "phase-1" / "Sentinel AI",
+            Path("/app/external/phase-1"),
+        ],
+        "docker-compose.yml",
+    )
+    phase2_model = _pick_existing(
+        [
+            Path(os.environ["PHASE2_MODEL_DIR"]) if os.environ.get("PHASE2_MODEL_DIR") else None,
+            parent / "phase-2" / "sentinel-ai-ml" / "runs" / "cicids_hybrid_v4",
+            Path("/app/external/phase-2-model"),
+        ],
+        "reports/hybrid_results.json",
+    )
+    phase3_reports = _pick_existing(
+        [
+            Path(os.environ["PHASE3_REPORTS_DIR"]) if os.environ.get("PHASE3_REPORTS_DIR") else None,
+            parent / "phase-3" / "sentinel-ai-inference" / "reports",
+            Path("/app/external/phase-3-reports"),
+        ]
+    )
+    phase4_reports = _pick_existing(
+        [
+            Path(os.environ["PHASE4_REPORTS_DIR"]) if os.environ.get("PHASE4_REPORTS_DIR") else None,
+            parent / "phase-4" / "reports",
+            Path("/app/external/phase-4-reports"),
+        ]
+    )
+    phase5_reports = _pick_existing(
+        [
+            Path(os.environ["PHASE5_REPORTS_DIR"]) if os.environ.get("PHASE5_REPORTS_DIR") else None,
+            parent / "phase-5" / "reports",
+            Path("/app/external/phase-5-reports"),
+        ]
+    )
+    phase7_reports = _pick_existing(
+        [
+            Path(os.environ["PHASE7_REPORTS_DIR"]) if os.environ.get("PHASE7_REPORTS_DIR") else None,
+            parent / "phase-7" / "reports",
+            Path("/app/external/phase-7-reports"),
+        ]
+    )
+    ca_path = _pick_existing(
+        [
+            Path(os.environ["ES_CA_PATH"]) if os.environ.get("ES_CA_PATH") else None,
+            (phase1 / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem") if phase1 else None,
+            Path("/app/external/phase-1/elasticsearch/config/certs/kibana/elasticsearch-ca.pem"),
+        ]
+    )
+    return {
+        "phase1": phase1,
+        "phase2_model": phase2_model,
+        "phase3_reports": phase3_reports,
+        "phase4_reports": phase4_reports,
+        "phase5_reports": phase5_reports,
+        "phase7_reports": phase7_reports,
+        "ca_path": ca_path,
+    }
+
+
+def parse_env_file(env_path: Path) -> Dict[str, str]:
+    values: Dict[str, str] = {}
+    if not env_path.exists():
+        return values
+    for raw in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        values[k.strip()] = v.strip().strip('"').strip("'")
+    return values
+
+
+def load_elastic_credentials(phase1_dir: Optional[Path]) -> Tuple[str, str]:
+    user = os.environ.get("ELASTIC_USER", "elastic").strip() or "elastic"
+    password = os.environ.get("ELASTIC_PASSWORD", "").strip()
+    if not password and phase1_dir is not None:
+        env_vals = parse_env_file(phase1_dir / ".env")
+        password = env_vals.get("ELASTIC_PASSWORD", "").strip()
+    return user, password
+
+
+def _read_json(path: Optional[Path]) -> Optional[Dict[str, Any]]:
+    if not path or not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _es_request(
+    method: str,
+    es_url: str,
+    path: str,
+    auth: Tuple[str, str],
+    verify_ca: str,
+    payload: Optional[Dict[str, Any]] = None,
+    timeout: int = 12,
+) -> Optional[Dict[str, Any]]:
+    url = f"{es_url.rstrip('/')}/{path.lstrip('/')}"
+    resp = requests.request(
+        method,
+        url,
+        auth=auth,
+        verify=verify_ca,
+        json=payload,
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    return resp.json() if resp.text else {}
+
+
+def _es_count(es_url: str, index_pattern: str, auth: Tuple[str, str], verify_ca: str) -> Optional[int]:
+    try:
+        data = _es_request("GET", es_url, f"{index_pattern}/_count", auth, verify_ca)
+        return int(data.get("count", 0)) if data else 0
+    except Exception:
+        return None
+
+
+def _probe_http_json(url: str, timeout: int = 2) -> Dict[str, Any]:
+    try:
+        r = requests.get(url, timeout=timeout)
+        ok = r.status_code < 400
+        body = {}
+        try:
+            body = r.json()
+        except Exception:
+            body = {"text": r.text[:160]}
+        return {"reachable": ok, "status_code": r.status_code, "url": url, "details": body}
+    except Exception:
+        return {"reachable": False, "status_code": None, "url": url, "details": None}
+
+
+def _agg_buckets(agg_obj: Dict[str, Any], name: str) -> Dict[str, int]:
+    buckets = agg_obj.get(name, {}).get("buckets", [])
+    out: Dict[str, int] = {}
+    for b in buckets:
+        key = b.get("key_as_string", b.get("key"))
+        if key is True:
+            key = "true"
+        elif key is False:
+            key = "false"
+        out[str(key)] = int(b.get("doc_count", 0))
+    return out
+
+
+def collect_unified_snapshot(
+    es_url: Optional[str] = None,
+    kibana_url: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Collect live ES telemetry, local model/evaluation reports, and service health."""
+    paths = discover_paths()
+    in_docker = Path("/.dockerenv").exists()
+    default_es = os.environ.get("ELASTICSEARCH_URL", "https://elasticsearch:9200" if in_docker else "https://127.0.0.1:9200")
+    default_kb = os.environ.get("KIBANA_URL", "http://kibana:5601" if in_docker else "http://localhost:5601")
+    es_base = (es_url or default_es).rstrip("/")
+    kb_base = (kibana_url or default_kb).rstrip("/")
+    service_host = os.environ.get("SERVICE_PROBE_HOST", "host.docker.internal" if in_docker else "127.0.0.1")
+
+    user, password = load_elastic_credentials(paths["phase1"])
+    ca_path = str(paths["ca_path"]) if paths["ca_path"] else None
+
+    es_reachable = False
+    es_cluster_health: Dict[str, Any] = {}
+    es_version = None
+    es_error = None
+
+    if ca_path and password:
+        try:
+            info = _es_request("GET", es_base, "", (user, password), ca_path, timeout=8)
+            es_version = info.get("version", {}).get("number") if info else None
+            es_cluster_health = _es_request("GET", es_base, "_cluster/health", (user, password), ca_path, timeout=8) or {}
+            es_reachable = True
+        except Exception as exc:
+            es_error = str(exc)
+    else:
+        es_error = "Missing CA certificate or ELASTIC_PASSWORD from phase-1/.env."
+
+    # Kibana probe
+    kibana_reachable = False
+    kibana_status = None
+    try:
+        kr = requests.get(f"{kb_base}/api/status", auth=(user, password), timeout=5) if password else requests.get(f"{kb_base}/api/status", timeout=5)
+        kibana_reachable = kr.status_code == 200
+        if kibana_reachable:
+            kibana_status = kr.json().get("status", {}).get("overall", {}).get("level")
+    except Exception:
+        kibana_reachable = False
+
+    # Probe Phase 3 and Phase 5 microservices
+    probes = {
+        "phase3_inference_api": _probe_http_json(f"http://{service_host}:8000/health"),
+        "phase3_flow_receiver": _probe_http_json(f"http://{service_host}:8001/health"),
+        "phase5_compliance_api": _probe_http_json(f"http://{service_host}:8002/health"),
+    }
+
+    # Index counts
+    index_counts: Dict[str, Optional[int]] = {}
+    monitored_cni_hosts: List[Dict[str, Any]] = []
+    local_host_name = os.environ.get("HOST_COMPUTERNAME") or os.environ.get("COMPUTERNAME") or "DESKTOP-839O98J"
+    if es_reachable and ca_path:
+        for key, pattern in [
+            ("auth_logs", "sentinel-auth-*"),
+            ("windows_events", "sentinel-windows-*"),
+            ("ml_alerts", "sentinel-ml-alerts"),
+            ("insider_alerts", "sentinel-insider-alerts"),
+            ("compliance_controls_docs", "sentinel-compliance-controls"),
+            ("compliance_summary_docs", "sentinel-compliance-summary"),
+            ("executive_reports_docs", "sentinel-executive-reports"),
+        ]:
+            index_counts[key] = _es_count(es_base, pattern, (user, password), ca_path)
+
+        try:
+            host_q = {
+                "size": 0,
+                "aggs": {
+                    "hosts": {
+                        "terms": {"field": "host.name.keyword", "size": 20},
+                        "aggs": {
+                            "latest_ts": {"max": {"field": "@timestamp"}},
+                            "channels": {"terms": {"field": "winlog.channel.keyword", "size": 10}},
+                        },
+                    }
+                },
+            }
+            hresp = _es_request("POST", es_base, "sentinel-windows-*/_search", (user, password), ca_path, payload=host_q)
+            for hb in (hresp.get("aggregations", {}).get("hosts", {}).get("buckets", []) if hresp else []):
+                hname = str(hb.get("key") or "unknown")
+                latest_str = hb.get("latest_ts", {}).get("value_as_string")
+                ch_list = [str(cb.get("key")) for cb in hb.get("channels", {}).get("buckets", [])]
+                monitored_cni_hosts.append(
+                    {
+                        "host": hname,
+                        "events": int(hb.get("doc_count", 0)),
+                        "latest_timestamp": latest_str,
+                        "channels": ch_list,
+                        "is_local_node": (hname.upper() == local_host_name.upper()),
+                    }
+                )
+        except Exception:
+            monitored_cni_hosts = []
+
+        recent_host_events: List[Dict[str, Any]] = []
+        try:
+            rh_q = {
+                "size": 8,
+                "query": {
+                    "bool": {
+                        "must": [{"term": {"host.name.keyword": local_host_name}}],
+                        "should": [
+                            {"term": {"winlog.channel.keyword": "Security"}},
+                            {"term": {"winlog.channel.keyword": "Windows PowerShell"}},
+                        ],
+                        "minimum_should_match": 1,
+                    }
+                },
+                "sort": [{"@timestamp": {"order": "desc"}}],
+            }
+            rh_resp = _es_request("POST", es_base, "sentinel-windows-*/_search", (user, password), ca_path, payload=rh_q)
+            for h in (rh_resp.get("hits", {}).get("hits", []) if rh_resp else []):
+                src = h.get("_source", {})
+                wl = src.get("winlog", {}) or {}
+                evd = wl.get("event_data", {}) or {}
+                code = wl.get("event_id") or (src.get("event") or {}).get("code")
+                chan = wl.get("channel")
+                target_u = evd.get("TargetUserName") or (src.get("user") or {}).get("name") or local_host_name
+                recent_host_events.append(
+                    {
+                        "timestamp": src.get("@timestamp"),
+                        "host": local_host_name,
+                        "channel": chan,
+                        "event_id": str(code),
+                        "user": str(target_u),
+                        "task": wl.get("task") or (src.get("event") or {}).get("action") or "Event",
+                    }
+                )
+        except Exception:
+            recent_host_events = []
+    else:
+        recent_host_events = []
+
+    # Phase 2 ML Governance
+    hybrid_results = _read_json(paths["phase2_model"] / "reports" / "hybrid_results.json") if paths["phase2_model"] else None
+    ml_governance: Dict[str, Any] = {
+        "provenance": "OFFLINE_EVAL_ARTIFACT",
+        "model_family": "CICIDS2017 RF+XGBoost+DNN Weighted Soft-Voting Hybrid + Multiclass XGBoost Family Hypothesis",
+        "feature_count": hybrid_results.get("feature_count", 79) if hybrid_results else 79,
+        "weights": hybrid_results.get("hybrid", {}).get("weights", {"random_forest": 0.1, "xgboost": 0.1, "dnn": 0.8}) if hybrid_results else {},
+        "threshold": hybrid_results.get("hybrid", {}).get("test", {}).get("threshold") if hybrid_results else None,
+        "dev_test_metrics": {
+            "rows": hybrid_results.get("hybrid", {}).get("test", {}).get("rows"),
+            "accuracy": hybrid_results.get("hybrid", {}).get("test", {}).get("accuracy"),
+            "balanced_accuracy": hybrid_results.get("hybrid", {}).get("test", {}).get("balanced_accuracy"),
+            "macro_f1": hybrid_results.get("hybrid", {}).get("test", {}).get("macro_f1"),
+            "attack_precision": hybrid_results.get("hybrid", {}).get("test", {}).get("attack_precision"),
+            "attack_recall": hybrid_results.get("hybrid", {}).get("test", {}).get("attack_recall"),
+            "false_positive_rate": hybrid_results.get("hybrid", {}).get("test", {}).get("false_positive_rate"),
+        } if hybrid_results else {},
+        "known_limitations": [
+            "Development-split metrics (79 features) are not external validation; unseen Friday/external captures showed generalization gaps.",
+            "Live CICFlowMeter exports duration in seconds while CICIDS2017 training data uses microseconds (35/79 numerical fields differ).",
+            "Confidence, risk_score, severity, and family_hypothesis are uncalibrated prototype triage fields, not confirmed attribution.",
+        ],
+    }
+
+    # Phase 3 Network Detection (ES live + phase3 report)
+    e2e_report = _read_json(paths["phase3_reports"] / "phase3_live_e2e_report.json") if paths["phase3_reports"] else None
+    network_detection: Dict[str, Any] = {
+        "provenance": "LIVE_ELK_WITH_REPLAY_SEPARATION",
+        "total_docs": index_counts.get("ml_alerts") or 0,
+        "prediction_counts": {},
+        "severity_counts": {},
+        "test_run_counts": {},
+        "threat_type_counts": {},
+        "recent_attacks": [],
+        "latest_e2e_replay": e2e_report.get("summary") if e2e_report else None,
+        "latest_e2e_batch_id": e2e_report.get("test_batch_id") if e2e_report else None,
+    }
+    if es_reachable and ca_path:
+        try:
+            agg_query = {
+                "size": 0,
+                "aggs": {
+                    "predictions": {"terms": {"field": "sentinel.prediction.keyword", "size": 10}},
+                    "severities": {"terms": {"field": "sentinel.severity.keyword", "size": 10}},
+                    "test_runs": {"terms": {"field": "sentinel.test_run", "size": 5}},
+                    "threat_types": {"terms": {"field": "sentinel.threat_type.keyword", "size": 15}},
+                    "live_attacks": {
+                        "filter": {
+                            "bool": {
+                                "must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}],
+                                "must_not": [{"term": {"sentinel.test_run": True}}],
+                            }
+                        }
+                    },
+                    "live_flows": {
+                        "filter": {
+                            "bool": {
+                                "must_not": [{"term": {"sentinel.test_run": True}}],
+                            }
+                        }
+                    },
+                },
+            }
+            agg_resp = _es_request("POST", es_base, "sentinel-ml-alerts/_search", (user, password), ca_path, payload=agg_query)
+            aggs = agg_resp.get("aggregations", {}) if agg_resp else {}
+            network_detection["prediction_counts"] = _agg_buckets(aggs, "predictions")
+            network_detection["severity_counts"] = _agg_buckets(aggs, "severities")
+            network_detection["test_run_counts"] = _agg_buckets(aggs, "test_runs")
+            network_detection["threat_type_counts"] = _agg_buckets(aggs, "threat_types")
+            network_detection["live_attack_count"] = int(aggs.get("live_attacks", {}).get("doc_count", 0))
+            network_detection["live_flow_count"] = int(aggs.get("live_flows", {}).get("doc_count", 0))
+
+            recent_q = {
+                "size": 15,
+                "query": {"term": {"sentinel.alert": True}},
+                "sort": [{"@timestamp": {"order": "desc"}}],
+            }
+            rec_resp = _es_request("POST", es_base, "sentinel-ml-alerts/_search", (user, password), ca_path, payload=recent_q)
+            hits = rec_resp.get("hits", {}).get("hits", []) if rec_resp else []
+            for h in hits:
+                src = h.get("_source", {})
+                s = src.get("sentinel", {})
+                ev = src.get("event", {})
+                network_detection["recent_attacks"].append(
+                    {
+                        "timestamp": src.get("@timestamp"),
+                        "flow_id": s.get("flow_id"),
+                        "prediction": s.get("prediction"),
+                        "threat_type": s.get("threat_type") or s.get("family_hypothesis"),
+                        "severity": s.get("severity"),
+                        "risk_score": s.get("risk_score"),
+                        "test_run": bool(s.get("test_run", False)),
+                        "dataset": ev.get("dataset"),
+                    }
+                )
+        except Exception as exc:
+            network_detection["es_query_error"] = str(exc)
+
+    # Phase 4 Insider UEBA (ES live + Track A SPEDIA & Track B V3 reports)
+    v3_eval = _read_json(paths["phase4_reports"] / "sentinel_v3_evaluation.json") if paths["phase4_reports"] else None
+    spedia_eval = _read_json(paths["phase4_reports"] / "spedia_evaluation.json") if paths["phase4_reports"] else None
+    insider_ueba: Dict[str, Any] = {
+        "provenance": "LIVE_ELK_SYNTHETIC_BATCH_PLUS_REAL_AUTH",
+        "total_docs": index_counts.get("insider_alerts") or 0,
+        "active_alerts_count": 0,
+        "severity_counts": {},
+        "dataset_counts": {},
+        "top_risky_users": [],
+        "recent_alerts": [],
+        "benchmarks": {
+            "track_a_spedia_real": spedia_eval.get("ablation_held_out_test", {}).get("hybrid_ueba_risk_engine") if spedia_eval else None,
+            "track_b_sentinel_v3_synthetic": v3_eval.get("ablation_held_out_test", {}).get("hybrid_ueba_risk_engine") if v3_eval else None,
+            "v3_five_seed_stability": v3_eval.get("five_seed_stability") if v3_eval else None,
+            "v3_per_threat_recall": v3_eval.get("per_threat_type_recall") if v3_eval else None,
+        },
+        "limitations": [
+            "30-session batch uses operational synthetic profiles (Oct 2026 timestamps); SPEDIA uses 25-day exercise SIEM logs.",
+            "Live auth-only ingestion (--mode live-auth) imputes missing DB/file telemetry to global normal means until DB/file logs connect.",
+        ],
+    }
+    if es_reachable and ca_path:
+        try:
+            in_agg_q = {
+                "size": 0,
+                "aggs": {
+                    "alerts": {"terms": {"field": "sentinel.alert", "size": 5}},
+                    "severities": {"terms": {"field": "sentinel.severity.keyword", "size": 10}},
+                    "datasets": {"terms": {"field": "event.dataset.keyword", "size": 10}},
+                    "top_users": {
+                        "terms": {
+                            "field": "user.name.keyword",
+                            "size": 10,
+                            "order": {"max_risk": "desc"},
+                        },
+                        "aggs": {
+                            "max_risk": {"max": {"field": "sentinel.risk_score"}},
+                            "avg_risk": {"avg": {"field": "sentinel.risk_score"}},
+                            "alert_hits": {"filter": {"term": {"sentinel.alert": True}}},
+                        },
+                    },
+                },
+            }
+            in_resp = _es_request("POST", es_base, "sentinel-insider-alerts/_search", (user, password), ca_path, payload=in_agg_q)
+            in_aggs = in_resp.get("aggregations", {}) if in_resp else {}
+            alert_map = _agg_buckets(in_aggs, "alerts")
+            insider_ueba["active_alerts_count"] = alert_map.get("true", 0)
+            insider_ueba["severity_counts"] = _agg_buckets(in_aggs, "severities")
+            insider_ueba["dataset_counts"] = _agg_buckets(in_aggs, "datasets")
+            for b in in_aggs.get("top_users", {}).get("buckets", []):
+                insider_ueba["top_risky_users"].append(
+                    {
+                        "user": b.get("key"),
+                        "sessions": int(b.get("doc_count", 0)),
+                        "alerts": int(b.get("alert_hits", {}).get("doc_count", 0)),
+                        "max_risk": round(float(b.get("max_risk", {}).get("value") or 0.0), 2),
+                        "avg_risk": round(float(b.get("avg_risk", {}).get("value") or 0.0), 2),
+                    }
+                )
+
+            rec_in_q = {
+                "size": 15,
+                "query": {"term": {"sentinel.alert": True}},
+                "sort": [{"sentinel.risk_score": {"order": "desc"}}, {"@timestamp": {"order": "desc"}}],
+            }
+            rec_in = _es_request("POST", es_base, "sentinel-insider-alerts/_search", (user, password), ca_path, payload=rec_in_q)
+            for h in (rec_in.get("hits", {}).get("hits", []) if rec_in else []):
+                src = h.get("_source", {})
+                s = src.get("sentinel", {})
+                u = src.get("user", {})
+                roles = u.get("roles") or []
+                insider_ueba["recent_alerts"].append(
+                    {
+                        "timestamp": src.get("@timestamp"),
+                        "user": u.get("name"),
+                        "role": roles[0] if isinstance(roles, list) and roles else str(roles),
+                        "risk_score": s.get("risk_score"),
+                        "ml_score": s.get("ml_score"),
+                        "baseline_score": s.get("baseline_score"),
+                        "severity": s.get("severity"),
+                        "reasons": s.get("reasons", []),
+                        "dataset": src.get("event", {}).get("dataset"),
+                    }
+                )
+        except Exception as exc:
+            insider_ueba["es_query_error"] = str(exc)
+
+    # Phase 5 Compliance (latest ES doc + local compliance_summary.json for complete gaps/functions)
+    p5_file_summary = _read_json(paths["phase5_reports"] / "compliance_summary.json") if paths["phase5_reports"] else None
+    es_comp_latest: Optional[Dict[str, Any]] = None
+    if es_reachable and ca_path:
+        try:
+            comp_q = {"size": 1, "sort": [{"@timestamp": {"order": "desc"}}]}
+            comp_resp = _es_request("POST", es_base, "sentinel-compliance-summary/_search", (user, password), ca_path, payload=comp_q)
+            chits = comp_resp.get("hits", {}).get("hits", []) if comp_resp else []
+            if chits:
+                es_comp_latest = chits[0].get("_source", {}).get("compliance", {})
+                es_comp_latest["timestamp"] = chits[0].get("_source", {}).get("@timestamp")
+        except Exception:
+            es_comp_latest = None
+
+    comp_src = es_comp_latest or p5_file_summary or {}
+    # Prefer rich file gaps/functions if ES summary omitted nested fields, keeping live ES numbers authoritative
+    compliance_posture: Dict[str, Any] = {
+        "provenance": "AUTOMATED_LIVE_ELK_PLUS_UNASSESSED_MANUAL",
+        "source_used": "live_elasticsearch_latest" if es_comp_latest else "phase5_report_json",
+        "generated_utc": comp_src.get("timestamp") or (p5_file_summary or {}).get("generated_utc"),
+        "posture_band": comp_src.get("posture_band") or (p5_file_summary or {}).get("posture_band"),
+        "overall": comp_src.get("overall") or (p5_file_summary or {}).get("overall") or {},
+        "status_counts": comp_src.get("status_counts") or (p5_file_summary or {}).get("status_counts") or {},
+        "source_counts": comp_src.get("source_counts") or (p5_file_summary or {}).get("source_counts") or {},
+        "framework_scores": comp_src.get("framework_scores") or (p5_file_summary or {}).get("framework_scores") or {},
+        "function_scores": (p5_file_summary or {}).get("function_scores") or comp_src.get("function_scores") or {},
+        "gaps_count": comp_src.get("gaps_count") or (p5_file_summary or {}).get("gaps_count") or 0,
+        "prioritized_gaps": ((p5_file_summary or {}).get("prioritized_gaps") or [])[:12],
+        "disclaimer": (p5_file_summary or {}).get(
+            "disclaimer",
+            "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification.",
+        ),
+    }
+
+    # Synthesize Executive Summary ("As-a-Whole" Command Center)
+    total_telemetry = sum(
+        v for k, v in index_counts.items()
+        if v is not None and k in ("auth_logs", "windows_events", "ml_alerts", "insider_alerts")
+    )
+    attack_count = network_detection["prediction_counts"].get("ATTACK", 0)
+    replay_count = network_detection["test_run_counts"].get("true", 0)
+    live_attack_count = int(network_detection.get("live_attack_count", 0))
+    live_flow_count = int(network_detection.get("live_flow_count", 0))
+    comp_overall = compliance_posture.get("overall", {})
+    unassessed_cnt = int(compliance_posture.get("status_counts", {}).get("Insufficient evidence", 0))
+    non_comp_cnt = int(compliance_posture.get("status_counts", {}).get("Non-compliant", 0))
+
+    local_cni_entry = next((h for h in monitored_cni_hosts if h.get("is_local_node")), None)
+    local_live_win = bool(local_cni_entry and local_cni_entry.get("events", 0) > 0)
+
+    # Build Unified Cross-Module Threat & Event Feed first so persistent analyst triage informs posture scoring
+    sev_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4, "none": 5}
+    triage_state = _load_triage_state()
+    unified_feed: List[Dict[str, Any]] = []
+    for a in network_detection.get("recent_attacks", [])[:8]:
+        unified_feed.append(
+            {
+                "timestamp": a.get("timestamp") or "",
+                "source": "NETWORK AI",
+                "entity": str(a.get("flow_id") or "flow"),
+                "summary": f"{a.get('prediction')} — {a.get('threat_type')} (risk={a.get('risk_score')})",
+                "severity": str(a.get("severity") or "medium").lower(),
+                "provenance": "REPLAY_TEST" if a.get("test_run") else "LIVE_ELK",
+            }
+        )
+    for ia in insider_ueba.get("recent_alerts", [])[:8]:
+        unified_feed.append(
+            {
+                "timestamp": ia.get("timestamp") or "",
+                "source": "INSIDER UEBA",
+                "entity": f"{ia.get('user')} ({ia.get('role')})",
+                "summary": f"Risk {ia.get('risk_score')}/100 — {', '.join((ia.get('reasons') or [])[:2])}",
+                "severity": str(ia.get("severity") or "medium").lower(),
+                "provenance": "LIVE_WINDOWS" if "live_windows" in str(ia.get("dataset", "")) else "UEBA_BATCH",
+            }
+        )
+    for g in compliance_posture.get("prioritized_gaps", [])[:5]:
+        if str(g.get("status")) in {"Non-compliant", "Partially compliant"}:
+            unified_feed.append(
+                {
+                    "timestamp": compliance_posture.get("generated_utc") or "",
+                    "source": "COMPLIANCE",
+                    "entity": f"{g.get('control_id')} ({g.get('framework')})",
+                    "summary": f"{g.get('status')}: {g.get('control')} — {g.get('remediation')}",
+                    "severity": str(g.get("severity") or "medium").lower(),
+                    "provenance": "PHASE5_AUDIT",
+                }
+            )
+    for he in recent_host_events[:5]:
+        ev_sev = "medium" if he.get("event_id") == "4625" else "info"
+        unified_feed.append(
+            {
+                "timestamp": he.get("timestamp") or "",
+                "source": "CNI HOST",
+                "entity": f"{he.get('host')} ({he.get('user')})",
+                "summary": f"[{he.get('channel')}] Event {he.get('event_id')} — {he.get('task')}",
+                "severity": ev_sev,
+                "provenance": "LIVE_WINLOGBEAT",
+            }
+        )
+
+    for item in unified_feed:
+        raw_key = f"{item['source']}|{item['entity']}|{item['timestamp']}|{item['summary']}"
+        aid = hashlib.sha1(raw_key.encode("utf-8")).hexdigest()[:12]
+        t_entry = triage_state.get(aid, {})
+        t_status = t_entry.get("status", "open")
+        if t_status not in VALID_TRIAGE_STATUSES:
+            t_status = "open"
+        item["alert_id"] = aid
+        item["triage_status"] = t_status
+        item["triage_note"] = t_entry.get("note", "")
+        item["triage_updated_utc"] = t_entry.get("updated_utc")
+
+    # Sort newest-first within each severity level
+    unified_feed.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
+    unified_feed.sort(key=lambda item: sev_order.get(item["severity"], 9))
+    unified_feed = unified_feed[:30]
+
+    triage_counts: Dict[str, int] = {"open": 0, "investigating": 0, "resolved": 0, "false_positive": 0}
+    for item in unified_feed:
+        st_k = item.get("triage_status", "open")
+        triage_counts[st_k] = triage_counts.get(st_k, 0) + 1
+
+    # Dual Scoring Model: Separate Infrastructure Operational Health from Honest Threat/Compliance Posture
+    artifacts_ready = bool(v3_eval is not None and (p5_file_summary is not None or es_comp_latest is not None))
+    p5_api_reachable = bool(probes.get("phase5_compliance_api", {}).get("reachable"))
+    operational_health_score = round(
+        (25.0 if es_reachable else 0.0)
+        + (20.0 if (ca_path and es_reachable) else 0.0)
+        + (15.0 if kibana_reachable else 0.0)
+        + (15.0 if local_live_win else 0.0)
+        + (15.0 if artifacts_ready else 0.0)
+        + (10.0 if p5_api_reachable else 0.0),
+        1,
+    )
+
+    p1_score = round(
+        (30.0 if es_reachable else 0.0)
+        + (25.0 if (ca_path and es_reachable) else 0.0)
+        + (20.0 if kibana_reachable else 0.0)
+        + (25.0 if local_live_win else 0.0),
+        1,
+    )
+
+    if int(network_detection.get("total_docs", 0)) <= 0:
+        p3_score = 0.0
+    else:
+        live_attack_rate = float(live_attack_count) / float(max(live_flow_count, 1))
+        open_net_alerts = sum(
+            1
+            for item in unified_feed
+            if item.get("source") == "NETWORK AI" and item.get("triage_status", "open") in {"open", "investigating"}
+        )
+        p3_raw = 100.0 - min(60.0, 60.0 * live_attack_rate) - min(25.0, 3.0 * open_net_alerts)
+        p3_score = round(max(10.0, min(100.0, p3_raw)), 1)
+
+    high_in = int(insider_ueba.get("severity_counts", {}).get("high", 0))
+    med_in = int(insider_ueba.get("severity_counts", {}).get("medium", 0))
+    resolved_high_ueba = sum(
+        1
+        for item in unified_feed
+        if item.get("source") == "INSIDER UEBA"
+        and item.get("severity") == "high"
+        and item.get("triage_status") in {"resolved", "false_positive"}
+    )
+    resolved_med_ueba = sum(
+        1
+        for item in unified_feed
+        if item.get("source") == "INSIDER UEBA"
+        and item.get("severity") == "medium"
+        and item.get("triage_status") in {"resolved", "false_positive"}
+    )
+    effective_high_in = max(0, high_in - resolved_high_ueba)
+    effective_med_in = max(0, med_in - resolved_med_ueba)
+    if int(insider_ueba.get("total_docs", 0)) <= 0:
+        p4_score = 0.0
+    else:
+        p4_raw = 100.0 - min(55.0, 5.5 * effective_high_in) - min(20.0, 2.0 * effective_med_in)
+        p4_score = round(max(10.0, min(100.0, p4_raw)), 1)
+
+    p5_score = round(float(comp_overall.get("conservative_readiness_pct") or 0.0), 1)
+
+    pillar_scores = [
+        {"name": "Platform & Live CNI Telemetry", "weight": 0.20, "score": p1_score, "detail": f"ES HTTPS + Kibana + Winlogbeat ({local_cni_entry.get('events', 0) if local_cni_entry else 0:,} local events)"},
+        {"name": "Network AI Defense", "weight": 0.25, "score": p3_score, "detail": f"{network_detection['total_docs']:,} flows ({live_attack_count} live capture / {attack_count} total ATTACK)"},
+        {"name": "Insider Threat UEBA", "weight": 0.25, "score": p4_score, "detail": f"{insider_ueba['total_docs']} sessions | {effective_high_in} open high ({resolved_high_ueba} triaged)"},
+        {"name": "Compliance & Governance", "weight": 0.30, "score": p5_score, "detail": f"Coverage {comp_overall.get('evidence_coverage_pct', 0)}% | Conservative {p5_score}%"},
+    ]
+
+    penalties: List[Dict[str, Any]] = []
+    if non_comp_cnt > 0:
+        penalties.append(
+            {
+                "reason": f"Critical Non-Compliant Controls ({non_comp_cnt}, e.g., PR.AA-03 MFA)",
+                "points": round(5.0 * non_comp_cnt, 1),
+            }
+        )
+    if es_cluster_health.get("status") == "red":
+        penalties.append({"reason": "Elasticsearch cluster health RED", "points": 10.0})
+
+    raw_weighted = sum(p["weight"] * p["score"] for p in pillar_scores)
+    total_penalty = round(sum(p["points"] for p in penalties), 1)
+    overall_score = round(max(0.0, raw_weighted - total_penalty), 1)
+    grade = "A" if overall_score >= 85 else ("B" if overall_score >= 75 else ("C" if overall_score >= 65 else ("D" if overall_score >= 50 else "F")))
+    status_label = (
+        "Strong CNI Prototype Posture" if overall_score >= 85
+        else ("Good — Targeted Remediation Needed" if overall_score >= 75
+              else ("Moderate — Active Threats / Gaps" if overall_score >= 60 else "At Risk"))
+    )
+    active_threat_risk_level = (
+        "HIGH"
+        if ((effective_high_in > 0 and overall_score < 72) or non_comp_cnt >= 2)
+        else ("MODERATE" if overall_score < 85 else "LOW")
+    )
+    unified_posture = {
+        "overall_score": overall_score,
+        "raw_weighted_score": round(raw_weighted, 1),
+        "operational_health_score": operational_health_score,
+        "active_threat_risk_level": active_threat_risk_level,
+        "grade": grade,
+        "status_label": status_label,
+        "formula": "0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance - Penalties",
+        "penalties": penalties,
+        "total_penalty_points": total_penalty,
+        "triage_counts": triage_counts,
+        "total_active_threats": int(attack_count + insider_ueba.get("active_alerts_count", 0) + non_comp_cnt),
+        "open_feed_alerts": int(triage_counts["open"] + triage_counts["investigating"]),
+        "pillar_scores": pillar_scores,
+    }
+
+    if unassessed_cnt > 0:
+        gov_rec = {
+            "priority": "HIGH",
+            "area": "Phase 5 Governance & Compliance",
+            "action": (
+                f"Complete human auditor evidence for the {unassessed_cnt} remaining "
+                "Insufficient evidence controls in data/manual_evidence.csv."
+            ),
+        }
+    else:
+        gov_rec = {
+            "priority": "HIGH",
+            "area": "Phase 5 Governance & Compliance",
+            "action": (
+                f"Evidence Coverage is {comp_overall.get('evidence_coverage_pct', 0)}%! Priority remediation: "
+                f"enable IdP MFA (PR.AA-03 Non-compliant) and close {compliance_posture['status_counts'].get('Partially compliant', 0)} Partially compliant controls."
+            ),
+        }
+
+    recommendations: List[Dict[str, str]] = [
+        gov_rec,
+        {
+            "priority": "HIGH",
+            "area": "Phase 3 Live Feature Contract",
+            "action": (
+                "Keep opt-in unit normalization (seconds -> microseconds) verified with duration_unit='seconds' "
+                "and retrain end-to-end on real CNI captures before unsupervised live blocking."
+            ),
+        },
+        {
+            "priority": "MEDIUM",
+            "area": "Phase 4 Insider Telemetry",
+            "action": (
+                "Connect real database and file-audit logs alongside live Winlogbeat Security logs so DB/file "
+                "features no longer rely on training global mean imputation."
+            ),
+        },
+        {
+            "priority": "MEDIUM",
+            "area": "Phase 1 Platform Resilience",
+            "action": (
+                "Configure single-node index replica=0 template & automated off-host Elasticsearch snapshots so cluster "
+                "health moves from yellow/red historical shards to green with verified disaster recovery."
+            ),
+        },
+    ]
+
+    module_statuses = [
+        {
+            "phase": "Phase 1: ELK Telemetry Foundation",
+            "status": "Operational" if es_reachable and kibana_reachable else "Degraded",
+            "provenance": "LIVE_ELK",
+            "metric": f"{total_telemetry:,} events indexed | ES {es_version or 'N/A'} | HTTPS Verified",
+        },
+        {
+            "phase": "Phase 2: AI Models & Calibration",
+            "status": "Prototype (Limited Generalization)",
+            "provenance": "OFFLINE_EVAL",
+            "metric": f"{ml_governance['feature_count']} features | Hybrid dev accuracy {round((ml_governance['dev_test_metrics'].get('accuracy') or 0)*100, 2)}%",
+        },
+        {
+            "phase": "Phase 3: Real-Time Network Inference",
+            "status": "Live Verified (Replay)" if network_detection["total_docs"] > 0 else "Standby",
+            "provenance": f"LIVE_ELK ({replay_count} tagged replay/test flows)",
+            "metric": f"{network_detection['total_docs']:,} flows indexed | {attack_count:,} ATTACK alerts",
+        },
+        {
+            "phase": "Phase 4: Insider Threat UEBA V3",
+            "status": "Operational (SPEDIA + V3)",
+            "provenance": "LIVE_ELK (30 synthetic + live auth)",
+            "metric": f"{insider_ueba['total_docs']} sessions | {insider_ueba['active_alerts_count']} active alerts | SPEDIA AUC 0.9206",
+        },
+        {
+            "phase": "Phase 5: Automated Compliance Audit",
+            "status": comp_overall.get("evidence_coverage_pct", 0) >= 90 and "Full Prototype Evidence" or "Incomplete Evidence (Prototype)",
+            "provenance": f"{compliance_posture['source_counts'].get('automated-live', 0) + compliance_posture['source_counts'].get('automated-config', 0)} Automated + {compliance_posture['source_counts'].get('manual-auditor', 0)} Manual",
+            "metric": (
+                f"Assessed {comp_overall.get('assessed_compliance_pct', 0)}% | "
+                f"Conservative {comp_overall.get('conservative_readiness_pct', 0)}% | "
+                f"Coverage {comp_overall.get('evidence_coverage_pct', 0)}%"
+            ),
+        },
+    ]
+
+    return {
+        "metadata": {
+            "generated_utc": datetime.now(timezone.utc).isoformat(),
+            "module": "phase-6-unified-dashboard",
+            "runtime_mode": "docker" if in_docker else "host",
+            "es_url": es_base,
+            "kibana_url": kb_base,
+            "discovered_paths": {k: (str(v) if v else None) for k, v in paths.items()},
+            "data_provenance_legend": {
+                "LIVE_ELK": "Queried in real time from Phase 1 Elasticsearch over verified TLS (elasticsearch-ca.pem).",
+                "REPLAY_TEST": "CICIDS-contract replay flows tagged sentinel.test_run=true for pipeline verification.",
+                "SYNTHETIC_BATCH": "Calibrated operational test batch (Oct 2026 timestamps) + real SPEDIA benchmark metrics.",
+                "MANUAL_UNASSESSED": "Human-auditor controls verified via policy pack or awaiting evidence.",
+            },
+        },
+        "platform_health": {
+            "es_reachable": es_reachable,
+            "es_version": es_version,
+            "es_cluster_status": es_cluster_health.get("status"),
+            "es_error": es_error,
+            "kibana_reachable": kibana_reachable,
+            "kibana_status": kibana_status,
+            "tls_verified": bool(ca_path and es_reachable),
+            "service_probes": probes,
+            "index_counts": index_counts,
+            "local_cni_host": local_host_name,
+            "monitored_cni_hosts": monitored_cni_hosts,
+            "recent_host_events": recent_host_events,
+            "total_telemetry_events": total_telemetry,
+        },
+        "ml_governance": ml_governance,
+        "network_detection": network_detection,
+        "insider_ueba": insider_ueba,
+        "compliance_posture": compliance_posture,
+        "executive_summary": {
+            "overall_security_posture": compliance_posture.get("posture_band"),
+            "unified_posture": unified_posture,
+            "unified_threat_feed": unified_feed,
+            "module_statuses": module_statuses,
+            "recommendations": recommendations,
+        },
+        "verification_scorecard": _load_phase7_scorecard(paths.get("phase7_reports")),
+    }
+
+
+def _load_phase7_scorecard(phase7_reports: Optional[Path]) -> Dict[str, Any]:
+    data = _read_json(phase7_reports / "phase7_e2e_evaluation.json") if phase7_reports else None
+    if not data:
+        return {"available": False, "verdict": "NOT RUN YET", "check_counts": {"PASS": 0, "WARN": 0, "FAIL": 0}, "checks": []}
+    return {
+        "available": True,
+        "verdict": data.get("verdict"),
+        "generated_utc": data.get("generated_utc"),
+        "total_eval_seconds": data.get("total_eval_seconds"),
+        "check_counts": data.get("check_counts", {}),
+        "checks": data.get("checks", []),
+    }

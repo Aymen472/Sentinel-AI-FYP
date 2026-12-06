@@ -1,0 +1,31 @@
+control_id,framework,function,control,status,auditor_notes,evidence_ref,reviewed_by,reviewed_date
+GV.PO-01,NIST CSF 2.0,GOVERN,Security policy documented,Compliant,Draft ISMS policy reviewed for FYP prototype,docs/sec_policy_v1.pdf,Aymen,2026-11-30
+GV.RR-02,NIST CSF 2.0,GOVERN,Roles and responsibilities defined,Partially compliant,Team roles defined; formal SOC RACI pending,docs/team_roles.md,Aymen,2026-11-30
+GV.RM-01,NIST CSF 2.0,GOVERN,Risk management strategy exists,Non-compliant,Formal risk appetite thresholds not yet signed off,,Aymen,2026-11-30
+ID.AM-01,NIST CSF 2.0,IDENTIFY,Asset inventory maintained,Compliant,Full lab VM and container register verified,docs/assets.xlsx,Aymen,2026-11-30
+ID.RA-01,NIST CSF 2.0,IDENTIFY,Risk assessment conducted,Partially compliant,Threat modeling drafted for ELK and ML APIs,docs/threat_model.md,Aymen,2026-11-30
+ID.RA-03,NIST CSF 2.0,IDENTIFY,Vulnerability scanning performed,Non-compliant,Container image Trivy scan not yet scheduled,,Aymen,2026-11-30
+PR.AA-03,NIST CSF 2.0,PROTECT,MFA enabled,Non-compliant,Local prototype Kibana login uses password only without SSO MFA,,Aymen,2026-11-30
+PR.DS-01,NIST CSF 2.0,PROTECT,Data encryption at rest and in transit,Compliant,BitLocker enabled on Windows host + HTTPS TLS verified,OS-BitLocker,Aymen,2026-11-30
+PR.AA-05,NIST CSF 2.0,PROTECT,Access control implemented,Insufficient evidence,Auto-probed against Elasticsearch xpack.security,,
+PR.AA-01,NIST CSF 2.0,PROTECT,Password policy enforced,Partially compliant,Min 32-char Kibana key enforced; replace prototype dev passwords before prod,phase-1/.env.example,Aymen,2026-11-30
+DE.CM-01,NIST CSF 2.0,DETECT,Logging enabled,Insufficient evidence,Auto-probed against Logstash pipelines,,
+DE.CM-09,NIST CSF 2.0,DETECT,Continuous monitoring active,Insufficient evidence,Auto-probed against ELK stack health,,
+DE.AE-02,NIST CSF 2.0,DETECT,Anomaly detection system deployed,Insufficient evidence,Auto-probed against Phase 3/4 artifacts,,
+RS.MA-01,NIST CSF 2.0,RESPOND,Incident response plan exists,Partially compliant,Draft playbook created; escalation tree pending,docs/ir_draft.md,Aymen,2026-11-30
+RS.AN-03,NIST CSF 2.0,RESPOND,Alerting system configured,Insufficient evidence,Auto-probed against ES alert indices,,
+RS.CO-02,NIST CSF 2.0,RESPOND,Response team designated,Compliant,Three FYP team members assigned responder roles,docs/roster.md,Aymen,2026-11-30
+RC.RP-01,NIST CSF 2.0,RECOVER,Backup system in place,Partially compliant,Manual zip backups taken; automated snapshot policy pending,,Aymen,2026-11-30
+RC.RP-05,NIST CSF 2.0,RECOVER,Disaster recovery plan tested,Insufficient evidence,Restore drill not yet executed,,
+RC.RP-03,NIST CSF 2.0,RECOVER,Recovery time objective defined,Insufficient evidence,RTO/RPO formal sign-off pending,,
+A.5.1,ISO/IEC 27001:2022,Organizational Controls,Information security policy exists,Compliant,Aligned with GV.PO-01 policy document,docs/sec_policy_v1.pdf,Aymen,2026-11-30
+A.5.9,ISO/IEC 27001:2022,Organizational Controls,Asset management process defined,Partially compliant,Inventory exists; decommission checklist pending,docs/assets.xlsx,Aymen,2026-11-30
+A.5.19,ISO/IEC 27001:2022,Organizational Controls,Supplier relationship security managed,Not applicable,Standalone academic lab environment with no external SaaS vendors,,Aymen,2026-11-30
+A.6.3,ISO/IEC 27001:2022,People Controls,Security awareness training conducted,Compliant,All group members completed secure handling briefing,docs/training_log.csv,Aymen,2026-11-30
+A.6.1,ISO/IEC 27001:2022,People Controls,Background verification checks performed,Not applicable,University academic FYP group project (no HR hiring),,Aymen,2026-11-30
+A.7.2,ISO/IEC 27001:2022,Physical Controls,Physical entry controls implemented,Not applicable,Software-only local workstation deployment without dedicated server room,,Aymen,2026-11-30
+A.7.13,ISO/IEC 27001:2022,Physical Controls,Equipment maintenance secured,Insufficient evidence,Hardware maintenance log not supplied,,
+A.8.5,ISO/IEC 27001:2022,Technological Controls,Access rights and secure authentication managed,Insufficient evidence,Auto-probed against Elasticsearch security,,
+A.8.7,ISO/IEC 27001:2022,Technological Controls,Malware protection deployed,Compliant,Windows Defender real-time protection active on host,Windows-Security,Aymen,2026-11-30
+A.8.13,ISO/IEC 27001:2022,Technological Controls,Data backup and artifact integrity performed,Insufficient evidence,Auto-probed against SHA-256 manifest,,
+A.8.20,ISO/IEC 27001:2022,Technological Controls,Network security and TLS controls in place,Insufficient evidence,Auto-probed against Elasticsearch/Logstash TLS,,

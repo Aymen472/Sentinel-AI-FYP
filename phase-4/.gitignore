@@ -1,0 +1,7 @@
+.venv-phase4/
+data/cert_r42/
+data/spedia/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.log

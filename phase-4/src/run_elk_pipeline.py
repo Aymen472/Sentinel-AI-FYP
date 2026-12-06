@@ -1,0 +1,520 @@
+"""Connect Phase 4 Insider Threat Engine to Phase 1 Elasticsearch & Kibana."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import socket
+import sys
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import pandas as pd
+import requests
+
+SRC_DIR = Path(__file__).resolve().parent
+PHASE4_ROOT = SRC_DIR.parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from insider_engine import InsiderThreatEngine  # noqa: E402
+
+
+def find_phase1_dir(explicit: Optional[Path] = None) -> Optional[Path]:
+    """Locate Phase 1 'Sentinel AI' directory containing .env and CA cert."""
+    candidates: List[Path] = []
+    if explicit is not None:
+        candidates.append(explicit)
+    candidates.extend(
+        [
+            PHASE4_ROOT.parent / "phase-1" / "Sentinel AI",
+            Path.home() / "Downloads" / "Sentinel_AI project" / "phase-1" / "Sentinel AI",
+        ]
+    )
+    for c in candidates:
+        if (c / "docker-compose.yml").exists():
+            return c
+    return None
+
+
+def parse_env_file(env_path: Path) -> Dict[str, str]:
+    values: Dict[str, str] = {}
+    if not env_path.exists():
+        return values
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        values[k.strip()] = v.strip().strip('"').strip("'")
+    return values
+
+
+def resolve_es_auth_and_ca(phase1_dir: Optional[Path]) -> Tuple[Tuple[str, str], Path]:
+    password = os.environ.get("ELASTIC_PASSWORD", "")
+    ca_path: Optional[Path] = None
+    if phase1_dir is not None:
+        env_vals = parse_env_file(phase1_dir / ".env")
+        if not password:
+            password = env_vals.get("ELASTIC_PASSWORD", "")
+        candidate_ca = phase1_dir / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pem"
+        if candidate_ca.exists():
+            ca_path = candidate_ca
+
+    if not password:
+        raise RuntimeError(
+            "ELASTIC_PASSWORD not found. Set ELASTIC_PASSWORD env var or provide --phase1-dir with .env."
+        )
+    if ca_path is None:
+        raise FileNotFoundError(
+            "elasticsearch-ca.pem not found. Ensure Phase 1 directory exists or pass --phase1-dir."
+        )
+    return ("elastic", password), ca_path
+
+
+def bulk_index_docs(
+    es_url: str,
+    index_name: str,
+    docs: List[Dict[str, Any]],
+    auth: Tuple[str, str],
+    ca_path: Path,
+    doc_ids: Optional[List[Optional[str]]] = None,
+) -> Dict[str, Any]:
+    """Index alert/event documents into Elasticsearch via _bulk API with TLS verification."""
+    if not docs:
+        return {"indexed": 0, "errors": False}
+
+    lines: List[str] = []
+    for idx, doc in enumerate(docs):
+        meta: Dict[str, Any] = {"_index": index_name}
+        if doc_ids and idx < len(doc_ids) and doc_ids[idx]:
+            meta["_id"] = doc_ids[idx]
+        lines.append(json.dumps({"index": meta}))
+        lines.append(json.dumps(doc))
+    payload = "\n".join(lines) + "\n"
+
+    resp = requests.post(
+        f"{es_url.rstrip('/')}/_bulk",
+        data=payload.encode("utf-8"),
+        headers={"Content-Type": "application/x-ndjson"},
+        auth=auth,
+        verify=str(ca_path),
+        timeout=30,
+    )
+    resp.raise_for_status()
+    body = resp.json()
+    return {"indexed": len(docs), "errors": bool(body.get("errors", False)), "took_ms": body.get("took")}
+
+
+def fetch_auth_events_as_sessions(
+    es_url: str,
+    hours: int,
+    auth: Tuple[str, str],
+    ca_path: Path,
+    engine: InsiderThreatEngine,
+) -> List[Dict[str, Any]]:
+    """Query sentinel-auth-* events from Phase 1 ES and aggregate into session feature dicts."""
+    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    query = {
+        "size": 1000,
+        "sort": [{"@timestamp": {"order": "desc"}}],
+        "query": {"range": {"@timestamp": {"gte": since}}},
+    }
+    resp = requests.post(
+        f"{es_url.rstrip('/')}/sentinel-auth-*/_search",
+        json=query,
+        auth=auth,
+        verify=str(ca_path),
+        timeout=30,
+    )
+    resp.raise_for_status()
+    hits = resp.json().get("hits", {}).get("hits", [])
+    if not hits:
+        return []
+
+    # Group by user.name
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for h in hits:
+        src = h.get("_source", {})
+        uname = src.get("user", {}).get("name") or src.get("username") or "unknown"
+        grouped.setdefault(str(uname), []).append(src)
+
+    g_stats = engine.baseline_transformer.global_stats
+    sessions: List[Dict[str, Any]] = []
+    for uname, events in grouped.items():
+        timestamps = []
+        ips = set()
+        failed = 0
+        for ev in events:
+            ts_str = ev.get("@timestamp")
+            if ts_str:
+                try:
+                    timestamps.append(datetime.fromisoformat(ts_str.replace("Z", "+00:00")))
+                except ValueError:
+                    pass
+            ip = ev.get("source", {}).get("ip") or ev.get("source_ip")
+            if ip:
+                ips.add(str(ip))
+            outcome = str(ev.get("event", {}).get("outcome") or ev.get("status") or "").lower()
+            if outcome in {"failure", "failed", "fail", "denied"}:
+                failed += 1
+
+        latest_ts = max(timestamps) if timestamps else datetime.now(timezone.utc)
+        login_hour = latest_ts.hour
+        is_weekend = 1 if latest_ts.weekday() >= 5 else 0
+        off_hours_flag = 1 if (login_hour < 7 or login_hour > 20 or is_weekend == 1) else 0
+
+        # For metrics absent from auth.log (DB queries, downloads), use training global normal means
+        # so auth-only ingestion does not create artificial zero-value outliers.
+        sessions.append(
+            {
+                "timestamp": latest_ts.isoformat(),
+                "user_id": uname,
+                "role": engine.baseline_transformer.user_roles.get(uname, "analyst"),
+                "source_ip": sorted(ips)[0] if ips else None,
+                "login_hour": login_hour,
+                "is_weekend": is_weekend,
+                "failed_logins": failed,
+                "db_queries": round(g_stats["db_queries"]["mean"], 2),
+                "files_downloaded": round(g_stats["files_downloaded"]["mean"], 2),
+                "unique_ips": max(len(ips), 1),
+                "session_duration_min": round(g_stats["session_duration_min"]["mean"], 2),
+                "data_volume_mb": round(g_stats["data_volume_mb"]["mean"], 2),
+                "distinct_systems_accessed": round(g_stats["distinct_systems_accessed"]["mean"], 2),
+                "off_hours_flag": off_hours_flag,
+            }
+        )
+    return sessions
+
+
+def fetch_windows_events_as_sessions(
+    es_url: str,
+    hours: int,
+    host_filter: Optional[str],
+    auth: Tuple[str, str],
+    ca_path: Path,
+    engine: InsiderThreatEngine,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Query live sentinel-windows-* Winlogbeat events and aggregate per-(host, user) sessions."""
+    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    filters: List[Dict[str, Any]] = [{"range": {"@timestamp": {"gte": since}}}]
+    if host_filter:
+        filters.append({"term": {"host.name.keyword": host_filter}})
+
+    query = {
+        "size": 2000,
+        "sort": [{"@timestamp": {"order": "desc"}}],
+        "query": {"bool": {"filter": filters}},
+    }
+    resp = requests.post(
+        f"{es_url.rstrip('/')}/sentinel-windows-*/_search",
+        json=query,
+        auth=auth,
+        verify=str(ca_path),
+        timeout=30,
+    )
+    resp.raise_for_status()
+    hits = resp.json().get("hits", {}).get("hits", [])
+    if not hits:
+        return [], []
+
+    ignored_users = {"", "-", "system", "local service", "network service", "anonymous logon"}
+    grouped: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+    fallback_operator = os.environ.get("USERNAME", "local-operator")
+
+    for h in hits:
+        src = h.get("_source", {})
+        host_name = str(src.get("host", {}).get("name") or host_filter or socket.gethostname())
+        winlog = src.get("winlog", {}) or {}
+        ev_data = winlog.get("event_data", {}) or {}
+
+        raw_user = (
+            ev_data.get("TargetUserName")
+            or (src.get("user") or {}).get("name")
+            or (winlog.get("user") or {}).get("name")
+            or ""
+        )
+        uname = str(raw_user).strip()
+        low = uname.lower()
+        if (
+            low in ignored_users
+            or uname.endswith("$")
+            or low.startswith("dwm-")
+            or low.startswith("umfd-")
+        ):
+            uname = fallback_operator
+
+        grouped.setdefault((host_name, uname), []).append(src)
+
+    g_stats = engine.baseline_transformer.global_stats
+    sessions: List[Dict[str, Any]] = []
+    meta_list: List[Dict[str, Any]] = []
+
+    for (host_name, uname), events in grouped.items():
+        timestamps: List[datetime] = []
+        ips = set()
+        channels = set()
+        failed = 0
+        priv_4672 = 0
+        proc_4688 = 0
+        ps_events = 0
+        suspicious_ps = 0
+        susp_markers = ("-enc", "encodedcommand", "downloadstring", "invoke-expression", "mimikatz", "sentinel_demo_alert")
+        ps_event_ids = {"400", "403", "600", "800", "4103", "4104"}
+        for ev in events:
+            ts_str = ev.get("@timestamp")
+            if ts_str:
+                try:
+                    timestamps.append(datetime.fromisoformat(ts_str.replace("Z", "+00:00")))
+                except ValueError:
+                    pass
+            winlog = ev.get("winlog", {}) or {}
+            ch = str(winlog.get("channel") or "")
+            if ch:
+                channels.add(ch)
+            ev_id = str(winlog.get("event_id") or ev.get("event", {}).get("code") or "")
+            if ev_id == "4625":
+                failed += 1
+            elif ev_id == "4672":
+                priv_4672 += 1
+            elif ev_id == "4688":
+                proc_4688 += 1
+            if ch == "Windows PowerShell" or ev_id in ps_event_ids:
+                ps_events += 1
+                blob = f"{ev.get('message') or ''} {json.dumps(winlog.get('event_data') or {})}".lower()
+                if any(marker in blob for marker in susp_markers):
+                    suspicious_ps += 1
+            ip = (winlog.get("event_data", {}) or {}).get("IpAddress") or (ev.get("source") or {}).get("ip")
+            if ip and str(ip).strip() not in {"-", "", "127.0.0.1", "::1"}:
+                ips.add(str(ip).strip())
+
+        latest_ts = max(timestamps) if timestamps else datetime.now(timezone.utc)
+        earliest_ts = min(timestamps) if timestamps else latest_ts
+        local_ts = latest_ts.astimezone()
+        login_hour = local_ts.hour
+        is_weekend = 1 if local_ts.weekday() >= 5 else 0
+        off_hours_flag = 1 if (login_hour < 7 or login_hour > 20 or is_weekend == 1) else 0
+        if len(timestamps) >= 2:
+            dur_min = round(max(1.0, min(480.0, (latest_ts - earliest_ts).total_seconds() / 60.0)), 2)
+        else:
+            dur_min = round(g_stats["session_duration_min"]["mean"], 2)
+
+        user_id = f"{host_name}\\{uname}"
+        role = engine.baseline_transformer.user_roles.get(uname, "analyst")
+        sessions.append(
+            {
+                "timestamp": latest_ts.isoformat(),
+                "user_id": user_id,
+                "role": role,
+                "source_ip": sorted(ips)[0] if ips else "127.0.0.1",
+                "login_hour": login_hour,
+                "is_weekend": is_weekend,
+                "failed_logins": failed,
+                "db_queries": round(g_stats["db_queries"]["mean"], 2),
+                "files_downloaded": round(g_stats["files_downloaded"]["mean"], 2),
+                "unique_ips": max(len(ips), 1),
+                "session_duration_min": dur_min,
+                "data_volume_mb": round(g_stats["data_volume_mb"]["mean"], 2),
+                "distinct_systems_accessed": round(g_stats["distinct_systems_accessed"]["mean"], 2),
+                "off_hours_flag": off_hours_flag,
+            }
+        )
+        safe_uid = f"{host_name}-{uname}".replace(" ", "_").replace("\\", "_")
+        meta_list.append(
+            {
+                "host_name": host_name,
+                "windows_events_analyzed": len(events),
+                "channels": sorted(channels),
+                "doc_id": f"live-win-{safe_uid}-{latest_ts.strftime('%Y%m%d%H')}",
+                "windows_signals": {
+                    "failed_4625": failed,
+                    "priv_4672": priv_4672,
+                    "proc_4688": proc_4688,
+                    "ps_events": ps_events,
+                    "suspicious_ps": suspicious_ps,
+                },
+            }
+        )
+    return sessions, meta_list
+
+
+def load_batch_records(input_path: Path) -> List[Dict[str, Any]]:
+    if not input_path.exists():
+        raise FileNotFoundError(f"Input file not found: {input_path}")
+    if input_path.suffix.lower() == ".jsonl":
+        records = []
+        for line in input_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                records.append(json.loads(line))
+        return records
+    df = pd.read_csv(input_path)
+    return df.to_dict(orient="records")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run Phase 4 Insider Threat ELK Pipeline.")
+    parser.add_argument("--mode", choices=["batch", "live-auth", "live-windows", "health"], default="batch")
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=PHASE4_ROOT / "data" / "sentinel_v3" / "test_sample.csv",
+    )
+    parser.add_argument(
+        "--model",
+        type=Path,
+        default=PHASE4_ROOT / "models" / "insider_model_bundle.pkl",
+    )
+    parser.add_argument("--phase1-dir", type=Path, default=None)
+    parser.add_argument("--es-url", default="https://127.0.0.1:9200")
+    parser.add_argument("--index", default="sentinel-insider-alerts")
+    parser.add_argument("--hours", type=int, default=24)
+    parser.add_argument("--host", default=None, help="Host filter for --mode live-windows (default: current host)")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--dry-run-out",
+        type=Path,
+        default=PHASE4_ROOT / "reports" / "sample_elk_alerts.jsonl",
+    )
+    args = parser.parse_args()
+
+    phase1_dir = find_phase1_dir(args.phase1_dir)
+
+    if args.mode == "health":
+        auth, ca_path = resolve_es_auth_and_ca(phase1_dir)
+        health = requests.get(
+            f"{args.es_url.rstrip('/')}/_cluster/health",
+            auth=auth,
+            verify=str(ca_path),
+            timeout=15,
+        )
+        health.raise_for_status()
+        cnt_resp = requests.get(
+            f"{args.es_url.rstrip('/')}/{args.index}/_count",
+            auth=auth,
+            verify=str(ca_path),
+            timeout=15,
+        )
+        count = cnt_resp.json().get("count", 0) if cnt_resp.status_code == 200 else 0
+        print(json.dumps({"cluster": health.json().get("status"), "index": args.index, "doc_count": count}, indent=2))
+        return
+
+    engine = InsiderThreatEngine.load(args.model)
+
+    meta_list: List[Dict[str, Any]] = []
+    if args.mode == "batch":
+        records = load_batch_records(args.input)
+    elif args.mode == "live-auth":
+        auth, ca_path = resolve_es_auth_and_ca(phase1_dir)
+        records = fetch_auth_events_as_sessions(args.es_url, args.hours, auth, ca_path, engine)
+    else:
+        auth, ca_path = resolve_es_auth_and_ca(phase1_dir)
+        target_host = args.host or socket.gethostname()
+        records, meta_list = fetch_windows_events_as_sessions(
+            args.es_url, args.hours, target_host, auth, ca_path, engine
+        )
+
+    if not records:
+        print(json.dumps({"mode": args.mode, "total_scored": 0, "message": "No records found to score."}))
+        return
+
+    df_in = pd.DataFrame(records)
+    scored_df = engine.score_dataframe(df_in)
+
+    ecs_docs: List[Dict[str, Any]] = []
+    doc_ids: List[Optional[str]] = []
+    sev_counts = Counter()
+    alert_count = 0
+    now_iso = datetime.now(timezone.utc).isoformat()
+    for idx, (rec, (_, sc)) in enumerate(zip(records, scored_df.iterrows())):
+        rec_with_ts = dict(rec)
+        rec_with_ts.setdefault("timestamp", now_iso)
+        score_dict = {
+            "raw_anomaly_score": float(sc["raw_anomaly_score"]),
+            "ml_score": float(sc["ml_score"]),
+            "baseline_score": float(sc["baseline_score"]),
+            "risk_score": float(sc["risk_score"]),
+            "severity": str(sc["severity"]),
+            "alert": bool(sc["alert"]),
+            "reasons": list(sc["reasons"]),
+        }
+        win_meta = meta_list[idx] if (args.mode == "live-windows" and idx < len(meta_list)) else None
+        if win_meta:
+            sig = win_meta.get("windows_signals", {})
+            boost = 0.0
+            if sig.get("suspicious_ps", 0) > 0:
+                boost += 35.0
+                score_dict["reasons"].append(
+                    f"Suspicious PowerShell execution signature detected ({sig['suspicious_ps']} event(s))"
+                )
+            elif sig.get("ps_events", 0) >= 25:
+                boost += 15.0
+                score_dict["reasons"].append(
+                    f"Elevated PowerShell activity ({sig['ps_events']} events in window)"
+                )
+            if sig.get("priv_4672", 0) >= 20:
+                boost += 10.0
+                score_dict["reasons"].append(
+                    f"High special-privilege assignment volume (Event 4672: {sig['priv_4672']})"
+                )
+            if sig.get("failed_4625", 0) >= 3:
+                boost += 20.0
+                score_dict["reasons"].append(
+                    f"Repeated Windows logon failures (Event 4625: {sig['failed_4625']})"
+                )
+            if boost > 0.0:
+                new_risk = round(min(100.0, score_dict["risk_score"] + boost), 2)
+                score_dict["risk_score"] = new_risk
+                score_dict["severity"] = (
+                    "high" if new_risk >= 75.0 else ("medium" if new_risk >= 45.0 else ("low" if new_risk >= 25.0 else "none"))
+                )
+                score_dict["alert"] = bool(new_risk >= 45.0)
+
+        sev_counts[score_dict["severity"]] += 1
+        if score_dict["alert"]:
+            alert_count += 1
+        ecs_doc = engine.to_es_alert(rec_with_ts, score_dict)
+        if win_meta:
+            ecs_doc["host"] = {"name": win_meta["host_name"]}
+            ecs_doc["event"]["dataset"] = "sentinel.insider_threat_live_windows"
+            ecs_doc["sentinel"]["windows_events_analyzed"] = win_meta["windows_events_analyzed"]
+            ecs_doc["sentinel"]["channels"] = win_meta["channels"]
+            ecs_doc["sentinel"]["windows_signals"] = win_meta["windows_signals"]
+            doc_ids.append(win_meta["doc_id"])
+        elif idx < len(meta_list):
+            m = meta_list[idx]
+            ecs_doc["host"] = {"name": m["host_name"]}
+            ecs_doc["event"]["dataset"] = "sentinel.insider_threat_live_windows"
+            ecs_doc["sentinel"]["windows_events_analyzed"] = m["windows_events_analyzed"]
+            ecs_doc["sentinel"]["channels"] = m["channels"]
+            doc_ids.append(m["doc_id"])
+        else:
+            doc_ids.append(None)
+        ecs_docs.append(ecs_doc)
+
+    summary = {
+        "mode": args.mode,
+        "total_scored": len(ecs_docs),
+        "alerts_triggered": alert_count,
+        "severity_breakdown": dict(sev_counts),
+    }
+
+    if args.dry_run:
+        args.dry_run_out.parent.mkdir(parents=True, exist_ok=True)
+        with open(args.dry_run_out, "w", encoding="utf-8") as fh:
+            for d in ecs_docs:
+                fh.write(json.dumps(d) + "\n")
+        summary["dry_run_output"] = str(args.dry_run_out)
+        print(json.dumps(summary, indent=2))
+        return
+
+    auth, ca_path = resolve_es_auth_and_ca(phase1_dir)
+    es_res = bulk_index_docs(args.es_url, args.index, ecs_docs, auth, ca_path, doc_ids=doc_ids)
+    summary["elasticsearch"] = es_res
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

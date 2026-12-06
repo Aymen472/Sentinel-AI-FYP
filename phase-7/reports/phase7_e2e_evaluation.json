@@ -1,0 +1,350 @@
+{
+  "module": "phase-7-final-e2e-evaluation",
+  "generated_utc": "2026-12-06T10:39:58.467335+00:00",
+  "total_eval_seconds": 163.54,
+  "verdict": "ATTENTION REQUIRED",
+  "check_counts": {
+    "PASS": 8,
+    "WARN": 2,
+    "FAIL": 10
+  },
+  "checks": [
+    {
+      "phase": "Phase 1",
+      "check": "Docker Containers Healthy (All 5)",
+      "status": "FAIL",
+      "latency_ms": 323.59,
+      "detail": "healthy=3/5: {'sentinel-dashboard': 'Up 2 minutes (healthy)', 'sentinel-compliance': 'Up 2 minutes (healthy)', 'sentinel-logstash': 'Up 2 minutes (healthy)', 'sentinel-kibana': 'Up 2 minutes (health: starting)', 'sentinel-elasticsearch': 'Up 2 minutes (health: starting)'}"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Elasticsearch Verified HTTPS (CA Cert)",
+      "status": "FAIL",
+      "latency_ms": 44.57,
+      "detail": "ES N/A HTTP ('Connection aborted.', ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None))"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Elasticsearch Auth Enforced (401 Unauth)",
+      "status": "FAIL",
+      "latency_ms": 17.26,
+      "detail": "Unauthenticated HTTP=HTTPSConnectionPool(host='127.0.0.1', port=9200): Max retries exceeded with url: / (Caused by SSLError(SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:1129)')))"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Kibana API Status",
+      "status": "FAIL",
+      "latency_ms": 19.62,
+      "detail": "HTTP ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+    },
+    {
+      "phase": "Phase 1",
+      "check": "Secret Hygiene (.gitignore & Share Zips)",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": ".gitignore_protected=True, zip_secret_leaks=0"
+    },
+    {
+      "phase": "Phase 2",
+      "check": "Frozen Model Artifacts & SHA-256 Check",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": "6/6 artifacts hashed; dev_acc=99.26%, fpr=4.4%"
+    },
+    {
+      "phase": "Phase 2",
+      "check": "Generalization Boundary Logged (Honest Scope)",
+      "status": "WARN",
+      "latency_ms": null,
+      "detail": "Dev split passes; unseen-day Friday recall (0% / 2.14%) and CICDDoS2019 Portmap (0.0113% recall) remain documented limitations."
+    },
+    {
+      "phase": "Phase 3",
+      "check": "Standalone 20-Flow Live Inference -> ES E2E",
+      "status": "FAIL",
+      "latency_ms": 92458.86,
+      "detail": "batch=None, benign=10/10, attack=10/10, ES retrieved=None/20, API med=Nonems, E2E med=Nonems"
+    },
+    {
+      "phase": "Phase 3",
+      "check": "Live Wi-Fi Exporter Compatibility Gate",
+      "status": "WARN",
+      "latency_ms": null,
+      "detail": "Live CICFlowMeter exports seconds vs CICIDS microseconds (35/79 features differ); validated path uses CICIDS-contract flows."
+    },
+    {
+      "phase": "Phase 4",
+      "check": "Insider ES Index Health (sentinel-insider-alerts)",
+      "status": "FAIL",
+      "latency_ms": 14913.45,
+      "detail": "index=sentinel-insider-alerts, doc_count=0"
+    },
+    {
+      "phase": "Phase 4",
+      "check": "UEBA Batch Scoring Dry-Run (30 Sessions)",
+      "status": "PASS",
+      "latency_ms": 53786.59,
+      "detail": "scored=30, alerts=14"
+    },
+    {
+      "phase": "Phase 4",
+      "check": "Model Manifest SHA-256 Integrity",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": "bundle_sha256_match=True (82c453fb428a7b9c...)"
+    },
+    {
+      "phase": "Phase 5",
+      "check": "Compliance Container /health (Port 8002)",
+      "status": "PASS",
+      "latency_ms": 44.9,
+      "detail": "status=ready, controls=30"
+    },
+    {
+      "phase": "Phase 5",
+      "check": "NIST CSF 2.0 + ISO 27001 Dual Audit Endpoint",
+      "status": "PASS",
+      "latency_ms": 86.41,
+      "detail": "assessed=78.9%, conservative=78.9%, coverage=100.0%"
+    },
+    {
+      "phase": "Phase 5",
+      "check": "Live HTML Report & Read-Only Auditor CSV",
+      "status": "PASS",
+      "latency_ms": 145.32,
+      "detail": "/report HTTP=200, manual_csv=True"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Unified Dashboard Container /health (Port 8080)",
+      "status": "FAIL",
+      "latency_ms": 30.64,
+      "detail": "status=ready, es=False, kibana=False"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Unified /api/snapshot Multi-Phase Data",
+      "status": "FAIL",
+      "latency_ms": 122.33,
+      "detail": "mode=docker, telemetry=0"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Dashboard UI & PDF/HTML/MD/PNG Routes",
+      "status": "PASS",
+      "latency_ms": null,
+      "detail": "routes={'/': 200, '/report/pdf': 200, '/report/html': 200, '/report/md': 200, '/report/chart.png': 200}"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Kibana Unified Executive Dashboard",
+      "status": "FAIL",
+      "latency_ms": 135.81,
+      "detail": "id=sentinel-ai-unified-executive-v1, panels=0"
+    },
+    {
+      "phase": "Phase 6",
+      "check": "Live Local CNI Host Connected (DESKTOP-839O98J)",
+      "status": "FAIL",
+      "latency_ms": 217.1,
+      "detail": "winlogbeat_events=0, channels=[], ueba_live_sessions=0"
+    }
+  ],
+  "phases": {
+    "phase1": {
+      "containers": {
+        "sentinel-dashboard": "Up 2 minutes (healthy)",
+        "sentinel-compliance": "Up 2 minutes (healthy)",
+        "sentinel-logstash": "Up 2 minutes (healthy)",
+        "sentinel-kibana": "Up 2 minutes (health: starting)",
+        "sentinel-elasticsearch": "Up 2 minutes (health: starting)"
+      },
+      "es_version": null,
+      "es_latency_ms": 44.57,
+      "kibana_latency_ms": 19.62,
+      "index_counts": {
+        "sentinel-auth-*": null,
+        "sentinel-windows-*": null,
+        "sentinel-ml-alerts": null,
+        "sentinel-insider-alerts": null,
+        "sentinel-compliance-controls": null,
+        "sentinel-compliance-summary": null,
+        "sentinel-executive-reports": null
+      },
+      "ca_path": "D:\\Sentinel_AI_Project\\phase-1\\Sentinel AI\\elasticsearch\\config\\certs\\kibana\\elasticsearch-ca.pem"
+    },
+    "phase2": {
+      "artifact_hashes": {
+        "dnn.keras": "e848f9b2bbabed9020caf780acdc22df91f2b2142cb0df58c100e1724cd3f3af",
+        "dnn_scaler.pkl": "05345bc16845a17b59d7ac9e4f82c3226f92d0f9024db418847f9b33e33c88f4",
+        "hybrid_config.pkl": "88e86096db83df410f42f8a9c04ef67ad1892ea3faa1c7a01f402d23a7ae2205",
+        "random_forest.pkl": "b4287f9470f6786233b0f2d2efd7b5f7f7bed9cb559c54506c53ec9164a594e9",
+        "xgboost.pkl": "e2c0abb2fecd1ed7183e76f328bed6ad5ab4a78818242235307c5e347e2b1bf0",
+        "xgboost_cicids_dev.pkl": "c42b1aed9625cca2b48cc25fbe4f2564e9c0532b43517f2ed9918320c36ed2ef"
+      },
+      "hybrid_dev_test": {
+        "threshold": 0.02011871886248357,
+        "rows": 17939,
+        "accuracy": 0.9926417303082669,
+        "balanced_accuracy": 0.978,
+        "macro_f1": 0.9865532893261891,
+        "attack_precision": 0.9912414571030456,
+        "attack_recall": 1.0,
+        "false_positive_rate": 0.044,
+        "confusion_matrix": {
+          "tn": 2868,
+          "fp": 132,
+          "fn": 0,
+          "tp": 14939
+        },
+        "classification_report": {
+          "BENIGN": {
+            "precision": 1.0,
+            "recall": 0.956,
+            "f1-score": 0.9775051124744376,
+            "support": 3000.0
+          },
+          "ATTACK": {
+            "precision": 0.9912414571030456,
+            "recall": 1.0,
+            "f1-score": 0.9956014661779407,
+            "support": 14939.0
+          },
+          "accuracy": 0.9926417303082669,
+          "macro avg": {
+            "precision": 0.9956207285515228,
+            "recall": 0.978,
+            "f1-score": 0.9865532893261891,
+            "support": 17939.0
+          },
+          "weighted avg": {
+            "precision": 0.9927061780290093,
+            "recall": 0.9926417303082669,
+            "f1-score": 0.9925751513827733,
+            "support": 17939.0
+          }
+        }
+      },
+      "weights": {
+        "random_forest": 0.1,
+        "xgboost": 0.1,
+        "dnn": 0.8
+      },
+      "threshold": 0.02011871886248357
+    },
+    "phase3": {
+      "replay_result": {},
+      "wall_ms": 92458.86
+    },
+    "phase4": {
+      "es_health": {
+        "cluster": "red",
+        "index": "sentinel-insider-alerts",
+        "doc_count": 0
+      },
+      "dry_run": {
+        "mode": "batch",
+        "total_scored": 30,
+        "alerts_triggered": 14,
+        "severity_breakdown": {
+          "none": 14,
+          "low": 3,
+          "high": 12,
+          "medium": 1
+        },
+        "dry_run_output": "D:\\Sentinel_AI_Project\\phase-4\\reports\\sample_elk_alerts.jsonl"
+      },
+      "manifest_sha_ok": true,
+      "spedia_hybrid": {
+        "support_normal": 377,
+        "support_malicious": 77,
+        "accuracy": 0.9251,
+        "precision": 0.8308,
+        "recall": 0.7013,
+        "f1": 0.7606,
+        "fpr": 0.0292,
+        "tn": 366,
+        "fp": 11,
+        "fn": 23,
+        "tp": 54,
+        "roc_auc": 0.9206,
+        "pr_auc": 0.8254
+      },
+      "v3_hybrid": {
+        "support_normal": 900,
+        "support_malicious": 140,
+        "accuracy": 0.9798,
+        "precision": 0.9343,
+        "recall": 0.9143,
+        "f1": 0.9242,
+        "fpr": 0.01,
+        "tn": 891,
+        "fp": 9,
+        "fn": 12,
+        "tp": 128,
+        "roc_auc": 0.9981,
+        "pr_auc": 0.9872
+      },
+      "v3_five_seed": {
+        "seeds": [
+          42,
+          101,
+          202,
+          303,
+          404
+        ],
+        "f1_mean": 0.9311,
+        "f1_std": 0.0151,
+        "recall_mean": 0.9514,
+        "recall_std": 0.0439,
+        "precision_mean": 0.9137,
+        "fpr_mean": 0.0142,
+        "roc_auc_mean": 0.9976
+      },
+      "health_ms": 14913.45,
+      "dry_run_ms": 53786.59
+    },
+    "phase5": {
+      "health": {
+        "status": "ready",
+        "service": "sentinel-compliance",
+        "controls_count": 30,
+        "frameworks": [
+          "NIST CSF 2.0",
+          "ISO/IEC 27001:2022"
+        ]
+      },
+      "audit_overall": {
+        "total_controls": 30,
+        "applicable_controls": 29,
+        "assessed_controls": 29,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 78.9,
+        "conservative_readiness_pct": 78.9
+      },
+      "health_ms": 44.9,
+      "audit_ms": 86.41
+    },
+    "phase6": {
+      "health": {
+        "status": "ready",
+        "service": "sentinel-dashboard",
+        "port": 8080,
+        "es_reachable": false,
+        "kibana_reachable": false,
+        "last_generated_utc": "2026-12-06T10:35:22.106403+00:00"
+      },
+      "routes": {
+        "/": 200,
+        "/report/pdf": 200,
+        "/report/html": 200,
+        "/report/md": 200,
+        "/report/chart.png": 200
+      },
+      "kibana_panels": 0,
+      "snapshot_ms": 122.33,
+      "local_cni_host": null,
+      "local_ueba_sessions": 0
+    }
+  }
+}

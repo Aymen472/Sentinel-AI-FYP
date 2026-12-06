@@ -1,0 +1,2 @@
+# Initial audit uses only Python standard-library modules.
+# Training dependency versions will be selected after environment verification.

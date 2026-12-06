@@ -1,0 +1,71 @@
+{
+  "validation_results": [
+    {
+      "threshold": 0.5,
+      "accuracy": 0.9994565444588437,
+      "balanced_accuracy": 0.9988745042919532,
+      "macro_f1": 0.9990240630611683,
+      "attack_precision": 0.9995984742019675,
+      "attack_recall": 0.9997490085839065
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.9994565444588437,
+      "balanced_accuracy": 0.9991742068671252,
+      "macro_f1": 0.9990246478675444,
+      "attack_precision": 0.9997489707801989,
+      "attack_recall": 0.9995984137342503
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.9994565444588437,
+      "balanced_accuracy": 0.9991742068671252,
+      "macro_f1": 0.9990246478675444,
+      "attack_precision": 0.9997489707801989,
+      "attack_recall": 0.9995984137342503
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.9992893273692571,
+      "balanced_accuracy": 0.9990738103006878,
+      "macro_f1": 0.9987250486814372,
+      "attack_precision": 0.9997489203575374,
+      "attack_recall": 0.9993976206013754
+    },
+    {
+      "threshold": 0.85,
+      "accuracy": 0.9989130889176874,
+      "balanced_accuracy": 0.9990477197429848,
+      "macro_f1": 0.9980525996544974,
+      "attack_precision": 0.9998492538063414,
+      "attack_recall": 0.9988454394859696
+    },
+    {
+      "threshold": 0.9,
+      "accuracy": 0.9979933949249613,
+      "balanced_accuracy": 0.9985954394859696,
+      "macro_f1": 0.99641336436723,
+      "attack_precision": 0.9998993811943452,
+      "attack_recall": 0.9976908789719392
+    },
+    {
+      "threshold": 0.95,
+      "accuracy": 0.9969064838426487,
+      "balanced_accuracy": 0.998042762662517,
+      "macro_f1": 0.9944859042068703,
+      "attack_precision": 0.9999496196281928,
+      "attack_recall": 0.9963355253250339
+    }
+  ],
+  "selected_threshold": 0.6,
+  "original_evaluation": {
+    "threshold_selected_on": "development validation split",
+    "threshold": 0.6,
+    "rows_evaluated": 2827876,
+    "accuracy": 0.9775662016297745,
+    "balanced_accuracy": 0.986007422759569,
+    "macro_f1": 0.9659565371140546,
+    "attack_precision": 0.8977280792881617,
+    "attack_recall": 0.9999281294245324
+  }
+}

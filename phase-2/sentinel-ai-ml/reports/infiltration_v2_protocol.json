@@ -1,0 +1,33 @@
+{
+  "experiment": "cse_infiltration_v2",
+  "training_development": [
+    "CICIDS2017 development sample",
+    "CSE Feb 15",
+    "CSE Feb 23",
+    "CSE March 1 (previously evaluated, now consumed development data)"
+  ],
+  "validation": "Whole 30-minute development blocks. From 200 deterministic seeds, choose maximum training-family coverage, then coverage in both partitions, then closest to 20% validation rows; require 10-35% source rows and 10-40% March1 Infiltration in validation. Uses only development labels, never model or final-test scores. Single-block families may be absent from a partition; audit lists coverage.",
+  "final_test": "CSE Feb 28; previously unused capture day; full-file and prior-signature-excluded metrics",
+  "chronology": "Retrospective separate-day transfer: final test is earlier than March 1 training, not forward temporal validation.",
+  "models": [
+    "RF",
+    "XGBoost",
+    "DNN",
+    "weighted soft-voting including individual model endpoints"
+  ],
+  "selection": "Maximize validation macro F1 subject to validation FPR < 5%; tie-break attack recall, then lower FPR. Final score never used for selection.",
+  "targets": {
+    "accuracy_min": 0.92,
+    "fpr_strict_max": 0.05
+  },
+  "secondary_threshold": "Same selected model, validation FPR cap 0.1%; frozen before final test",
+  "sampling": "Only training sampled per chunk and class; validation retains natural row counts after overlap filtering.",
+  "limitations": [
+    "same public benchmark, not enterprise capture",
+    "timestamp blocks are approximate session separation; processed file lacks source IP",
+    "attack-specific labeling quality remains unverified"
+  ],
+  "active_model_promotion": false,
+  "split_revision": "Initial seed gave zero validation Infiltration examples; fitting aborted before final test and revised coverage requirement before fitting v2b.",
+  "run": "runs/infiltration_v2b"
+}

@@ -1,0 +1,31 @@
+framework,function,control,implemented,source
+NIST CSF 2.0,GOVERN,Security policy documented,1,manual-input
+NIST CSF 2.0,GOVERN,Roles and responsibilities defined,0,manual-input
+NIST CSF 2.0,GOVERN,Risk management strategy exists,0,manual-input
+NIST CSF 2.0,IDENTIFY,Asset inventory maintained,1,manual-input
+NIST CSF 2.0,IDENTIFY,Risk assessment conducted,1,manual-input
+NIST CSF 2.0,IDENTIFY,Vulnerability scanning performed,1,manual-input
+NIST CSF 2.0,PROTECT,MFA enabled,1,manual-input
+NIST CSF 2.0,PROTECT,Data encryption at rest,0,manual-input
+NIST CSF 2.0,PROTECT,Access control implemented,1,manual-input
+NIST CSF 2.0,PROTECT,Password policy enforced,0,manual-input
+NIST CSF 2.0,DETECT,Logging enabled,1,manual-input
+NIST CSF 2.0,DETECT,Continuous monitoring active,1,auto-detected
+NIST CSF 2.0,DETECT,Anomaly detection system deployed,1,auto-detected
+NIST CSF 2.0,RESPOND,Incident response plan exists,1,manual-input
+NIST CSF 2.0,RESPOND,Alerting system configured,1,manual-input
+NIST CSF 2.0,RESPOND,Response team designated,1,manual-input
+NIST CSF 2.0,RECOVER,Backup system in place,1,manual-input
+NIST CSF 2.0,RECOVER,Disaster recovery plan tested,1,manual-input
+NIST CSF 2.0,RECOVER,Recovery time objective defined,1,manual-input
+ISO 27001:2022,Organizational Controls,Information security policy exists,1,manual-input
+ISO 27001:2022,Organizational Controls,Asset management process defined,1,manual-input
+ISO 27001:2022,Organizational Controls,Supplier relationship security managed,1,manual-input
+ISO 27001:2022,People Controls,Security awareness training conducted,1,manual-input
+ISO 27001:2022,People Controls,Background verification checks performed,1,manual-input
+ISO 27001:2022,Physical Controls,Physical entry controls implemented,1,manual-input
+ISO 27001:2022,Physical Controls,Equipment maintenance secured,0,manual-input
+ISO 27001:2022,Technological Controls,Access rights managed,1,manual-input
+ISO 27001:2022,Technological Controls,Malware protection deployed,1,manual-input
+ISO 27001:2022,Technological Controls,Data backup performed,1,manual-input
+ISO 27001:2022,Technological Controls,Network security controls in place,1,manual-input

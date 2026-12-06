@@ -1,0 +1,94 @@
+{
+  "dataset": "SPEDIA (Zenodo record 15495572)",
+  "aggregation": "Per-(user_id, 1h) window without Level/Description/Full_log features",
+  "splits": {
+    "train_normal_only": {
+      "rows": 791,
+      "range": "2025-03-06 11:00:00 to 2025-03-19 23:00:00",
+      "malicious": 0,
+      "excluded_malicious_in_train_period": 29
+    },
+    "validation": {
+      "rows": 443,
+      "range": "2025-03-20 02:00:00 to 2025-03-25 23:00:00",
+      "malicious": 39
+    },
+    "held_out_test": {
+      "rows": 454,
+      "range": "2025-03-26 00:00:00 to 2025-03-30 19:00:00",
+      "malicious": 77
+    }
+  },
+  "tuned_params_from_val": {
+    "ml_weight": 0.4,
+    "baseline_weight": 0.6,
+    "alert_threshold": 62.5,
+    "val_iso_threshold": 0.00796
+  },
+  "ablation_held_out_test": {
+    "data_driven_rules_only": {
+      "support_normal": 377,
+      "support_malicious": 77,
+      "accuracy": 0.8282,
+      "precision": 0.4962,
+      "recall": 0.8571,
+      "f1": 0.6286,
+      "fpr": 0.1777,
+      "tn": 310,
+      "fp": 67,
+      "fn": 11,
+      "tp": 66,
+      "roc_auc": 0.8915,
+      "pr_auc": 0.7752
+    },
+    "isolation_forest_default": {
+      "support_normal": 377,
+      "support_malicious": 77,
+      "accuracy": 0.8436,
+      "precision": 0.5263,
+      "recall": 0.7792,
+      "f1": 0.6283,
+      "fpr": 0.1432,
+      "tn": 323,
+      "fp": 54,
+      "fn": 17,
+      "tp": 60,
+      "roc_auc": 0.8969,
+      "pr_auc": 0.6666
+    },
+    "isolation_forest_val_tuned": {
+      "support_normal": 377,
+      "support_malicious": 77,
+      "accuracy": 0.8458,
+      "precision": 0.5321,
+      "recall": 0.7532,
+      "f1": 0.6237,
+      "fpr": 0.1353,
+      "tn": 326,
+      "fp": 51,
+      "fn": 19,
+      "tp": 58,
+      "roc_auc": 0.8969,
+      "pr_auc": 0.6666
+    },
+    "hybrid_ueba_risk_engine": {
+      "support_normal": 377,
+      "support_malicious": 77,
+      "accuracy": 0.9251,
+      "precision": 0.8308,
+      "recall": 0.7013,
+      "f1": 0.7606,
+      "fpr": 0.0292,
+      "tn": 366,
+      "fp": 11,
+      "fn": 23,
+      "tp": 54,
+      "roc_auc": 0.9206,
+      "pr_auc": 0.8254
+    }
+  },
+  "latency_ms": {
+    "batch_total_ms": 162.24,
+    "batch_per_window_ms": 0.3574
+  }
+}

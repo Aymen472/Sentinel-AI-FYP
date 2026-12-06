@@ -1,0 +1,30 @@
+{
+  "overall_score": 83.3,
+  "status": "GOOD",
+  "total_controls": 30,
+  "gaps_count": 5,
+  "auto_detected_count": 2,
+  "function_scores": {
+    "DETECT": 100.0,
+    "GOVERN": 33.3,
+    "IDENTIFY": 100.0,
+    "Organizational Controls": 100.0,
+    "PROTECT": 50.0,
+    "People Controls": 100.0,
+    "Physical Controls": 50.0,
+    "RECOVER": 100.0,
+    "RESPOND": 100.0,
+    "Technological Controls": 100.0
+  },
+  "framework_scores": {
+    "ISO 27001:2022": 90.9,
+    "NIST CSF 2.0": 78.9
+  },
+  "missing_controls": [
+    "Roles and responsibilities defined",
+    "Risk management strategy exists",
+    "Data encryption at rest",
+    "Password policy enforced",
+    "Equipment maintenance secured"
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "dataset": "sentinel_v3_multi_session",
+  "seed": 42,
+  "splits": {
+    "train_normal_only": {
+      "rows": 2400,
+      "days": "0-49",
+      "malicious": 0
+    },
+    "validation": {
+      "rows": 1000,
+      "days": "50-69",
+      "malicious": 100
+    },
+    "held_out_test": {
+      "rows": 1040,
+      "days": "70-89",
+      "malicious": 140
+    }
+  },
+  "tuned_params_from_val": {
+    "ml_weight": 0.3,
+    "baseline_weight": 0.7,
+    "alert_threshold": 57.5,
+    "val_iso_threshold": 0.01101
+  },
+  "ablation_held_out_test": {
+    "data_driven_rules_only": {
+      "support_normal": 900,
+      "support_malicious": 140,
+      "accuracy": 0.9183,
+      "precision": 0.6222,
+      "recall": 1.0,
+      "f1": 0.7671,
+      "fpr": 0.0944,
+      "tn": 815,
+      "fp": 85,
+      "fn": 0,
+      "tp": 140,
+      "roc_auc": 0.9974,
+      "pr_auc": 0.9749
+    },
+    "isolation_forest_default": {
+      "support_normal": 900,
+      "support_malicious": 140,
+      "accuracy": 0.9654,
+      "precision": 0.8421,
+      "recall": 0.9143,
+      "f1": 0.8767,
+      "fpr": 0.0267,
+      "tn": 876,
+      "fp": 24,
+      "fn": 12,
+      "tp": 128,
+      "roc_auc": 0.9927,
+      "pr_auc": 0.9637
+    },
+    "isolation_forest_val_tuned": {
+      "support_normal": 900,
+      "support_malicious": 140,
+      "accuracy": 0.9692,
+      "precision": 0.9091,
+      "recall": 0.8571,
+      "f1": 0.8824,
+      "fpr": 0.0133,
+      "tn": 888,
+      "fp": 12,
+      "fn": 20,
+      "tp": 120,
+      "roc_auc": 0.9927,
+      "pr_auc": 0.9637
+    },
+    "hybrid_ueba_risk_engine": {
+      "support_normal": 900,
+      "support_malicious": 140,
+      "accuracy": 0.9798,
+      "precision": 0.9343,
+      "recall": 0.9143,
+      "f1": 0.9242,
+      "fpr": 0.01,
+      "tn": 891,
+      "fp": 9,
+      "fn": 12,
+      "tp": 128,
+      "roc_auc": 0.9981,
+      "pr_auc": 0.9872
+    }
+  },
+  "per_threat_type_recall": {
+    "type_A_off_hours": {
+      "count": 35,
+      "detected": 23,
+      "recall": 0.6571,
+      "mean_risk_score": 63.42
+    },
+    "type_B_exfiltration": {
+      "count": 35,
+      "detected": 35,
+      "recall": 1.0,
+      "mean_risk_score": 97.21
+    },
+    "type_C_lateral_movement": {
+      "count": 35,
+      "detected": 35,
+      "recall": 1.0,
+      "mean_risk_score": 97.8
+    },
+    "type_D_role_baseline_drift": {
+      "count": 35,
+      "detected": 35,
+      "recall": 1.0,
+      "mean_risk_score": 98.09
+    }
+  },
+  "latency_ms": {
+    "batch_total_ms": 136.19,
+    "batch_per_event_ms": 0.131,
+    "single_session_median_ms": 102.495,
+    "single_session_p95_ms": 159.471
+  },
+  "five_seed_stability": {
+    "seeds": [
+      42,
+      101,
+      202,
+      303,
+      404
+    ],
+    "f1_mean": 0.9311,
+    "f1_std": 0.0151,
+    "recall_mean": 0.9514,
+    "recall_std": 0.0439,
+    "precision_mean": 0.9137,
+    "fpr_mean": 0.0142,
+    "roc_auc_mean": 0.9976
+  }
+}

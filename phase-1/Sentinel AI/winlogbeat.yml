@@ -1,0 +1,15 @@
+winlogbeat.event_logs:
+  - name: Security
+  - name: System
+  - name: Application
+  - name: Windows PowerShell
+
+path.data: C:/Program Files/Winlogbeat-Data
+
+output.logstash:
+  hosts: ["localhost:5044"]
+
+logging.to_files: true
+logging.files:
+  path: C:/Program Files/Winlogbeat-Data/Logs
+logging.level: info

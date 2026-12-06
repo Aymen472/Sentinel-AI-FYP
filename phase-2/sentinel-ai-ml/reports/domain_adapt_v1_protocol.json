@@ -1,0 +1,24 @@
+{
+  "status": "fixed_before_final_test_scoring",
+  "training": [
+    "CICIDS2017 development sample",
+    "CSE-CIC-IDS2018 Feb 23 (previously examined; development only)"
+  ],
+  "validation": "CSE-CIC-IDS2018 Feb 15",
+  "final_test": "CSE-CIC-IDS2018 March 1",
+  "primary_validation_fpr_cap": 0.05,
+  "secondary_validation_fpr_cap": 0.001,
+  "selection": "RF/XGB/DNN weights selected by validation recall under primary FPR cap; secondary threshold selected on same validation scores before final test",
+  "metrics": [
+    "accuracy",
+    "balanced_accuracy",
+    "precision",
+    "recall",
+    "FPR",
+    "confusion counts",
+    "family recall",
+    "overlap-excluded metrics"
+  ],
+  "deployment": "experimental only; final test does not imply live network validation",
+  "data_acquisition": "test bytes may be downloaded and hashed before fitting; test labels/features are not inspected before frozen configuration"
+}

@@ -1,0 +1,69 @@
+# Sentinel-AI Module 5 (Phase 5) — Technical Work Summary & Upgrade Report
+
+**Module:** Automated Compliance Auditing (`NIST CSF 2.0` & `ISO/IEC 27001:2022`)  
+**Workspace Path:** `C:\Users\IT STOCK\Desktop\phase-5\`  
+**Runtime:** Python `3.9.13` (`numpy 1.23.5`, `pandas 2.3.3`, `matplotlib 3.9.4`, `requests 2.32.5`, `PyYAML 6.0.2`)  
+**Date:** 30 November 2026
+
+---
+
+## 1. Executive Summary
+
+Phase 5 implements Sentinel-AI's compliance posture engine around **30 representative controls** spanning all **6 NIST CSF 2.0 functions** (`GOVERN`, `IDENTIFY`, `PROTECT`, `DETECT`, `RESPOND`, `RECOVER` — 19 controls) and all **4 ISO/IEC 27001:2022 Annex A categories** (`Organizational`, `People`, `Physical`, `Technological` — 11 controls).
+
+Unlike the initial notebook prototype (which used `np.random.choice` and hardcoded `= 1` overrides), the upgraded Phase 5 module performs **real configuration and live ELK/AI telemetry probing**, preserves human auditor inputs **read-only**, enforces all **5 official compliance statuses**, reports **honest dual metrics**, pushes ECS documents to **Elasticsearch**, and runs as a **separate Dockerized HTTP microservice** on port `8002`.
+
+---
+
+## 2. Seven Critical Upgrades Over the Earlier Prototype (`legacy_v1_original/`)
+
+| # | Gap in Earlier Notebook (`legacy_v1_original/`) | How Upgraded Phase 5 Resolves It |
+|---|---|---|
+| 1 | `np.random.choice([1,0], p=[0.7,0.3])` generated fake compliance scores and overwrote `evidence_input.csv` on every run. | Removed all random generation. `data/manual_evidence.csv` is strictly **read-only** (SHA-256 verified unchanged after runs). |
+| 2 | Only 2 "auto-detected" controls (`Anomaly detection system deployed`, `Continuous monitoring active`) were hardcoded `= 1` regardless of real system state. | Built `src/evidence_collector.py` with real disk probes (`elasticsearch.yml`, `logstash.conf`, `docker-compose.yml`, `.gitignore`, TLS certs, Phase 4 `model_manifest.json`) and live TLS ELK probes (`HTTP 401` check, `/_cluster/health`, index counts, Kibana `/api/status`). |
+| 3 | Only binary `1/0` existed; missing the 5 required statuses. | Full support for **`Compliant`**, **`Partially compliant`**, **`Non-compliant`**, **`Insufficient evidence`**, and **`Not applicable`**. |
+| 4 | Controls lacked official framework IDs, severities, and remediation advice. | Added official NIST CSF 2.0 (`GV.PO-01`..`RC.RP-03`) & ISO 27001:2022 (`A.5.1`..`A.8.20`) IDs, weights (`1–3`), severities (`critical`/`high`/`medium`), and concrete remediation steps in `config/controls_catalog.json`. |
+| 5 | Single metric (`83.3%`) hid unassessed manual controls and mixed transit TLS with encryption at rest. | Reports **Assessed Compliance %**, **Conservative Readiness %** (unassessed = `0%`), and **Evidence Coverage %** separately; `PR.DS-01` honestly reports `Partially compliant` until OS disk encryption at rest is verified. |
+| 6 | No Elasticsearch output or Kibana-ready ECS schema. | `build_es_documents()` & `run_compliance_audit.py --push-es` export 31 ECS docs (`30` controls -> `sentinel-compliance-controls`, `1` summary -> `sentinel-compliance-summary`) over verified HTTPS. |
+| 7 | Notebook-only; no Docker container service as required by the spec. | Added `src/app.py` (`ThreadingHTTPServer` on port `8002`: `/health`, `/audit/latest`, `POST /audit/run`, `/report`), `Dockerfile` (`python:3.9.13-slim`), and `docker-compose.yml`. |
+
+---
+
+## 3. Verified Execution Results (Observed Offline & API Checks)
+
+### A. Default Honest Audit (`data/manual_evidence.csv` — Unreviewed Manual Controls)
+With Phase 1 Docker stopped at test time and no manual auditor sign-offs fabricated:
+- **Posture Band:** `INCOMPLETE EVIDENCE — Additional Auditor & System Verification Required`
+- **Total / Applicable / Assessed Controls:** `30` / `30` / `10`
+- **Evidence Coverage:** **`33.3%`** (`10/30` controls verified via real Phase 1 & Phase 4 disk/config probes)
+- **Assessed Compliance Score (on the 10 probed controls):** **`50.0%`**
+- **Conservative Readiness Score (unassessed treated as 0%):** **`22.4%`**
+- **Status Counts:** `Partially compliant: 10` (`automated-config`), `Insufficient evidence: 20` (`unassessed`), `Compliant: 0`, `Non-compliant: 0`, `Not applicable: 0`
+- **`data/manual_evidence.csv` SHA-256:** `F03C6051CB70FD35171B70F799D285CB57B42CB5B5A963975DBA45BAE900B586` (verified identical before and after execution).
+
+### B. 5-Status Math Verification (`data/sample_auditor_filled_evidence.csv`)
+Testing all 5 official statuses simultaneously:
+- **Posture Band:** `WEAK — Priority Remediation Required`
+- **Total / Applicable / Assessed Controls:** `30` / `27` (`3` `Not applicable` excluded) / `24`
+- **Evidence Coverage:** **`88.9%`**
+- **Assessed Compliance Score:** **`54.9%`** | **Conservative Readiness Score:** **`50.9%`**
+- **Status Counts:** `Compliant: 7`, `Partially compliant: 14`, `Non-compliant: 3`, `Insufficient evidence: 3`, `Not applicable: 3`.
+
+### C. Service, Notebook, and Artifacts Verification
+- **HTTP Microservice (`src/app.py` on `127.0.0.1:8002`):** `GET /health` (`200`, `controls_count: 30`), `GET /audit/latest` (`200`), `GET /report` (`200`, `13,101` bytes HTML), `POST /audit/run` (`200`) all verified.
+- **Notebook (`compliance_audit.ipynb`):** Executed headlessly via `nbclient` in `.venv-phase5` (`5/5` code cells with outputs, `0` errors).
+- **ECS Dry-Run (`reports/sample_es_compliance_docs.jsonl`):** `31` valid ECS records (`30` controls + `1` summary).
+- **Docker Compose (`docker-compose.yml`):** Validated YAML defining `sentinel-compliance` container.
+
+---
+
+## 4. Viva Defense Q&A & Honest Limitations
+
+1. **Why is the default Readiness Score `22.4%` instead of `83.3%`?**  
+   Because `83.3%` in V1 came from random `0/1` flips and hardcoded `= 1` overrides. In V2, unreviewed organizational/people/physical controls are honestly marked `Insufficient evidence` (`0%` conservative contribution) and technical controls are marked `Partially compliant` when Phase 1/4 configs exist on disk while live Docker services are stopped — demonstrating genuine scientific integrity.
+2. **How does Phase 5 connect to Phase 1, Phase 3, and Phase 4?**  
+   `evidence_collector.py` directly inspects Phase 1's `elasticsearch.yml`, `logstash.conf`, `docker-compose.yml`, `.gitignore`, live `HTTP 401` enforcement, and indexed log counts (`sentinel-auth-*`, `sentinel-windows-*`), plus Phase 4's `model_manifest.json` and `sentinel-insider-alerts` (and Phase 3's `app.py` / `sentinel-ml-alerts` when merged).
+3. **Why is `PR.DS-01` (Data encryption at rest and in transit) `Partially compliant` even when Phase 1 is live?**  
+   Because Elasticsearch verifies TLS encryption **in transit** (`http.p12` + `elasticsearch-ca.pem`), whereas OS/volume encryption **at rest** (BitLocker/LUKS) must be confirmed by an auditor or host check.
+4. **Is this an official ISO/NIST certification tool?**  
+   No — it is an academic automated security-posture assessment tool covering a 30-control subset of NIST CSF 2.0 and ISO/IEC 27001:2022, explicitly separating automated technical verification from manual auditor evidence.

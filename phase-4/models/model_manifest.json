@@ -1,0 +1,46 @@
+{
+  "module": "phase-4-insider-threat",
+  "model_version": "3.0.0",
+  "created_utc": "2026-11-28T15:15:39.504750+00:00",
+  "runtime": {
+    "python": "3.9.13",
+    "numpy": "1.23.5",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.6.1",
+    "joblib": "1.5.3"
+  },
+  "roadmap_features": [
+    "login_hour",
+    "is_weekend",
+    "failed_logins",
+    "db_queries",
+    "files_downloaded",
+    "unique_ips",
+    "session_duration_min",
+    "data_volume_mb",
+    "distinct_systems_accessed",
+    "off_hours_flag"
+  ],
+  "total_model_features": 35,
+  "artifacts": {
+    "bundle_path": "models/insider_model_bundle.pkl",
+    "bundle_sha256": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91",
+    "baselines_json": "models/user_baselines.json",
+    "evaluation_json": "reports/sentinel_v3_evaluation.json"
+  },
+  "held_out_hybrid_metrics": {
+    "support_normal": 900,
+    "support_malicious": 140,
+    "accuracy": 0.9798,
+    "precision": 0.9343,
+    "recall": 0.9143,
+    "f1": 0.9242,
+    "fpr": 0.01,
+    "tn": 891,
+    "fp": 9,
+    "fn": 12,
+    "tp": 128,
+    "roc_auc": 0.9981,
+    "pr_auc": 0.9872
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "source": "D:\\Downloads\\CS-07\\FYP\\Sentinel_AI project\\phase-2\\AI Sentinal\\data\\cleaned_combined.csv",
+  "rows": 2827876,
+  "malformed_rows": 0,
+  "labels": {
+    "BENIGN": 2271320,
+    "DDoS": 128025,
+    "PortScan": 158804,
+    "Bot": 1956,
+    "Infiltration": 36,
+    "Web Attack \u0096 Brute Force": 1507,
+    "Web Attack \u0096 XSS": 652,
+    "Web Attack \u0096 Sql Injection": 21,
+    "FTP-Patator": 7935,
+    "SSH-Patator": 5897,
+    "DoS slowloris": 5796,
+    "DoS Slowhttptest": 5499,
+    "DoS Hulk": 230124,
+    "DoS GoldenEye": 10293,
+    "Heartbleed": 11
+  },
+  "date_label_counts": [
+    {
+      "raw_date": "03/07/2017",
+      "label": "BENIGN",
+      "count": 529481
+    },
+    {
+      "raw_date": "4/7/2017",
+      "label": "BENIGN",
+      "count": 431813
+    },
+    {
+      "raw_date": "4/7/2017",
+      "label": "FTP-Patator",
+      "count": 7935
+    },
+    {
+      "raw_date": "4/7/2017",
+      "label": "SSH-Patator",
+      "count": 5897
+    },
+    {
+      "raw_date": "5/7/2017",
+      "label": "BENIGN",
+      "count": 439683
+    },
+    {
+      "raw_date": "5/7/2017",
+      "label": "DoS GoldenEye",
+      "count": 10293
+    },
+    {
+      "raw_date": "5/7/2017",
+      "label": "DoS Hulk",
+      "count": 230124
+    },
+    {
+      "raw_date": "5/7/2017",
+      "label": "DoS Slowhttptest",
+      "count": 5499
+    },
+    {
+      "raw_date": "5/7/2017",
+      "label": "DoS slowloris",
+      "count": 5796
+    },
+    {
+      "raw_date": "5/7/2017",
+      "label": "Heartbleed",
+      "count": 11
+    },
+    {
+      "raw_date": "6/7/2017",
+      "label": "BENIGN",
+      "count": 456410
+    },
+    {
+      "raw_date": "6/7/2017",
+      "label": "Infiltration",
+      "count": 36
+    },
+    {
+      "raw_date": "6/7/2017",
+      "label": "Web Attack \u0096 Brute Force",
+      "count": 1507
+    },
+    {
+      "raw_date": "6/7/2017",
+      "label": "Web Attack \u0096 Sql Injection",
+      "count": 21
+    },
+    {
+      "raw_date": "6/7/2017",
+      "label": "Web Attack \u0096 XSS",
+      "count": 652
+    },
+    {
+      "raw_date": "7/7/2017",
+      "label": "BENIGN",
+      "count": 413933
+    },
+    {
+      "raw_date": "7/7/2017",
+      "label": "Bot",
+      "count": 1956
+    },
+    {
+      "raw_date": "7/7/2017",
+      "label": "DDoS",
+      "count": 128025
+    },
+    {
+      "raw_date": "7/7/2017",
+      "label": "PortScan",
+      "count": 158804
+    }
+  ]
+}

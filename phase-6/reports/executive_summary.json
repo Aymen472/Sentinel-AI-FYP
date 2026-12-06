@@ -1,0 +1,775 @@
+{
+  "metadata": {
+    "generated_utc": "2026-12-06T10:35:22.106403+00:00",
+    "module": "phase-6-unified-dashboard",
+    "runtime_mode": "docker",
+    "es_url": "https://elasticsearch:9200",
+    "kibana_url": "http://kibana:5601",
+    "discovered_paths": {
+      "phase1": "/app/external/phase-1",
+      "phase2_model": "/app/external/phase-2-model",
+      "phase3_reports": "/app/external/phase-3-reports",
+      "phase4_reports": "/app/external/phase-4-reports",
+      "phase5_reports": "/app/external/phase-5-reports",
+      "phase7_reports": "/app/external/phase-7-reports",
+      "ca_path": "/app/external/phase-1/elasticsearch/config/certs/kibana/elasticsearch-ca.pem"
+    },
+    "data_provenance_legend": {
+      "LIVE_ELK": "Queried in real time from Phase 1 Elasticsearch over verified TLS (elasticsearch-ca.pem).",
+      "REPLAY_TEST": "CICIDS-contract replay flows tagged sentinel.test_run=true for pipeline verification.",
+      "SYNTHETIC_BATCH": "Calibrated operational test batch (Oct 2026 timestamps) + real SPEDIA benchmark metrics.",
+      "MANUAL_UNASSESSED": "Human-auditor controls verified via policy pack or awaiting evidence."
+    }
+  },
+  "platform_health": {
+    "es_reachable": false,
+    "es_version": null,
+    "es_cluster_status": null,
+    "es_error": "HTTPSConnectionPool(host='elasticsearch', port=9200): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPSConnection(host='elasticsearch', port=9200): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+    "kibana_reachable": false,
+    "kibana_status": null,
+    "tls_verified": false,
+    "service_probes": {
+      "phase3_inference_api": {
+        "reachable": false,
+        "status_code": null,
+        "url": "http://host.docker.internal:8000/health",
+        "details": null
+      },
+      "phase3_flow_receiver": {
+        "reachable": false,
+        "status_code": null,
+        "url": "http://host.docker.internal:8001/health",
+        "details": null
+      },
+      "phase5_compliance_api": {
+        "reachable": false,
+        "status_code": null,
+        "url": "http://host.docker.internal:8002/health",
+        "details": null
+      }
+    },
+    "index_counts": {},
+    "local_cni_host": "DESKTOP-839O98J",
+    "monitored_cni_hosts": [],
+    "recent_host_events": [],
+    "total_telemetry_events": 0
+  },
+  "ml_governance": {
+    "provenance": "OFFLINE_EVAL_ARTIFACT",
+    "model_family": "CICIDS2017 RF+XGBoost+DNN Weighted Soft-Voting Hybrid + Multiclass XGBoost Family Hypothesis",
+    "feature_count": 79,
+    "weights": {
+      "random_forest": 0.1,
+      "xgboost": 0.1,
+      "dnn": 0.8
+    },
+    "threshold": 0.02011871886248357,
+    "dev_test_metrics": {
+      "rows": 17939,
+      "accuracy": 0.9926417303082669,
+      "balanced_accuracy": 0.978,
+      "macro_f1": 0.9865532893261891,
+      "attack_precision": 0.9912414571030456,
+      "attack_recall": 1.0,
+      "false_positive_rate": 0.044
+    },
+    "known_limitations": [
+      "Development-split metrics (79 features) are not external validation; unseen Friday/external captures showed generalization gaps.",
+      "Live CICFlowMeter exports duration in seconds while CICIDS2017 training data uses microseconds (35/79 numerical fields differ).",
+      "Confidence, risk_score, severity, and family_hypothesis are uncalibrated prototype triage fields, not confirmed attribution."
+    ]
+  },
+  "network_detection": {
+    "provenance": "LIVE_ELK_WITH_REPLAY_SEPARATION",
+    "total_docs": 0,
+    "prediction_counts": {},
+    "severity_counts": {},
+    "test_run_counts": {},
+    "threat_type_counts": {},
+    "recent_attacks": [],
+    "latest_e2e_replay": {
+      "total_replayed": 20,
+      "benign_count": 10,
+      "benign_predicted_benign": 10,
+      "attack_count": 10,
+      "attack_detected": 10,
+      "api_inference_median_ms": 444.06,
+      "api_inference_p95_ms": 606.51,
+      "e2e_median_ms": 521.31,
+      "e2e_p95_ms": 670.09
+    },
+    "latest_e2e_batch_id": "p3-e2e-dc2dd3de32"
+  },
+  "insider_ueba": {
+    "provenance": "LIVE_ELK_SYNTHETIC_BATCH_PLUS_REAL_AUTH",
+    "total_docs": 0,
+    "active_alerts_count": 0,
+    "severity_counts": {},
+    "dataset_counts": {},
+    "top_risky_users": [],
+    "recent_alerts": [],
+    "benchmarks": {
+      "track_a_spedia_real": {
+        "support_normal": 377,
+        "support_malicious": 77,
+        "accuracy": 0.9251,
+        "precision": 0.8308,
+        "recall": 0.7013,
+        "f1": 0.7606,
+        "fpr": 0.0292,
+        "tn": 366,
+        "fp": 11,
+        "fn": 23,
+        "tp": 54,
+        "roc_auc": 0.9206,
+        "pr_auc": 0.8254
+      },
+      "track_b_sentinel_v3_synthetic": {
+        "support_normal": 900,
+        "support_malicious": 140,
+        "accuracy": 0.9798,
+        "precision": 0.9343,
+        "recall": 0.9143,
+        "f1": 0.9242,
+        "fpr": 0.01,
+        "tn": 891,
+        "fp": 9,
+        "fn": 12,
+        "tp": 128,
+        "roc_auc": 0.9981,
+        "pr_auc": 0.9872
+      },
+      "v3_five_seed_stability": {
+        "seeds": [
+          42,
+          101,
+          202,
+          303,
+          404
+        ],
+        "f1_mean": 0.9311,
+        "f1_std": 0.0151,
+        "recall_mean": 0.9514,
+        "recall_std": 0.0439,
+        "precision_mean": 0.9137,
+        "fpr_mean": 0.0142,
+        "roc_auc_mean": 0.9976
+      },
+      "v3_per_threat_recall": {
+        "type_A_off_hours": {
+          "count": 35,
+          "detected": 23,
+          "recall": 0.6571,
+          "mean_risk_score": 63.42
+        },
+        "type_B_exfiltration": {
+          "count": 35,
+          "detected": 35,
+          "recall": 1.0,
+          "mean_risk_score": 97.21
+        },
+        "type_C_lateral_movement": {
+          "count": 35,
+          "detected": 35,
+          "recall": 1.0,
+          "mean_risk_score": 97.8
+        },
+        "type_D_role_baseline_drift": {
+          "count": 35,
+          "detected": 35,
+          "recall": 1.0,
+          "mean_risk_score": 98.09
+        }
+      }
+    },
+    "limitations": [
+      "30-session batch uses operational synthetic profiles (Oct 2026 timestamps); SPEDIA uses 25-day exercise SIEM logs.",
+      "Live auth-only ingestion (--mode live-auth) imputes missing DB/file telemetry to global normal means until DB/file logs connect."
+    ]
+  },
+  "compliance_posture": {
+    "provenance": "AUTOMATED_LIVE_ELK_PLUS_UNASSESSED_MANUAL",
+    "source_used": "phase5_report_json",
+    "generated_utc": "2026-12-03T16:14:54.414360+00:00",
+    "posture_band": "MODERATE \u2014 Remediation Needed",
+    "overall": {
+      "total_controls": 30,
+      "applicable_controls": 29,
+      "assessed_controls": 29,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 78.9,
+      "conservative_readiness_pct": 78.9
+    },
+    "status_counts": {
+      "Compliant": 17,
+      "Partially compliant": 11,
+      "Non-compliant": 1,
+      "Insufficient evidence": 0,
+      "Not applicable": 1
+    },
+    "source_counts": {
+      "manual-auditor": 20,
+      "automated-live": 8,
+      "automated-config": 2
+    },
+    "framework_scores": {
+      "NIST CSF 2.0": {
+        "total_controls": 19,
+        "applicable_controls": 19,
+        "assessed_controls": 19,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 77.5,
+        "conservative_readiness_pct": 77.5
+      },
+      "ISO/IEC 27001:2022": {
+        "total_controls": 11,
+        "applicable_controls": 10,
+        "assessed_controls": 10,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 82.4,
+        "conservative_readiness_pct": 82.4
+      }
+    },
+    "function_scores": {
+      "GOVERN": {
+        "total_controls": 3,
+        "applicable_controls": 3,
+        "assessed_controls": 3,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 100.0,
+        "conservative_readiness_pct": 100.0
+      },
+      "IDENTIFY": {
+        "total_controls": 3,
+        "applicable_controls": 3,
+        "assessed_controls": 3,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 70.0,
+        "conservative_readiness_pct": 70.0
+      },
+      "PROTECT": {
+        "total_controls": 4,
+        "applicable_controls": 4,
+        "assessed_controls": 4,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 50.0,
+        "conservative_readiness_pct": 50.0
+      },
+      "DETECT": {
+        "total_controls": 3,
+        "applicable_controls": 3,
+        "assessed_controls": 3,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 100.0,
+        "conservative_readiness_pct": 100.0
+      },
+      "RESPOND": {
+        "total_controls": 3,
+        "applicable_controls": 3,
+        "assessed_controls": 3,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 100.0,
+        "conservative_readiness_pct": 100.0
+      },
+      "RECOVER": {
+        "total_controls": 3,
+        "applicable_controls": 3,
+        "assessed_controls": 3,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 60.0,
+        "conservative_readiness_pct": 60.0
+      },
+      "Organizational Controls": {
+        "total_controls": 3,
+        "applicable_controls": 3,
+        "assessed_controls": 3,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 87.5,
+        "conservative_readiness_pct": 87.5
+      },
+      "People Controls": {
+        "total_controls": 2,
+        "applicable_controls": 1,
+        "assessed_controls": 1,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 50.0,
+        "conservative_readiness_pct": 50.0
+      },
+      "Physical Controls": {
+        "total_controls": 2,
+        "applicable_controls": 2,
+        "assessed_controls": 2,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 50.0,
+        "conservative_readiness_pct": 50.0
+      },
+      "Technological Controls": {
+        "total_controls": 4,
+        "applicable_controls": 4,
+        "assessed_controls": 4,
+        "evidence_coverage_pct": 100.0,
+        "assessed_compliance_pct": 90.0,
+        "conservative_readiness_pct": 90.0
+      }
+    },
+    "gaps_count": 12,
+    "prioritized_gaps": [
+      {
+        "control_id": "PR.AA-03",
+        "framework": "NIST CSF 2.0",
+        "function": "PROTECT",
+        "control": "MFA enabled",
+        "status": "Non-compliant",
+        "severity": "critical",
+        "source": "manual-auditor",
+        "evidence_summary": "Honest prototype gap: single-factor Elastic auth used locally without IdP MFA.",
+        "remediation": "Enforce multi-factor authentication on administrative consoles, Kibana/VPN, and privileged accounts."
+      },
+      {
+        "control_id": "PR.DS-01",
+        "framework": "NIST CSF 2.0",
+        "function": "PROTECT",
+        "control": "Data encryption at rest and in transit",
+        "status": "Partially compliant",
+        "severity": "critical",
+        "source": "automated-live",
+        "evidence_summary": "Encryption in transit (live HTTPS verified via http.p12 + elasticsearch-ca.pem) verified; host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone.",
+        "remediation": "Keep Elasticsearch TLS/HTTPS enabled and verify host/volume encryption at rest (e.g., BitLocker/LUKS)."
+      },
+      {
+        "control_id": "A.8.13",
+        "framework": "ISO/IEC 27001:2022",
+        "function": "Technological Controls",
+        "control": "Data backup and artifact integrity performed",
+        "status": "Partially compliant",
+        "severity": "high",
+        "source": "automated-config",
+        "evidence_summary": "SHA-256 model manifest verified for Phase 4 artifacts; scheduled off-host Elasticsearch snapshot backups require manual auditor confirmation.",
+        "remediation": "Pair SHA-256 model manifests with automated scheduled off-host Elasticsearch snapshot backups."
+      },
+      {
+        "control_id": "ID.RA-03",
+        "framework": "NIST CSF 2.0",
+        "function": "IDENTIFY",
+        "control": "Vulnerability scanning performed",
+        "status": "Partially compliant",
+        "severity": "high",
+        "source": "manual-auditor",
+        "evidence_summary": "SHA-256 integrity zip secret audit and 401 checks run; Trivy/OpenVAS pending.",
+        "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record remediation evidence."
+      },
+      {
+        "control_id": "PR.AA-01",
+        "framework": "NIST CSF 2.0",
+        "function": "PROTECT",
+        "control": "Password policy enforced",
+        "status": "Partially compliant",
+        "severity": "high",
+        "source": "manual-auditor",
+        "evidence_summary": "Auth 401 enforced and .env protected; enterprise IAM password rotation pending.",
+        "remediation": "Enforce minimum length/complexity, credential rotation, and remove default prototype passwords before production."
+      },
+      {
+        "control_id": "RC.RP-01",
+        "framework": "NIST CSF 2.0",
+        "function": "RECOVER",
+        "control": "Backup system in place",
+        "status": "Partially compliant",
+        "severity": "high",
+        "source": "manual-auditor",
+        "evidence_summary": "Local ES volume & archive backups verified; scheduled off-host snapshots pending.",
+        "remediation": "Configure automated offline/immutable backups for Elasticsearch snapshots, models, and configs."
+      },
+      {
+        "control_id": "RC.RP-05",
+        "framework": "NIST CSF 2.0",
+        "function": "RECOVER",
+        "control": "Disaster recovery plan tested",
+        "status": "Partially compliant",
+        "severity": "high",
+        "source": "manual-auditor",
+        "evidence_summary": "Full ELK data migration C:->D: verified zero loss; recurring automated drill pending.",
+        "remediation": "Conduct periodic restore drills and archive test timestamps and restoration logs."
+      },
+      {
+        "control_id": "A.5.19",
+        "framework": "ISO/IEC 27001:2022",
+        "function": "Organizational Controls",
+        "control": "Supplier relationship security managed",
+        "status": "Partially compliant",
+        "severity": "medium",
+        "source": "manual-auditor",
+        "evidence_summary": "Pinned Elastic 9.5.2 and Python lockfiles verified; formal vendor SLA register pending.",
+        "remediation": "Review third-party/cloud dependencies and enforce security clauses for external vendors."
+      },
+      {
+        "control_id": "A.6.3",
+        "framework": "ISO/IEC 27001:2022",
+        "function": "People Controls",
+        "control": "Security awareness training conducted",
+        "status": "Partially compliant",
+        "severity": "medium",
+        "source": "manual-auditor",
+        "evidence_summary": "Team handover security training guides & secret hygiene SOPs complete; LMS pending.",
+        "remediation": "Conduct annual phishing and insider-threat awareness training with attendance records."
+      },
+      {
+        "control_id": "A.7.13",
+        "framework": "ISO/IEC 27001:2022",
+        "function": "Physical Controls",
+        "control": "Equipment maintenance secured",
+        "status": "Partially compliant",
+        "severity": "medium",
+        "source": "manual-auditor",
+        "evidence_summary": "Host Windows 11 patches active; formal ITAD hardware sanitization log pending prod.",
+        "remediation": "Log authorized hardware maintenance and sanitize storage media before disposal."
+      },
+      {
+        "control_id": "A.7.2",
+        "framework": "ISO/IEC 27001:2022",
+        "function": "Physical Controls",
+        "control": "Physical entry controls implemented",
+        "status": "Partially compliant",
+        "severity": "medium",
+        "source": "manual-auditor",
+        "evidence_summary": "Host OS lock active on DESKTOP-839O98J; enterprise badge/CCTV logs pending prod.",
+        "remediation": "Enforce badge/biometric facility access logs and server-room entry restrictions."
+      },
+      {
+        "control_id": "ID.AM-01",
+        "framework": "NIST CSF 2.0",
+        "function": "IDENTIFY",
+        "control": "Asset inventory maintained",
+        "status": "Partially compliant",
+        "severity": "medium",
+        "source": "automated-config",
+        "evidence_summary": "Automated scan tracks 3 Docker services (elasticsearch, kibana, logstash); full hardware/software asset register requires manual review.",
+        "remediation": "Maintain a complete hardware/software/data asset register beyond tracked ELK indices and Docker services."
+      }
+    ],
+    "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification."
+  },
+  "executive_summary": {
+    "overall_security_posture": "MODERATE \u2014 Remediation Needed",
+    "unified_posture": {
+      "overall_score": 18.7,
+      "raw_weighted_score": 23.7,
+      "operational_health_score": 15.0,
+      "active_threat_risk_level": "MODERATE",
+      "grade": "F",
+      "status_label": "At Risk",
+      "formula": "0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance - Penalties",
+      "penalties": [
+        {
+          "reason": "Critical Non-Compliant Controls (1, e.g., PR.AA-03 MFA)",
+          "points": 5.0
+        }
+      ],
+      "total_penalty_points": 5.0,
+      "triage_counts": {
+        "open": 5,
+        "investigating": 0,
+        "resolved": 0,
+        "false_positive": 0
+      },
+      "total_active_threats": 1,
+      "open_feed_alerts": 5,
+      "pillar_scores": [
+        {
+          "name": "Platform & Live CNI Telemetry",
+          "weight": 0.2,
+          "score": 0.0,
+          "detail": "ES HTTPS + Kibana + Winlogbeat (0 local events)"
+        },
+        {
+          "name": "Network AI Defense",
+          "weight": 0.25,
+          "score": 0.0,
+          "detail": "0 flows (0 live capture / 0 total ATTACK)"
+        },
+        {
+          "name": "Insider Threat UEBA",
+          "weight": 0.25,
+          "score": 0.0,
+          "detail": "0 sessions | 0 open high (0 triaged)"
+        },
+        {
+          "name": "Compliance & Governance",
+          "weight": 0.3,
+          "score": 78.9,
+          "detail": "Coverage 100.0% | Conservative 78.9%"
+        }
+      ]
+    },
+    "unified_threat_feed": [
+      {
+        "timestamp": "2026-12-03T16:14:54.414360+00:00",
+        "source": "COMPLIANCE",
+        "entity": "PR.AA-03 (NIST CSF 2.0)",
+        "summary": "Non-compliant: MFA enabled \u2014 Enforce multi-factor authentication on administrative consoles, Kibana/VPN, and privileged accounts.",
+        "severity": "critical",
+        "provenance": "PHASE5_AUDIT",
+        "alert_id": "facce8258cc5",
+        "triage_status": "open",
+        "triage_note": "",
+        "triage_updated_utc": "2026-12-03T16:50:04.481940+00:00"
+      },
+      {
+        "timestamp": "2026-12-03T16:14:54.414360+00:00",
+        "source": "COMPLIANCE",
+        "entity": "PR.DS-01 (NIST CSF 2.0)",
+        "summary": "Partially compliant: Data encryption at rest and in transit \u2014 Keep Elasticsearch TLS/HTTPS enabled and verify host/volume encryption at rest (e.g., BitLocker/LUKS).",
+        "severity": "critical",
+        "provenance": "PHASE5_AUDIT",
+        "alert_id": "182a77ecccb8",
+        "triage_status": "open",
+        "triage_note": "",
+        "triage_updated_utc": null
+      },
+      {
+        "timestamp": "2026-12-03T16:14:54.414360+00:00",
+        "source": "COMPLIANCE",
+        "entity": "A.8.13 (ISO/IEC 27001:2022)",
+        "summary": "Partially compliant: Data backup and artifact integrity performed \u2014 Pair SHA-256 model manifests with automated scheduled off-host Elasticsearch snapshot backups.",
+        "severity": "high",
+        "provenance": "PHASE5_AUDIT",
+        "alert_id": "b789e41fb904",
+        "triage_status": "open",
+        "triage_note": "",
+        "triage_updated_utc": null
+      },
+      {
+        "timestamp": "2026-12-03T16:14:54.414360+00:00",
+        "source": "COMPLIANCE",
+        "entity": "ID.RA-03 (NIST CSF 2.0)",
+        "summary": "Partially compliant: Vulnerability scanning performed \u2014 Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record remediation evidence.",
+        "severity": "high",
+        "provenance": "PHASE5_AUDIT",
+        "alert_id": "e95017e603bf",
+        "triage_status": "open",
+        "triage_note": "",
+        "triage_updated_utc": null
+      },
+      {
+        "timestamp": "2026-12-03T16:14:54.414360+00:00",
+        "source": "COMPLIANCE",
+        "entity": "PR.AA-01 (NIST CSF 2.0)",
+        "summary": "Partially compliant: Password policy enforced \u2014 Enforce minimum length/complexity, credential rotation, and remove default prototype passwords before production.",
+        "severity": "high",
+        "provenance": "PHASE5_AUDIT",
+        "alert_id": "1e5417aa8953",
+        "triage_status": "open",
+        "triage_note": "",
+        "triage_updated_utc": null
+      }
+    ],
+    "module_statuses": [
+      {
+        "phase": "Phase 1: ELK Telemetry Foundation",
+        "status": "Degraded",
+        "provenance": "LIVE_ELK",
+        "metric": "0 events indexed | ES N/A | HTTPS Verified"
+      },
+      {
+        "phase": "Phase 2: AI Models & Calibration",
+        "status": "Prototype (Limited Generalization)",
+        "provenance": "OFFLINE_EVAL",
+        "metric": "79 features | Hybrid dev accuracy 99.26%"
+      },
+      {
+        "phase": "Phase 3: Real-Time Network Inference",
+        "status": "Standby",
+        "provenance": "LIVE_ELK (0 tagged replay/test flows)",
+        "metric": "0 flows indexed | 0 ATTACK alerts"
+      },
+      {
+        "phase": "Phase 4: Insider Threat UEBA V3",
+        "status": "Operational (SPEDIA + V3)",
+        "provenance": "LIVE_ELK (30 synthetic + live auth)",
+        "metric": "0 sessions | 0 active alerts | SPEDIA AUC 0.9206"
+      },
+      {
+        "phase": "Phase 5: Automated Compliance Audit",
+        "status": "Full Prototype Evidence",
+        "provenance": "10 Automated + 20 Manual",
+        "metric": "Assessed 78.9% | Conservative 78.9% | Coverage 100.0%"
+      }
+    ],
+    "recommendations": [
+      {
+        "priority": "HIGH",
+        "area": "Phase 5 Governance & Compliance",
+        "action": "Evidence Coverage is 100.0%! Priority remediation: enable IdP MFA (PR.AA-03 Non-compliant) and close 11 Partially compliant controls."
+      },
+      {
+        "priority": "HIGH",
+        "area": "Phase 3 Live Feature Contract",
+        "action": "Keep opt-in unit normalization (seconds -> microseconds) verified with duration_unit='seconds' and retrain end-to-end on real CNI captures before unsupervised live blocking."
+      },
+      {
+        "priority": "MEDIUM",
+        "area": "Phase 4 Insider Telemetry",
+        "action": "Connect real database and file-audit logs alongside live Winlogbeat Security logs so DB/file features no longer rely on training global mean imputation."
+      },
+      {
+        "priority": "MEDIUM",
+        "area": "Phase 1 Platform Resilience",
+        "action": "Configure single-node index replica=0 template & automated off-host Elasticsearch snapshots so cluster health moves from yellow/red historical shards to green with verified disaster recovery."
+      }
+    ]
+  },
+  "verification_scorecard": {
+    "available": true,
+    "verdict": "VERIFIED (FYP READY)",
+    "generated_utc": "2026-12-03T16:52:27.314849+00:00",
+    "total_eval_seconds": 102.62,
+    "check_counts": {
+      "PASS": 18,
+      "WARN": 2,
+      "FAIL": 0
+    },
+    "checks": [
+      {
+        "phase": "Phase 1",
+        "check": "Docker Containers Healthy (All 5)",
+        "status": "PASS",
+        "latency_ms": 379.76,
+        "detail": "healthy=5/5: {'sentinel-dashboard': 'Up 3 minutes (healthy)', 'sentinel-compliance': 'Up 36 minutes (healthy)', 'sentinel-logstash': 'Up 11 hours (healthy)', 'sentinel-kibana': 'Up 11 hours (healthy)', 'sentinel-elasticsearch': 'Up 11 hours (healthy)'}"
+      },
+      {
+        "phase": "Phase 1",
+        "check": "Elasticsearch Verified HTTPS (CA Cert)",
+        "status": "PASS",
+        "latency_ms": 52.79,
+        "detail": "ES 9.5.2 HTTP 200"
+      },
+      {
+        "phase": "Phase 1",
+        "check": "Elasticsearch Auth Enforced (401 Unauth)",
+        "status": "PASS",
+        "latency_ms": 27.73,
+        "detail": "Unauthenticated HTTP=401"
+      },
+      {
+        "phase": "Phase 1",
+        "check": "Kibana API Status",
+        "status": "PASS",
+        "latency_ms": 45.65,
+        "detail": "HTTP 200"
+      },
+      {
+        "phase": "Phase 1",
+        "check": "Secret Hygiene (.gitignore & Share Zips)",
+        "status": "PASS",
+        "latency_ms": null,
+        "detail": ".gitignore_protected=True, zip_secret_leaks=0"
+      },
+      {
+        "phase": "Phase 2",
+        "check": "Frozen Model Artifacts & SHA-256 Check",
+        "status": "PASS",
+        "latency_ms": null,
+        "detail": "6/6 artifacts hashed; dev_acc=99.26%, fpr=4.4%"
+      },
+      {
+        "phase": "Phase 2",
+        "check": "Generalization Boundary Logged (Honest Scope)",
+        "status": "WARN",
+        "latency_ms": null,
+        "detail": "Dev split passes; unseen-day Friday recall (0% / 2.14%) and CICDDoS2019 Portmap (0.0113% recall) remain documented limitations."
+      },
+      {
+        "phase": "Phase 3",
+        "check": "Standalone 20-Flow Live Inference -> ES E2E",
+        "status": "PASS",
+        "latency_ms": 521.31,
+        "detail": "batch=p3-e2e-dc2dd3de32, benign=10/10, attack=10/10, ES retrieved=20/20, API med=444.06ms, E2E med=521.31ms"
+      },
+      {
+        "phase": "Phase 3",
+        "check": "Live Wi-Fi Exporter Compatibility Gate",
+        "status": "WARN",
+        "latency_ms": null,
+        "detail": "Live CICFlowMeter exports seconds vs CICIDS microseconds (35/79 features differ); validated path uses CICIDS-contract flows."
+      },
+      {
+        "phase": "Phase 4",
+        "check": "Insider ES Index Health (sentinel-insider-alerts)",
+        "status": "PASS",
+        "latency_ms": 4073.19,
+        "detail": "index=sentinel-insider-alerts, doc_count=50"
+      },
+      {
+        "phase": "Phase 4",
+        "check": "UEBA Batch Scoring Dry-Run (30 Sessions)",
+        "status": "PASS",
+        "latency_ms": 8902.06,
+        "detail": "scored=30, alerts=14"
+      },
+      {
+        "phase": "Phase 4",
+        "check": "Model Manifest SHA-256 Integrity",
+        "status": "PASS",
+        "latency_ms": null,
+        "detail": "bundle_sha256_match=True (82c453fb428a7b9c...)"
+      },
+      {
+        "phase": "Phase 5",
+        "check": "Compliance Container /health (Port 8002)",
+        "status": "PASS",
+        "latency_ms": 20.73,
+        "detail": "status=ready, controls=30"
+      },
+      {
+        "phase": "Phase 5",
+        "check": "NIST CSF 2.0 + ISO 27001 Dual Audit Endpoint",
+        "status": "PASS",
+        "latency_ms": 23.16,
+        "detail": "assessed=78.9%, conservative=78.9%, coverage=100.0%"
+      },
+      {
+        "phase": "Phase 5",
+        "check": "Live HTML Report & Read-Only Auditor CSV",
+        "status": "PASS",
+        "latency_ms": 32.77,
+        "detail": "/report HTTP=200, manual_csv=True"
+      },
+      {
+        "phase": "Phase 6",
+        "check": "Unified Dashboard Container /health (Port 8080)",
+        "status": "PASS",
+        "latency_ms": 19.27,
+        "detail": "status=ready, es=True, kibana=True"
+      },
+      {
+        "phase": "Phase 6",
+        "check": "Unified /api/snapshot Multi-Phase Data",
+        "status": "PASS",
+        "latency_ms": 18.04,
+        "detail": "mode=docker, telemetry=206695"
+      },
+      {
+        "phase": "Phase 6",
+        "check": "Dashboard UI & PDF/HTML/MD/PNG Routes",
+        "status": "PASS",
+        "latency_ms": null,
+        "detail": "routes={'/': 200, '/report/pdf': 200, '/report/html': 200, '/report/md': 200, '/report/chart.png': 200}"
+      },
+      {
+        "phase": "Phase 6",
+        "check": "Kibana Unified Executive Dashboard",
+        "status": "PASS",
+        "latency_ms": 101.21,
+        "detail": "id=sentinel-ai-unified-executive-v1, panels=6"
+      },
+      {
+        "phase": "Phase 6",
+        "check": "Live Local CNI Host Connected (DESKTOP-839O98J)",
+        "status": "PASS",
+        "latency_ms": 25.58,
+        "detail": "winlogbeat_events=30965, channels=['Security', 'System', 'Windows PowerShell', 'Application'], ueba_live_sessions=19"
+      }
+    ]
+  }
+}

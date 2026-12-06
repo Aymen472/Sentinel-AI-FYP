@@ -1,0 +1,8 @@
+.env
+elasticsearch/data/
+winlogbeat-*/
+winlogbeat-*/data/
+winlogbeat-*/logs/
+*.log
+*.p12
+*.key

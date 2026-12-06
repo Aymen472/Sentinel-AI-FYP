@@ -1,0 +1,27 @@
+services:
+  sentinel-compliance:
+    build: .
+    container_name: sentinel-compliance
+    ports:
+      - "8002:8002"
+    environment:
+      - PORT=8002
+      - ELASTICSEARCH_URL=${ELASTICSEARCH_URL:-https://elasticsearch:9200}
+      - KIBANA_URL=${KIBANA_URL:-http://kibana:5601}
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-}
+      - ES_CA_PATH=/app/external/phase-1/elasticsearch/config/certs/kibana/elasticsearch-ca.pem
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data:ro
+      - ./reports:/app/reports
+      - "../phase-1/Sentinel AI:/app/external/phase-1:ro"
+      - "../phase-3/sentinel-ai-inference:/app/external/phase-3:ro"
+      - "../phase-4:/app/external/phase-4:ro"
+    restart: unless-stopped
+    networks:
+      - sentinel_elk
+
+networks:
+  sentinel_elk:
+    external: true
+    name: sentinelai_default

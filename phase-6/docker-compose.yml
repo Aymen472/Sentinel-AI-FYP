@@ -1,0 +1,31 @@
+services:
+  sentinel-dashboard:
+    build: .
+    container_name: sentinel-dashboard
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - ELASTICSEARCH_URL=${ELASTICSEARCH_URL:-https://elasticsearch:9200}
+      - KIBANA_URL=${KIBANA_URL:-http://kibana:5601}
+      - SERVICE_PROBE_HOST=host.docker.internal
+      - HOST_COMPUTERNAME=${COMPUTERNAME:-DESKTOP-839O98J}
+      - ES_CA_PATH=/app/external/phase-1/elasticsearch/config/certs/kibana/elasticsearch-ca.pem
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./reports:/app/reports
+      - ../phase-1/Sentinel AI:/app/external/phase-1:ro
+      - ../phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4:/app/external/phase-2-model:ro
+      - ../phase-3/sentinel-ai-inference/reports:/app/external/phase-3-reports:ro
+      - ../phase-4/reports:/app/external/phase-4-reports:ro
+      - ../phase-5/reports:/app/external/phase-5-reports:ro
+      - ../phase-7/reports:/app/external/phase-7-reports:ro
+    restart: unless-stopped
+    networks:
+      - sentinel_elk
+
+networks:
+  sentinel_elk:
+    external: true
+    name: sentinelai_default

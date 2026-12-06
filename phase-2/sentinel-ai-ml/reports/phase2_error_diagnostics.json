@@ -1,0 +1,185 @@
+{
+  "purpose": "Post-evaluation diagnostic summary. These diagnostics do not change model weights or thresholds.",
+  "cse_cic_2018_transfer": {
+    "source_report": "runs/cicids_to_cse_cic2018_v3/reports/external_cse_cic_ids2018_results.json",
+    "feature_audit": "runs/cicids_to_cse_cic2018_v3/reports/feature_mapping_audit.json",
+    "external_metrics": {
+      "rows": 1048575,
+      "label_counts": {
+        "Benign": 1048009,
+        "Brute Force -Web": 362,
+        "Brute Force -XSS": 151,
+        "SQL Injection": 53
+      },
+      "accuracy": 0.6743714088167274,
+      "balanced_accuracy": 0.6331443777522383,
+      "attack_precision": 0.0009808227199531547,
+      "attack_recall": 0.5918727915194346,
+      "false_positive_rate": 0.3255840360149579,
+      "confusion_matrix": {
+        "tn": 706794,
+        "fp": 341215,
+        "fn": 231,
+        "tp": 335
+      },
+      "attack_category_recall": {
+        "Brute Force -Web": {
+          "support": 362,
+          "detected": 236,
+          "recall": 0.6519337016574586
+        },
+        "Brute Force -XSS": {
+          "support": 151,
+          "detected": 77,
+          "recall": 0.5099337748344371
+        },
+        "SQL Injection": {
+          "support": 53,
+          "detected": 22,
+          "recall": 0.41509433962264153
+        }
+      }
+    },
+    "interpretation": "2017 validation operating point does not transfer: the separate 78-feature model detects some 2018 web attacks but generates a high false-positive rate. External data was not used to calibrate or tune.",
+    "feature_shift_diagnostic": {
+      "report_file": "runs/cicids_to_cse_cic2018_v3/reports/feature_shift_diagnostic.json",
+      "highest_psi_features": [
+        {
+          "feature": "min_seg_size_forward",
+          "psi": 5.879782949534218,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Max Packet Length",
+          "psi": 5.156882346801536,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Packet Length Std",
+          "psi": 3.8587928511930603,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Packet Length Variance",
+          "psi": 3.8587928511930603,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Bwd Packet Length Max",
+          "psi": 3.814961183351835,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "psi": 3.5471545564955758,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Avg Bwd Segment Size",
+          "psi": 3.5471545564955758,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "psi": 2.67555944145862,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Fwd Packet Length Max",
+          "psi": 2.65584848834192,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        },
+        {
+          "feature": "Average Packet Size",
+          "psi": 2.6000046166492883,
+          "cicids2017_missing_rate": 0.0,
+          "cse_cic_2018_missing_or_nonfinite_rate": 0.0
+        }
+      ],
+      "interpretation": "Marked distribution differences are present in packet-length and segment-size features. This supports dataset shift as a likely contributor, but PSI is descriptive and does not prove a causal feature-level explanation."
+    }
+  },
+  "cicids_2017_friday_stress_test": {
+    "source_report": "runs/cicids_day_holdout_v1/report.json",
+    "train_dates": [
+      "2017-07-03",
+      "2017-07-04",
+      "2017-07-05"
+    ],
+    "validation_date": "2017-07-06",
+    "test_date": "2017-07-07",
+    "training_labels": {
+      "BENIGN": 1396509,
+      "FTP-Patator": 7935,
+      "SSH-Patator": 5897,
+      "DoS slowloris": 5769,
+      "DoS Slowhttptest": 5499,
+      "DoS Hulk": 222563,
+      "DoS GoldenEye": 10293,
+      "Heartbleed": 11
+    },
+    "validation_labels": {
+      "BENIGN": 307522,
+      "Infiltration": 36
+    },
+    "test_labels": {
+      "BENIGN": 244432,
+      "DDoS": 90747,
+      "PortScan": 158405,
+      "Bot": 1956
+    },
+    "frozen_threshold": 0.95,
+    "metrics": {
+      "rows": 495540,
+      "accuracy": 0.4931993380958147,
+      "balanced_accuracy": 0.4999345421221444,
+      "macro_f1": 0.3302970511122523,
+      "attack_recall": 0.0,
+      "false_positive_rate": 0.00013091575571119984,
+      "false_negatives": 251108,
+      "true_positives": 0,
+      "false_positives": 32,
+      "true_negatives": 244400
+    },
+    "attack_detection_by_category": {
+      "DDoS": {
+        "support": 90747,
+        "detected": 0,
+        "recall": 0.0
+      },
+      "PortScan": {
+        "support": 158405,
+        "detected": 0,
+        "recall": 0.0
+      },
+      "Bot": {
+        "support": 1956,
+        "detected": 0,
+        "recall": 0.0
+      }
+    },
+    "interpretation": "Friday has DDoS, PortScan and Bot categories absent from training. The July 6 validation partition had only 36 Infiltration attacks and the selected threshold missed them; the model had no representative positive validation signal for Friday classes. This older RF stress test is not an evaluation of the later v4 hybrid."
+  },
+  "unsw_raw_part4_holdout_misses": {
+    "source_report": "runs/unsw_hybrid_v3/reports/unsw_raw_part4_disjoint_holdout_metrics.json",
+    "holdout_rows": 203864,
+    "attack_support": 317,
+    "attacks_detected": 280,
+    "attacks_missed": 37,
+    "attack_recall": 0.8832807570977917,
+    "attack_cat_counts": {
+      "Generic": 317
+    },
+    "interpretation": "All attack rows in this raw-part holdout carry the Generic category label, so the result does not establish recall across diverse attack families."
+  },
+  "safe_next_experiment": "Use only training/validation partitions to add representative DDoS, PortScan, Bot, and web-attack examples or test a benign-only anomaly detector. Freeze the operating point before opening a new benchmark/capture test set."
+}

@@ -1,0 +1,7 @@
+.venv-phase5/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.log
+.env
+reports/_sample_check/

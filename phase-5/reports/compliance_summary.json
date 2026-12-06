@@ -1,0 +1,282 @@
+{
+  "module": "phase-5-compliance-audit",
+  "generated_utc": "2026-12-03T16:14:54.414360+00:00",
+  "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.",
+  "posture_band": "MODERATE \u2014 Remediation Needed",
+  "overall": {
+    "total_controls": 30,
+    "applicable_controls": 29,
+    "assessed_controls": 29,
+    "evidence_coverage_pct": 100.0,
+    "assessed_compliance_pct": 78.9,
+    "conservative_readiness_pct": 78.9
+  },
+  "status_counts": {
+    "Compliant": 17,
+    "Partially compliant": 11,
+    "Non-compliant": 1,
+    "Insufficient evidence": 0,
+    "Not applicable": 1
+  },
+  "source_counts": {
+    "manual-auditor": 20,
+    "automated-live": 8,
+    "automated-config": 2
+  },
+  "framework_scores": {
+    "NIST CSF 2.0": {
+      "total_controls": 19,
+      "applicable_controls": 19,
+      "assessed_controls": 19,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 77.5,
+      "conservative_readiness_pct": 77.5
+    },
+    "ISO/IEC 27001:2022": {
+      "total_controls": 11,
+      "applicable_controls": 10,
+      "assessed_controls": 10,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 82.4,
+      "conservative_readiness_pct": 82.4
+    }
+  },
+  "function_scores": {
+    "GOVERN": {
+      "total_controls": 3,
+      "applicable_controls": 3,
+      "assessed_controls": 3,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 100.0,
+      "conservative_readiness_pct": 100.0
+    },
+    "IDENTIFY": {
+      "total_controls": 3,
+      "applicable_controls": 3,
+      "assessed_controls": 3,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 70.0,
+      "conservative_readiness_pct": 70.0
+    },
+    "PROTECT": {
+      "total_controls": 4,
+      "applicable_controls": 4,
+      "assessed_controls": 4,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 50.0,
+      "conservative_readiness_pct": 50.0
+    },
+    "DETECT": {
+      "total_controls": 3,
+      "applicable_controls": 3,
+      "assessed_controls": 3,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 100.0,
+      "conservative_readiness_pct": 100.0
+    },
+    "RESPOND": {
+      "total_controls": 3,
+      "applicable_controls": 3,
+      "assessed_controls": 3,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 100.0,
+      "conservative_readiness_pct": 100.0
+    },
+    "RECOVER": {
+      "total_controls": 3,
+      "applicable_controls": 3,
+      "assessed_controls": 3,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 60.0,
+      "conservative_readiness_pct": 60.0
+    },
+    "Organizational Controls": {
+      "total_controls": 3,
+      "applicable_controls": 3,
+      "assessed_controls": 3,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 87.5,
+      "conservative_readiness_pct": 87.5
+    },
+    "People Controls": {
+      "total_controls": 2,
+      "applicable_controls": 1,
+      "assessed_controls": 1,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 50.0,
+      "conservative_readiness_pct": 50.0
+    },
+    "Physical Controls": {
+      "total_controls": 2,
+      "applicable_controls": 2,
+      "assessed_controls": 2,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 50.0,
+      "conservative_readiness_pct": 50.0
+    },
+    "Technological Controls": {
+      "total_controls": 4,
+      "applicable_controls": 4,
+      "assessed_controls": 4,
+      "evidence_coverage_pct": 100.0,
+      "assessed_compliance_pct": 90.0,
+      "conservative_readiness_pct": 90.0
+    }
+  },
+  "gaps_count": 12,
+  "prioritized_gaps": [
+    {
+      "control_id": "PR.AA-03",
+      "framework": "NIST CSF 2.0",
+      "function": "PROTECT",
+      "control": "MFA enabled",
+      "status": "Non-compliant",
+      "severity": "critical",
+      "source": "manual-auditor",
+      "evidence_summary": "Honest prototype gap: single-factor Elastic auth used locally without IdP MFA.",
+      "remediation": "Enforce multi-factor authentication on administrative consoles, Kibana/VPN, and privileged accounts."
+    },
+    {
+      "control_id": "PR.DS-01",
+      "framework": "NIST CSF 2.0",
+      "function": "PROTECT",
+      "control": "Data encryption at rest and in transit",
+      "status": "Partially compliant",
+      "severity": "critical",
+      "source": "automated-live",
+      "evidence_summary": "Encryption in transit (live HTTPS verified via http.p12 + elasticsearch-ca.pem) verified; host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone.",
+      "remediation": "Keep Elasticsearch TLS/HTTPS enabled and verify host/volume encryption at rest (e.g., BitLocker/LUKS)."
+    },
+    {
+      "control_id": "A.8.13",
+      "framework": "ISO/IEC 27001:2022",
+      "function": "Technological Controls",
+      "control": "Data backup and artifact integrity performed",
+      "status": "Partially compliant",
+      "severity": "high",
+      "source": "automated-config",
+      "evidence_summary": "SHA-256 model manifest verified for Phase 4 artifacts; scheduled off-host Elasticsearch snapshot backups require manual auditor confirmation.",
+      "remediation": "Pair SHA-256 model manifests with automated scheduled off-host Elasticsearch snapshot backups."
+    },
+    {
+      "control_id": "ID.RA-03",
+      "framework": "NIST CSF 2.0",
+      "function": "IDENTIFY",
+      "control": "Vulnerability scanning performed",
+      "status": "Partially compliant",
+      "severity": "high",
+      "source": "manual-auditor",
+      "evidence_summary": "SHA-256 integrity zip secret audit and 401 checks run; Trivy/OpenVAS pending.",
+      "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record remediation evidence."
+    },
+    {
+      "control_id": "PR.AA-01",
+      "framework": "NIST CSF 2.0",
+      "function": "PROTECT",
+      "control": "Password policy enforced",
+      "status": "Partially compliant",
+      "severity": "high",
+      "source": "manual-auditor",
+      "evidence_summary": "Auth 401 enforced and .env protected; enterprise IAM password rotation pending.",
+      "remediation": "Enforce minimum length/complexity, credential rotation, and remove default prototype passwords before production."
+    },
+    {
+      "control_id": "RC.RP-01",
+      "framework": "NIST CSF 2.0",
+      "function": "RECOVER",
+      "control": "Backup system in place",
+      "status": "Partially compliant",
+      "severity": "high",
+      "source": "manual-auditor",
+      "evidence_summary": "Local ES volume & archive backups verified; scheduled off-host snapshots pending.",
+      "remediation": "Configure automated offline/immutable backups for Elasticsearch snapshots, models, and configs."
+    },
+    {
+      "control_id": "RC.RP-05",
+      "framework": "NIST CSF 2.0",
+      "function": "RECOVER",
+      "control": "Disaster recovery plan tested",
+      "status": "Partially compliant",
+      "severity": "high",
+      "source": "manual-auditor",
+      "evidence_summary": "Full ELK data migration C:->D: verified zero loss; recurring automated drill pending.",
+      "remediation": "Conduct periodic restore drills and archive test timestamps and restoration logs."
+    },
+    {
+      "control_id": "A.5.19",
+      "framework": "ISO/IEC 27001:2022",
+      "function": "Organizational Controls",
+      "control": "Supplier relationship security managed",
+      "status": "Partially compliant",
+      "severity": "medium",
+      "source": "manual-auditor",
+      "evidence_summary": "Pinned Elastic 9.5.2 and Python lockfiles verified; formal vendor SLA register pending.",
+      "remediation": "Review third-party/cloud dependencies and enforce security clauses for external vendors."
+    },
+    {
+      "control_id": "A.6.3",
+      "framework": "ISO/IEC 27001:2022",
+      "function": "People Controls",
+      "control": "Security awareness training conducted",
+      "status": "Partially compliant",
+      "severity": "medium",
+      "source": "manual-auditor",
+      "evidence_summary": "Team handover security training guides & secret hygiene SOPs complete; LMS pending.",
+      "remediation": "Conduct annual phishing and insider-threat awareness training with attendance records."
+    },
+    {
+      "control_id": "A.7.13",
+      "framework": "ISO/IEC 27001:2022",
+      "function": "Physical Controls",
+      "control": "Equipment maintenance secured",
+      "status": "Partially compliant",
+      "severity": "medium",
+      "source": "manual-auditor",
+      "evidence_summary": "Host Windows 11 patches active; formal ITAD hardware sanitization log pending prod.",
+      "remediation": "Log authorized hardware maintenance and sanitize storage media before disposal."
+    },
+    {
+      "control_id": "A.7.2",
+      "framework": "ISO/IEC 27001:2022",
+      "function": "Physical Controls",
+      "control": "Physical entry controls implemented",
+      "status": "Partially compliant",
+      "severity": "medium",
+      "source": "manual-auditor",
+      "evidence_summary": "Host OS lock active on DESKTOP-839O98J; enterprise badge/CCTV logs pending prod.",
+      "remediation": "Enforce badge/biometric facility access logs and server-room entry restrictions."
+    },
+    {
+      "control_id": "ID.AM-01",
+      "framework": "NIST CSF 2.0",
+      "function": "IDENTIFY",
+      "control": "Asset inventory maintained",
+      "status": "Partially compliant",
+      "severity": "medium",
+      "source": "automated-config",
+      "evidence_summary": "Automated scan tracks 3 Docker services (elasticsearch, kibana, logstash); full hardware/software asset register requires manual review.",
+      "remediation": "Maintain a complete hardware/software/data asset register beyond tracked ELK indices and Docker services."
+    }
+  ],
+  "telemetry_snapshot": {
+    "discovered_dirs": {
+      "phase1": "/app/external/phase-1",
+      "phase3": "/app/external/phase-3",
+      "phase4": "/app/external/phase-4"
+    },
+    "live_elk_checks": {
+      "es_reachable": true,
+      "unauth_rejected_401": true,
+      "cluster_status": "yellow",
+      "kibana_available": true,
+      "indices": {
+        "sentinel_auth_count": 20,
+        "sentinel_windows_count": 203882,
+        "sentinel_ml_alerts_count": 2137,
+        "sentinel_insider_alerts_count": 48,
+        "sentinel_insider_active_alerts": 19
+      },
+      "error": null
+    }
+  }
+}
