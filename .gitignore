@@ -77,3 +77,33 @@ phase-1/Sentinel AI/es-snapshots/
 .env.bak*
 *.env.bak*
 *.bak-*
+
+# 8. Phase 6 analyst token registry (salted hashes only, still never committed) & per-service env files
+phase-6/config/analysts.json
+phase-6/config/analysts.json.tmp
+phase-6/reports/alert_triage_audit.jsonl
+phase-6/.env.dashboard
+phase-5/.env.compliance
+*.env.tmp
+.env.*.tmp
+
+# 9. L5 MFA gateway secrets & runtime state (never commit)
+mfa/secrets/
+mfa/certs/
+mfa/data/
+mfa/authelia/users_database.yml
+mfa/authelia/*.tmp
+
+# 10. L6b v5 research candidate: keep the reports, not the model binary
+!phase-2/sentinel-ai-ml/runs/cicids_lodo_v5_candidate/
+phase-2/sentinel-ai-ml/runs/cicids_lodo_v5_candidate/*.pkl
+phase-2/sentinel-ai-ml/runs/cicids_lodo_v5_candidate/*.tmp
+
+# 11. Pre-change backups & any remaining env variants (commit-time hardening)
+*.before-*
+*.bak
+*.bak.*
+.env.*
+!.env.example
+!*.example
+users_database.yml

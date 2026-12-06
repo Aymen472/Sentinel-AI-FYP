@@ -1,17 +1,17 @@
 # Sentinel-AI Compliance Assessment Report (NIST CSF 2.0 & ISO/IEC 27001:2022)
 
-**Generated (UTC):** `2026-12-06T15:19:45.665068+00:00`  
-**Posture Band:** **MODERATE — Remediation Needed**  
+**Generated (UTC):** `2026-12-06T17:13:23.480142+00:00`  
+**Posture Band:** **STRONG POSTURE (Prototype Assessment)**  
 > **Disclaimer:** Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.
 
 ## Executive Metrics
 
 | Metric | Value |
 |---|---|
-| Assessed Compliance Score (verified controls only) | **78.9%** |
-| Conservative Readiness Score (unassessed = 0%) | **78.9%** |
+| Assessed Compliance Score (verified controls only) | **81.6%** |
+| Conservative Readiness Score (unassessed = 0%) | **81.6%** |
 | Evidence Coverage | **100.0%** (29/29 applicable) |
-| Status Breakdown | Compliant: 17, Partially compliant: 11, Non-compliant: 1, Insufficient evidence: 0, Not applicable: 1 |
+| Status Breakdown | Compliant: 17, Partially compliant: 12, Non-compliant: 0, Insufficient evidence: 0, Not applicable: 1 |
 | Manual (self-attested) rows with verified, hashed evidence | **20/20** |
 | Manual claims capped by automated probes | **0** |
 
@@ -27,15 +27,15 @@
 | `ID.AM-01` | NIST CSF 2.0 | IDENTIFY | Asset inventory maintained | **Partially compliant** | `automated-config` | Automated scan tracks 3 Docker services (elasticsearch, kibana, logstash); full hardware/software asset register requires manual review. |
 | `ID.RA-01` | NIST CSF 2.0 | IDENTIFY | Risk assessment conducted | **Compliant** | `manual-auditor` | Cross-phase residual risk assessment and Phase 7 defense matrix documented. |
 | `ID.RA-03` | NIST CSF 2.0 | IDENTIFY | Vulnerability scanning performed | **Partially compliant** | `manual-auditor` | SHA-256 integrity zip secret audit and 401 checks run; Trivy/OpenVAS pending. |
-| `PR.AA-03` | NIST CSF 2.0 | PROTECT | MFA enabled | **Non-compliant** | `manual-auditor` | Honest prototype gap: single-factor Elastic auth used locally without IdP MFA. |
+| `PR.AA-03` | NIST CSF 2.0 | PROTECT | MFA enabled | **Partially compliant** | `manual-auditor` | Web access to the SOC dashboard and Kibana requires password + TOTP (Authelia behind Caddy on 443; 5601/8080 bound to 127.0.0.1); automated test PASS. Not covered: ES API 9200, Windows logon, Phase 5 API 8002, local loopback access. |
 | `PR.DS-01` | NIST CSF 2.0 | PROTECT | Data encryption at rest and in transit | **Partially compliant** | `automated-live` | Encryption in transit (live HTTPS verified via http.p12 + elasticsearch-ca.pem) verified; host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone. |
 | `PR.AA-05` | NIST CSF 2.0 | PROTECT | Access control implemented | **Compliant** | `automated-live` | xpack.security.enabled=true verified in elasticsearch.yml; live unauthenticated GET / rejected with HTTP 401; .gitignore protects .env and .p12 secrets. Audit probe authenticates as `sentinel_compliance` (roles: sentinel_compliance; least-privilege service account, not superuser). |
 | `PR.AA-01` | NIST CSF 2.0 | PROTECT | Password policy enforced | **Partially compliant** | `manual-auditor` | Auth 401 enforced and .env protected; enterprise IAM password rotation pending. |
-| `DE.CM-01` | NIST CSF 2.0 | DETECT | Logging enabled | **Compliant** | `automated-live` | Logstash auth.log + Beats (5044) configured; live ES contains 26 auth docs and 219888 Windows docs. |
+| `DE.CM-01` | NIST CSF 2.0 | DETECT | Logging enabled | **Compliant** | `automated-live` | Logstash auth.log + Beats (5044) configured; live ES contains 26 auth docs and 222525 Windows docs. |
 | `DE.CM-09` | NIST CSF 2.0 | DETECT | Continuous monitoring active | **Compliant** | `automated-live` | All 3 Compose healthchecks configured; live ES cluster=yellow and Kibana /api/status available. |
-| `DE.AE-02` | NIST CSF 2.0 | DETECT | Anomaly detection system deployed | **Compliant** | `automated-live` | Phase 3 network API and Phase 4 UEBA bundle verified; ES holds 2397 network alerts and 50 insider docs. |
+| `DE.AE-02` | NIST CSF 2.0 | DETECT | Anomaly detection system deployed | **Compliant** | `automated-live` | Phase 3 network API and Phase 4 UEBA bundle verified; ES holds 2557 network alerts and 50 insider docs. |
 | `RS.MA-01` | NIST CSF 2.0 | RESPOND | Incident response plan exists | **Compliant** | `manual-auditor` | 4-step CNI SOC incident triage containment and recovery playbook documented. |
-| `RS.AN-03` | NIST CSF 2.0 | RESPOND | Alerting system configured | **Compliant** | `automated-live` | Live alerting active in Kibana/ES: 21 insider alerts (sentinel.alert=true) and 2397 ML network alert docs. |
+| `RS.AN-03` | NIST CSF 2.0 | RESPOND | Alerting system configured | **Compliant** | `automated-live` | Live alerting active in Kibana/ES: 21 insider alerts (sentinel.alert=true) and 2557 ML network alert docs. |
 | `RS.CO-02` | NIST CSF 2.0 | RESPOND | Response team designated | **Compliant** | `manual-auditor` | Primary CNI SOC operator DESKTOP-839O98J and escalation contacts designated. |
 | `RC.RP-01` | NIST CSF 2.0 | RECOVER | Backup system in place | **Partially compliant** | `manual-auditor` | Local ES volume & archive backups verified; scheduled off-host snapshots pending. |
 | `RC.RP-05` | NIST CSF 2.0 | RECOVER | Disaster recovery plan tested | **Partially compliant** | `manual-auditor` | Full ELK data migration C:->D: verified zero loss; recurring automated drill pending. |

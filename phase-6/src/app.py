@@ -9,7 +9,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 SRC_DIR = Path(__file__).resolve().parent
@@ -17,41 +17,54 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from aggregator import PHASE6_ROOT, collect_unified_snapshot, save_triage_entry  # noqa: E402
+from analyst_auth import TOKEN_HEADER, active_analysts, audit_attempt, authenticate  # noqa: E402
 from report_generator import generate_all_reports  # noqa: E402
+from snapshot_refresher import SnapshotRefresher  # noqa: E402
 
 REPORTS_DIR = Path(os.environ.get("PHASE6_REPORTS_OUT", str(PHASE6_ROOT / "reports")))
-_STATE_LOCK = threading.Lock()
-_LATEST_SNAPSHOT: Optional[Dict[str, Any]] = None
-
-
-def refresh_and_generate() -> Dict[str, Any]:
-    """Query live ES/reports across Phases 1-5 and regenerate report artifacts."""
-    global _LATEST_SNAPSHOT
-    snap = collect_unified_snapshot()
-    with _STATE_LOCK:
-        generate_all_reports(snap, REPORTS_DIR)
-        _LATEST_SNAPSHOT = snap
-    return snap
-
-
-_LAST_REFRESH_MONO = 0.0
+# How long a caller asking for fresh data (?refresh=1, POST /api/report/generate, triage) waits for
+# the background refresh before it gets the cached snapshot back with refreshing=true instead.
+REFRESH_WAIT_SECONDS = float(os.environ.get("SNAPSHOT_REFRESH_WAIT_SECONDS", "75"))
 DEGRADED_RETRY_SECONDS = 60.0
 
 
-def get_snapshot(force_refresh: bool = False) -> Dict[str, Any]:
-    """Serve the cached snapshot, but rebuild it if it was taken while Elasticsearch was unreachable
-    (e.g. at container boot) and is older than DEGRADED_RETRY_SECONDS, so a cold-start view never sticks."""
-    global _LATEST_SNAPSHOT, _LAST_REFRESH_MONO
-    degraded = bool(
-        _LATEST_SNAPSHOT is not None
-        and not _LATEST_SNAPSHOT.get("platform_health", {}).get("es_reachable")
-        and (time.monotonic() - _LAST_REFRESH_MONO) > DEGRADED_RETRY_SECONDS
-    )
-    if force_refresh or _LATEST_SNAPSHOT is None or degraded:
-        _LAST_REFRESH_MONO = time.monotonic()
-        return refresh_and_generate()
-    with _STATE_LOCK:
-        return _LATEST_SNAPSHOT
+def _build_snapshot() -> Dict[str, Any]:
+    """Query live ES/reports across Phases 1-5 and regenerate report artifacts (runs in the worker thread)."""
+    snap = collect_unified_snapshot()
+    generate_all_reports(snap, REPORTS_DIR)
+    return snap
+
+
+# Single-flight background refresher: /health and cached reads never wait for ES collection or PDF generation.
+_REFRESHER = SnapshotRefresher(lambda: _build_snapshot())
+
+
+def refresh_and_generate() -> Dict[str, Any]:
+    """Request a refresh and wait (bounded) for it; returns the newest snapshot available."""
+    snap, _fresh = _REFRESHER.request(wait=True, timeout=REFRESH_WAIT_SECONDS)
+    return snap if snap is not None else {}
+
+
+def _maybe_retry_degraded(snap: Optional[Dict[str, Any]]) -> None:
+    """A snapshot taken while Elasticsearch was unreachable (e.g. at container boot) is rebuilt in the
+    background once it is older than DEGRADED_RETRY_SECONDS, so a cold-start view never sticks."""
+    if (
+        snap is not None
+        and not snap.get("platform_health", {}).get("es_reachable")
+        and not _REFRESHER.refreshing
+        and (time.monotonic() - _REFRESHER.last_refresh_mono) > DEGRADED_RETRY_SECONDS
+    ):
+        _REFRESHER.request(wait=False)
+
+
+def get_snapshot(force_refresh: bool = False) -> Tuple[Dict[str, Any], bool]:
+    """Return (snapshot, fresh). Cached reads never block on a running refresh."""
+    snap = _REFRESHER.current()
+    if force_refresh or snap is None:
+        snap, fresh = _REFRESHER.request(wait=True, timeout=REFRESH_WAIT_SECONDS)
+        return (snap or {}), fresh
+    _maybe_retry_degraded(snap)
+    return snap, False
 
 
 DASHBOARD_HTML = r"""<!doctype html>
@@ -329,26 +342,33 @@ function triageLabel(st) {
   return m[st] || 'OPEN';
 }
 
+// Per-analyst token: asked once per browser tab, kept in sessionStorage only (never localStorage/cookies).
+// The analyst name recorded for a change comes from the token on the server, not from this page.
+function getAnalystToken(forcePrompt) {
+  let t = forcePrompt ? '' : (sessionStorage.getItem('sentinelAnalystToken') || '');
+  if (!t) {
+    t = (window.prompt('Analyst token (from scripts/create_analyst_token.py). Kept for this tab only:', '') || '').trim();
+    if (t) sessionStorage.setItem('sentinelAnalystToken', t); else sessionStorage.removeItem('sentinelAnalystToken');
+  }
+  return t;
+}
+
 async function triageAlert(alertId, newStatus) {
   const payload = {alert_id: alertId, status: newStatus};
   if (newStatus === 'resolved' || newStatus === 'false_positive') {
-    const analyst = window.prompt('Analyst name (required to close an alert):', sessionStorage.getItem('sentinelAnalyst') || '');
-    if (!analyst) return;
     const note = window.prompt('Justification (min 10 characters) - why is this ' + (newStatus === 'resolved' ? 'resolved' : 'a false positive') + '?', '');
     if (!note || note.trim().length < 10) { window.alert('Not saved: a justification of at least 10 characters is required.'); return; }
-    sessionStorage.setItem('sentinelAnalyst', analyst);
-    payload.analyst = analyst; payload.note = note.trim();
+    payload.note = note.trim();
   }
-  const headers = {'Content-Type': 'application/json'};
-  const tok = sessionStorage.getItem('sentinelTriageToken');
-  if (tok) headers['X-Sentinel-Token'] = tok;
-  let res = await fetch('/api/alerts/triage', {method: 'POST', headers, body: JSON.stringify(payload)});
+  let tok = getAnalystToken(false);
+  if (!tok) return;
+  const send = t => fetch('/api/alerts/triage', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Sentinel-Token': t}, body: JSON.stringify(payload)});
+  let res = await send(tok);
   if (res.status === 401) {
-    const t = window.prompt('Triage token required:', '');
-    if (!t) return;
-    sessionStorage.setItem('sentinelTriageToken', t);
-    headers['X-Sentinel-Token'] = t;
-    res = await fetch('/api/alerts/triage', {method: 'POST', headers, body: JSON.stringify(payload)});
+    tok = getAnalystToken(true);
+    if (!tok) return;
+    res = await send(tok);
+    if (res.status === 401) sessionStorage.removeItem('sentinelAnalystToken');
   }
   if (!res.ok) {
     let msg = 'Triage update rejected.';
@@ -712,16 +732,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/health":
-            snap = get_snapshot(False)
+            # Never blocks on a refresh: reads the cached snapshot pointer only.
+            snap = _REFRESHER.current()
+            if snap is None:
+                self._send_json(503, {"status": "starting", "service": "sentinel-dashboard", "refreshing": _REFRESHER.refreshing})
+                return
+            _maybe_retry_degraded(snap)
             self._send_json(
                 200,
                 {
                     "status": "ready",
                     "service": "sentinel-dashboard",
                     "port": int(os.environ.get("PORT", "8080")),
-                    "es_reachable": snap["platform_health"]["es_reachable"],
-                    "kibana_reachable": snap["platform_health"]["kibana_reachable"],
-                    "last_generated_utc": snap["metadata"]["generated_utc"],
+                    "es_reachable": snap.get("platform_health", {}).get("es_reachable"),
+                    "kibana_reachable": snap.get("platform_health", {}).get("kibana_reachable"),
+                    "last_generated_utc": snap.get("metadata", {}).get("generated_utc"),
+                    "refreshing": _REFRESHER.refreshing,
+                    "last_refresh_seconds": _REFRESHER.last_duration_s,
+                    "last_refresh_error": _REFRESHER.last_error,
                 },
             )
             return
@@ -729,7 +757,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/snapshot":
             qs = parse_qs(parsed.query)
             force = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
-            snap = get_snapshot(force)
+            snap, fresh = get_snapshot(force)
+            if force:
+                # Fresh data if the refresh finished within the wait budget; otherwise the cached
+                # snapshot, flagged so the client knows a refresh is still running.
+                snap = dict(snap)
+                snap["refresh_status"] = {"fresh": fresh, "refreshing": _REFRESHER.refreshing,
+                                          "wait_budget_s": REFRESH_WAIT_SECONDS, "last_error": _REFRESHER.last_error}
+                if not fresh:
+                    snap["refreshing"] = True
             self._send_json(200, snap)
             return
 
@@ -763,23 +799,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raw = self.rfile.read(length).decode("utf-8", errors="ignore") if length > 0 else "{}"
                 body = json.loads(raw or "{}")
             except json.JSONDecodeError:
+                audit_attempt(REPORTS_DIR, result="rejected_bad_json", http_status=400, analyst="",
+                              client_ip=str(self.client_address[0] if self.client_address else ""),
+                              reason="Invalid JSON body")
                 self._send_json(400, {"error": "Invalid JSON body"})
                 return
-            required_token = os.environ.get("SENTINEL_TRIAGE_TOKEN", "").strip()
-            if required_token and self.headers.get("X-Sentinel-Token", "") != required_token:
-                self._send_json(401, {"error": "Triage token required (X-Sentinel-Token)."})
+            client_ip = str(self.client_address[0] if self.client_address else "")
+            if not isinstance(body, dict):
+                body = {}
+            req_alert = str(body.get("alert_id") or "")[:64]
+            req_status = str(body.get("status") or "")[:32]
+
+            def _reject(code: int, result: str, msg: str, analyst: str = "") -> None:
+                audit_attempt(REPORTS_DIR, result=result, http_status=code, analyst=analyst,
+                              client_ip=client_ip, alert_id=req_alert, requested_status=req_status, reason=msg)
+                self._send_json(code, {"error": msg})
+
+            analysts = active_analysts()
+            if not analysts:
+                _reject(503, "refused_no_analysts_configured",
+                        "Triage writes are disabled: no analyst tokens are configured. "
+                        "Create one with: python scripts/create_analyst_token.py --name \"<your name>\"")
+                return
+            presented = self.headers.get(TOKEN_HEADER, "")
+            if not presented:
+                _reject(401, "rejected_missing_token", f"Analyst token required ({TOKEN_HEADER} header).")
+                return
+            analyst_name = authenticate(presented, analysts)
+            if not analyst_name:
+                _reject(401, "rejected_invalid_token", "Invalid or revoked analyst token.")
                 return
             try:
                 entry = save_triage_entry(
                     REPORTS_DIR,
-                    alert_id=str(body.get("alert_id") or ""),
-                    status=str(body.get("status") or ""),
+                    alert_id=req_alert,
+                    status=req_status,
                     note=str(body.get("note") or ""),
-                    analyst=str(body.get("analyst") or ""),
-                    client=str(self.client_address[0] if self.client_address else ""),
+                    analyst=analyst_name,  # identity comes from the token, never from request text
+                    client=client_ip,
+                    audit_extra={"event": "triage_change", "result": "success", "http_status": 200,
+                                 "client_ip": client_ip, "auth": "analyst_token"},
                 )
             except ValueError as exc:
-                self._send_json(400, {"error": str(exc)})
+                _reject(400, "rejected_validation", str(exc), analyst=analyst_name)
                 return
             snap = refresh_and_generate()
             self._send_json(
@@ -788,6 +850,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "status": "ok",
                     "alert_id": entry["alert_id"],
                     "triage_status": entry["status"],
+                    "analyst": entry["analyst"],
                     "unified_posture": snap["executive_summary"]["unified_posture"],
                 },
             )
@@ -810,8 +873,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("PORT", "8080"))
-    refresh_and_generate()
+    _REFRESHER.request(wait=True, timeout=None)  # first snapshot before serving
     server = ThreadingHTTPServer(("0.0.0.0", port), DashboardHandler)
+    server.daemon_threads = True
     print(f"Sentinel-AI Phase 6 Unified Dashboard listening on http://0.0.0.0:{port}", flush=True)
     server.serve_forever()
 

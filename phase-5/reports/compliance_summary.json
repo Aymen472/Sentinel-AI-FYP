@@ -1,20 +1,20 @@
 {
   "module": "phase-5-compliance-audit",
-  "generated_utc": "2026-12-06T15:19:45.665068+00:00",
+  "generated_utc": "2026-12-06T17:13:23.480142+00:00",
   "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.",
-  "posture_band": "MODERATE \u2014 Remediation Needed",
+  "posture_band": "STRONG POSTURE (Prototype Assessment)",
   "overall": {
     "total_controls": 30,
     "applicable_controls": 29,
     "assessed_controls": 29,
     "evidence_coverage_pct": 100.0,
-    "assessed_compliance_pct": 78.9,
-    "conservative_readiness_pct": 78.9
+    "assessed_compliance_pct": 81.6,
+    "conservative_readiness_pct": 81.6
   },
   "status_counts": {
     "Compliant": 17,
-    "Partially compliant": 11,
-    "Non-compliant": 1,
+    "Partially compliant": 12,
+    "Non-compliant": 0,
     "Insufficient evidence": 0,
     "Not applicable": 1
   },
@@ -29,8 +29,8 @@
       "applicable_controls": 19,
       "assessed_controls": 19,
       "evidence_coverage_pct": 100.0,
-      "assessed_compliance_pct": 77.5,
-      "conservative_readiness_pct": 77.5
+      "assessed_compliance_pct": 81.2,
+      "conservative_readiness_pct": 81.2
     },
     "ISO/IEC 27001:2022": {
       "total_controls": 11,
@@ -63,8 +63,8 @@
       "applicable_controls": 4,
       "assessed_controls": 4,
       "evidence_coverage_pct": 100.0,
-      "assessed_compliance_pct": 50.0,
-      "conservative_readiness_pct": 50.0
+      "assessed_compliance_pct": 63.6,
+      "conservative_readiness_pct": 63.6
     },
     "DETECT": {
       "total_controls": 3,
@@ -130,10 +130,10 @@
       "framework": "NIST CSF 2.0",
       "function": "PROTECT",
       "control": "MFA enabled",
-      "status": "Non-compliant",
+      "status": "Partially compliant",
       "severity": "critical",
       "source": "manual-auditor",
-      "evidence_summary": "Honest prototype gap: single-factor Elastic auth used locally without IdP MFA.",
+      "evidence_summary": "Web access to the SOC dashboard and Kibana requires password + TOTP (Authelia behind Caddy on 443; 5601/8080 bound to 127.0.0.1); automated test PASS. Not covered: ES API 9200, Windows logon, Phase 5 API 8002, local loopback access.",
       "remediation": "Enforce multi-factor authentication on administrative consoles, Kibana/VPN, and privileged accounts."
     },
     {
@@ -266,6 +266,7 @@
     "evidence_files": {
       "docs/policies/01_Information_Security_Policy_and_RACI.md": "ac8c39d4a7ef2b1a32ee6d7e49e356d7f3ee210170ed39d01fb8d3dec0ce7f80",
       "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "983850e37cfa86bbc00c7f0c3466f365fcdd9b58d32b88c294931773cd4ddc22",
+      "docs/evidence/PR.AA-03_mfa_web_access_test.json": "e840a571a947da3f7ed730bbaec95bc84c2f5c8fa93714488d97c9d7fd120fb5",
       "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "ea5dfacdbd7bdb02fe11f5afa890499dd6fdf3a40311ddcd38ffe4280693116e",
       "docs/policies/03_Incident_Response_Playbook_and_Roster.md": "ef6ceac3435baa600385ff796f58bf5767dcf786c8a89f1929663b89e33c4c22",
       "docs/policies/04_Backup_DR_and_RTO_Policy.md": "d99657166c8ff81dde67aa39002a790a7142c722dd8674ea3c1861d3dfe47f02"
@@ -286,8 +287,8 @@
       "beats_tls_verified": true,
       "indices": {
         "sentinel_auth_count": 26,
-        "sentinel_windows_count": 219888,
-        "sentinel_ml_alerts_count": 2397,
+        "sentinel_windows_count": 222525,
+        "sentinel_ml_alerts_count": 2557,
         "sentinel_insider_alerts_count": 50,
         "sentinel_insider_active_alerts": 21
       },

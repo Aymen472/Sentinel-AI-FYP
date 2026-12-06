@@ -92,7 +92,7 @@ To test how all 5 statuses affect scoring using the sample auditor CSV (without 
 
 ### B. Live Phase 1 ELK Push & Kibana View
 1. Start Phase 1 ELK (`docker compose up -d` in `phase-1\Sentinel AI`) and wait until `sentinel-elasticsearch` and `sentinel-kibana` show **`(healthy)`** in `docker compose ps`.
-2. Run the audit with `--push-es` (connects to `https://127.0.0.1:9200` using `elasticsearch-ca.pem` and `.env`). It authenticates as the least-privilege `sentinel_compliance` account (`SENTINEL_COMPLIANCE_ES_USER` / `_PASSWORD` in `.env`, created by `scripts\es_least_privilege.py`; falls back to `elastic` if missing). Latest run: `78.9%` overall (NIST `77.5%`, ISO `82.4%`); `PR.AA-05` / `A.8.5` evidence names the audit identity (`sentinel_compliance`, not superuser).
+2. Run the audit with `--push-es` (connects to `https://127.0.0.1:9200` using `elasticsearch-ca.pem` and `.env`). It authenticates as the least-privilege `sentinel_compliance` account (`SENTINEL_COMPLIANCE_ES_USER` / `_PASSWORD` in `.env`, created by `scripts\es_least_privilege.py`; falls back to `elastic` if missing). Latest run (2026-12-06, after L5): `81.6%` overall (NIST `81.2%`, ISO `82.4%`), status counts `17/12/0/0/1`. `PR.AA-03` (MFA) is `Partially compliant`, based on the automated web-MFA test evidence `docs\evidence\PR.AA-03_mfa_web_access_test.json` (`14/14` PASS). It is not `Compliant`, because the ES API, Windows logon, the Phase 5 API `8002` and local loopback access are not behind MFA. *(Before L5: `78.9%`, NIST `77.5%`, `PR.AA-03` `Non-compliant`.)* `PR.AA-05` / `A.8.5` evidence names the audit identity (`sentinel_compliance`, not superuser).
    ```powershell
    cd (Join-Path $Project "phase-5")
    & $Py .\src\run_compliance_audit.py --push-es

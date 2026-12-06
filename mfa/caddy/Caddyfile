@@ -1,0 +1,40 @@
+# Sentinel-AI MFA reverse proxy. TLS certificate is signed by the existing Sentinel CA
+# (make_proxy_cert.py). Every protected site asks Authelia first (forward_auth); Authelia's
+# policy is deny-by-default with two_factor for soc/kibana.
+{
+	admin off
+	auto_https disable_redirects
+}
+
+(sentinel_tls) {
+	tls /certs/proxy.crt /certs/proxy.key
+}
+
+(require_mfa) {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+	}
+}
+
+auth.sentinel.lab:443 {
+	import sentinel_tls
+	reverse_proxy authelia:9091
+}
+
+soc.sentinel.lab:443 {
+	import sentinel_tls
+	import require_mfa
+	reverse_proxy sentinel-dashboard:8080
+}
+
+kibana.sentinel.lab:443 {
+	import sentinel_tls
+	import require_mfa
+	reverse_proxy https://kibana:5601 {
+		transport http {
+			tls_trust_pool file /certs/elasticsearch-ca.pem
+			tls_server_name kibana
+		}
+	}
+}

@@ -1,0 +1,81 @@
+{
+  "control_id": "PR.AA-03",
+  "evidence": "Automated MFA web-access test (Authelia TOTP behind Caddy)",
+  "generated_utc": "2026-12-06T17:08:31.614718+00:00",
+  "verdict": "FAIL",
+  "scope": "Web access to the SOC dashboard (soc.sentinel.lab) and Kibana (kibana.sentinel.lab) through the 443 proxy.",
+  "not_covered": [
+    "Elasticsearch API on 9200 (password / service accounts only)",
+    "Windows logon and local admin accounts",
+    "local software on this PC can still reach 127.0.0.1:5601 / :8080 directly (break-glass)",
+    "Phase 5 API on 8002 (not behind the proxy)"
+  ],
+  "throwaway_user_removed": true,
+  "checks": [
+    {
+      "check": "Authelia reloaded with throwaway user",
+      "result": "PASS",
+      "detail": "container restarted + healthy"
+    },
+    {
+      "check": "soc.sentinel.lab: no session -> denied",
+      "result": "PASS",
+      "detail": "HTTP 302 -> https://auth.sentinel.lab/?rd=https%3A%2F%2Fsoc.sentinel.lab%2F&rm=GET"
+    },
+    {
+      "check": "kibana.sentinel.lab: no session -> denied",
+      "result": "PASS",
+      "detail": "HTTP 302 -> https://auth.sentinel.lab/?rd=https%3A%2F%2Fkibana.sentinel.lab%2F&rm=GET"
+    },
+    {
+      "check": "first factor (password) accepted",
+      "result": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "wrong password rejected",
+      "result": "PASS",
+      "detail": "HTTP 401"
+    },
+    {
+      "check": "soc.sentinel.lab: password only -> still denied (2FA required)",
+      "result": "PASS",
+      "detail": "HTTP 302 -> https://auth.sentinel.lab/?rd=https%3A%2F%2Fsoc.sentinel.lab%2F&rm=GET"
+    },
+    {
+      "check": "kibana.sentinel.lab: password only -> still denied (2FA required)",
+      "result": "PASS",
+      "detail": "HTTP 302 -> https://auth.sentinel.lab/?rd=https%3A%2F%2Fkibana.sentinel.lab%2F&rm=GET"
+    },
+    {
+      "check": "TOTP device created for throwaway user (storage CLI)",
+      "result": "PASS",
+      "detail": "otpauth URI issued"
+    },
+    {
+      "check": "wrong TOTP code rejected",
+      "result": "PASS",
+      "detail": "HTTP 403"
+    },
+    {
+      "check": "second factor (TOTP) accepted",
+      "result": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "soc.sentinel.lab: password + TOTP -> dashboard served",
+      "result": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "kibana.sentinel.lab: password + TOTP -> reaches Kibana (its own login still applies)",
+      "result": "PASS",
+      "detail": "HTTP 200 from Kibana"
+    },
+    {
+      "check": "5601/8080 published on 127.0.0.1 only (remote access only via 443 proxy)",
+      "result": "FAIL",
+      "detail": "{\"sentinel-kibana\": [\"0.0.0.0:5601\"], \"sentinel-dashboard\": [\"0.0.0.0:8080\"], \"sentinel-mfa-proxy\": [\"0.0.0.0:443\"]}"
+    }
+  ]
+}

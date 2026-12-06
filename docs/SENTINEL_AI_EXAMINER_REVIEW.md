@@ -5,6 +5,15 @@ Read-only review; all numbers from project report files (base-rate figures are d
 
 ## 1. Headline
 
+> **Update 2026-12-06 17:15 UTC (after L5 web MFA and the L6 research studies):** verify_all_phases is VERIFIED (FYP READY), 18 PASS / 2 WARN / 0 FAIL (history `phase7_e2e_20261206T171528Z_VERIFIED.json`); Phase 4 dry run 30/14; 70 unit tests OK; 147/147 `sentinel-*` indices green.
+> - **Compliance:** 81.6% (NIST 81.2%, ISO 82.4%); 0 Non-compliant.
+> - **PR.AA-03 (MFA):** Partially compliant. Password + TOTP (Authelia behind Caddy on 443) guards web access to the dashboard and Kibana; the automated test passed 14/14. Not covered: the ES API 9200, Windows logon, the Phase 5 API 8002, and local loopback access, which is the deliberate break-glass path.
+> - **Security Posture:** 72.0, Grade C, risk MODERATE. The label is borderline: the score sits exactly on the 72 HIGH/MODERATE boundary, and the ±20% sensitivity range is 69.3–74.8. No rule was changed.
+> - **L6 research (not deployed):**
+>   - Exporter parity: the differences are algorithmic. 62/79 features still differ after a scale/unit adapter, so the adapter stays off.
+>   - v5 leave-one-day-out candidate: lower FPR, but low unseen-family recall (Tue 0.07%, Wed 49.9%, Thu 51.7%, Fri 29.6%, Portmap 15.6%). It is not better than v4, and v4 stays frozen with its documented figures unchanged.
+> - Earlier numbers below (78.9% / 66.2 / HIGH) are kept as dated history.
+
 > **Update 2026-12-06 15:20 UTC (hardening & engineering evidence):** least-privilege Elasticsearch service accounts are live for Logstash, Phase 3, Phase 4, Phase 5 and the Phase 6 dashboard/report (`scripts/test_least_privilege.py` PASS for all 6; read-only dashboard write gets HTTP 403); measured latency (flow → ES indexed median 586.3 ms, p95 741.8 ms, n=20; API inference median 510.9 ms); 38 offline unit tests pass locally with a GitHub Actions workflow (not yet run on GitHub); first Elasticsearch snapshot SUCCESS (147 indices, 147/147 shards) with a matching renamed-index restore test; 147/147 sentinel-* indices green; ES healthcheck now uses --cacert (applies on next ES recreate). verify_all_phases: 18 PASS / 2 WARN / 0 FAIL, dry run 30/14 (`phase7_e2e_20261206T152002Z_VERIFIED.json`). Compliance and posture unchanged (78.9%; 66.2, Grade C). Still open: containers mount phase-1 incl. .env, unauthenticated triage API, snapshots not yet off-host.
 >
 > **Update 2026-12-06 14:31 UTC (after TLS on Beats 5044 and Kibana 5601):** verify_all_phases is VERIFIED (FYP READY), 18 PASS / 2 WARN / 0 FAIL (history `phase7_e2e_20261206T143020Z_VERIFIED.json`); Phase 4 dry run 30 scored / 14 alerts. A.8.20 is now Compliant: all 4 ELK hops are TLS-encrypted, and Beats and Kibana are confirmed by live CA-verified TLS connections, not a string match. Compliance 78.9% (NIST 77.5%, ISO 82.4%; 17 Compliant / 11 Partial / 1 Non-compliant PR.AA-03 MFA / 1 N/A). Security Posture 66.2, Grade C, risk HIGH (raw 71.2 - 5.0 MFA penalty); Operational Health 100; ±20% sensitivity 63.4–68.9, grade not stable (C/D). README.md and FINAL_FYP_EVALUATION_AND_DEFENSE_REPORT.md now quote this run.

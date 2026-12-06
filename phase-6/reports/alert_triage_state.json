@@ -3,5 +3,11 @@
     "status": "open",
     "note": "",
     "updated_utc": "2026-12-03T16:50:04.481940+00:00"
+  },
+  "TEST-L1-VERIFY-not-a-real-alert": {
+    "status": "resolved",
+    "note": "L1 auth verification on a test-only id, not a real alert",
+    "analyst": "L1 Verification Test",
+    "updated_utc": "2026-12-06T15:44:27.550341+00:00"
   }
 }

@@ -22,6 +22,7 @@ import json
 import math
 import statistics
 import subprocess
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -94,18 +95,51 @@ def measure_phase4(runs: int) -> Dict[str, Any]:
             "all_runs_30_14": all(o == "30/14" for o in outcomes)}
 
 
-def measure_snapshot(runs: int) -> Dict[str, Any]:
-    fresh, cached, codes = [], [], []
-    for _ in range(runs):
+def _poll_health(stop: threading.Event, out: List[Dict[str, Any]], interval_s: float = 0.5) -> None:
+    """Hit /health continuously (as the Docker healthcheck would) while refreshes run."""
+    while not stop.is_set():
         t0 = time.perf_counter()
-        r = requests.get(f"{DASHBOARD}/api/snapshot?refresh=1", timeout=180)
-        fresh.append((time.perf_counter() - t0) * 1000.0)
-        codes.append(r.status_code)
-        t1 = time.perf_counter()
-        requests.get(f"{DASHBOARD}/api/snapshot", timeout=60)
-        cached.append((time.perf_counter() - t1) * 1000.0)
+        try:
+            r = requests.get(f"{DASHBOARD}/health", timeout=5)
+            out.append({"code": r.status_code, "ms": (time.perf_counter() - t0) * 1000.0,
+                        "refreshing": bool(r.json().get("refreshing"))})
+        except Exception as exc:  # timeout / connection error counts as a failed probe
+            out.append({"code": 0, "ms": (time.perf_counter() - t0) * 1000.0, "error": type(exc).__name__})
+        stop.wait(interval_s)
+
+
+def measure_snapshot(runs: int) -> Dict[str, Any]:
+    fresh, cached, codes, fresh_flags = [], [], [], []
+    probes: List[Dict[str, Any]] = []
+    stop = threading.Event()
+    poller = threading.Thread(target=_poll_health, args=(stop, probes), daemon=True)
+    poller.start()
+    try:
+        for _ in range(runs):
+            t0 = time.perf_counter()
+            r = requests.get(f"{DASHBOARD}/api/snapshot?refresh=1", timeout=180)
+            fresh.append((time.perf_counter() - t0) * 1000.0)
+            codes.append(r.status_code)
+            try:
+                fresh_flags.append(bool(r.json().get("refresh_status", {}).get("fresh", True)))
+            except ValueError:
+                fresh_flags.append(False)
+            t1 = time.perf_counter()
+            requests.get(f"{DASHBOARD}/api/snapshot", timeout=60)
+            cached.append((time.perf_counter() - t1) * 1000.0)
+    finally:
+        stop.set()
+        poller.join(timeout=10)
     return {"refresh_snapshot": stats(fresh), "cached_snapshot": stats(cached),
-            "http_ok": all(c == 200 for c in codes)}
+            "http_ok": all(c == 200 for c in codes),
+            "refreshes_fresh_within_wait_budget": f"{sum(fresh_flags)}/{len(fresh_flags)}",
+            "health_during_refresh": {
+                "probes": len(probes),
+                "http_200": sum(1 for p in probes if p["code"] == 200),
+                "non_200_or_error": sum(1 for p in probes if p["code"] != 200),
+                "probes_seen_while_refreshing": sum(1 for p in probes if p.get("refreshing")),
+                "latency": stats([p["ms"] for p in probes]),
+            }}
 
 
 def main() -> None:

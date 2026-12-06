@@ -1,0 +1,1877 @@
+{
+  "module": "phase3-exporter-parity",
+  "generated_utc": "2026-12-06T16:52:16.043336+00:00",
+  "pairing": "reference = original CICIDS2017 extraction (v4 training contract, cicids_dev.csv); candidate = corrected CICFlowMeter re-extraction (CICIDS2017_improved)",
+  "pairing_info": {
+    "reference_rows": 119603,
+    "matched_pairs": 99844,
+    "match_rate": 0.8348,
+    "ambiguous_keys_resolved_by_duration": 897,
+    "nonfinite_pairs_dropped": 0,
+    "labels_of_matched_reference_rows": {
+      "PortScan": 19998,
+      "DDoS": 19679,
+      "DoS Hulk": 19587,
+      "DoS GoldenEye": 9629,
+      "FTP-Patator": 7338,
+      "DoS slowloris": 5741,
+      "DoS Slowhttptest": 5437,
+      "SSH-Patator": 5308,
+      "BENIGN": 3020,
+      "Bot": 1952,
+      "Web Attack - Brute Force": 1453,
+      "Web Attack - XSS": 635,
+      "Infiltration": 35,
+      "Web Attack - Sql Injection": 21,
+      "Heartbleed": 11
+    },
+    "strict_pairs_same_packet_counts": 32438
+  },
+  "summary_all_matched_pairs": {
+    "pairs_total": 99844,
+    "pairs_calibration": 49922,
+    "pairs_held_out": 49922,
+    "features": 79,
+    "features_differing_before": 69,
+    "features_differing_after_adapter": 69,
+    "accepted_features": 10,
+    "rule": "feature matches if >= 95% of held-out pairs agree within 1% relative (or 1e-06 absolute)"
+  },
+  "summary": {
+    "pairs_total": 32438,
+    "pairs_calibration": 16219,
+    "pairs_held_out": 16219,
+    "features": 79,
+    "features_differing_before": 62,
+    "features_differing_after_adapter": 62,
+    "accepted_features": 17,
+    "rule": "feature matches if >= 95% of held-out pairs agree within 1% relative (or 1e-06 absolute)"
+  },
+  "summary_view": "strict pairs (identical fwd/bwd packet counts); adapter accepts from this view",
+  "per_feature": {
+    "Source Port": {
+      "before": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Destination Port": {
+      "before": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Protocol": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Flow Duration": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981409610936747,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981409610936747,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Total Fwd Packets": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Total Backward Packets": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Total Length of Fwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.6438744682162896,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.6438744682162896,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Total Length of Bwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.32535914667981997,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.32535914667981997,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Packet Length Max": {
+      "before": {
+        "within_tol_fraction": 0.6824711757814909,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.6824711757814909,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Packet Length Min": {
+      "before": {
+        "within_tol_fraction": 0.7368518404340588,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.7368518404340588,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Packet Length Mean": {
+      "before": {
+        "within_tol_fraction": 0.6438744682162896,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.6438744682162896,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Packet Length Std": {
+      "before": {
+        "within_tol_fraction": 0.9068993156174857,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.1444045630256965,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9068993156174857,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.14440456297437929,
+        "matches": false
+      },
+      "scale": 0.9999999999456618
+    },
+    "Bwd Packet Length Max": {
+      "before": {
+        "within_tol_fraction": 0.26919045563844873,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.26919045563844873,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Bwd Packet Length Min": {
+      "before": {
+        "within_tol_fraction": 0.38128121339170107,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.38128121339170107,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Bwd Packet Length Mean": {
+      "before": {
+        "within_tol_fraction": 0.32535914667981997,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.32535914667981997,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Bwd Packet Length Std": {
+      "before": {
+        "within_tol_fraction": 0.8774893643257907,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.8774893643257907,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 0.9999999998363748
+    },
+    "Flow Bytes/s": {
+      "before": {
+        "within_tol_fraction": 0.2881805290091868,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 535.0186279468684,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.2881805290091868,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 535.0186279212757,
+        "matches": false
+      },
+      "scale": 0.9999999999522537
+    },
+    "Flow Packets/s": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 1.0000016483081267e-10,
+        "p95_rel_error": 536.8439398623116,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 1.000001320905034e-10,
+        "p95_rel_error": 536.8439398542439,
+        "matches": false
+      },
+      "scale": 0.9999999999849999
+    },
+    "Flow IAT Mean": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981409610937453,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981409610937453,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Flow IAT Std": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9984591028226961,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9984579715045542,
+        "matches": false
+      },
+      "scale": 1.0007341944412116
+    },
+    "Flow IAT Max": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9984464406358127,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9984464406358127,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Flow IAT Min": {
+      "before": {
+        "within_tol_fraction": 0.9849559159011037,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9849559159011037,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Fwd IAT Total": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981378671411625,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981377564285017,
+        "matches": false
+      },
+      "scale": 1.000059454759273
+    },
+    "Fwd IAT Mean": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981355126186823,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9981355126186823,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd IAT Std": {
+      "before": {
+        "within_tol_fraction": 0.9091189345828966,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9983233462408443,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9091189345828966,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9983214368266646,
+        "matches": false
+      },
+      "scale": 1.0011388243812305
+    },
+    "Fwd IAT Max": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9983039127837515,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.99830362946677,
+        "matches": false
+      },
+      "scale": 1.0001670415168862
+    },
+    "Fwd IAT Min": {
+      "before": {
+        "within_tol_fraction": 0.988162032184475,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.988162032184475,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Bwd IAT Total": {
+      "before": {
+        "within_tol_fraction": 0.9125716751957581,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.779310984915195,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9125100191133856,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.7791235287742342,
+        "matches": false
+      },
+      "scale": 1.0008494131023644
+    },
+    "Bwd IAT Mean": {
+      "before": {
+        "within_tol_fraction": 0.9125716751957581,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.779310984915195,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9125716751957581,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.7793133746114992,
+        "matches": false
+      },
+      "scale": 0.9999891716572152
+    },
+    "Bwd IAT Std": {
+      "before": {
+        "within_tol_fraction": 0.9125100191133856,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.8231562212510336,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9125100191133856,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.8231562212437776,
+        "matches": false
+      },
+      "scale": 1.0000000000410303
+    },
+    "Bwd IAT Max": {
+      "before": {
+        "within_tol_fraction": 0.9125716751957581,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.8228006007212588,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9125716751957581,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.8227992965240811,
+        "matches": false
+      },
+      "scale": 1.00000736005417
+    },
+    "Bwd IAT Min": {
+      "before": {
+        "within_tol_fraction": 0.9152845428201493,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.5429192546583842,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9152845428201493,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.5429192546583842,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd PSH Flags": {
+      "before": {
+        "within_tol_fraction": 0.7711326222331834,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 11000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.7843886799432764,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 5500000.0,
+        "matches": false
+      },
+      "scale": 0.5
+    },
+    "Bwd PSH Flags": {
+      "before": {
+        "within_tol_fraction": 0.895801220790431,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.895801220790431,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd URG Flags": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Bwd URG Flags": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Fwd Header Length": {
+      "before": {
+        "within_tol_fraction": 0.9978420371169616,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9978420371169616,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Bwd Header Length": {
+      "before": {
+        "within_tol_fraction": 0.9994450952586472,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9994450952586472,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Fwd Packets/s": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 1.5999982681764548e-10,
+        "p95_rel_error": 536.8439390888043,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 1.599999231792839e-10,
+        "p95_rel_error": 536.8439390672906,
+        "matches": false
+      },
+      "scale": 0.9999999999600001
+    },
+    "Bwd Packets/s": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 1.2000005516180592e-10,
+        "p95_rel_error": 536.8439400618643,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 1.2000004061469068e-10,
+        "p95_rel_error": 536.8439400403505,
+        "matches": false
+      },
+      "scale": 0.99999999996
+    },
+    "Min Packet Length": {
+      "before": {
+        "within_tol_fraction": 0.7353720944571182,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.7353720944571182,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Max Packet Length": {
+      "before": {
+        "within_tol_fraction": 0.3265922683272705,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.3265922683272705,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Packet Length Mean": {
+      "before": {
+        "within_tol_fraction": 0.13958937049139897,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.22590788581293544,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 0.9415952620967741
+    },
+    "Packet Length Std": {
+      "before": {
+        "within_tol_fraction": 0.17436340094950367,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.1661014859115852,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 0.9677071406413635
+    },
+    "Packet Length Variance": {
+      "before": {
+        "within_tol_fraction": 0.15913434860348974,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.1526604599543745,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 0.9364571102701544
+    },
+    "FIN Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.9080091251001912,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9080091251001912,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "SYN Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.0010481534003329428,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 7000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.0010481534003329428,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 7000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "RST Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.2220235526234663,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.2220235526234663,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "PSH Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.0016030581416856774,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 2000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.057648437018311856,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 181818.18181818182,
+        "matches": false
+      },
+      "scale": 0.09090909090909091
+    },
+    "ACK Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.13662987853751773,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 15000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.16067575066280287,
+        "median_rel_error": 90909.09090909091,
+        "p95_rel_error": 1363636.3636363638,
+        "matches": false
+      },
+      "scale": 0.09090909090909091
+    },
+    "URG Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.9998150317528824,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9998150317528824,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "CWE Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "ECE Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9999383439176275,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Down/Up Ratio": {
+      "before": {
+        "within_tol_fraction": 0.8137986312349713,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 750000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.8137986312349713,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 750000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Average Packet Size": {
+      "before": {
+        "within_tol_fraction": 0.3293667920340342,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.3292434798692891,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0023612750885478
+    },
+    "Avg Fwd Segment Size": {
+      "before": {
+        "within_tol_fraction": 0.6438744682162896,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.6438744682162896,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Avg Bwd Segment Size": {
+      "before": {
+        "within_tol_fraction": 0.32535914667981997,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.32535914667981997,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Avg Bytes/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.9402552561810222,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1155000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9402552561810222,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1155000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Avg Packets/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.9402552561810222,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 5000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9402552561810222,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 5000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Fwd Avg Bulk Rate": {
+      "before": {
+        "within_tol_fraction": 0.9402552561810222,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 722000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9402552561810222,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 722000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Bwd Avg Bytes/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.9429064677230409,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 11595000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9429064677230409,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 11595000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Bwd Avg Packets/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.9429064677230409,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 4000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9429064677230409,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 4000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Bwd Avg Bulk Rate": {
+      "before": {
+        "within_tol_fraction": 0.9429064677230409,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 24106029000000.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9429064677230409,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 24106029000000.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Subflow Fwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.0,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.08416055243849806,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.3333333333333333,
+        "matches": false
+      },
+      "scale": 7.0
+    },
+    "Subflow Fwd Bytes": {
+      "before": {
+        "within_tol_fraction": 0.49028916702632713,
+        "median_rel_error": 0.5,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.49287872248597325,
+        "median_rel_error": 0.03278688524590164,
+        "p95_rel_error": 1.022857142857143,
+        "matches": false
+      },
+      "scale": 14.16
+    },
+    "Subflow Bwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.13453357173685185,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.13453357173685185,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Subflow Bwd Bytes": {
+      "before": {
+        "within_tol_fraction": 0.22159196004685863,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.25155681607990626,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 13.026936026936028
+    },
+    "Init_Win_bytes_forward": {
+      "before": {
+        "within_tol_fraction": 0.9081940933473087,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 105.56934306569343,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9081940933473087,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 105.56934306569343,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Init_Win_bytes_backward": {
+      "before": {
+        "within_tol_fraction": 0.8649115235217955,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.8649115235217955,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "act_data_pkt_fwd": {
+      "before": {
+        "within_tol_fraction": 0.9441395893704914,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.5,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9441395893704914,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.5,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "min_seg_size_forward": {
+      "before": {
+        "within_tol_fraction": 0.9984585979406868,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9984585979406868,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      },
+      "scale": 1.0
+    },
+    "Active Mean": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Active Std": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 2.3173850837686125e-11,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 2.3494135404587147e-11,
+        "matches": true
+      },
+      "scale": 1.000000000002523
+    },
+    "Active Max": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Active Min": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    },
+    "Idle Mean": {
+      "before": {
+        "within_tol_fraction": 0.9084407176767988,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9084407176767988,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 0.999993635040515
+    },
+    "Idle Std": {
+      "before": {
+        "within_tol_fraction": 0.9828596091004378,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0036411286591939234,
+        "matches": true
+      },
+      "after": {
+        "within_tol_fraction": 0.9828596091004378,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.002077617075870663,
+        "matches": true
+      },
+      "scale": 0.9982543072224326
+    },
+    "Idle Max": {
+      "before": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9089956224181516,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.00014260577871
+    },
+    "Idle Min": {
+      "before": {
+        "within_tol_fraction": 0.9251495159997534,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "after": {
+        "within_tol_fraction": 0.9251495159997534,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      },
+      "scale": 1.0
+    }
+  },
+  "per_feature_all_matched_pairs": {
+    "Source Port": {
+      "before": {
+        "within_tol_fraction": 0.9755017827811385,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Destination Port": {
+      "before": {
+        "within_tol_fraction": 0.9755017827811385,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Protocol": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Flow Duration": {
+      "before": {
+        "within_tol_fraction": 0.45727334642041584,
+        "median_rel_error": 0.11853694316029235,
+        "p95_rel_error": 124327.49999999997,
+        "matches": false
+      }
+    },
+    "Total Fwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.3752253515484155,
+        "median_rel_error": 0.2222222222222222,
+        "p95_rel_error": 4.5,
+        "matches": false
+      }
+    },
+    "Total Backward Packets": {
+      "before": {
+        "within_tol_fraction": 0.4890629381835664,
+        "median_rel_error": 0.03125,
+        "p95_rel_error": 7000000.0,
+        "matches": false
+      }
+    },
+    "Total Length of Fwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.36092303994231,
+        "median_rel_error": 0.16666666666666666,
+        "p95_rel_error": 396000000.0,
+        "matches": false
+      }
+    },
+    "Total Length of Bwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.47766515764592765,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 11595000000.0,
+        "matches": false
+      }
+    },
+    "Fwd Packet Length Max": {
+      "before": {
+        "within_tol_fraction": 0.5412844036697247,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 375000000.0,
+        "matches": false
+      }
+    },
+    "Fwd Packet Length Min": {
+      "before": {
+        "within_tol_fraction": 0.797323825167261,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      }
+    },
+    "Fwd Packet Length Mean": {
+      "before": {
+        "within_tol_fraction": 0.24614398461600095,
+        "median_rel_error": 0.48051948051948046,
+        "p95_rel_error": 52398749.99999991,
+        "matches": false
+      }
+    },
+    "Fwd Packet Length Std": {
+      "before": {
+        "within_tol_fraction": 0.34367613477024156,
+        "median_rel_error": 0.07883879366050447,
+        "p95_rel_error": 138182137.16071638,
+        "matches": false
+      }
+    },
+    "Bwd Packet Length Max": {
+      "before": {
+        "within_tol_fraction": 0.3903088818556949,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 7240000000.0,
+        "matches": false
+      }
+    },
+    "Bwd Packet Length Min": {
+      "before": {
+        "within_tol_fraction": 0.7727054204559112,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      }
+    },
+    "Bwd Packet Length Mean": {
+      "before": {
+        "within_tol_fraction": 0.29924682504707345,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 2319000000.0,
+        "matches": false
+      }
+    },
+    "Bwd Packet Length Std": {
+      "before": {
+        "within_tol_fraction": 0.47025359560915025,
+        "median_rel_error": 0.01700884608431051,
+        "p95_rel_error": 3329858105.08496,
+        "matches": false
+      }
+    },
+    "Flow Bytes/s": {
+      "before": {
+        "within_tol_fraction": 0.19848964384439727,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 63613594606.26398,
+        "matches": false
+      }
+    },
+    "Flow Packets/s": {
+      "before": {
+        "within_tol_fraction": 0.2989263250671047,
+        "median_rel_error": 0.6831931083087962,
+        "p95_rel_error": 642.2049464545003,
+        "matches": false
+      }
+    },
+    "Flow IAT Mean": {
+      "before": {
+        "within_tol_fraction": 0.2989864188133488,
+        "median_rel_error": 0.6217852424078867,
+        "p95_rel_error": 4670.38868380389,
+        "matches": false
+      }
+    },
+    "Flow IAT Std": {
+      "before": {
+        "within_tol_fraction": 0.2991867313008293,
+        "median_rel_error": 0.42529521988188845,
+        "p95_rel_error": 883629663879.2512,
+        "matches": false
+      }
+    },
+    "Flow IAT Max": {
+      "before": {
+        "within_tol_fraction": 0.5571892151756741,
+        "median_rel_error": 0.0009933125,
+        "p95_rel_error": 45701.93333333333,
+        "matches": false
+      }
+    },
+    "Flow IAT Min": {
+      "before": {
+        "within_tol_fraction": 0.6892552381715477,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.9999804622594701,
+        "matches": false
+      }
+    },
+    "Fwd IAT Total": {
+      "before": {
+        "within_tol_fraction": 0.3422338848603822,
+        "median_rel_error": 0.6185677883864522,
+        "p95_rel_error": 61770949999.99854,
+        "matches": false
+      }
+    },
+    "Fwd IAT Mean": {
+      "before": {
+        "within_tol_fraction": 0.3010696686831457,
+        "median_rel_error": 0.5000399540682414,
+        "p95_rel_error": 15059987499.999926,
+        "matches": false
+      }
+    },
+    "Fwd IAT Std": {
+      "before": {
+        "within_tol_fraction": 0.31759544890028446,
+        "median_rel_error": 0.2970628225118368,
+        "p95_rel_error": 1588072842267.8699,
+        "matches": false
+      }
+    },
+    "Fwd IAT Max": {
+      "before": {
+        "within_tol_fraction": 0.5203717799767638,
+        "median_rel_error": 0.0024387333333333334,
+        "p95_rel_error": 46505799999.99696,
+        "matches": false
+      }
+    },
+    "Fwd IAT Min": {
+      "before": {
+        "within_tol_fraction": 0.6814430511598093,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 2000000.0,
+        "matches": false
+      }
+    },
+    "Bwd IAT Total": {
+      "before": {
+        "within_tol_fraction": 0.5113777492888907,
+        "median_rel_error": 0.004064852400944634,
+        "p95_rel_error": 10434161249999.998,
+        "matches": false
+      }
+    },
+    "Bwd IAT Mean": {
+      "before": {
+        "within_tol_fraction": 0.4384439725972517,
+        "median_rel_error": 0.12490925129539188,
+        "p95_rel_error": 2413494974999.9985,
+        "matches": false
+      }
+    },
+    "Bwd IAT Std": {
+      "before": {
+        "within_tol_fraction": 0.468851408196787,
+        "median_rel_error": 0.025642938158775372,
+        "p95_rel_error": 1250112243357.8347,
+        "matches": false
+      }
+    },
+    "Bwd IAT Max": {
+      "before": {
+        "within_tol_fraction": 0.5479748407515724,
+        "median_rel_error": 1.038e-05,
+        "p95_rel_error": 5242015100000.0,
+        "matches": false
+      }
+    },
+    "Bwd IAT Min": {
+      "before": {
+        "within_tol_fraction": 0.5515604342774728,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 210000000.0,
+        "matches": false
+      }
+    },
+    "Fwd PSH Flags": {
+      "before": {
+        "within_tol_fraction": 0.2926365129602179,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 16000000.0,
+        "matches": false
+      }
+    },
+    "Bwd PSH Flags": {
+      "before": {
+        "within_tol_fraction": 0.32995472937782944,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 15000000.0,
+        "matches": false
+      }
+    },
+    "Fwd URG Flags": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Bwd URG Flags": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Fwd Header Length": {
+      "before": {
+        "within_tol_fraction": 0.37061816433636474,
+        "median_rel_error": 0.21621621621621623,
+        "p95_rel_error": 4.7,
+        "matches": false
+      }
+    },
+    "Bwd Header Length": {
+      "before": {
+        "within_tol_fraction": 0.48870237570610153,
+        "median_rel_error": 0.031007751937984496,
+        "p95_rel_error": 232000000.0,
+        "matches": false
+      }
+    },
+    "Fwd Packets/s": {
+      "before": {
+        "within_tol_fraction": 0.2985056688433957,
+        "median_rel_error": 0.4475217767217638,
+        "p95_rel_error": 656.4941427456487,
+        "matches": false
+      }
+    },
+    "Bwd Packets/s": {
+      "before": {
+        "within_tol_fraction": 0.34431713473017905,
+        "median_rel_error": 0.8836243170438007,
+        "p95_rel_error": 35496899.093851164,
+        "matches": false
+      }
+    },
+    "Min Packet Length": {
+      "before": {
+        "within_tol_fraction": 0.8149713553142903,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      }
+    },
+    "Max Packet Length": {
+      "before": {
+        "within_tol_fraction": 0.412122911742318,
+        "median_rel_error": 0.7125449827097405,
+        "p95_rel_error": 5792000000.0,
+        "matches": false
+      }
+    },
+    "Packet Length Mean": {
+      "before": {
+        "within_tol_fraction": 0.14572733464204157,
+        "median_rel_error": 0.36158448930445153,
+        "p95_rel_error": 796400000.0,
+        "matches": false
+      }
+    },
+    "Packet Length Std": {
+      "before": {
+        "within_tol_fraction": 0.1719682705019831,
+        "median_rel_error": 0.4997819485075889,
+        "p95_rel_error": 2176550581.975396,
+        "matches": false
+      }
+    },
+    "Packet Length Variance": {
+      "before": {
+        "within_tol_fraction": 0.13701374143664116,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 4737372435897.437,
+        "matches": false
+      }
+    },
+    "FIN Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.3014502624093586,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 2000000.0,
+        "matches": false
+      }
+    },
+    "SYN Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.007732062016746124,
+        "median_rel_error": 2000000.0,
+        "p95_rel_error": 3000000.0,
+        "matches": false
+      }
+    },
+    "RST Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.2343055166059052,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 3000000.0,
+        "matches": false
+      }
+    },
+    "PSH Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.009254436921597692,
+        "median_rel_error": 13.0,
+        "p95_rel_error": 14000000.0,
+        "matches": false
+      }
+    },
+    "ACK Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.04589159088177557,
+        "median_rel_error": 1000000.0,
+        "p95_rel_error": 25000000.0,
+        "matches": false
+      }
+    },
+    "URG Flag Count": {
+      "before": {
+        "within_tol_fraction": 0.9433315972917752,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      }
+    },
+    "CWE Flag Count": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "ECE Flag Count": {
+      "before": {
+        "within_tol_fraction": 1.0,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Down/Up Ratio": {
+      "before": {
+        "within_tol_fraction": 0.29071351308040544,
+        "median_rel_error": 0.5625,
+        "p95_rel_error": 1000000.0,
+        "matches": false
+      }
+    },
+    "Average Packet Size": {
+      "before": {
+        "within_tol_fraction": 0.13559152277552983,
+        "median_rel_error": 0.41726871362632956,
+        "p95_rel_error": 796400000.0,
+        "matches": false
+      }
+    },
+    "Avg Fwd Segment Size": {
+      "before": {
+        "within_tol_fraction": 0.24614398461600095,
+        "median_rel_error": 0.48051948051948046,
+        "p95_rel_error": 52398749.999999925,
+        "matches": false
+      }
+    },
+    "Avg Bwd Segment Size": {
+      "before": {
+        "within_tol_fraction": 0.29924682504707345,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 2319000000.0,
+        "matches": false
+      }
+    },
+    "Fwd Avg Bytes/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.960738752453828,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Fwd Avg Packets/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.960738752453828,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Fwd Avg Bulk Rate": {
+      "before": {
+        "within_tol_fraction": 0.960738752453828,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.0,
+        "matches": true
+      }
+    },
+    "Bwd Avg Bytes/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.8041144184928488,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 11595000000.0,
+        "matches": false
+      }
+    },
+    "Bwd Avg Packets/Bulk": {
+      "before": {
+        "within_tol_fraction": 0.8041144184928488,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 4000000.0,
+        "matches": false
+      }
+    },
+    "Bwd Avg Bulk Rate": {
+      "before": {
+        "within_tol_fraction": 0.8041144184928488,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 40121107000000.0,
+        "matches": false
+      }
+    },
+    "Subflow Fwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.0,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      }
+    },
+    "Subflow Fwd Bytes": {
+      "before": {
+        "within_tol_fraction": 0.19211970674251833,
+        "median_rel_error": 0.9583333333333334,
+        "p95_rel_error": 29000000.0,
+        "matches": false
+      }
+    },
+    "Subflow Bwd Packets": {
+      "before": {
+        "within_tol_fraction": 0.2360482352469853,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 1.0,
+        "matches": false
+      }
+    },
+    "Subflow Bwd Bytes": {
+      "before": {
+        "within_tol_fraction": 0.10219943111253556,
+        "median_rel_error": 1.0,
+        "p95_rel_error": 891000000.0,
+        "matches": false
+      }
+    },
+    "Init_Win_bytes_forward": {
+      "before": {
+        "within_tol_fraction": 0.5777613076399183,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 29200000000.0,
+        "matches": false
+      }
+    },
+    "Init_Win_bytes_backward": {
+      "before": {
+        "within_tol_fraction": 0.6771563639277273,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 236.0,
+        "matches": false
+      }
+    },
+    "act_data_pkt_fwd": {
+      "before": {
+        "within_tol_fraction": 0.5027643123272305,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 7000000.0,
+        "matches": false
+      }
+    },
+    "min_seg_size_forward": {
+      "before": {
+        "within_tol_fraction": 0.9216377548976403,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 0.375,
+        "matches": false
+      }
+    },
+    "Active Mean": {
+      "before": {
+        "within_tol_fraction": 0.6457273346420416,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 746306349999.999,
+        "matches": false
+      }
+    },
+    "Active Std": {
+      "before": {
+        "within_tol_fraction": 0.9329754416890349,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1985343709.537457,
+        "matches": false
+      }
+    },
+    "Active Max": {
+      "before": {
+        "within_tol_fraction": 0.6549817715636392,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 797030449999.9972,
+        "matches": false
+      }
+    },
+    "Active Min": {
+      "before": {
+        "within_tol_fraction": 0.6763551139778053,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 348753999999.9977,
+        "matches": false
+      }
+    },
+    "Idle Mean": {
+      "before": {
+        "within_tol_fraction": 0.6901766756139578,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 8096679499999.993,
+        "matches": false
+      }
+    },
+    "Idle Std": {
+      "before": {
+        "within_tol_fraction": 0.9118224430110973,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 1207266600622.215,
+        "matches": false
+      }
+    },
+    "Idle Max": {
+      "before": {
+        "within_tol_fraction": 0.7292776731701455,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 8121742149999.998,
+        "matches": false
+      }
+    },
+    "Idle Min": {
+      "before": {
+        "within_tol_fraction": 0.7160169864989383,
+        "median_rel_error": 0.0,
+        "p95_rel_error": 7186617299999.989,
+        "matches": false
+      }
+    }
+  },
+  "live_wifi_exporter": {
+    "measured_here": false,
+    "reason": "No packet captures, Java runtime or Python cicflowmeter install on this host; the 23 Nov 2026 fixture evidence is not in this folder.",
+    "last_measured": "35/79 numerical fields differ (23 Nov 2026 fixture audit, as documented in docs/PROJECT_ROADMAP_STATUS.md)"
+  }
+}

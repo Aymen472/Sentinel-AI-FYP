@@ -1,0 +1,41 @@
+# Sentinel-AI MFA gateway (L5): Authelia (TOTP) + Caddy (TLS reverse proxy with forward_auth).
+# Only Caddy publishes a port (443). Kibana (5601) and the dashboard (8080) are published on
+# 127.0.0.1 only (break-glass + verify harness); remote access goes through this proxy.
+# Run order: make_proxy_cert.py -> init_secrets.py -> manage_users.py add -> docker compose up -d
+services:
+  authelia:
+    image: authelia/authelia:4.38
+    container_name: sentinel-authelia
+    environment:
+      - TZ=UTC
+      - AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE=/secrets/jwt_secret
+      - AUTHELIA_SESSION_SECRET_FILE=/secrets/session_secret
+      - AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/secrets/storage_encryption_key
+    volumes:
+      # whole folder (not single files): an atomically replaced users file stays visible in the container
+      - ./authelia:/config:ro
+      - ./secrets:/secrets:ro
+      - ./data/authelia:/data
+    restart: unless-stopped
+    networks:
+      - sentinel_elk
+
+  caddy:
+    image: caddy:2.8
+    container_name: sentinel-mfa-proxy
+    depends_on:
+      - authelia
+    ports:
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - ./data/caddy:/data
+    restart: unless-stopped
+    networks:
+      - sentinel_elk
+
+networks:
+  sentinel_elk:
+    external: true
+    name: sentinelai_default

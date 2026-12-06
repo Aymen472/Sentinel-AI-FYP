@@ -7,15 +7,18 @@
 
 ## Latest verified results (2026-12-06)
 
-*(Source: `phase-7\reports\history\phase7_e2e_20261206T152002Z_VERIFIED.json` — latest run, after TLS on all hops and least-privilege service accounts, `phase-5\reports\compliance_summary.json`, `phase-6\reports\executive_summary.json`)*
+*(Source: `phase-7\reports\history\phase7_e2e_20261206T171528Z_VERIFIED.json` — latest run, after TLS on all hops, least-privilege service accounts, the L1–L4 hardening (analyst tokens, non-blocking refresh, per-service env files, off-host snapshot copy), L5 web MFA and the L6 research studies, `phase-5\reports\compliance_summary.json`, `phase-6\reports\executive_summary.json`)*
 
 - **`verify_all_phases.ps1`:** `VERIFIED (FYP READY)` — **`18 PASS` | `2 WARN` | `0 FAIL`**. Frozen-model SHA-256 hashes **`7/7`** match the pinned values (`6` Phase 2 artifacts + Phase 4 `insider_model_bundle.pkl`). Phase 4 dry run unchanged: `30` scored / `14` alerts. Elasticsearch: **`147/147`** `sentinel-*` indices green (live `_cat/indices`, 2026-12-06).
-- **Phase 5 Compliance (`30` controls, `29` applicable):** Overall **`78.9%`** — NIST CSF 2.0 **`77.5%`**, ISO/IEC 27001:2022 **`82.4%`**. Status counts: `Compliant 17`, `Partially compliant 11`, `Non-compliant 1` (`PR.AA-03` MFA), `Not applicable 1`, `Insufficient evidence 0`. Band: `MODERATE — Remediation Needed`.
-  - **`A.8.20` is `Compliant`:** all 4 ELK hops are TLS-encrypted (see *Transport security* below). The Beats and Kibana hops count only when a live CA-verified TLS connection succeeds. *History:* earlier the same day the new per-hop probe marked `A.8.20` `Partially compliant` (overall `76.3%`, ISO `73.5%`) because Beats `5044` and Kibana `5601` were still plaintext; enabling TLS on both hops brought it back to `78.9%`.
+- **Phase 5 Compliance (`30` controls, `29` applicable):** Overall **`81.6%`** — NIST CSF 2.0 **`81.2%`**, ISO/IEC 27001:2022 **`82.4%`**. Status counts: `Compliant 17`, `Partially compliant 12`, `Non-compliant 0`, `Not applicable 1`, `Insufficient evidence 0`. Band: `MODERATE — Remediation Needed`.
+  - **`PR.AA-03` (MFA) is `Partially compliant`, not `Compliant`:** web access to the dashboard and Kibana now needs password + TOTP (L5, automated test `14/14` PASS), but the ES API `9200`, Windows logon, the Phase 5 API `8002` and local loopback access are not behind MFA. *History:* before L5 it was the only `Non-compliant` control (overall `78.9%`, NIST `77.5%`).
+  - **`A.8.20` is `Compliant`:** all 4 ELK hops are TLS-encrypted (see *Transport security* below). The Beats and Kibana hops count only when a live CA-verified TLS connection succeeds. *History:* earlier the same day the new per-hop probe marked `A.8.20` `Partially compliant` (overall `76.3%`, ISO `73.5%`) because Beats `5044` and Kibana `5601` were still plaintext; enabling TLS on both hops brought it back to `78.9%` (before L5).
   - **Evidence integrity:** `20/20` manual rows have a verified evidence file (SHA-256 recorded), `0` capped by an automated probe. Manual rows are self-attested by the FYP team, not a third-party audit. This is **not** an official NIST or ISO certification.
-- **Phase 6 Security Posture:** **`66.2/100`, Grade `C`**, risk `HIGH` *(was `65.4` while `A.8.20` was partial)* = raw `71.2` − `5.0` MFA penalty (`PR.AA-03`). **Operational Health: `100.0/100`**. Pillars: Platform `100.0`, Network `73.1`, Insider `37.0`, Compliance `78.9`.
-  - **Sensitivity (±20% on every constant):** score range `63.4`–`68.9`; the grade can move between `C` and `D` (not stable). Most influential constants: `ins_high_cap`, `w_insider`.
-  - **Triage integrity:** closing an alert requires an analyst name + justification of at least `10` characters (`HTTP 400` otherwise); every change is appended to `alert_triage_audit.jsonl`; unjustified closures do not reduce the score.
+- **Phase 6 Security Posture:** **`72.0/100`, Grade `C`**, risk `MODERATE` = raw `72.0` − `0` penalties (no `Non-compliant` controls left). **Operational Health: `100.0/100`**. Pillars: Platform `100.0`, Network `73.1`, Insider `37.0`, Compliance `81.6`.
+  - **The risk label is borderline:** the rule is `HIGH` when open high-severity insider alerts exist and the score is `< 72`; the score is exactly `72.0`, so the label moved from `HIGH` to `MODERATE` at the boundary. No rule was changed to get there.
+  - **Sensitivity (±20% on every constant):** score range `69.3`–`74.8`, grade `C` throughout; across that range the risk label can be either `HIGH` or `MODERATE`. Most influential constants: `ins_high_cap`, `w_insider`.
+  - *History:* `66.2`, Grade `C`, risk `HIGH` (raw `71.2` − `5.0` MFA penalty) before L5; `65.4` while `A.8.20` was partial.
+  - **Triage integrity:** every triage write needs a personal analyst token (`X-Sentinel-Token`); the analyst name is taken from the token, not typed. Closing an alert also needs a justification of at least `10` characters (`HTTP 400` otherwise). Every attempt — success, `400`, `401`, `503` — is appended to `alert_triage_audit.jsonl` with analyst, client IP and result; unjustified closures do not reduce the score. With no analyst configured, triage writes are refused (fail-closed).
   - **Unknown pillars:** if Elasticsearch is unreachable, unknown pillars are excluded (not scored as zero) and `score_completeness_pct` is shown.
 - **MITRE ATT&CK tagging:** analyst-defined mapping (`sentinel-attack-map-1.0`), **not vendor-validated**. `130` network alert documents + `21/21` insider alerts tagged, `14` techniques across `10` tactics.
   - Network: `T1499.002`, `T1498`, `T1110.001`, `T1190`, `T1046` (direct); `T1071.001`, `T1204.002` (approximate).
@@ -29,6 +32,72 @@
 4. **Posture sensitivity + unknown-pillar handling** — ±20% sensitivity range reported; unavailable pillars excluded with a completeness percentage.
 5. **MITRE ATT&CK tagging** — network and insider alerts tagged with technique/tactic IDs and shown in a new dashboard tab.
 6. **TLS on Beats `5044` and Kibana `5601`** — the last two plaintext hops are now encrypted with the project CA (see below).
+7. **Per-analyst triage tokens (L1)** — replaces the optional shared token (see *Analyst triage tokens* below).
+8. **Non-blocking dashboard refresh (L2)** — `/health` stays responsive while live data is refreshed (see *Measured end-to-end latency*).
+9. **Per-service env files (L3)** — the dashboard and compliance containers no longer see the full `phase-1\Sentinel AI\.env` (see *Least-privilege service accounts*).
+10. **Off-host snapshot copy (L4)** — ES snapshots copied to OneDrive with a SHA-256 check of every file (see *Elasticsearch snapshots*).
+11. **Web MFA gateway (L5)** — password + TOTP in front of the dashboard and Kibana (see *Web MFA* below).
+12. **Research studies (L6)** — exporter-parity measurement and a leave-one-day-out v5 candidate; neither is deployed (see *Research studies* below).
+
+### Analyst triage tokens (dashboard `8080`)
+
+- Create your token once (it is printed **once** and never stored in plaintext):
+  ```powershell
+  cd D:\Sentinel_AI_Project
+  .\phase-6\.venv-phase6\Scripts\python.exe scripts\create_analyst_token.py --name "Your Name"
+  ```
+  `--list` shows analysts (no secrets) and `--revoke <token_id>` disables one. Changes take effect immediately; no container restart is needed.
+- Storage: `phase-6\config\analysts.json` holds only a per-token salt and a PBKDF2-HMAC-SHA256 hash (120,000 iterations). The file is git-ignored and mounted read-only into `sentinel-dashboard`. Token checks use a constant-time compare, and an unknown token costs the same work as a real one.
+- The dashboard asks for the token on the first triage action and keeps it in the browser tab's `sessionStorage` only. Read-only `GET` endpoints need no token.
+- Live check (2026-12-06, throwaway test analyst, revoked afterwards): no analysts `503`, no token `401`, wrong token `401`, valid token + short note `400`, valid token + good note on a test-only alert id (`TEST-L1-VERIFY-not-a-real-alert`) `200` with the analyst name taken from the token; posture `66.2` before and after (pre-L5). Unit tests: `tests\test_analyst_auth.py`.
+- Known limit: inside Docker the client IP in the audit log is the Docker gateway (e.g. `172.18.0.1`), not the real browser address.
+
+### Web MFA (L5): Authelia TOTP + Caddy (`mfa\`)
+
+- `https://soc.sentinel.lab` (dashboard) and `https://kibana.sentinel.lab` (Kibana, whose own login still applies) are served by `sentinel-mfa-proxy` (Caddy, port `443`).
+  - Caddy asks `sentinel-authelia` about every request (`forward_auth`).
+  - Authelia's policy is deny-by-default, with `two_factor` (password + TOTP) for both sites.
+  - The proxy certificate is signed by the existing project CA.
+- Kibana `5601` and the dashboard `8080` are now published on **`127.0.0.1` only**, so other machines can reach them only through the proxy.
+- **Bypass / break-glass caveat:** software running *on this PC* can still use `https://localhost:5601` and `http://127.0.0.1:8080` directly. This is deliberate (break-glass, and `verify_all_phases.ps1`), and it is why `PR.AA-03` is only `Partially compliant`.
+- **Automated evidence (`mfa\test_mfa.py`): `14/14` PASS (2026-12-06).** The test uses a throwaway user, which is deleted afterwards.
+  - No session → redirected to the login portal.
+  - Wrong password → `401`.
+  - Password only → still denied.
+  - Wrong TOTP → `403`.
+  - Password + TOTP → dashboard and Kibana served.
+  - `5601` and `8080` bound to loopback.
+  - Evidence: `phase-5\docs\evidence\PR.AA-03_mfa_web_access_test.json`.
+- **One-time owner steps** (see `mfa\README.md`):
+  1. Run `mfa\add_hosts_entries.ps1` as Administrator.
+  2. Run `mfa\manage_users.py add` (prompts for the password; only an argon2id hash is stored).
+  3. Enrol an authenticator app on first login.
+- Secrets, certificates, Authelia data and the user database are git-ignored.
+- Adding or removing a user restarts Authelia, because file watching does not work through Windows bind mounts.
+
+### Research studies (L6, not deployed)
+
+- **Exporter parity (`phase-3\sentinel-ai-inference\parity\`):**
+  - No live pcaps exist, so the study compared the original CICIDS2017 CICFlowMeter extraction with the corrected one on the same flows.
+  - Pairs: `99,844` matched (`32,438` with identical packet counts).
+  - Even for the strict pairs, `62/79` features still differ after a fitted per-feature scale/unit adapter (`69/79` for all pairs).
+  - So the differences are **algorithmic** (how the exporter computes features), not units or scale.
+  - `live_unit_adapter.py` stays off by default. The Phase 3 WARN (`35/79`) is unchanged, because the live Wi-Fi exporter was not re-measured.
+- **v5 leave-one-day-out candidate (`phase-2\sentinel-ai-ml\runs\cicids_lodo_v5_candidate\REPORT.md`):**
+  - 72 features (7 capture-specific ones dropped), per-day normalisation, threshold chosen on training days only.
+
+    | Held-out day | Recall | FPR |
+    |---|---:|---:|
+    | Tuesday | `0.07%` | `0.60%` |
+    | Wednesday | `49.9%` | `1.91%` |
+    | Thursday | `51.7%` | `13.1%` |
+    | Friday | `29.6%` | `16.9%` |
+    | CICDDoS2019 Portmap | `15.6%` | `34.5%` |
+
+  - On its own training-day validation split it reaches `99.98%` recall at `1%` FPR. The gap to the held-out days is the generalisation limit, measured.
+  - **v5 is not better than v4**, so it is not deployed and v4 stays frozen.
+  - v4 scored on the same corrected-extraction rows gets about `100%` recall at about `28–32%` FPR. That reflects extractor shift, not unseen-day skill.
+  - v4's documented figures (dev `99.26%` / `4.40%` FPR, Friday `0%` / `2.14%`, Portmap `0.0113%`) are unchanged.
 
 ### Transport security (all 4 ELK hops)
 
@@ -64,33 +133,44 @@ Each component authenticates with its own account instead of the `elastic` super
 - `scripts\test_least_privilege.py` checks every account with `_security/user/_has_privileges` (must-have and must-not-have privileges) and makes one real write attempt as the dashboard account, which must get **HTTP 403**. Latest result: **PASS** for all 6 accounts, dashboard write `403`, read `200` (`phase-7\reports\least_privilege_check.json`).
 - The Phase 5 access-control evidence (`PR.AA-05`, `A.8.5`) now records the audit's own identity: `sentinel_compliance`, not superuser. Those controls were already `Compliant`; their status did not change.
 - If the account variables are missing from `.env`, components fall back to `elastic` so a fresh clone still runs.
+- **Per-service env files (containers):** `scripts\make_service_env.py` writes `phase-6\.env.dashboard` (only `SENTINEL_DASHBOARD_ES_*`) and `phase-5\.env.compliance` (only `SENTINEL_COMPLIANCE_ES_*`) from the main `.env`. It prints variable names only, never values, and always filters out `ELASTIC_PASSWORD`, `KIBANA_SYSTEM_PASSWORD` and `KIBANA_ENCRYPTION_KEY`. Both files are git-ignored. Re-run it after rotating a service password, then recreate the two containers.
+- The phase-1 folder is no longer mounted whole. `sentinel-dashboard` mounts only the public CA `.pem`. `sentinel-compliance` mounts only the six files its evidence checks read: phase-1 `docker-compose.yml`, `.gitignore`, `elasticsearch.yml`, CA `.pem`, `http.p12` and `logstash.conf`. A presence-only check inside both containers (values never printed) found `ELASTIC_PASSWORD`, `KIBANA_*` and the other services' passwords absent and no `.env`, `*.key` or `ca.p12` files; compliance results were unchanged (`78.9%`, status counts `17/11/1/0/1`, pre-L5). Unit tests: `tests\test_service_env.py`.
+- **Remaining caveat:** `http.p12` (the ES HTTP keystore) is still mounted read-only into `sentinel-compliance`, because the `A.8.24` check verifies that it exists.
 
 ### Measured end-to-end latency (`phase-7\src\measure_latency.py`)
 
-Single Windows 11 workstation, Docker Desktop ELK `9.5.2` (`phase-7\reports\latency_20261206T144504Z.json`):
+Single Windows 11 workstation, Docker Desktop ELK `9.5.2` (`phase-7\reports\latency_20261206T155029Z.json`, measured after the L2 non-blocking refresh):
 
 | Metric | n | Median | p95 | Min | Max |
 |---|---:|---:|---:|---:|---:|
-| Phase 3 API inference per flow | 20 | `510.9 ms` | `640.2 ms` | `360.4 ms` | `954.1 ms` |
-| Flow → ES indexed (receiver → API → ES ack) | 20 | `586.3 ms` | `741.8 ms` | `411.6 ms` | `1,054.9 ms` |
-| ES indexing overhead (e2e − inference) | 20 | `80.3 ms` | `100.8 ms` | `46.2 ms` | `110.0 ms` |
-| Phase 4 batch dry run (30 sessions, incl. Python start) | 5 | `8,487 ms` | `10,166 ms` | `8,143 ms` | `10,166 ms` |
-| Phase 6 snapshot with live refresh | 20 | `7,008 ms` | `13,086 ms` | `4,478 ms` | `16,095 ms` |
-| Phase 6 cached snapshot | 20 | `26.1 ms` | `40.5 ms` | `14.8 ms` | `43.9 ms` |
+| Phase 3 API inference per flow | 20 | `433.8 ms` | `757.6 ms` | `326.2 ms` | `800.8 ms` |
+| Flow → ES indexed (receiver → API → ES ack) | 20 | `502.4 ms` | `835.1 ms` | `369.7 ms` | `910.4 ms` |
+| ES indexing overhead (e2e − inference) | 20 | `60.6 ms` | `99.0 ms` | `43.5 ms` | `109.6 ms` |
+| Phase 4 batch dry run (30 sessions, incl. Python start) | 5 | `7,344 ms` | `9,267 ms` | `5,862 ms` | `9,267 ms` |
+| Phase 6 snapshot with live refresh | 20 | `5,890 ms` | `7,814 ms` | `4,232 ms` | `8,612 ms` |
+| Phase 6 cached snapshot | 20 | `25.6 ms` | `36.5 ms` | `15.4 ms` | `55.9 ms` |
+| Phase 6 `/health` **during** the 20 refreshes | 217 | `19.2 ms` | `60.5 ms` | `8.2 ms` | `215.5 ms` |
 
-Docs become searchable within the 1 s index refresh interval after the ES ack. Known limit: during back-to-back live refreshes the dashboard cannot answer its 5 s Docker healthcheck, so a verify started at that moment can see 4/5 healthy containers.
+- Docs become searchable within the 1 s index refresh interval after the ES ack.
+- **Non-blocking refresh (L2):** refreshes run one at a time in a background thread (`phase-6\src\snapshot_refresher.py`), and requests that arrive during a refresh share a single follow-up run. `/health` only reads the cached snapshot. `?refresh=1` waits up to 75 s and otherwise returns the cached snapshot flagged `refreshing: true`.
+- Result: during 20 back-to-back refreshes, `217/217` `/health` probes returned `200`, `20/20` refreshes completed within the wait budget, and `verify_all_phases.ps1` run straight afterwards gave `18/2/0`. The Docker healthcheck is now timeout `10 s`, retries `5`, start period `30 s`. The earlier "4/5 healthy during back-to-back refreshes" limit is closed.
+- Earlier baseline before L2 (`latency_20261206T144504Z.json`): live refresh median `7,008 ms` / p95 `13,086 ms`. Unit tests: `tests\test_snapshot_refresher.py`.
 
 ### Unit tests & CI
 
-- `tests\` — 38 offline unit tests (no ES / Docker / network): MITRE mapping (the 3 copies are byte-identical; key mappings; label variants), compliance `verify_evidence_ref` + precedence/capping + scores, `compute_posture` (incl. unknown-pillar renormalisation), `posture_sensitivity`, triage justification and the append-only audit log.
-- Run locally without installing anything: `.\phase-6\.venv-phase6\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` (latest: `Ran 38 tests … OK`). With pytest: `python -m pytest tests -v`.
+- `tests\` — 70 offline unit tests (no ES / Docker / network): MITRE mapping (the 3 copies are byte-identical; key mappings; label variants), compliance `verify_evidence_ref` + precedence/capping + scores, `compute_posture` (incl. unknown-pillar renormalisation), `posture_sensitivity`, triage justification and the append-only audit log, analyst tokens incl. an HTTP test of the triage endpoint (`test_analyst_auth.py`), single-flight refresh and `/health` during a slow refresh (`test_snapshot_refresher.py`), the per-service env generator (`test_service_env.py`), the exporter-parity harness (`test_exporter_parity.py`) and the MFA helpers (RFC 6238 TOTP vectors, user file never empty or plaintext, penalty text) (`test_mfa_tools.py`).
+- Run locally without installing anything: `.\phase-6\.venv-phase6\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` (latest: `Ran 70 tests … OK`). With pytest: `python -m pytest tests -v`.
 - `.github\workflows\ci.yml` runs the suite with Python 3.11 on every push / pull request.
 
 ### Elasticsearch snapshots (backup)
 
 - Filesystem repository `sentinel_fs` (`path.repo`), bind-mounted from `phase-1\Sentinel AI\es-snapshots\` (git-ignored; contains index data).
 - `powershell -ExecutionPolicy Bypass -File "D:\Sentinel_AI_Project\scripts\es_snapshot.ps1"` snapshots all `sentinel-*` indices and checks the status API; `-TestRestore` restores one index under a renamed `restored-check-*` name, compares counts and deletes only that copy (live indices are never restored over).
-- First snapshot `sentinel-20261206t150531z`: `SUCCESS`, `147` indices, `147/147` shards, `0` failures, `328.5 MB`; renamed restore test `6 = 6` docs (`phase-7\reports\es_snapshot_sentinel-20261206t150531z.json`). Snapshots stay on the same disk; copying `es-snapshots\` off-host is still a manual step.
+- First snapshot `sentinel-20261206t150531z`: `SUCCESS`, `147` indices, `147/147` shards, `0` failures, `328.5 MB`; renamed restore test `6 = 6` docs (`phase-7\reports\es_snapshot_sentinel-20261206t150531z.json`). 
+- **Off-host copy (L4):** `powershell -ExecutionPolicy Bypass -File scripts\es_snapshot_offhost.ps1 [-Destination <path>]` copies `es-snapshots\` additively (robocopy `/E`; no `/MIR` or `/PURGE`, so nothing is deleted at the destination). It then compares the SHA-256 of every file and writes a manifest JSON.
+  - Destination choice: a drive on a different physical disk first, then the OneDrive folder. On this PC `C:` and `D:` are two partitions of the **same NVMe disk**, so the script uses OneDrive (`%USERPROFILE%\OneDrive\Sentinel-AI-Backups\es-snapshots`), which the OneDrive client syncs off the machine.
+  - First run (2026-12-06): `3117/3117` files verified, `328,926,725` bytes, `0` mismatches, `0` missing (`phase-7\reports\offhost_backup_20261206T161517Z.json`).
+  - Limits: the free OneDrive tier is 5 GB, and the local OneDrive folder sits on `C:` (about 10 GB free). No scheduled task is created; the `schtasks` command for a daily run is in the script header and needs the owner's approval.
 - The Elasticsearch compose healthcheck now verifies TLS with `--cacert` instead of `-k`; it takes effect the next time the Elasticsearch container is recreated.
 
 ## 1. Unified Folder Structure
@@ -155,11 +235,12 @@ All ML and ELK modules pin compatible **Python 3.9.13** libraries (`numpy==1.23.
 |---|---|---|---|---|
 | **Elasticsearch** | Phase 1 | `9200` | `https://127.0.0.1:9200` | Verified HTTPS via `elasticsearch-ca.pem` (SAN: `127.0.0.1`, `elasticsearch` — **not** `localhost`) |
 | **Logstash** | Phase 1 | `5044` | Beats (TLS) + `/logs/auth.log` | Ships auth & system logs to ES; Winlogbeat connects over CA-verified TLS |
-| **Kibana** | Phase 1 | `5601` | `https://localhost:5601` | HTTPS only; login user `elastic` + password in `phase-1\Sentinel AI\.env` |
+| **Kibana** | Phase 1 | `5601` (loopback) | `https://localhost:5601` · remote: `https://kibana.sentinel.lab` | HTTPS only; bound to `127.0.0.1`; remote access via the MFA proxy; login user `elastic` + password in `phase-1\Sentinel AI\.env` |
 | **ML Inference API** | Phase 3 | `8000` | `http://127.0.0.1:8000/health` | `POST /predict`, `POST /predict/batch` |
 | **Live Flow Receiver** | Phase 3 | `8001` | `http://127.0.0.1:8001/health` | `POST /flow` → `/predict` → `sentinel-ml-alerts` |
 | **Compliance Audit API** | Phase 5 | `8002` | `http://127.0.0.1:8002/health` | `/audit/latest`, `POST /audit/run`, `/report` (`sentinel-compliance` container) |
-| **Unified SOC Dashboard** | Phase 6 | `8080` | `http://127.0.0.1:8080` | Multi-phase UI, `/api/snapshot`, `/report/pdf`, `/report/html` (`sentinel-dashboard` container) |
+| **Unified SOC Dashboard** | Phase 6 | `8080` (loopback) | `http://127.0.0.1:8080` · remote: `https://soc.sentinel.lab` | Multi-phase UI, `/api/snapshot`, `/report/pdf`, `/report/html` (`sentinel-dashboard` container) |
+| **MFA proxy + Authelia** | L5 | `443` | `https://auth.sentinel.lab` | Caddy `forward_auth` → Authelia (password + TOTP); `mfa\docker-compose.yml` |
 
 ---
 
@@ -194,6 +275,7 @@ All ML and ELK modules pin compatible **Python 3.9.13** libraries (`numpy==1.23.
    ```powershell
    cd "D:\Sentinel_AI_Project\phase-5"
    .\.venv-phase5\Scripts\python.exe .\src\run_compliance_audit.py --push-es
+   ..\phase-6\.venv-phase6\Scripts\python.exe ..\scripts\make_service_env.py   # writes .env.compliance / .env.dashboard (names only printed)
    docker compose up -d --build
    Invoke-RestMethod http://127.0.0.1:8002/health
    ```
@@ -206,6 +288,8 @@ All ML and ELK modules pin compatible **Python 3.9.13** libraries (`numpy==1.23.
    .\.venv-phase6\Scripts\python.exe .\src\provision_kibana_dashboard.py
    docker compose up -d --build
    Invoke-RestMethod http://127.0.0.1:8080/health
+   # Once per analyst, to enable alert triage (token printed once):
+   .\.venv-phase6\Scripts\python.exe ..\scripts\create_analyst_token.py --name "Your Name"
    ```
    Open **http://127.0.0.1:8080** (Unified Dashboard), **http://127.0.0.1:8080/report/pdf** (3-page PDF), or **https://localhost:5601/app/dashboards#/view/sentinel-ai-unified-executive-v1** (Kibana Unified Dashboard).
 
@@ -245,6 +329,7 @@ Sign in as `elastic` (password stored locally in `phase-1\Sentinel AI\.env` — 
 Always stop cleanly without `-v`:
 ```powershell
 powershell -ExecutionPolicy Bypass -File "D:\Sentinel_AI_Project\stop_live_cni_agent.ps1"
+cd "D:\Sentinel_AI_Project\mfa"; docker compose down
 cd "D:\Sentinel_AI_Project\phase-6"; docker compose down
 cd "D:\Sentinel_AI_Project\phase-5"; docker compose down
 cd "D:\Sentinel_AI_Project\phase-1\Sentinel AI"; docker compose down

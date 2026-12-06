@@ -1,0 +1,26 @@
+{
+    "module":  "es-snapshot-offhost-copy",
+    "generated_utc":  "2026-12-06T16:15:17.3386784Z",
+    "source":  "D:\\Sentinel_AI_Project\\phase-1\\Sentinel AI\\es-snapshots",
+    "destination":  "%USERPROFILE%\\OneDrive\\Sentinel-AI-Backups\\es-snapshots",
+    "destination_kind":  "onedrive",
+    "copy_mode":  "robocopy /E (additive, no deletes at destination)",
+    "robocopy_exit_code":  0,
+    "source_file_count":  3117,
+    "source_total_bytes":  328926725,
+    "verified_file_count":  3117,
+    "verified_total_bytes":  328926725,
+    "mismatch_count":  0,
+    "missing_count":  0,
+    "destination_file_count":  3117,
+    "extra_files_at_destination":  0,
+    "copy_seconds":  1.46,
+    "verify_seconds":  138.97,
+    "mismatches":  [
+
+                   ],
+    "missing":  [
+
+                ],
+    "verdict":  "VERIFIED"
+}

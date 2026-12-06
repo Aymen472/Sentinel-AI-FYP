@@ -1,0 +1,57 @@
+﻿# Sentinel-AI MFA gateway - Authelia (TOTP second factor) behind Caddy.
+# Secrets are NOT in this file: they come from /secrets/* via *_FILE environment variables
+# (see ../docker-compose.yml); users live in users_database.yml (git-ignored, argon2id hashes only).
+theme: dark
+
+server:
+  address: 'tcp://0.0.0.0:9091/'
+
+log:
+  level: info
+
+totp:
+  issuer: 'Sentinel-AI'
+  algorithm: 'sha1'
+  digits: 6
+  period: 30
+  skew: 1
+
+authentication_backend:
+  password_reset:
+    disable: true
+  file:
+    path: '/config/users_database.yml'
+    watch: true
+    password:
+      algorithm: 'argon2'
+
+access_control:
+  default_policy: 'deny'
+  rules:
+    - domain:
+        - 'soc.sentinel.lab'
+        - 'kibana.sentinel.lab'
+      policy: 'two_factor'
+
+session:
+  name: 'sentinel_mfa_session'
+  inactivity: '15m'
+  expiration: '1h'
+  remember_me: -1
+  cookies:
+    - domain: 'sentinel.lab'
+      authelia_url: 'https://auth.sentinel.lab'
+      default_redirection_url: 'https://soc.sentinel.lab'
+
+regulation:
+  max_retries: 5
+  find_time: '2m'
+  ban_time: '10m'
+
+storage:
+  local:
+    path: '/data/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/data/notification.txt'

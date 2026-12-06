@@ -72,6 +72,7 @@ def save_triage_entry(
     note: str = "",
     analyst: str = "",
     client: str = "",
+    audit_extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     clean_status = str(status or "").strip().lower()
     if clean_status not in VALID_TRIAGE_STATUSES:
@@ -100,6 +101,8 @@ def save_triage_entry(
     (reports_dir / "alert_triage_state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
     # Append-only audit trail: every triage change is kept, never rewritten.
     audit = {"alert_id": clean_id, "from": previous, "to": clean_status, "client": str(client or "")[:64], **entry}
+    if audit_extra:
+        audit.update({k: v for k, v in audit_extra.items() if k not in audit})
     with (reports_dir / "alert_triage_audit.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(audit) + "\n")
     return {"alert_id": clean_id, **entry}
@@ -165,7 +168,8 @@ def compute_posture(inp: Dict[str, Any], params: Optional[Dict[str, float]] = No
     penalties: List[Dict[str, Any]] = []
     if inp["non_comp_cnt"] > 0:
         penalties.append({
-            "reason": f"Critical Non-Compliant Controls ({inp['non_comp_cnt']}, e.g., PR.AA-03 MFA)",
+            "reason": f"Critical Non-Compliant Controls ({inp['non_comp_cnt']}"
+                      + (f": {', '.join(inp['non_comp_ids'])})" if inp.get("non_comp_ids") else ")"),
             "points": round(P["pen_per_noncompliant"] * inp["non_comp_cnt"], 1),
         })
     if inp.get("cluster_red"):
@@ -804,6 +808,8 @@ def collect_unified_snapshot(
     comp_overall = compliance_posture.get("overall", {})
     unassessed_cnt = int(compliance_posture.get("status_counts", {}).get("Insufficient evidence", 0))
     non_comp_cnt = int(compliance_posture.get("status_counts", {}).get("Non-compliant", 0))
+    non_comp_ids = [str(g.get("control_id")) for g in compliance_posture.get("prioritized_gaps", [])
+                    if str(g.get("status")) == "Non-compliant" and g.get("control_id")]
 
     local_cni_entry = next((h for h in monitored_cni_hosts if h.get("is_local_node")), None)
     local_live_win = bool(local_cni_entry and local_cni_entry.get("events", 0) > 0)
@@ -940,6 +946,7 @@ def collect_unified_snapshot(
         "effective_med_in": effective_med_in,
         "comp_score": float(comp_score_raw) if comp_score_raw is not None else None,
         "non_comp_cnt": non_comp_cnt,
+        "non_comp_ids": non_comp_ids,
         "cluster_red": es_cluster_health.get("status") == "red",
     }
     posture = compute_posture(posture_inputs)
@@ -1019,7 +1026,8 @@ def collect_unified_snapshot(
             "area": "Phase 5 Governance & Compliance",
             "action": (
                 f"Evidence Coverage is {comp_overall.get('evidence_coverage_pct', 0)}%! Priority remediation: "
-                f"enable IdP MFA (PR.AA-03 Non-compliant) and close {compliance_posture['status_counts'].get('Partially compliant', 0)} Partially compliant controls."
+                + (f"fix {non_comp_cnt} Non-compliant control(s) ({', '.join(non_comp_ids) or 'see gaps'}) and " if non_comp_cnt else "")
+                + f"close {compliance_posture['status_counts'].get('Partially compliant', 0)} Partially compliant controls."
             ),
         }
 
