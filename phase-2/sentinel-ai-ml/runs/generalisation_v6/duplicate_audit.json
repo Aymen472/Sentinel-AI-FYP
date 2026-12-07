@@ -1,0 +1,199 @@
+{
+  "definition": "identical in every column except identifiers ['attack_cat', 'attempted category', 'destination ip', 'dst ip', 'dstip', 'flow id', 'id', 'label', 'ltime', 'simillarhttp', 'source ip', 'src ip', 'srcip', 'stime', 'timestamp', 'unnamed: 0']",
+  "CICIDS2017_corrected/monday": {
+    "rows": 371624,
+    "exact_duplicate_rows": 1438,
+    "duplicate_pct": 0.003869502507911222,
+    "unique_rows": 370186,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.003869502507911222,
+    "duplicate_pct_attack": null
+  },
+  "CICIDS2017_corrected/tuesday": {
+    "rows": 322078,
+    "exact_duplicate_rows": 1412,
+    "duplicate_pct": 0.004384031197411807,
+    "unique_rows": 320666,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.004481031779782042,
+    "duplicate_pct_attack": 0.0
+  },
+  "CICIDS2017_corrected/wednesday": {
+    "rows": 496641,
+    "exact_duplicate_rows": 1489,
+    "duplicate_pct": 0.002998141514695726,
+    "unique_rows": 495152,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.0046659563800451245,
+    "duplicate_pct_attack": 0.0
+  },
+  "CICIDS2017_corrected/thursday": {
+    "rows": 362076,
+    "exact_duplicate_rows": 4653,
+    "duplicate_pct": 0.012850893182646737,
+    "unique_rows": 357423,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.005226045556126203,
+    "duplicate_pct_attack": 0.042582268889369994
+  },
+  "CICIDS2017_corrected/friday": {
+    "rows": 547557,
+    "exact_duplicate_rows": 1549,
+    "duplicate_pct": 0.0028289292256331302,
+    "unique_rows": 546008,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.005333675280026616,
+    "duplicate_pct_attack": 3.860810075169972e-05
+  },
+  "CICIDS2017_original_dev_sample (v4 training file)": {
+    "rows": 119603,
+    "exact_duplicate_rows": 100,
+    "duplicate_pct": 0.0008360994289440901,
+    "unique_rows": 119503,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.0,
+    "duplicate_pct_attack": 0.001003985823720169
+  },
+  "CSE-CIC-IDS2018/Friday-02-03-2018": {
+    "rows": 1048575,
+    "exact_duplicate_rows": 224843,
+    "duplicate_pct": 0.2144271988174427,
+    "unique_rows": 823732,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.1091143046024051,
+    "duplicate_pct_attack": 0.49497014231754316
+  },
+  "CSE-CIC-IDS2018/Friday-16-02-2018": {
+    "rows": 1048575,
+    "exact_duplicate_rows": 418630,
+    "duplicate_pct": 0.39923705981927854,
+    "unique_rows": 629945,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 1.5667946961761255e-05,
+    "duplicate_pct_attack": 0.6956146778929317
+  },
+  "CSE-CIC-IDS2018/Wednesday-14-02-2018": {
+    "rows": 1048575,
+    "exact_duplicate_rows": 373767,
+    "duplicate_pct": 0.3564523281596452,
+    "unique_rows": 674808,
+    "rows_in_label_conflicting_groups": 169775,
+    "duplicate_pct_benign": 0.1301821678604488,
+    "duplicate_pct_attack": 0.7529984328610917
+  },
+  "CSE-CIC-IDS2018/Wednesday-21-02-2018": {
+    "rows": 1048575,
+    "exact_duplicate_rows": 463768,
+    "duplicate_pct": 0.44228405216603484,
+    "unique_rows": 584807,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 5.265593778839519e-05,
+    "duplicate_pct_attack": 0.6743066440612904
+  },
+  "CSE-CIC-IDS2018/Friday-23-02-2018": {
+    "rows": 1048575,
+    "exact_duplicate_rows": 137917,
+    "duplicate_pct": 0.1315280261307012,
+    "unique_rows": 910658,
+    "rows_in_label_conflicting_groups": 16,
+    "duplicate_pct_benign": 0.13157329755755914,
+    "duplicate_pct_attack": 0.044169611307420496
+  },
+  "CICDDoS2019/Portmap": {
+    "rows": 191694,
+    "exact_duplicate_rows": 5,
+    "duplicate_pct": 2.608323682535708e-05,
+    "unique_rows": 191689,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.0004224757076468103,
+    "duplicate_pct_attack": 1.6046213093709885e-05
+  },
+  "CICDDoS2019/DrDoS_DNS": {
+    "rows": 5074413,
+    "exact_duplicate_rows": 136053,
+    "duplicate_pct": 0.026811574067778874,
+    "unique_rows": 4938360,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.03880070546737213,
+    "duplicate_pct_attack": 0.026803530893543714
+  },
+  "CICDDoS2019/DrDoS_LDAP": {
+    "rows": 2181542,
+    "exact_duplicate_rows": 37443,
+    "duplicate_pct": 0.017163547619069446,
+    "unique_rows": 2144099,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.07568238213399504,
+    "duplicate_pct_attack": 0.0171202745042272
+  },
+  "CICDDoS2019/DrDoS_NTP": {
+    "rows": 1217007,
+    "exact_duplicate_rows": 227,
+    "duplicate_pct": 0.00018652316708120823,
+    "unique_rows": 1216780,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.0071702053602506095,
+    "duplicate_pct_attack": 0.00010310632756880269
+  },
+  "CICDDoS2019/DrDoS_SSDP": {
+    "rows": 2611374,
+    "exact_duplicate_rows": 35,
+    "duplicate_pct": 1.3402905903175875e-05,
+    "unique_rows": 2611339,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.005242463958060288,
+    "duplicate_pct_attack": 1.187461479324189e-05
+  },
+  "CICIDS2017_corrected/ALL_DAYS": {
+    "rows": 2099976,
+    "exact_duplicate_rows": 15256,
+    "duplicate_pct": 0.007264844931561123,
+    "unique_rows": 2084720,
+    "rows_in_label_conflicting_groups": 2,
+    "duplicate_pct_benign": 0.00764454689409478,
+    "duplicate_pct_attack": 0.006103476933186448
+  },
+  "UNSW-NB15/part4_raw": {
+    "rows": 440044,
+    "exact_duplicate_rows": 139914,
+    "duplicate_pct": 0.3179545681795457,
+    "unique_rows": 300130,
+    "rows_in_label_conflicting_groups": 0,
+    "duplicate_pct_benign": 0.20455930514025344,
+    "duplicate_pct_attack": 0.7658897113415979
+  },
+  "v6_cicids_leakage": {
+    "note": "v6 CICIDS split groups by day|Flow ID, not by feature vector; this counts test rows whose exact 72-feature vector also occurs among train-bucket rows (any label)",
+    "benign_test_rows": 314149,
+    "benign_test_rows_with_train_twin": 36520,
+    "heldout_Botnet_rows_with_twin_in_train_of_its_fold": 0,
+    "heldout_Botnet_rows": 736,
+    "seen_Botnet_test_rows_with_train_twin": 0,
+    "seen_Botnet_test_rows": 158,
+    "heldout_DDoS_rows_with_twin_in_train_of_its_fold": 0,
+    "heldout_DDoS_rows": 95144,
+    "seen_DDoS_test_rows_with_train_twin": 0,
+    "seen_DDoS_test_rows": 18972,
+    "heldout_DoS_rows_with_twin_in_train_of_its_fold": 0,
+    "heldout_DoS_rows": 171645,
+    "seen_DoS_test_rows_with_train_twin": 91,
+    "seen_DoS_test_rows": 34132,
+    "heldout_Infiltration_rows_with_twin_in_train_of_its_fold": 0,
+    "heldout_Infiltration_rows": 36,
+    "seen_Infiltration_test_rows_with_train_twin": 0,
+    "seen_Infiltration_test_rows": 0,
+    "heldout_Patator_rows_with_twin_in_train_of_its_fold": 0,
+    "heldout_Patator_rows": 6933,
+    "seen_Patator_test_rows_with_train_twin": 0,
+    "seen_Patator_test_rows": 1395,
+    "heldout_PortScan_rows_with_twin_in_train_of_its_fold": 73357,
+    "heldout_PortScan_rows": 230833,
+    "seen_PortScan_test_rows_with_train_twin": 45157,
+    "seen_PortScan_test_rows": 46302,
+    "heldout_WebAttack_rows_with_twin_in_train_of_its_fold": 0,
+    "heldout_WebAttack_rows": 104,
+    "seen_WebAttack_test_rows_with_train_twin": 0,
+    "seen_WebAttack_test_rows": 21
+  },
+  "v6_unsw_leakage": "0 by construction: split key = hash of the exact model-input vector"
+}
