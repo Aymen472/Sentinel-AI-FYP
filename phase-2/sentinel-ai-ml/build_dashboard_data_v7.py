@@ -72,14 +72,29 @@ def main():
             for label, op, pth in (("1% FPR, supervised", "op1", "supervised_only"), ("5% FPR, + anomaly", "op5", "fused")):
                 sum_rows.append({"dataset": ds, "run": run, "data": data, "setting": label,
                                  **pooled(folds, op, pth, unseen), "note": "same v6/v7 protocol"})
+    for ver, path in (("v6", ROOT / "runs/generalisation_v6/cross_results.json"),
+                      ("v7 step 4", ROOT / "runs/generalisation_v7/cross_results.json")):
+        if not path.exists():
+            continue
+        cr = json.loads(path.read_text(encoding="utf-8"))
+        for direction in ("cicids->unsw", "unsw->cicids"):
+            for mode, m in cr[direction].items():
+                if not isinstance(m, dict) or "ops" not in m:
+                    continue
+                for label, op, pth in (("1% FPR, supervised", "op1", "supervised_only"), ("5% FPR, + anomaly", "op5", "fused")):
+                    o = m["ops"][op][pth]
+                    sum_rows.append({"dataset": "Cross-dataset", "run": f"{ver} {direction.replace('->', ' to ').upper()}",
+                                     "data": mode.replace("_", " "), "setting": label, "accuracy": None, "precision": None,
+                                     "recall": o["pooled_attack_recall"], "fpr": o["fpr"],
+                                     "note": "trained on one dataset, tested on the other"})
     for b in BASELINES:
         sum_rows.append({**b, "setting": "documented"})
     steps = [
         {"step": "1", "name": "Leakage fix (split by exact feature vector, de-duplicated)", "status": "done" if done.get("v7 step 1 (leakage fix)") else "running"},
         {"step": "2", "name": "Connection-context features for PortScan", "status": "done" if done.get("v7 step 2 (+context features)") else ("running" if done.get("v7 step 1 (leakage fix)") else "waiting")},
         {"step": "3", "name": "Fusion with 0.2% anomaly share", "status": "done" if done.get("v7 step 1 (leakage fix)") else "waiting"},
-        {"step": "4", "name": "Site calibration UNSW to CICIDS", "status": "waiting"},
-        {"step": "5", "name": "Pick best variant + report", "status": "waiting"},
+        {"step": "4", "name": "Site calibration UNSW to CICIDS", "status": "done" if (ROOT / "runs/generalisation_v7/cross_results.json").exists() else ("running" if done.get("v7 step 2 (+context features)") else "waiting")},
+        {"step": "5", "name": "Pick best variant + report", "status": "done" if (ROOT / "runs/generalisation_v7/REPORT.md").exists() else "waiting"},
     ]
     for name, rows in (("families", fam_rows), ("summary", sum_rows), ("steps", steps)):
         cols = list(dict.fromkeys(k for r in rows for k in r))

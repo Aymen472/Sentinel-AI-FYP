@@ -1,0 +1,44 @@
+dataset,run,data,setting,accuracy,precision,recall,fpr,note
+CICIDS2017,v6 (Flow ID split),seen,"1% FPR, supervised",0.99445,0.986402,0.99999,0.00928,same v6/v7 protocol
+CICIDS2017,v6 (Flow ID split),seen,"5% FPR, + anomaly",0.971807,0.934515,1.0,0.047173,same v6/v7 protocol
+CICIDS2017,v6 (Flow ID split),unseen,"1% FPR, supervised",0.940657,0.926255,0.661555,0.009421,same v6/v7 protocol
+CICIDS2017,v6 (Flow ID split),unseen,"5% FPR, + anomaly",0.913609,0.724873,0.694035,0.047117,same v6/v7 protocol
+CICIDS2017,v7 step 1 (leakage fix),seen,"1% FPR, supervised",0.992995,0.975117,0.999982,0.009647,same v6/v7 protocol
+CICIDS2017,v7 step 1 (leakage fix),seen,"5% FPR, + anomaly",0.964346,0.884982,1.0,0.049133,same v6/v7 protocol
+CICIDS2017,v7 step 1 (leakage fix),unseen,"1% FPR, supervised",0.981601,0.922504,0.915712,0.00991,same v6/v7 protocol
+CICIDS2017,v7 step 1 (leakage fix),unseen,"5% FPR, + anomaly",0.951331,0.711802,0.963785,0.050273,same v6/v7 protocol
+CICIDS2017,v7 step 2 (+context features),seen,"1% FPR, supervised",0.9929,0.976598,0.999984,0.01008,same v6/v7 protocol
+CICIDS2017,v7 step 2 (+context features),seen,"5% FPR, + anomaly",0.964467,0.892868,0.999984,0.050473,same v6/v7 protocol
+CICIDS2017,v7 step 2 (+context features),unseen,"1% FPR, supervised",0.984859,0.936299,0.955045,0.010379,same v6/v7 protocol
+CICIDS2017,v7 step 2 (+context features),unseen,"5% FPR, + anomaly",0.954726,0.756508,0.989912,0.050894,same v6/v7 protocol
+UNSW-NB15,v6 (all features),seen,"1% FPR, supervised",0.990745,0.962046,0.992518,0.009694,same v6/v7 protocol
+UNSW-NB15,v6 (all features),seen,"5% FPR, + anomaly",0.955233,0.815928,1.0,0.05585,same v6/v7 protocol
+UNSW-NB15,v6 (all features),unseen,"1% FPR, supervised",0.963012,0.912825,0.761009,0.009786,same v6/v7 protocol
+UNSW-NB15,v6 (all features),unseen,"5% FPR, + anomaly",0.955957,0.729333,1.0,0.049974,same v6/v7 protocol
+UNSW-NB15,v6 (no TTL ablation),seen,"1% FPR, supervised",0.990446,0.960923,0.992483,0.010062,same v6/v7 protocol
+UNSW-NB15,v6 (no TTL ablation),seen,"5% FPR, + anomaly",0.95966,0.831842,1.0,0.050397,same v6/v7 protocol
+UNSW-NB15,v6 (no TTL ablation),unseen,"1% FPR, supervised",0.905568,0.803252,0.302013,0.01031,same v6/v7 protocol
+UNSW-NB15,v6 (no TTL ablation),unseen,"5% FPR, + anomaly",0.955727,0.734625,0.998931,0.050295,same v6/v7 protocol
+Cross-dataset,v6 CICIDS TO UNSW,unseen,"1% FPR, supervised",,,0.173451,0.125553,"trained on one dataset, tested on the other"
+Cross-dataset,v6 CICIDS TO UNSW,unseen,"5% FPR, + anomaly",,,0.246955,0.644207,"trained on one dataset, tested on the other"
+Cross-dataset,v6 CICIDS TO UNSW,adapted 1pct target benign,"1% FPR, supervised",,,0.809943,0.005713,"trained on one dataset, tested on the other"
+Cross-dataset,v6 CICIDS TO UNSW,adapted 1pct target benign,"5% FPR, + anomaly",,,0.816769,0.044387,"trained on one dataset, tested on the other"
+Cross-dataset,v6 UNSW TO CICIDS,unseen,"1% FPR, supervised",,,0.056078,0.669112,"trained on one dataset, tested on the other"
+Cross-dataset,v6 UNSW TO CICIDS,unseen,"5% FPR, + anomaly",,,1.0,0.999975,"trained on one dataset, tested on the other"
+Cross-dataset,v6 UNSW TO CICIDS,adapted 1pct target benign,"1% FPR, supervised",,,0.005522,0.01165,"trained on one dataset, tested on the other"
+Cross-dataset,v6 UNSW TO CICIDS,adapted 1pct target benign,"5% FPR, + anomaly",,,0.006869,0.053025,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 CICIDS TO UNSW,unseen,"1% FPR, supervised",,,0.9561,0.70266,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 CICIDS TO UNSW,unseen,"5% FPR, + anomaly",,,0.999219,0.850893,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 CICIDS TO UNSW,adapted 1pct target benign,"1% FPR, supervised",,,0.159752,0.010553,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 CICIDS TO UNSW,adapted 1pct target benign,"5% FPR, + anomaly",,,0.813046,0.049253,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 CICIDS TO UNSW,adapted 5pct target benign,"1% FPR, supervised",,,0.140216,0.01172,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 CICIDS TO UNSW,adapted 5pct target benign,"5% FPR, + anomaly",,,0.798359,0.0504,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 UNSW TO CICIDS,unseen,"1% FPR, supervised",,,0.139402,0.638062,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 UNSW TO CICIDS,unseen,"5% FPR, + anomaly",,,1.0,0.999962,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 1pct target benign,"1% FPR, supervised",,,0.001065,0.0095,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 1pct target benign,"5% FPR, + anomaly",,,0.005644,0.050175,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 5pct target benign,"1% FPR, supervised",,,0.0014,0.00985,"trained on one dataset, tested on the other"
+Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 5pct target benign,"5% FPR, + anomaly",,,0.005671,0.049287,"trained on one dataset, tested on the other"
+CICIDS2017,frozen v4 (production),seen (dev split),documented,0.9926,,,0.044,"documented dev split, different test set"
+CICIDS2017,frozen v4 (production),unseen day (Friday),documented,,,0.0214,,documented: 0% / 2.14% recall on unseen Friday
+UNSW-NB15,frozen v3 (production),seen (official test),documented,0.92667,0.98164,0.88335,0.02024,"official UNSW test CSV, different test set"

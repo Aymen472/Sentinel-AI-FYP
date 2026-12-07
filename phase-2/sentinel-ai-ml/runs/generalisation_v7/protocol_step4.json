@@ -1,0 +1,28 @@
+{
+  "frozen_at_utc": "2026-12-07T18:40:26.977741+00:00",
+  "features": [
+    "log_duration_s",
+    "fwd_pkts",
+    "bwd_pkts",
+    "fwd_bytes_hdr",
+    "bwd_bytes_hdr",
+    "fwd_mean_size_hdr",
+    "bwd_mean_size_hdr",
+    "is_tcp",
+    "is_udp",
+    "pkt_share_fwd",
+    "byte_share_fwd",
+    "no_bwd_pkts",
+    "ct_src",
+    "ct_dst",
+    "ct_src_dport",
+    "ct_dst_sport",
+    "ct_src_dst"
+  ],
+  "changes_vs_v6_cross": [
+    "header-inclusive byte counts on CICIDS (payload + header length) to match UNSW Argus bytes",
+    "5 connection-context counts (UNSW ct_*_ltm vs v7 ctx_* over the last 100 flows)",
+    "calibration on 1% and 5% of target benign"
+  ],
+  "unchanged": "hybrid weights, caps, anomaly layer, operating points, seed"
+}
