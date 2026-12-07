@@ -134,9 +134,142 @@ def cmd_cicids(variant: str):
     G.check_frozen_unchanged()
 
 
+# ---------------------------------------------------------------------------------------------- step 4: cross-dataset
+CROSS_V7 = ["log_duration_s", "fwd_pkts", "bwd_pkts", "fwd_bytes_hdr", "bwd_bytes_hdr", "fwd_mean_size_hdr",
+            "bwd_mean_size_hdr", "is_tcp", "is_udp", "pkt_share_fwd", "byte_share_fwd", "no_bwd_pkts",
+            "ct_src", "ct_dst", "ct_src_dport", "ct_dst_sport", "ct_src_dst"]
+CALIB_FRACS = [0.01, 0.05]
+
+
+def _cross_block(dur_s, fp, bp, fb, bb, tcp, udp, ctx5):
+    tot_p, tot_b = fp + bp, fb + bb
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ps = np.where(tot_p > 0, fp / tot_p, 0.5)
+        bs = np.where(tot_b > 0, fb / tot_b, 0.5)
+        fm = np.where(fp > 0, fb / fp, 0.0)
+        bm = np.where(bp > 0, bb / bp, 0.0)
+    return np.column_stack([np.log1p(np.clip(dur_s, 0, None)), fp, bp, fb, bb, fm, bm, tcp.astype(float),
+                            udp.astype(float), ps, bs, (bp == 0).astype(float), ctx5]).astype("float64")
+
+
+def cross_cicids():
+    Xs, fams = [], []
+    for day in G.CICIDS_DAYS:
+        raw = pd.read_csv(G.DATA / "cicids2017_improved" / f"{day}.csv", low_memory=False)
+        raw.columns = raw.columns.str.strip()
+        ctx = context_features(raw["Src IP"].astype(str).to_numpy(), raw["Dst IP"].astype(str).to_numpy(),
+                               raw["Src Port"].to_numpy(), raw["Dst Port"].to_numpy(), raw["Timestamp"].astype(str))
+        n = lambda c: pd.to_numeric(raw[c], errors="coerce").to_numpy(dtype="float64")  # noqa: E731
+        fp, bp = n("Total Fwd Packet"), n("Total Bwd packets")
+        # header-inclusive bytes, to match UNSW-NB15 (Argus) sbytes/dbytes
+        fb = n("Total Length of Fwd Packet") + n("Fwd Header Length")
+        bb = n("Total Length of Bwd Packet") + n("Bwd Header Length")
+        proto = n("Protocol")
+        X = _cross_block(n("Flow Duration") / 1e6, fp, bp, fb, bb, proto == 6, proto == 17, ctx[:, :5])
+        lab = raw["Label"].astype(str).str.strip()
+        keep = np.isfinite(X).all(axis=1) & ~lab.str.contains("Attempted", case=False).to_numpy()
+        Xs.append(X[keep])
+        fams.append(np.array(["Normal" if l == "BENIGN" else G.CICIDS_FAMILY[l] for l in lab.to_numpy()[keep]],
+                             dtype=object))
+        log.info("cross: loaded %s %d rows", day, int(keep.sum()))
+        del raw
+    return np.vstack(Xs), np.concatenate(fams)
+
+
+def cross_unsw():
+    raw = pd.read_csv(G.DATA / "raw_unsw_north" / "UNSW-NB15_4.csv", header=None, names=G.UNSW_RAW_COLUMNS,
+                      low_memory=False)
+    n = lambda c: pd.to_numeric(raw[c], errors="coerce").fillna(0).to_numpy(dtype="float64")  # noqa: E731
+    proto = raw["proto"].astype(str).str.strip().str.lower().to_numpy()
+    cat = raw["attack_cat"].fillna("Normal").astype(str).str.strip().replace({"": "Normal", "Backdoors": "Backdoor"})
+    fam = np.where(raw["label"].astype(int).to_numpy() == 0, "Normal", cat).astype(object)
+    ctx5 = np.column_stack([n("ct_src_ltm"), n("ct_dst_ltm"), n("ct_src_dport_ltm"), n("ct_dst_sport_ltm"),
+                            n("ct_dst_src_ltm")])
+    return _cross_block(n("dur"), n("Spkts"), n("Dpkts"), n("sbytes"), n("dbytes"), proto == "tcp", proto == "udp",
+                        ctx5), fam
+
+
+def cmd_cross(args):
+    p = RUN / "protocol_step4.json"
+    if not p.exists():
+        G.dump(p, {"frozen_at_utc": datetime.now(timezone.utc).isoformat(), "features": CROSS_V7,
+                   "changes_vs_v6_cross": ["header-inclusive byte counts on CICIDS (payload + header length) to match "
+                                           "UNSW Argus bytes", "5 connection-context counts (UNSW ct_*_ltm vs v7 "
+                                           "ctx_* over the last 100 flows)", "calibration on 1% and 5% of target benign"],
+                   "unchanged": "hybrid weights, caps, anomaly layer, operating points, seed"})
+    rng = np.random.default_rng(G.SEED)
+    Xc, fc = cross_cicids()
+    Xu, fu = cross_unsw()
+    data = {"cicids": (Xc, fc), "unsw": (Xu, fu)}
+    results = {"features": CROSS_V7}
+    for src, dst in (("cicids", "unsw"), ("unsw", "cicids")):
+        Xs, fs = data[src]
+        Xt, ft = data[dst]
+        caps = G.CAPS[src]
+        ben_all = np.flatnonzero(fs == "Normal")
+        is_val = rng.random(len(ben_all)) < 0.2
+        tr = [G.cap_idx(ben_all[~is_val], caps["benign_train"], rng)]
+        for f in sorted(set(fs[fs != "Normal"])):
+            tr.append(G.cap_idx(np.flatnonzero(fs == f), caps["attack_train_per_label"], rng))
+        tr = np.sort(np.concatenate(tr))
+        val_ben = G.cap_idx(ben_all[is_val], caps["benign_val"], rng)
+        norm = G.RobustNorm().fit(Xs[tr][fs[tr] == "Normal"])
+        y = (fs[tr] != "Normal").astype(int)
+        hyb = G.Hybrid(G.WEIGHTS[src], G.SEED).fit(norm(Xs[tr]), y)
+        an = G.Anomaly(G.SEED).fit(norm(Xs[tr][y == 0]), norm(Xs[val_ben]))
+        ben_t = np.flatnonzero(ft == "Normal")
+        # one fixed evaluation pool: 5% of target benign reserved for calibration (1% is a subset), rest for test
+        perm = rng.permutation(ben_t)
+        n5 = int(round(0.05 * len(ben_t)))
+        cal_pool, test_pool = perm[:n5], perm[n5:]
+        te_ben = G.cap_idx(test_pool, caps["benign_test"], rng)
+        te = {f: G.cap_idx(np.flatnonzero(ft == f), caps["attack_test_per_family"], rng)
+              for f in sorted(set(ft[ft != "Normal"]))}
+        direction = {}
+        modes = [("unseen", None)] + [(f"adapted_{int(fr * 100)}pct_target_benign", fr) for fr in CALIB_FRACS]
+        for mode, fr in modes:
+            if fr is None:
+                nz, cal_rows = norm, None
+                sb, _ = hyb.score(norm(Xs[val_ben]))
+                ab, _ = an.score(norm(Xs[val_ben]))
+            else:
+                cal_rows = cal_pool[: int(round(fr * len(ben_t)))]
+                nz = G.RobustNorm().fit(Xt[cal_rows])
+                sb, _ = hyb.score(nz(Xt[cal_rows]))
+                ab, _ = an.score(nz(Xt[cal_rows]))
+            s_tb, _ = hyb.score(nz(Xt[te_ben]))
+            a_tb, _ = an.score(nz(Xt[te_ben]))
+            fam_sc = {f: (hyb.score(nz(Xt[i]))[0], an.score(nz(Xt[i]))[0]) for f, i in te.items() if len(i)}
+            all_s = np.concatenate([v[0] for v in fam_sc.values()])
+            all_a = np.concatenate([v[1] for v in fam_sc.values()])
+            mres = {"threshold_rows": int(len(sb)), "test_benign_rows": int(len(te_ben)),
+                    "auroc_supervised_all_attacks": G.auroc(all_s, s_tb), "auroc_anomaly_all_attacks": G.auroc(all_a, a_tb),
+                    "ops": {}}
+            for op, cfg in G.OPERATING_POINTS.items():
+                ts_only = G.threshold_at_fpr(sb, cfg["total_fpr"])
+                ts, ta = G.fused_thresholds(sb, ab, cfg["total_fpr"], cfg["anomaly_fpr"])
+                res = {}
+                for path in ("supervised_only", "fused"):
+                    dec_b = (s_tb >= ts_only) if path == "supervised_only" else ((s_tb >= ts) | (a_tb >= ta))
+                    fpr = float(dec_b.mean())
+                    fams = {}
+                    for f, (s, a) in fam_sc.items():
+                        dec = (s >= ts_only) if path == "supervised_only" else ((s >= ts) | (a >= ta))
+                        fams[f] = {"recall": float(dec.mean()), "n": int(len(s)), "tp": int(dec.sum())}
+                    tp = sum(v["tp"] for v in fams.values())
+                    n_att = sum(v["n"] for v in fams.values())
+                    res[path] = {"fpr": fpr, "fp": int(dec_b.sum()), "fpr_ci95": G.wilson(int(dec_b.sum()), len(dec_b)),
+                                 "pooled_attack_recall": tp / max(n_att, 1), "families": fams}
+                mres["ops"][op] = res
+            direction[mode] = mres
+        results[f"{src}->{dst}"] = {"train_rows": int(len(tr)), "train_attack_rows": int(y.sum()), **direction}
+        G.dump(RUN / "cross_results.json", results)
+    G.check_frozen_unchanged()
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["protocol", "cicids_a", "cicids_b"])
+    ap.add_argument("command", choices=["protocol", "cicids_a", "cicids_b", "cross"])
     args = ap.parse_args()
     RUN.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -146,6 +279,8 @@ def main():
         raise SystemExit("run `protocol` first")
     if args.command == "protocol":
         cmd_protocol(args)
+    elif args.command == "cross":
+        cmd_cross(args)
     else:
         cmd_cicids(args.command[-1])
 
