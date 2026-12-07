@@ -13,7 +13,7 @@
    - Unseen, trained on UNSW-NB15 and scored on CICIDS2017: supervised AUROC 0.128 (inverted); fused 92.7% recall only at 78.1% FPR.
    - With 1% of the target's benign rows used to re-normalise and set thresholds (no attack labels), CICIDS -> UNSW reaches **81.7% recall at 0.75% FPR**. UNSW -> CICIDS still fails (0.55% at 1.17%).
    - The 12 common features also differ in definition (payload vs header-inclusive bytes).
-6. **Thesis-safe claim:** "In leave-one-attack-family-out tests on CICIDS2017 and UNSW-NB15, the Hybrid detects most attack families never seen in training (e.g. DDoS 100%, DoS 98.8%, Exploits 98.3% at 1% FPR; 98-100% for 15 of 16 families at a ~5% FPR budget). Port scans, web attacks and brute-force are the exceptions. Detection does not transfer to a different network without a short benign baseline of that network."
+6. **Thesis-safe claim:** "In leave-one-attack-family-out tests on CICIDS2017 and UNSW-NB15, the Hybrid detects most attack families never seen in training (e.g. DDoS 100%, DoS 98.8%, Exploits 98.3% at 1% FPR; 98-100% for 15 of 16 families at a ~5% FPR budget). At 1% FPR the exceptions are port scans (0.3%), web attacks (16%) and brute-force (57%); at ~5% only port scans remain undetected (4.3%). Detection does not transfer to a different network without a short benign baseline of that network."
    - Do not claim general zero-day detection on unknown networks.
 
 Caveats:
