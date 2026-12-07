@@ -83,7 +83,8 @@ def cross_section(cr):
         for mode in ("unseen", "adapted_1pct_target_benign"):
             m = r[mode]
             o1, o5 = m["ops"]["op1"], m["ops"]["op5"]
-            out.append(f"| {mode} ({m['calibration_benign_rows']:,} calibration benign rows) | "
+            src_lbl = "source benign validation rows" if mode == "unseen" else "TARGET benign calibration rows"
+            out.append(f"| {mode} (thresholds from {m['calibration_benign_rows']:,} {src_lbl}) | "
                        f"{num(m['auroc_supervised_all_attacks'])} / {num(m['auroc_anomaly_all_attacks'])} | "
                        f"{pct(o1['supervised_only']['pooled_attack_recall'])} / {pct(o1['supervised_only']['fpr'])} | "
                        f"{pct(o1['fused']['pooled_attack_recall'])} / {pct(o1['fused']['fpr'])} | "

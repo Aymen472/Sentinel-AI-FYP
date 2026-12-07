@@ -1,0 +1,4867 @@
+{
+  "rows": 2087992,
+  "family_counts": {
+    "Normal": 1582561,
+    "PortScan": 230833,
+    "DoS": 171645,
+    "DDoS": 95144,
+    "Patator": 6933,
+    "Botnet": 736,
+    "WebAttack": 104,
+    "Infiltration": 36
+  },
+  "load_info": {
+    "monday": {
+      "raw_rows": 371624,
+      "attempted_excluded": 0,
+      "nonfinite_excluded": 3,
+      "kept_rows": 371621,
+      "attack_rows": 0,
+      "families": {
+        "BENIGN": 371621
+      }
+    },
+    "tuesday": {
+      "raw_rows": 322078,
+      "attempted_excluded": 39,
+      "nonfinite_excluded": 0,
+      "kept_rows": 322039,
+      "attack_rows": 6933,
+      "families": {
+        "BENIGN": 315106,
+        "FTP-Patator": 3972,
+        "SSH-Patator": 2961
+      }
+    },
+    "wednesday": {
+      "raw_rows": 496641,
+      "attempted_excluded": 5876,
+      "nonfinite_excluded": 1,
+      "kept_rows": 490764,
+      "attack_rows": 171645,
+      "families": {
+        "BENIGN": 319119,
+        "DoS Hulk": 158468,
+        "DoS GoldenEye": 7567,
+        "DoS Slowloris": 3859,
+        "DoS Slowhttptest": 1740,
+        "Heartbleed": 11
+      }
+    },
+    "thursday": {
+      "raw_rows": 362076,
+      "attempted_excluded": 1997,
+      "nonfinite_excluded": 1,
+      "kept_rows": 360078,
+      "attack_rows": 71907,
+      "families": {
+        "BENIGN": 288171,
+        "Infiltration - Portscan": 71767,
+        "Web Attack - Brute Force": 73,
+        "Infiltration": 36,
+        "Web Attack - XSS": 18,
+        "Web Attack - SQL Injection": 13
+      }
+    },
+    "friday": {
+      "raw_rows": 547557,
+      "attempted_excluded": 4067,
+      "nonfinite_excluded": 0,
+      "kept_rows": 543490,
+      "attack_rows": 254946,
+      "families": {
+        "BENIGN": 288544,
+        "Portscan": 159066,
+        "DDoS": 95144,
+        "Botnet": 736
+      }
+    }
+  },
+  "features": [
+    "Protocol",
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Fwd Packet Length Max",
+    "Fwd Packet Length Min",
+    "Fwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Total",
+    "Fwd IAT Mean",
+    "Fwd IAT Std",
+    "Fwd IAT Max",
+    "Fwd IAT Min",
+    "Bwd IAT Total",
+    "Bwd IAT Mean",
+    "Bwd IAT Std",
+    "Bwd IAT Max",
+    "Bwd IAT Min",
+    "Fwd PSH Flags",
+    "Bwd PSH Flags",
+    "Fwd URG Flags",
+    "Bwd URG Flags",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Min Packet Length",
+    "Max Packet Length",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "FIN Flag Count",
+    "SYN Flag Count",
+    "RST Flag Count",
+    "PSH Flag Count",
+    "ACK Flag Count",
+    "URG Flag Count",
+    "CWE Flag Count",
+    "ECE Flag Count",
+    "Down/Up Ratio",
+    "Average Packet Size",
+    "Avg Fwd Segment Size",
+    "Avg Bwd Segment Size",
+    "Fwd Avg Bytes/Bulk",
+    "Fwd Avg Packets/Bulk",
+    "Fwd Avg Bulk Rate",
+    "Bwd Avg Bytes/Bulk",
+    "Bwd Avg Packets/Bulk",
+    "Bwd Avg Bulk Rate",
+    "Subflow Fwd Packets",
+    "Subflow Fwd Bytes",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "act_data_pkt_fwd",
+    "Active Mean",
+    "Active Std",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Std",
+    "Idle Max",
+    "Idle Min"
+  ],
+  "folds": {
+    "all_families_reference": {
+      "held_out": null,
+      "train_rows": 472567,
+      "train_attack_rows": 172567,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 374.3,
+      "train_families": [
+        "Botnet",
+        "DDoS",
+        "DoS",
+        "Infiltration",
+        "Patator",
+        "PortScan",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.009408334488307397
+            },
+            "anomaly_only": {
+              "t_a": 0.9946333333333335
+            },
+            "fused": {
+              "t_s": 0.02141525496894632,
+              "t_a": 0.9974466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9998910998910999
+          },
+          "supervised_only": {
+            "fpr": 0.00928,
+            "fp": 1392,
+            "fpr_ci95": [
+              0.008807167153915956,
+              0.009777967535061235
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.521180787191461,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.521180787191461,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.521180787191461,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.521180787191461,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.521180787191461,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5089949589139269,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.007853333333333334,
+            "fp": 1178,
+            "fpr_ci95": [
+              0.00741905544550708,
+              0.008312818984034194
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.0611425213830683,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7716107948555766,
+                "tp": 14639,
+                "n": 18972,
+                "recall_ci95": [
+                  0.7655825554504616,
+                  0.7775290607426246
+                ],
+                "p_at_1pct": 0.4981055967913841,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.09020860189851167,
+                "tp": 3079,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08721526472656506,
+                  0.09329417377516504
+                ],
+                "p_at_1pct": 0.10396425826170162,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.0035842293906810036,
+                "tp": 5,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0015318880837052948,
+                  0.008363156501757419
+                ],
+                "p_at_1pct": 0.004588904799131706,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.02792535959569781,
+                "tp": 1293,
+                "n": 46302,
+                "recall_ci95": [
+                  0.026463335128846986,
+                  0.029465712060741292
+                ],
+                "p_at_1pct": 0.03467242831574395,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.008406666666666666,
+            "fp": 1261,
+            "fpr_ci95": [
+              0.007957040612759769,
+              0.008881472141702911
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5457740713654176,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5457740713654176,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5457740713654176,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5457740713654176,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5457740713654176,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5336540950213808,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.001155697326003305
+            },
+            "anomaly_only": {
+              "t_a": 0.9715800000000001
+            },
+            "fused": {
+              "t_s": 0.0015900579270765507,
+              "t_a": 0.9946333333333335
+            },
+            "validation_known_attack_recall_supervised_only": 1.0
+          },
+          "supervised_only": {
+            "fpr": 0.04828,
+            "fp": 7242,
+            "fpr_ci95": [
+              0.04720672327384532,
+              0.04937641383429125
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17301876215456802,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17301876215456802,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17301876215456802,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17301876215456802,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17301876215456802,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17301876215456802,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04786,
+            "fp": 7179,
+            "fpr_ci95": [
+              0.04679122407796172,
+              0.04895193454258389
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.01057325380202312,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17427249945104165,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.1512949724598617,
+                "tp": 5164,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14753263168447922,
+                  0.1551357987900751
+                ],
+                "p_at_1pct": 0.030943242585706302,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5978494623655914,
+                "tp": 834,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5718835415348192,
+                  0.6232779406515842
+                ],
+                "p_at_1pct": 0.11204097507729116,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.17391493715360173,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.1603362808767593,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04717333333333333,
+            "fp": 7076,
+            "fpr_ci95": [
+              0.04611196540802329,
+              0.04825789505027045
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17636186633181428,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17636186633181428,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17636186633181428,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17636186633181428,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17636186633181428,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17636186633181428,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9998454852320675,
+          "auroc_anomaly_vs_benign": 0.8854062658227848,
+          "auroc_component": {
+            "random_forest": 0.9999359071729957,
+            "xgboost": 0.999942194092827,
+            "dnn": 0.9992361181434599
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999991362709958,
+          "auroc_anomaly_vs_benign": 0.9952415867242954,
+          "auroc_component": {
+            "random_forest": 0.9999990543959519,
+            "xgboost": 0.999999808138309,
+            "dnn": 0.9999925316255533
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999957263955623,
+          "auroc_anomaly_vs_benign": 0.9160571795773272,
+          "auroc_component": {
+            "random_forest": 0.9999959541388335,
+            "xgboost": 0.9999986320754717,
+            "dnn": 0.9999710868588617
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999901218637992,
+          "auroc_anomaly_vs_benign": 0.9429803799283154,
+          "auroc_component": {
+            "random_forest": 0.9999898924731182,
+            "xgboost": 0.9999963870967742,
+            "dnn": 0.9999233166069295
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999605974543937,
+          "auroc_anomaly_vs_benign": 0.9832641629591234,
+          "auroc_component": {
+            "random_forest": 0.9999576105423811,
+            "xgboost": 0.9999656685096396,
+            "dnn": 0.9998923327286079
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9985511111111112,
+          "auroc_anomaly_vs_benign": 0.9717071428571429,
+          "auroc_component": {
+            "random_forest": 0.9989120634920634,
+            "xgboost": 0.9988501587301588,
+            "dnn": 0.9908492063492063
+          }
+        }
+      }
+    },
+    "heldout_PortScan": {
+      "held_out": "PortScan",
+      "train_rows": 392567,
+      "train_attack_rows": 92567,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 354.7,
+      "train_families": [
+        "Botnet",
+        "DDoS",
+        "DoS",
+        "Infiltration",
+        "Patator",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.018528011133184922
+            },
+            "anomaly_only": {
+              "t_a": 0.9946866666666668
+            },
+            "fused": {
+              "t_s": 0.04567638322987478,
+              "t_a": 0.9974333333333334
+            },
+            "validation_known_attack_recall_supervised_only": 0.9997820282273445
+          },
+          "supervised_only": {
+            "fpr": 0.00986,
+            "fp": 1479,
+            "fpr_ci95": [
+              0.009372370047685855,
+              0.010372734933678835
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5060370216685053,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5060370216685053,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5060370216685053,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5060370216685053,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.003416666666666667,
+                "tp": 205,
+                "n": 60000,
+                "recall_ci95": [
+                  0.00298047719483262,
+                  0.003916441218471104
+                ],
+                "p_at_1pct": 0.0034879724501219937,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.4938400856911317,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.008226666666666667,
+            "fp": 1234,
+            "fpr_ci95": [
+              0.007781975077069063,
+              0.008696546896997497
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.05853022412978727,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.8145161290322581,
+                "tp": 15453,
+                "n": 18972,
+                "recall_ci95": [
+                  0.8089216651950348,
+                  0.8199832472490067
+                ],
+                "p_at_1pct": 0.5000233674286562,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.0916735028712059,
+                "tp": 3129,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08865789663928397,
+                  0.09478101409201023
+                ],
+                "p_at_1pct": 0.1011722069925232,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.0035842293906810036,
+                "tp": 5,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0015318880837052948,
+                  0.008363156501757419
+                ],
+                "p_at_1pct": 0.004381568738313261,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.015483333333333333,
+                "tp": 929,
+                "n": 60000,
+                "recall_ci95": [
+                  0.014525972520657016,
+                  0.016502734148017343
+                ],
+                "p_at_1pct": 0.018656341750442815,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.008513333333333333,
+            "fp": 1277,
+            "fpr_ci95": [
+              0.00806080865063969,
+              0.008991031973687356
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5426465959779034,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5426465959779034,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5426465959779034,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5426465959779034,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 0.0042833333333333334,
+                "tp": 257,
+                "n": 60000,
+                "recall_ci95": [
+                  0.0037915604830658406,
+                  0.004838580291120856
+                ],
+                "p_at_1pct": 0.005056447265386749,
+                "anomaly_only_tp": 128
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5305149549513226,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.002515911489098244
+            },
+            "anomaly_only": {
+              "t_a": 0.9716666666666668
+            },
+            "fused": {
+              "t_s": 0.002906596007392182,
+              "t_a": 0.9946866666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.999981835685612
+          },
+          "supervised_only": {
+            "fpr": 0.04992666666666667,
+            "fp": 7489,
+            "fpr_ci95": [
+              0.04883595987507643,
+              0.051040426224091294
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16827254768002636,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.16827254768002636,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16827254768002636,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16827254768002636,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.0312,
+                "tp": 1872,
+                "n": 60000,
+                "recall_ci95": [
+                  0.029838581853426333,
+                  0.0326214457058758
+                ],
+                "p_at_1pct": 0.006272693277361608,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16827254768002636,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04804,
+            "fp": 7206,
+            "fpr_ci95": [
+              0.0469692923698471,
+              0.04913385703109462
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.010534054438518571,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17373296548273442,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.15240829719910934,
+                "tp": 5202,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14863437546229555,
+                  0.15626045390672752
+                ],
+                "p_at_1pct": 0.031050705238659243,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5992831541218638,
+                "tp": 836,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5733283611891341,
+                  0.6246926298937735
+                ],
+                "p_at_1pct": 0.11190587184834046,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9979833333333333,
+                "tp": 59879,
+                "n": 60000,
+                "recall_ci95": [
+                  0.9975910787509596,
+                  0.9983118235725474
+                ],
+                "p_at_1pct": 0.1734433718788796,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.1598315409207441,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04834,
+            "fp": 7251,
+            "fpr_ci95": [
+              0.04726608215770954,
+              0.04943705187722573
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17284112789206418,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17284112789206418,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17284112789206418,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17284112789206418,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 0.0428,
+                "tp": 2568,
+                "n": 60000,
+                "recall_ci95": [
+                  0.04120947372686192,
+                  0.04444906850887385
+                ],
+                "p_at_1pct": 0.008864109881825675,
+                "anomaly_only_tp": 797
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17284112789206418,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999930801687764,
+          "auroc_anomaly_vs_benign": 0.884810253164557,
+          "auroc_component": {
+            "random_forest": 0.999999746835443,
+            "xgboost": 0.9999986919831223,
+            "dnn": 0.7592287552742616
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999999982430248,
+          "auroc_anomaly_vs_benign": 0.9952782244008714,
+          "auroc_component": {
+            "random_forest": 0.999999999648605,
+            "xgboost": 0.9999999968374447,
+            "dnn": 0.9999833277110127
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999999009726943,
+          "auroc_anomaly_vs_benign": 0.9156319040782843,
+          "auroc_component": {
+            "random_forest": 0.9999999632798157,
+            "xgboost": 0.9999999753896637,
+            "dnn": 0.9999829853705222
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999997275985664,
+          "auroc_anomaly_vs_benign": 0.9431205973715652,
+          "auroc_component": {
+            "random_forest": 0.9999997753882915,
+            "xgboost": 0.9999998136200717,
+            "dnn": 0.9995522652329749
+          }
+        },
+        "PortScan": {
+          "rows": 60000,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.7791619665555556,
+          "auroc_anomaly_vs_benign": 0.9821806395,
+          "auroc_component": {
+            "random_forest": 0.4995851801111111,
+            "xgboost": 0.9450172823888889,
+            "dnn": 0.7808866309999999
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9982120634920635,
+          "auroc_anomaly_vs_benign": 0.9721526984126984,
+          "auroc_component": {
+            "random_forest": 0.9754411111111112,
+            "xgboost": 0.9978739682539682,
+            "dnn": 0.9978457142857143
+          }
+        }
+      }
+    },
+    "heldout_DoS": {
+      "held_out": "DoS",
+      "train_rows": 424687,
+      "train_attack_rows": 124687,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 390.7,
+      "train_families": [
+        "Botnet",
+        "DDoS",
+        "Infiltration",
+        "Patator",
+        "PortScan",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.011131325297810692
+            },
+            "anomaly_only": {
+              "t_a": 0.9946466666666668
+            },
+            "fused": {
+              "t_s": 0.03134492726490652,
+              "t_a": 0.9974333333333334
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999549421005993
+          },
+          "supervised_only": {
+            "fpr": 0.009213333333333334,
+            "fp": 1382,
+            "fpr_ci95": [
+              0.008742231393499361,
+              0.009709573376812601
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.522979729305692,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.522979729305692,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.9884333333333334,
+                "tp": 59306,
+                "n": 60000,
+                "recall_ci95": [
+                  0.9875459433561714,
+                  0.9892581817983753
+                ],
+                "p_at_1pct": 0.520076609268178,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.522979729305692,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.522979729305692,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5107967100605498,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.00778,
+            "fp": 1167,
+            "fpr_ci95": [
+              0.0073477971983876055,
+              0.008237414320621918
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.06168329391256826,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7659181952350833,
+                "tp": 14531,
+                "n": 18972,
+                "recall_ci95": [
+                  0.7598394877696469,
+                  0.7718892340805609
+                ],
+                "p_at_1pct": 0.4985997989053783,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.09051666666666666,
+                "tp": 5431,
+                "n": 60000,
+                "recall_ci95": [
+                  0.08824696413501612,
+                  0.09283880154702645
+                ],
+                "p_at_1pct": 0.10516185747867138,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.002867383512544803,
+                "tp": 4,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0011155990931699241,
+                  0.0073496910440407496
+                ],
+                "p_at_1pct": 0.003709003113615389,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.01501015074942767,
+                "tp": 695,
+                "n": 46302,
+                "recall_ci95": [
+                  0.013942148314036241,
+                  0.016158624112050057
+                ],
+                "p_at_1pct": 0.01911560672384002,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.007986666666666666,
+            "fp": 1198,
+            "fpr_ci95": [
+              0.007548641113995676,
+              0.008449893152876056
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5584470703866687,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5584470703866687,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 0.7672333333333333,
+                "tp": 46034,
+                "n": 60000,
+                "recall_ci95": [
+                  0.7638348268648827,
+                  0.7705976218735326
+                ],
+                "p_at_1pct": 0.49247497721310984,
+                "anomaly_only_tp": 206
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5584470703866687,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5584470703866687,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5463841933238408,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.0007212484842966661
+            },
+            "anomaly_only": {
+              "t_a": 0.9715466666666668
+            },
+            "fused": {
+              "t_s": 0.0011867199264088415,
+              "t_a": 0.9946466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999849807001998
+          },
+          "supervised_only": {
+            "fpr": 0.048273333333333335,
+            "fp": 7241,
+            "fpr_ci95": [
+              0.047200127870828494,
+              0.04936967624544155
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17303852183573107,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17303852183573107,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.9997,
+                "tp": 59982,
+                "n": 60000,
+                "recall_ci95": [
+                  0.9995257950501305,
+                  0.9998102207958949
+                ],
+                "p_at_1pct": 0.17299559074957258,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17303852183573107,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17303852183573107,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17303852183573107,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04818,
+            "fp": 7227,
+            "fpr_ci95": [
+              0.0471077928285324,
+              0.04927534940160632
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.010503766414301424,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17331563203011532,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.14703333333333332,
+                "tp": 8822,
+                "n": 60000,
+                "recall_ci95": [
+                  0.14422222846088634,
+                  0.14988963387027476
+                ],
+                "p_at_1pct": 0.029903949409378353,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5978494623655914,
+                "tp": 834,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5718835415348192,
+                  0.6232779406515842
+                ],
+                "p_at_1pct": 0.11137970893276884,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.1729596217503188,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.15944115706615514,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04670666666666667,
+            "fp": 7006,
+            "fpr_ci95": [
+              0.045650368945812154,
+              0.04778618208182498
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17781065299184204,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17781065299184204,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 0.9996833333333334,
+                "tp": 59981,
+                "n": 60000,
+                "recall_ci95": [
+                  0.9995054285895496,
+                  0.999797256057228
+                ],
+                "p_at_1pct": 0.1777643556105087,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17781065299184204,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17781065299184204,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17781065299184204,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999002953586498,
+          "auroc_anomaly_vs_benign": 0.8844898945147679,
+          "auroc_component": {
+            "random_forest": 0.9999496202531645,
+            "xgboost": 0.9999735864978904,
+            "dnn": 0.9982900000000001
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999995459976105,
+          "auroc_anomaly_vs_benign": 0.9952911713753602,
+          "auroc_component": {
+            "random_forest": 0.9999994939911447,
+            "xgboost": 0.9999999137325181,
+            "dnn": 0.9999990714386113
+          }
+        },
+        "DoS": {
+          "rows": 60000,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.9961749725555555,
+          "auroc_anomaly_vs_benign": 0.9152438777777777,
+          "auroc_component": {
+            "random_forest": 0.9981743805555555,
+            "xgboost": 0.996114653,
+            "dnn": 0.9272837901666667
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999881624850656,
+          "auroc_anomaly_vs_benign": 0.9424579139784947,
+          "auroc_component": {
+            "random_forest": 0.9999911780167264,
+            "xgboost": 0.9999968315412185,
+            "dnn": 0.9998592544802868
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999802174852057,
+          "auroc_anomaly_vs_benign": 0.9832134164110982,
+          "auroc_component": {
+            "random_forest": 0.9999740638993276,
+            "xgboost": 0.9999820658574864,
+            "dnn": 0.9999169077649634
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9982428571428573,
+          "auroc_anomaly_vs_benign": 0.9714055555555555,
+          "auroc_component": {
+            "random_forest": 0.9987642857142857,
+            "xgboost": 0.999476507936508,
+            "dnn": 0.9779707936507938
+          }
+        }
+      }
+    },
+    "heldout_DDoS": {
+      "held_out": "DDoS",
+      "train_rows": 432567,
+      "train_attack_rows": 132567,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 357.5,
+      "train_families": [
+        "Botnet",
+        "DoS",
+        "Infiltration",
+        "Patator",
+        "PortScan",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.0160862554012367
+            },
+            "anomaly_only": {
+              "t_a": 0.9946466666666668
+            },
+            "fused": {
+              "t_s": 0.029429115507809914,
+              "t_a": 0.9974333333333334
+            },
+            "validation_known_attack_recall_supervised_only": 0.9998413357092294
+          },
+          "supervised_only": {
+            "fpr": 0.00932,
+            "fp": 1398,
+            "fpr_ci95": [
+              0.008846131673044915,
+              0.009819000967131411
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5201073501570723,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 60000,
+                "n": 60000,
+                "recall_ci95": [
+                  0.999935977432485,
+                  1.0
+                ],
+                "p_at_1pct": 0.5201073501570723,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5201073501570723,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5201073501570723,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5201073501570723,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5079199965055103,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.00778,
+            "fp": 1167,
+            "fpr_ci95": [
+              0.0073477971983876055,
+              0.008237414320621918
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.06168329391256826,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7679666666666667,
+                "tp": 46078,
+                "n": 60000,
+                "recall_ci95": [
+                  0.764571830614799,
+                  0.7713271908905175
+                ],
+                "p_at_1pct": 0.49926753579972954,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.0895347474510723,
+                "tp": 3056,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08655173497681676,
+                  0.0926101462993138
+                ],
+                "p_at_1pct": 0.1041398697902132,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.002867383512544803,
+                "tp": 4,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0011155990931699241,
+                  0.0073496910440407496
+                ],
+                "p_at_1pct": 0.003709003113615389,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.01501015074942767,
+                "tp": 695,
+                "n": 46302,
+                "recall_ci95": [
+                  0.013942148314036241,
+                  0.016158624112050057
+                ],
+                "p_at_1pct": 0.01911560672384002,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.008333333333333333,
+            "fp": 1250,
+            "fpr_ci95": [
+              0.007885711024293467,
+              0.00880613881963746
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.547945205479452,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 60000,
+                "n": 60000,
+                "recall_ci95": [
+                  0.999935977432485,
+                  1.0
+                ],
+                "p_at_1pct": 0.547945205479452,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.547945205479452,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.547945205479452,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.547945205479452,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5358338914936369,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.0014201296833586785
+            },
+            "anomaly_only": {
+              "t_a": 0.9715466666666668
+            },
+            "fused": {
+              "t_s": 0.001747340235590399,
+              "t_a": 0.9946466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999877950545562
+          },
+          "supervised_only": {
+            "fpr": 0.047926666666666666,
+            "fp": 7189,
+            "fpr_ci95": [
+              0.046857174807147316,
+              0.04901931373206352
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17407228177428394,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 60000,
+                "n": 60000,
+                "recall_ci95": [
+                  0.999935977432485,
+                  1.0
+                ],
+                "p_at_1pct": 0.17407228177428394,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17407228177428394,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17407228177428394,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17407228177428394,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17407228177428394,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04818,
+            "fp": 7227,
+            "fpr_ci95": [
+              0.0471077928285324,
+              0.04927534940160632
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.010503766414301424,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 60000,
+                "n": 60000,
+                "recall_ci95": [
+                  0.999935977432485,
+                  1.0
+                ],
+                "p_at_1pct": 0.17331563203011532,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.14836517051447323,
+                "tp": 5064,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14463364895395972,
+                  0.15217583706146634
+                ],
+                "p_at_1pct": 0.030166649967543476,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5978494623655914,
+                "tp": 834,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5718835415348192,
+                  0.6232779406515842
+                ],
+                "p_at_1pct": 0.11137970893276884,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.1729596217503188,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.15944115706615514,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04635333333333334,
+            "fp": 6953,
+            "fpr_ci95": [
+              0.045300893963237596,
+              0.04742900849547384
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17892352450715515,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 60000,
+                "n": 60000,
+                "recall_ci95": [
+                  0.999935977432485,
+                  1.0
+                ],
+                "p_at_1pct": 0.17892352450715515,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17892352450715515,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17892352450715515,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17892352450715515,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17892352450715515,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9998668776371308,
+          "auroc_anomaly_vs_benign": 0.8844898945147679,
+          "auroc_component": {
+            "random_forest": 0.9999420675105485,
+            "xgboost": 0.9999730379746835,
+            "dnn": 0.9986336286919831
+          }
+        },
+        "DDoS": {
+          "rows": 60000,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.9996605276666666,
+          "auroc_anomaly_vs_benign": 0.9953185658333333,
+          "auroc_component": {
+            "random_forest": 0.9995949584444445,
+            "xgboost": 0.9999412945,
+            "dnn": 0.9969136577222222
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999969373803664,
+          "auroc_anomaly_vs_benign": 0.9153197352435642,
+          "auroc_component": {
+            "random_forest": 0.9999968830813705,
+            "xgboost": 0.9999990456658463,
+            "dnn": 0.9999883180983632
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999899832735961,
+          "auroc_anomaly_vs_benign": 0.9424579139784947,
+          "auroc_component": {
+            "random_forest": 0.9999907048984468,
+            "xgboost": 0.9999973643966548,
+            "dnn": 0.9999335053763441
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999803020027932,
+          "auroc_anomaly_vs_benign": 0.9832134164110982,
+          "auroc_component": {
+            "random_forest": 0.999977545462399,
+            "xgboost": 0.999982293709415,
+            "dnn": 0.9998983487394353
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9977768253968253,
+          "auroc_anomaly_vs_benign": 0.9714055555555555,
+          "auroc_component": {
+            "random_forest": 0.9982198412698413,
+            "xgboost": 0.9990419047619048,
+            "dnn": 0.9954812698412698
+          }
+        }
+      }
+    },
+    "heldout_Patator": {
+      "held_out": "Patator",
+      "train_rows": 468410,
+      "train_attack_rows": 168410,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 385.5,
+      "train_families": [
+        "Botnet",
+        "DDoS",
+        "DoS",
+        "Infiltration",
+        "PortScan",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.014564436143937149
+            },
+            "anomaly_only": {
+              "t_a": 0.9946333333333335
+            },
+            "fused": {
+              "t_s": 0.02174969549332673,
+              "t_a": 0.9974466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999698882855393
+          },
+          "supervised_only": {
+            "fpr": 0.009446666666666667,
+            "fp": 1417,
+            "fpr_ci95": [
+              0.008969534285231192,
+              0.009948925200409074
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5167371151600335,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5167371151600335,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5167371151600335,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5739218231645752,
+                "tp": 3979,
+                "n": 6933,
+                "recall_ci95": [
+                  0.5622436751506898,
+                  0.5855180958547197
+                ],
+                "p_at_1pct": 0.3802968113103494,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5167371151600335,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5045457045249172,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.007853333333333334,
+            "fp": 1178,
+            "fpr_ci95": [
+              0.00741905544550708,
+              0.008312818984034194
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.0611425213830683,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7716107948555766,
+                "tp": 14639,
+                "n": 18972,
+                "recall_ci95": [
+                  0.7655825554504616,
+                  0.7775290607426246
+                ],
+                "p_at_1pct": 0.4981055967913841,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.09020860189851167,
+                "tp": 3079,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08721526472656506,
+                  0.09329417377516504
+                ],
+                "p_at_1pct": 0.10396425826170162,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.0010096639261502956,
+                "tp": 7,
+                "n": 6933,
+                "recall_ci95": [
+                  0.0004891672891111667,
+                  0.0020828389680304115
+                ],
+                "p_at_1pct": 0.0012969522563193274,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.02792535959569781,
+                "tp": 1293,
+                "n": 46302,
+                "recall_ci95": [
+                  0.026463335128846986,
+                  0.029465712060741292
+                ],
+                "p_at_1pct": 0.03467242831574395,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.00868,
+            "fp": 1302,
+            "fpr_ci95": [
+              0.008222983201898994,
+              0.009162182219091129
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5378310350020438,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5378310350020438,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5378310350020438,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 0.5737775854608395,
+                "tp": 3978,
+                "n": 6933,
+                "recall_ci95": [
+                  0.5620990107091921,
+                  0.5853744446454754
+                ],
+                "p_at_1pct": 0.4003757952577462,
+                "anomaly_only_tp": 3
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5378310350020438,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5256833094497882,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.0008851044567563805
+            },
+            "anomaly_only": {
+              "t_a": 0.9715800000000001
+            },
+            "fused": {
+              "t_s": 0.0014073278322257468,
+              "t_a": 0.9946333333333335
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999899627618465
+          },
+          "supervised_only": {
+            "fpr": 0.04842,
+            "fp": 7263,
+            "fpr_ci95": [
+              0.04734522805395661,
+              0.04951790188337692
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1726048488154129,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.1726048488154129,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1726048488154129,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.9991345737775854,
+                "tp": 6927,
+                "n": 6933,
+                "recall_ci95": [
+                  0.9981129950340537,
+                  0.9996033143595469
+                ],
+                "p_at_1pct": 0.17248123674183086,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.1726048488154129,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.16574789844095866,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04786,
+            "fp": 7179,
+            "fpr_ci95": [
+              0.04679122407796172,
+              0.04895193454258389
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.01057325380202312,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17427249945104165,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.1512949724598617,
+                "tp": 5164,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14753263168447922,
+                  0.1551357987900751
+                ],
+                "p_at_1pct": 0.030943242585706302,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.607240732727535,
+                "tp": 4210,
+                "n": 6933,
+                "recall_ci95": [
+                  0.5956885749052471,
+                  0.6186741114216253
+                ],
+                "p_at_1pct": 0.11360102546291109,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.17391493715360173,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.1603362808767593,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04735333333333333,
+            "fp": 7103,
+            "fpr_ci95": [
+              0.04629001750550461,
+              0.04843983373318525
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17580933828881254,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17580933828881254,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17580933828881254,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 0.9991345737775854,
+                "tp": 6927,
+                "n": 6933,
+                "recall_ci95": [
+                  0.9981129950340537,
+                  0.9996033143595469
+                ],
+                "p_at_1pct": 0.17568391858754562,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17580933828881254,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.16885106474948663,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.999865358649789,
+          "auroc_anomaly_vs_benign": 0.8854062658227848,
+          "auroc_component": {
+            "random_forest": 0.9999420253164558,
+            "xgboost": 0.9999454641350211,
+            "dnn": 0.9991419831223628
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999957410921358,
+          "auroc_anomaly_vs_benign": 0.9952415867242954,
+          "auroc_component": {
+            "random_forest": 0.999998898376555,
+            "xgboost": 0.9999998091924942,
+            "dnn": 0.9999913955653946
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999951095745927,
+          "auroc_anomaly_vs_benign": 0.9160571795773272,
+          "auroc_component": {
+            "random_forest": 0.9999958611664518,
+            "xgboost": 0.9999986856908473,
+            "dnn": 0.9999828983554045
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 6933,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.9881464397326795,
+          "auroc_anomaly_vs_benign": 0.9446176042117409,
+          "auroc_component": {
+            "random_forest": 0.9916413178518197,
+            "xgboost": 0.9418968883119381,
+            "dnn": 0.7858477657579691
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999585142470448,
+          "auroc_anomaly_vs_benign": 0.9832641629591234,
+          "auroc_component": {
+            "random_forest": 0.9999521417361382,
+            "xgboost": 0.9999676220609621,
+            "dnn": 0.9999380050537773
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9961209523809524,
+          "auroc_anomaly_vs_benign": 0.9717071428571429,
+          "auroc_component": {
+            "random_forest": 0.9750246031746032,
+            "xgboost": 0.9983304761904762,
+            "dnn": 0.9964574603174603
+          }
+        }
+      }
+    },
+    "heldout_Botnet": {
+      "held_out": "Botnet",
+      "train_rows": 472134,
+      "train_attack_rows": 172134,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 367.3,
+      "train_families": [
+        "DDoS",
+        "DoS",
+        "Infiltration",
+        "Patator",
+        "PortScan",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.012989029369549255
+            },
+            "anomaly_only": {
+              "t_a": 0.9946333333333335
+            },
+            "fused": {
+              "t_s": 0.022132238619059625,
+              "t_a": 0.9974466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9998810290982997
+          },
+          "supervised_only": {
+            "fpr": 0.0091,
+            "fp": 1365,
+            "fpr_ci95": [
+              0.008631855419194331,
+              0.00959328848938674
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.9592391304347826,
+                "tp": 706,
+                "n": 736,
+                "recall_ci95": [
+                  0.9424078005237683,
+                  0.9713012961261093
+                ],
+                "p_at_1pct": 0.5156813889564128,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.526066600031564,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.526066600031564,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.526066600031564,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.526066600031564,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5138891386961091,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.007853333333333334,
+            "fp": 1178,
+            "fpr_ci95": [
+              0.00741905544550708,
+              0.008312818984034194
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.059782608695652176,
+                "tp": 44,
+                "n": 736,
+                "recall_ci95": [
+                  0.04483223085175762,
+                  0.07930461141285687
+                ],
+                "p_at_1pct": 0.0714024585294521,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7716107948555766,
+                "tp": 14639,
+                "n": 18972,
+                "recall_ci95": [
+                  0.7655825554504616,
+                  0.7775290607426246
+                ],
+                "p_at_1pct": 0.4981055967913841,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.09020860189851167,
+                "tp": 3079,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08721526472656506,
+                  0.09329417377516504
+                ],
+                "p_at_1pct": 0.10396425826170162,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.0035842293906810036,
+                "tp": 5,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0015318880837052948,
+                  0.008363156501757419
+                ],
+                "p_at_1pct": 0.004588904799131706,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.02792535959569781,
+                "tp": 1293,
+                "n": 46302,
+                "recall_ci95": [
+                  0.026463335128846986,
+                  0.029465712060741292
+                ],
+                "p_at_1pct": 0.03467242831574395,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.00838,
+            "fp": 1257,
+            "fpr_ci95": [
+              0.007931101541324486,
+              0.008854079245672103
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.5883152173913043,
+                "tp": 433,
+                "n": 736,
+                "recall_ci95": [
+                  0.5523907874041831,
+                  0.6233225004131009
+                ],
+                "p_at_1pct": 0.4149097999510004,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5465615810933419,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5465615810933419,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5465615810933419,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5465615810933419,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5344446932581406,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.001169179694228647
+            },
+            "anomaly_only": {
+              "t_a": 0.9715800000000001
+            },
+            "fused": {
+              "t_s": 0.0015985460052627418,
+              "t_a": 0.9946333333333335
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999900857581916
+          },
+          "supervised_only": {
+            "fpr": 0.04974666666666667,
+            "fp": 7462,
+            "fpr_ci95": [
+              0.04865784873760685,
+              0.05085854658116477
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.9932065217391305,
+                "tp": 731,
+                "n": 736,
+                "recall_ci95": [
+                  0.9841962441278072,
+                  0.997094886297949
+                ],
+                "p_at_1pct": 0.16782448264510266,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.16877865017586735,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16877865017586735,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16877865017586735,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.16877865017586735,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.16877865017586735,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04786,
+            "fp": 7179,
+            "fpr_ci95": [
+              0.04679122407796172,
+              0.04895193454258389
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.059782608695652176,
+                "tp": 44,
+                "n": 736,
+                "recall_ci95": [
+                  0.04483223085175762,
+                  0.07930461141285687
+                ],
+                "p_at_1pct": 0.012460102750991329,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17427249945104165,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.1512949724598617,
+                "tp": 5164,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14753263168447922,
+                  0.1551357987900751
+                ],
+                "p_at_1pct": 0.030943242585706302,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5978494623655914,
+                "tp": 834,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5718835415348192,
+                  0.6232779406515842
+                ],
+                "p_at_1pct": 0.11204097507729116,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.17391493715360173,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.1603362808767593,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04788,
+            "fp": 7182,
+            "fpr_ci95": [
+              0.04681100923608814,
+              0.04897214836005704
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.9932065217391305,
+                "tp": 731,
+                "n": 736,
+                "recall_ci95": [
+                  0.9841962441278072,
+                  0.997094886297949
+                ],
+                "p_at_1pct": 0.1732339014659598,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17421238580378112,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17421238580378112,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17421238580378112,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17421238580378112,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 1.0,
+                "tp": 21,
+                "n": 21,
+                "recall_ci95": [
+                  0.8453561767357979,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17421238580378112,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 736,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.9938866304347825,
+          "auroc_anomaly_vs_benign": 0.8869498188405797,
+          "auroc_component": {
+            "random_forest": 0.9928705570652172,
+            "xgboost": 0.9785544972826087,
+            "dnn": 0.9155013903985507
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.999998724787406,
+          "auroc_anomaly_vs_benign": 0.9952415867242954,
+          "auroc_component": {
+            "random_forest": 0.9999990877784806,
+            "xgboost": 0.9999997814322862,
+            "dnn": 0.9999957284419144
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.999994565998672,
+          "auroc_anomaly_vs_benign": 0.9160571795773272,
+          "auroc_component": {
+            "random_forest": 0.9999958894878705,
+            "xgboost": 0.9999984541388336,
+            "dnn": 0.9999846824094691
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999879139784945,
+          "auroc_anomaly_vs_benign": 0.9429803799283154,
+          "auroc_component": {
+            "random_forest": 0.9999889653524492,
+            "xgboost": 0.9999955937873357,
+            "dnn": 0.9998555579450419
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999581239831253,
+          "auroc_anomaly_vs_benign": 0.9832641629591234,
+          "auroc_component": {
+            "random_forest": 0.999956896030409,
+            "xgboost": 0.9999652918520439,
+            "dnn": 0.9999039587922769
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9979714285714285,
+          "auroc_anomaly_vs_benign": 0.9717071428571429,
+          "auroc_component": {
+            "random_forest": 0.9983528571428572,
+            "xgboost": 0.9989549206349205,
+            "dnn": 0.996255873015873
+          }
+        }
+      }
+    },
+    "heldout_WebAttack": {
+      "held_out": "WebAttack",
+      "train_rows": 472502,
+      "train_attack_rows": 172502,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 391.6,
+      "train_families": [
+        "Botnet",
+        "DDoS",
+        "DoS",
+        "Infiltration",
+        "Patator",
+        "PortScan"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.019042015011273988
+            },
+            "anomaly_only": {
+              "t_a": 0.9946333333333335
+            },
+            "fused": {
+              "t_s": 0.03457316684839571,
+              "t_a": 0.9974466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9998613751584284
+          },
+          "supervised_only": {
+            "fpr": 0.009246666666666667,
+            "fp": 1387,
+            "fpr_ci95": [
+              0.008774698472954902,
+              0.009743771256689675
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5220787085861065,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5220787085861065,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5220787085861065,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5220787085861065,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5220787085861065,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.16346153846153846,
+                "tp": 17,
+                "n": 104,
+                "recall_ci95": [
+                  0.1046344949733491,
+                  0.24626534330798205
+                ],
+                "p_at_1pct": 0.15151018219723275,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.007853333333333334,
+            "fp": 1178,
+            "fpr_ci95": [
+              0.00741905544550708,
+              0.008312818984034194
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.0611425213830683,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7716107948555766,
+                "tp": 14639,
+                "n": 18972,
+                "recall_ci95": [
+                  0.7655825554504616,
+                  0.7775290607426246
+                ],
+                "p_at_1pct": 0.4981055967913841,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.09020860189851167,
+                "tp": 3079,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08721526472656506,
+                  0.09329417377516504
+                ],
+                "p_at_1pct": 0.10396425826170162,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.0035842293906810036,
+                "tp": 5,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0015318880837052948,
+                  0.008363156501757419
+                ],
+                "p_at_1pct": 0.004588904799131706,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.02792535959569781,
+                "tp": 1293,
+                "n": 46302,
+                "recall_ci95": [
+                  0.026463335128846986,
+                  0.029465712060741292
+                ],
+                "p_at_1pct": 0.03467242831574395,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 104,
+                "recall_ci95": [
+                  0.0,
+                  0.03562261687512055
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.0085,
+            "fp": 1275,
+            "fpr_ci95": [
+              0.008047836624805372,
+              0.00897733801578863
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5430355688297583,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5430355688297583,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5430355688297583,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5430355688297583,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5430355688297583,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.08653846153846154,
+                "tp": 9,
+                "n": 104,
+                "recall_ci95": [
+                  0.04619542485248201,
+                  0.15633866217886766
+                ],
+                "p_at_1pct": 0.09324878776575904,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.0016615607623862163
+            },
+            "anomaly_only": {
+              "t_a": 0.9715800000000001
+            },
+            "fused": {
+              "t_s": 0.002147503296782816,
+              "t_a": 0.9946333333333335
+            },
+            "validation_known_attack_recall_supervised_only": 1.0
+          },
+          "supervised_only": {
+            "fpr": 0.04882,
+            "fp": 7323,
+            "fpr_ci95": [
+              0.04774096977485092,
+              0.049922139674474
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17143307766947016,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17143307766947016,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17143307766947016,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17143307766947016,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17143307766947016,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9903846153846154,
+                "tp": 103,
+                "n": 104,
+                "recall_ci95": [
+                  0.9475309933230526,
+                  0.998300670895579
+                ],
+                "p_at_1pct": 0.17006501701178528,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04786,
+            "fp": 7179,
+            "fpr_ci95": [
+              0.04679122407796172,
+              0.04895193454258389
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.01057325380202312,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17427249945104165,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.1512949724598617,
+                "tp": 5164,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14753263168447922,
+                  0.1551357987900751
+                ],
+                "p_at_1pct": 0.030943242585706302,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5978494623655914,
+                "tp": 834,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5718835415348192,
+                  0.6232779406515842
+                ],
+                "p_at_1pct": 0.11204097507729116,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.17391493715360173,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9423076923076923,
+                "tp": 98,
+                "n": 104,
+                "recall_ci95": [
+                  0.879809251317174,
+                  0.9732938183702193
+                ],
+                "p_at_1pct": 0.16588616661037822,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04701333333333333,
+            "fp": 7052,
+            "fpr_ci95": [
+              0.04595370048666144,
+              0.04809616816683574
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17685592608837136,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17685592608837136,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17685592608837136,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.17685592608837136,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.17685592608837136,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9903846153846154,
+                "tp": 103,
+                "n": 104,
+                "recall_ci95": [
+                  0.9475309933230526,
+                  0.998300670895579
+                ],
+                "p_at_1pct": 0.17545375406984573,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9998427426160337,
+          "auroc_anomaly_vs_benign": 0.8854062658227848,
+          "auroc_component": {
+            "random_forest": 0.9999409282700422,
+            "xgboost": 0.9999426582278481,
+            "dnn": 0.9986476793248946
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999991018342821,
+          "auroc_anomaly_vs_benign": 0.9952415867242954,
+          "auroc_component": {
+            "random_forest": 0.9999990241759786,
+            "xgboost": 0.9999997751071755,
+            "dnn": 0.999997544978565
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999961648892535,
+          "auroc_anomaly_vs_benign": 0.9160571795773272,
+          "auroc_component": {
+            "random_forest": 0.9999959594124771,
+            "xgboost": 0.9999984446658072,
+            "dnn": 0.9999911251416072
+          }
+        },
+        "Infiltration": {
+          "rows": 0,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": null,
+          "auroc_anomaly_vs_benign": null,
+          "auroc_component": {}
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999890131421745,
+          "auroc_anomaly_vs_benign": 0.9429803799283154,
+          "auroc_component": {
+            "random_forest": 0.9999889892473118,
+            "xgboost": 0.9999958446833931,
+            "dnn": 0.9998865925925926
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999572658488475,
+          "auroc_anomaly_vs_benign": 0.9832641629591234,
+          "auroc_component": {
+            "random_forest": 0.9999531624263892,
+            "xgboost": 0.9999663150619844,
+            "dnn": 0.9998571810432955
+          }
+        },
+        "WebAttack": {
+          "rows": 104,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.9861166666666666,
+          "auroc_anomaly_vs_benign": 0.9770878525641026,
+          "auroc_component": {
+            "random_forest": 0.9829556410256411,
+            "xgboost": 0.9817461538461538,
+            "dnn": 0.9265476923076923
+          }
+        }
+      }
+    },
+    "heldout_Infiltration": {
+      "held_out": "Infiltration",
+      "train_rows": 472535,
+      "train_attack_rows": 172535,
+      "train_benign_rows": 300000,
+      "val_benign_rows": 150000,
+      "test_benign_rows": 150000,
+      "fit_seconds": 453.6,
+      "train_families": [
+        "Botnet",
+        "DDoS",
+        "DoS",
+        "Patator",
+        "PortScan",
+        "WebAttack"
+      ],
+      "operating_points": {
+        "op1": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.014757917298296614
+            },
+            "anomaly_only": {
+              "t_a": 0.9946333333333335
+            },
+            "fused": {
+              "t_s": 0.027976878750889143,
+              "t_a": 0.9974466666666668
+            },
+            "validation_known_attack_recall_supervised_only": 0.9999108963823932
+          },
+          "supervised_only": {
+            "fpr": 0.00976,
+            "fp": 1464,
+            "fpr_ci95": [
+              0.009274888711304849,
+              0.010270221392061995
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5085849133371307,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5085849133371307,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5085849133371307,
+                "anomaly_only_tp": null
+              },
+              "Infiltration": {
+                "recall": 0.9166666666666666,
+                "tp": 33,
+                "n": 36,
+                "recall_ci95": [
+                  0.7817298972308114,
+                  0.9712519107287082
+                ],
+                "p_at_1pct": 0.4868359557563484,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5085849133371307,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5085849133371307,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.49638827888284837,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.007853333333333334,
+            "fp": 1178,
+            "fpr_ci95": [
+              0.00741905544550708,
+              0.008312818984034194
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.0611425213830683,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 0.7716107948555766,
+                "tp": 14639,
+                "n": 18972,
+                "recall_ci95": [
+                  0.7655825554504616,
+                  0.7775290607426246
+                ],
+                "p_at_1pct": 0.4981055967913841,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.09020860189851167,
+                "tp": 3079,
+                "n": 34132,
+                "recall_ci95": [
+                  0.08721526472656506,
+                  0.09329417377516504
+                ],
+                "p_at_1pct": 0.10396425826170162,
+                "anomaly_only_tp": null
+              },
+              "Infiltration": {
+                "recall": 0.9166666666666666,
+                "tp": 33,
+                "n": 36,
+                "recall_ci95": [
+                  0.7817298972308114,
+                  0.9712519107287082
+                ],
+                "p_at_1pct": 0.5410786944853259,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.0035842293906810036,
+                "tp": 5,
+                "n": 1395,
+                "recall_ci95": [
+                  0.0015318880837052948,
+                  0.008363156501757419
+                ],
+                "p_at_1pct": 0.004588904799131706,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.02792535959569781,
+                "tp": 1293,
+                "n": 46302,
+                "recall_ci95": [
+                  0.026463335128846986,
+                  0.029465712060741292
+                ],
+                "p_at_1pct": 0.03467242831574395,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.0,
+                "tp": 0,
+                "n": 21,
+                "recall_ci95": [
+                  0.0,
+                  0.15464382326420195
+                ],
+                "p_at_1pct": 0.0,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.008606666666666667,
+            "fp": 1291,
+            "fpr_ci95": [
+              0.008151620905691579,
+              0.00908688160476679
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5399393108214637,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.5399393108214637,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5399393108214637,
+                "anomaly_only_tp": 0
+              },
+              "Infiltration": {
+                "recall": 0.9722222222222222,
+                "tp": 35,
+                "n": 36,
+                "recall_ci95": [
+                  0.8582996626496918,
+                  0.9950797197044302
+                ],
+                "p_at_1pct": 0.5329341098538604,
+                "anomaly_only_tp": 2
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.5399393108214637,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.5399393108214637,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.5277983472522555,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        },
+        "op5": {
+          "thresholds": {
+            "supervised_only": {
+              "t_s": 0.001604249736681361
+            },
+            "anomaly_only": {
+              "t_a": 0.9715800000000001
+            },
+            "fused": {
+              "t_s": 0.0021136594184916688,
+              "t_a": 0.9946333333333335
+            },
+            "validation_known_attack_recall_supervised_only": 1.0
+          },
+          "supervised_only": {
+            "fpr": 0.04833333333333333,
+            "fp": 7250,
+            "fpr_ci95": [
+              0.0472594867033636,
+              0.049430314339705135
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1728608470181504,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.1728608470181504,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1728608470181504,
+                "anomaly_only_tp": null
+              },
+              "Infiltration": {
+                "recall": 1.0,
+                "tp": 36,
+                "n": 36,
+                "recall_ci95": [
+                  0.9035781695514236,
+                  1.0
+                ],
+                "p_at_1pct": 0.1728608470181504,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1728608470181504,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.1728608470181504,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.16599576710793873,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "anomaly_only": {
+            "fpr": 0.04786,
+            "fp": 7179,
+            "fpr_ci95": [
+              0.04679122407796172,
+              0.04895193454258389
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 0.05063291139240506,
+                "tp": 8,
+                "n": 158,
+                "recall_ci95": [
+                  0.02587651500396356,
+                  0.09672237180882129
+                ],
+                "p_at_1pct": 0.01057325380202312,
+                "anomaly_only_tp": null
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.17427249945104165,
+                "anomaly_only_tp": null
+              },
+              "DoS": {
+                "recall": 0.1512949724598617,
+                "tp": 5164,
+                "n": 34132,
+                "recall_ci95": [
+                  0.14753263168447922,
+                  0.1551357987900751
+                ],
+                "p_at_1pct": 0.030943242585706302,
+                "anomaly_only_tp": null
+              },
+              "Infiltration": {
+                "recall": 0.9722222222222222,
+                "tp": 35,
+                "n": 36,
+                "recall_ci95": [
+                  0.8582996626496918,
+                  0.9950797197044302
+                ],
+                "p_at_1pct": 0.1702557884049387,
+                "anomaly_only_tp": null
+              },
+              "Patator": {
+                "recall": 0.5978494623655914,
+                "tp": 834,
+                "n": 1395,
+                "recall_ci95": [
+                  0.5718835415348192,
+                  0.6232779406515842
+                ],
+                "p_at_1pct": 0.11204097507729116,
+                "anomaly_only_tp": null
+              },
+              "PortScan": {
+                "recall": 0.9975163059911019,
+                "tp": 46187,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9970197921457339,
+                  0.9979302704830814
+                ],
+                "p_at_1pct": 0.17391493715360173,
+                "anomaly_only_tp": null
+              },
+              "WebAttack": {
+                "recall": 0.9047619047619048,
+                "tp": 19,
+                "n": 21,
+                "recall_ci95": [
+                  0.7108541613925933,
+                  0.9734817912030528
+                ],
+                "p_at_1pct": 0.1603362808767593,
+                "anomaly_only_tp": null
+              }
+            }
+          },
+          "fused": {
+            "fpr": 0.04617333333333333,
+            "fp": 6926,
+            "fpr_ci95": [
+              0.04512286605934616,
+              0.047247045618969134
+            ],
+            "families": {
+              "Botnet": {
+                "recall": 1.0,
+                "tp": 158,
+                "n": 158,
+                "recall_ci95": [
+                  0.9762632104477463,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1794958321067785,
+                "anomaly_only_tp": 0
+              },
+              "DDoS": {
+                "recall": 1.0,
+                "tp": 18972,
+                "n": 18972,
+                "recall_ci95": [
+                  0.9997975531161685,
+                  1.0
+                ],
+                "p_at_1pct": 0.1794958321067785,
+                "anomaly_only_tp": 0
+              },
+              "DoS": {
+                "recall": 1.0,
+                "tp": 34132,
+                "n": 34132,
+                "recall_ci95": [
+                  0.9998874613948289,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1794958321067785,
+                "anomaly_only_tp": 0
+              },
+              "Infiltration": {
+                "recall": 1.0,
+                "tp": 36,
+                "n": 36,
+                "recall_ci95": [
+                  0.9035781695514236,
+                  1.0
+                ],
+                "p_at_1pct": 0.1794958321067785,
+                "anomaly_only_tp": 0
+              },
+              "Patator": {
+                "recall": 1.0,
+                "tp": 1395,
+                "n": 1395,
+                "recall_ci95": [
+                  0.9972537276557975,
+                  0.9999999999999999
+                ],
+                "p_at_1pct": 0.1794958321067785,
+                "anomaly_only_tp": 0
+              },
+              "PortScan": {
+                "recall": 1.0,
+                "tp": 46302,
+                "n": 46302,
+                "recall_ci95": [
+                  0.9999170385448732,
+                  0.9999999999999998
+                ],
+                "p_at_1pct": 0.1794958321067785,
+                "anomaly_only_tp": 0
+              },
+              "WebAttack": {
+                "recall": 0.9523809523809523,
+                "tp": 20,
+                "n": 21,
+                "recall_ci95": [
+                  0.7733018341376452,
+                  0.9915442305280766
+                ],
+                "p_at_1pct": 0.17242217638857613,
+                "anomaly_only_tp": 0
+              }
+            }
+          }
+        }
+      },
+      "families": {
+        "Botnet": {
+          "rows": 158,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9998700843881856,
+          "auroc_anomaly_vs_benign": 0.8854062658227848,
+          "auroc_component": {
+            "random_forest": 0.9999409704641351,
+            "xgboost": 0.9999382278481013,
+            "dnn": 0.9995162447257384
+          }
+        },
+        "DDoS": {
+          "rows": 18972,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999977377187436,
+          "auroc_anomaly_vs_benign": 0.9952415867242954,
+          "auroc_component": {
+            "random_forest": 0.9999990744254691,
+            "xgboost": 0.9999997375079064,
+            "dnn": 0.9999864236769977
+          }
+        },
+        "DoS": {
+          "rows": 34132,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999949240204695,
+          "auroc_anomaly_vs_benign": 0.9160571795773272,
+          "auroc_component": {
+            "random_forest": 0.9999957429977733,
+            "xgboost": 0.9999984390991835,
+            "dnn": 0.9999911196726433
+          }
+        },
+        "Infiltration": {
+          "rows": 36,
+          "seen_in_training": false,
+          "auroc_supervised_vs_benign": 0.9963851851851853,
+          "auroc_anomaly_vs_benign": 0.9956836111111111,
+          "auroc_component": {
+            "random_forest": 0.998315925925926,
+            "xgboost": 0.9788177777777778,
+            "dnn": 0.902970185185185
+          }
+        },
+        "Patator": {
+          "rows": 1395,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999891995221027,
+          "auroc_anomaly_vs_benign": 0.9429803799283154,
+          "auroc_component": {
+            "random_forest": 0.9999893476702508,
+            "xgboost": 0.9999962413381123,
+            "dnn": 0.9999690418160097
+          }
+        },
+        "PortScan": {
+          "rows": 46302,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.9999578504168287,
+          "auroc_anomaly_vs_benign": 0.9832641629591234,
+          "auroc_component": {
+            "random_forest": 0.9999525816739377,
+            "xgboost": 0.9999646884223864,
+            "dnn": 0.9999303899039638
+          }
+        },
+        "WebAttack": {
+          "rows": 21,
+          "seen_in_training": true,
+          "auroc_supervised_vs_benign": 0.997175238095238,
+          "auroc_anomaly_vs_benign": 0.9717071428571429,
+          "auroc_component": {
+            "random_forest": 0.9981174603174603,
+            "xgboost": 0.9992638095238096,
+            "dnn": 0.9860450793650793
+          }
+        }
+      }
+    }
+  }
+}
