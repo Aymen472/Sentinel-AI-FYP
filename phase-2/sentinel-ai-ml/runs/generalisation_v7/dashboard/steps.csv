@@ -4,3 +4,5 @@ step,name,status
 3,Fusion with 0.2% anomaly share,done
 4,Site calibration UNSW to CICIDS,done
 5,Pick best variant + report,done
+6,Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs,done
+7,Joint training on CICIDS2017 + UNSW-NB15 (17 common features),running

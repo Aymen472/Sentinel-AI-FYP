@@ -46,6 +46,16 @@ def pooled(folds, op, path, unseen):
             "recall": tp / n, "fpr": fp / N}
 
 
+def joint_complete():
+    """Joint plan = reference + each attack label + DoS-both, then per dataset a reference + its own labels."""
+    p = ROOT / "runs/generalisation_v8/joint_results.json"
+    if not p.exists():
+        return False
+    d = json.loads(p.read_text(encoding="utf-8"))
+    n_att = sum(1 for k in d["label_counts"] if not k.endswith(":Normal"))
+    return len(d["folds"]) >= 2 * n_att + 4
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     fam_rows, sum_rows, done = [], [], {}
@@ -72,6 +82,24 @@ def main():
             for label, op, pth in (("1% FPR, supervised", "op1", "supervised_only"), ("5% FPR, + anomaly", "op5", "fused")):
                 sum_rows.append({"dataset": ds, "run": run, "data": data, "setting": label,
                                  **pooled(folds, op, pth, unseen), "note": "same v6/v7 protocol"})
+    ms = ROOT / "runs/generalisation_v8/multisource_results.json"
+    if ms.exists():
+        folds = json.loads(ms.read_text(encoding="utf-8"))["folds"]
+        for f in folds.values():
+            h = f["held_out"]
+            if not h:
+                continue
+            o1, o5 = f["operating_points"]["op1"]["supervised_only"], f["operating_points"]["op5"]["fused"]
+            variants = [("1 source (original)", o1["families"][h]["recall"], o1["fpr"], o5["families"][h]["recall"], o5["fpr"])]
+            for k, v in f["alt"].items():
+                variants.append((f"{k.split('_')[1]} sources" if k != "sources_unique" else "new source per flow",
+                                 v["op1"]["supervised_only"]["families"][h]["recall"], v["op1"]["supervised_only"]["fpr"],
+                                 v["op5"]["fused"]["families"][h]["recall"], v["op5"]["fused"]["fpr"]))
+            for run, r1, f1, r5, f5 in variants:
+                fam_rows.append({"dataset": "CICIDS2017 multi-source test", "run": run, "family": h,
+                                 "test_rows": f["families"][h]["rows"], "seen_recall_1pct": None,
+                                 "unseen_recall_1pct": r1, "unseen_fpr_1pct": f1, "unseen_recall_5pct": r5,
+                                 "unseen_fpr_5pct": f5})
     for ver, path in (("v6", ROOT / "runs/generalisation_v6/cross_results.json"),
                       ("v7 step 4", ROOT / "runs/generalisation_v7/cross_results.json")):
         if not path.exists():
@@ -95,6 +123,8 @@ def main():
         {"step": "3", "name": "Fusion with 0.2% anomaly share", "status": "done" if done.get("v7 step 1 (leakage fix)") else "waiting"},
         {"step": "4", "name": "Site calibration UNSW to CICIDS", "status": "done" if (ROOT / "runs/generalisation_v7/cross_results.json").exists() else ("running" if done.get("v7 step 2 (+context features)") else "waiting")},
         {"step": "5", "name": "Pick best variant + report", "status": "done" if (ROOT / "runs/generalisation_v7/REPORT.md").exists() else "waiting"},
+        {"step": "6", "name": "Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs", "status": "done" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "running"},
+        {"step": "7", "name": "Joint training on CICIDS2017 + UNSW-NB15 (17 common features)", "status": "done" if joint_complete() else ("running" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "waiting")},
     ]
     for name, rows in (("families", fam_rows), ("summary", sum_rows), ("steps", steps)):
         cols = list(dict.fromkeys(k for r in rows for k in r))

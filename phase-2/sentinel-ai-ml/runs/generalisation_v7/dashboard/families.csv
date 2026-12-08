@@ -38,3 +38,38 @@ UNSW-NB15,v6 (no TTL ablation),Analysis,670,0.887931,0.841791,0.01025,1.0,0.0501
 UNSW-NB15,v6 (no TTL ablation),Backdoor,666,1.0,1.0,0.010523,1.0,0.050512
 UNSW-NB15,v6 (no TTL ablation),Shellcode,371,1.0,0.983827,0.010278,1.0,0.05021
 UNSW-NB15,v6 (no TTL ablation),Worms,43,0.916667,0.976744,0.010077,1.0,0.050311
+CICIDS2017 multi-source test,1 source (original),DoS,60000,,0.999967,0.01078,1.0,0.05126
+CICIDS2017 multi-source test,10 sources,DoS,60000,,0.9997,0.010733,1.0,0.051233
+CICIDS2017 multi-source test,100 sources,DoS,60000,,0.99985,0.010733,1.0,0.051233
+CICIDS2017 multi-source test,1000 sources,DoS,60000,,0.99985,0.010733,1.0,0.051233
+CICIDS2017 multi-source test,new source per flow,DoS,60000,,0.99985,0.010733,1.0,0.051233
+CICIDS2017 multi-source test,1 source (original),DDoS,60000,,1.0,0.010233,1.0,0.05056
+CICIDS2017 multi-source test,10 sources,DDoS,60000,,1.0,0.01024,1.0,0.050567
+CICIDS2017 multi-source test,100 sources,DDoS,60000,,1.0,0.01024,1.0,0.050567
+CICIDS2017 multi-source test,1000 sources,DDoS,60000,,1.0,0.01024,1.0,0.050567
+CICIDS2017 multi-source test,new source per flow,DDoS,60000,,1.0,0.01024,1.0,0.050567
+CICIDS2017 multi-source test,1 source (original),PortScan,39913,,0.840202,0.01062,0.957959,0.05174
+CICIDS2017 multi-source test,10 sources,PortScan,39913,,0.166412,0.010707,0.892842,0.051847
+CICIDS2017 multi-source test,100 sources,PortScan,39913,,0.274697,0.010707,0.936537,0.051847
+CICIDS2017 multi-source test,1000 sources,PortScan,39913,,0.416932,0.010707,0.948012,0.051847
+CICIDS2017 multi-source test,new source per flow,PortScan,39913,,0.440032,0.010707,0.949365,0.051847
+CICIDS2017 multi-source test,1 source (original),Patator,6933,,0.836579,0.01028,0.998558,0.050733
+CICIDS2017 multi-source test,10 sources,Patator,6933,,0.71138,0.010267,0.997692,0.050693
+CICIDS2017 multi-source test,100 sources,Patator,6933,,0.696524,0.010267,0.997548,0.050693
+CICIDS2017 multi-source test,1000 sources,Patator,6933,,0.696091,0.010267,0.997548,0.050693
+CICIDS2017 multi-source test,new source per flow,Patator,6933,,0.696091,0.010267,0.997548,0.050693
+CICIDS2017 multi-source test,1 source (original),Botnet,736,,0.967391,0.010227,0.995924,0.050967
+CICIDS2017 multi-source test,10 sources,Botnet,736,,0.990489,0.01022,1.0,0.050913
+CICIDS2017 multi-source test,100 sources,Botnet,736,,0.997283,0.01022,1.0,0.050913
+CICIDS2017 multi-source test,1000 sources,Botnet,736,,0.997283,0.01022,1.0,0.050913
+CICIDS2017 multi-source test,new source per flow,Botnet,736,,0.997283,0.01022,1.0,0.050913
+CICIDS2017 multi-source test,1 source (original),WebAttack,104,,1.0,0.01014,1.0,0.050693
+CICIDS2017 multi-source test,10 sources,WebAttack,104,,1.0,0.01016,1.0,0.0507
+CICIDS2017 multi-source test,100 sources,WebAttack,104,,1.0,0.01016,1.0,0.0507
+CICIDS2017 multi-source test,1000 sources,WebAttack,104,,1.0,0.01016,1.0,0.0507
+CICIDS2017 multi-source test,new source per flow,WebAttack,104,,1.0,0.01016,1.0,0.0507
+CICIDS2017 multi-source test,1 source (original),Infiltration,36,,0.916667,0.010373,0.972222,0.050307
+CICIDS2017 multi-source test,10 sources,Infiltration,36,,0.944444,0.01038,1.0,0.050273
+CICIDS2017 multi-source test,100 sources,Infiltration,36,,0.944444,0.01038,1.0,0.050273
+CICIDS2017 multi-source test,1000 sources,Infiltration,36,,0.944444,0.01038,1.0,0.050273
+CICIDS2017 multi-source test,new source per flow,Infiltration,36,,0.944444,0.01038,1.0,0.050273
