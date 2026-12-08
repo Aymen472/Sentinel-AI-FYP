@@ -334,7 +334,8 @@ def load_cicids(cols):
 
 
 # ---------------------------------------------------------------------------------------------- one experiment
-def evaluate(fold_name, X, fam, sublabel, buckets, held_out, weights, caps, seed, normalise=True, extra=None):
+def evaluate(fold_name, X, fam, sublabel, buckets, held_out, weights, caps, seed, normalise=True, extra=None,
+             alt_X=None):
     """Train on benign + every family except `held_out` (train buckets), thresholds on validation buckets, test on
     benign test buckets + every row of the held-out family + known-family test buckets."""
     rng = np.random.default_rng(seed)
@@ -420,6 +421,20 @@ def evaluate(fold_name, X, fam, sublabel, buckets, held_out, weights, caps, seed
                            "p_at_1pct": p_at_prev(r, fpr), "anomaly_only_tp": only_anom}
             res[path] = {"fpr": fpr, "fp": fp, "fpr_ci95": wilson(fp, len(te_ben)), "families": fams}
         out["operating_points"][op] = {"thresholds": ops[op], **res}
+    # optional: same trained models and thresholds, attack test rows re-featurised (e.g. spread over many sources).
+    # benign test rows are not re-scored, so each variant shares the FPR reported above.
+    if alt_X:
+        out["alt"] = {}
+        for variant, XA in alt_X.items():
+            ZA = (lambda idx: norm(XA[idx])) if normalise else (lambda idx: XA[idx].astype("float32"))
+            vres = {}
+            alt_sc = {f: (hyb.score(ZA(idx))[0], an.score(ZA(idx))[0]) for f, idx in te_fam.items() if len(idx)}
+            for op in OPERATING_POINTS:
+                vres[op] = {}
+                for path in ("supervised_only", "anomaly_only", "fused"):
+                    vres[op][path] = {f: {"recall": float(decide(s, a, op, path).mean()), "n": int(len(s))}
+                                      for f, (s, a) in alt_sc.items()}
+            out["alt"][variant] = vres
     if extra:
         out.update(extra)
     return out
