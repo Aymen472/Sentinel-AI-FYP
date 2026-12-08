@@ -422,18 +422,21 @@ def evaluate(fold_name, X, fam, sublabel, buckets, held_out, weights, caps, seed
             res[path] = {"fpr": fpr, "fp": fp, "fpr_ci95": wilson(fp, len(te_ben)), "families": fams}
         out["operating_points"][op] = {"thresholds": ops[op], **res}
     # optional: same trained models and thresholds, attack test rows re-featurised (e.g. spread over many sources).
-    # benign test rows are not re-scored, so each variant shares the FPR reported above.
+    # thresholds stay those set on the original validation rows; benign test rows are re-scored on the variant too.
     if alt_X:
         out["alt"] = {}
         for variant, XA in alt_X.items():
             ZA = (lambda idx: norm(XA[idx])) if normalise else (lambda idx: XA[idx].astype("float32"))
             vres = {}
             alt_sc = {f: (hyb.score(ZA(idx))[0], an.score(ZA(idx))[0]) for f, idx in te_fam.items() if len(idx)}
+            sb_alt, ab_alt = hyb.score(ZA(te_ben))[0], an.score(ZA(te_ben))[0]
+            vres["benign_test_rows_changed"] = int((np.abs(XA[te_ben] - X[te_ben]) > 0).any(axis=1).sum())
             for op in OPERATING_POINTS:
                 vres[op] = {}
                 for path in ("supervised_only", "anomaly_only", "fused"):
-                    vres[op][path] = {f: {"recall": float(decide(s, a, op, path).mean()), "n": int(len(s))}
-                                      for f, (s, a) in alt_sc.items()}
+                    vres[op][path] = {"fpr": float(decide(sb_alt, ab_alt, op, path).mean()),
+                                      "families": {f: {"recall": float(decide(s, a, op, path).mean()), "n": int(len(s))}
+                                                   for f, (s, a) in alt_sc.items()}}
             out["alt"][variant] = vres
     if extra:
         out.update(extra)

@@ -85,11 +85,11 @@ def load_multisource():
 
 def cmd_multisource(args):
     X, lab, fam, vec, alt = load_multisource()
-    # sanity: benign rows must be unchanged in every variant
+    # benign rows can change too: a benign flow from/to a host that also carried attack traffic loses those attack
+    # flows from its context counts. Count them; their FPR is re-measured per variant (thresholds unchanged).
     ben = fam == "Normal"
-    for k, XA in alt.items():
-        if not np.array_equal(XA[ben], X[ben]):
-            raise SystemExit(f"benign rows changed in {k} - design violated")
+    changed = {k: int((XA[ben] != X[ben]).any(axis=1).sum()) for k, XA in alt.items()}
+    log.info("multisource: benign rows whose context changed: %s of %d", changed, int(ben.sum()))
     buckets = G.bucket(vec, "cicids-v7")
     counts = {k: int(v) for k, v in pd.Series(fam).value_counts().items()}
     log.info("multisource: %d rows, families %s", len(fam), counts)
@@ -114,7 +114,10 @@ def cmd_protocol(args):
                "multisource": {"training": "identical to v7 step 2 (same seed, split salt, caps, features)",
                                "test_perturbation": "attack flows' Src IP replaced per flow by one of K fake sources "
                                                     "(198.18.0.0/15); day context recomputed; benign rows unchanged",
-                               "k": [str(k) for k in SOURCES_K]},
+                               "k": [str(k) for k in SOURCES_K],
+                               "amendment_2026-12-08": "benign rows that shared a host with attack flows also change; "
+                                                       "benign test FPR is re-measured per variant with the original "
+                                                       "thresholds (first run aborted on a too-strict sanity check)"},
                "seed": G.SEED, "operating_points": G.OPERATING_POINTS, "hybrid_weights": G.WEIGHTS,
                "frozen_model_sha256": G.frozen_hashes()})
     log.info("v8 protocol frozen")

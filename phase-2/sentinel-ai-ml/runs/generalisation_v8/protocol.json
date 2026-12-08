@@ -10,7 +10,8 @@
       "100",
       "1000",
       "unique"
-    ]
+    ],
+    "amendment_2026-12-08": "benign rows that shared a host with attack flows also change; benign test FPR is re-measured per variant with the original thresholds (first run aborted on a too-strict sanity check, before any model was trained)"
   },
   "seed": 20261207,
   "operating_points": {
