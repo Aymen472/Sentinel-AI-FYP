@@ -11,6 +11,10 @@ CICIDS2017,v7 step 2 (+context features),seen,"1% FPR, supervised",0.9929,0.9765
 CICIDS2017,v7 step 2 (+context features),seen,"5% FPR, + anomaly",0.964467,0.892868,0.999984,0.050473,same v6/v7 protocol
 CICIDS2017,v7 step 2 (+context features),unseen,"1% FPR, supervised",0.984859,0.936299,0.955045,0.010379,same v6/v7 protocol
 CICIDS2017,v7 step 2 (+context features),unseen,"5% FPR, + anomaly",0.954726,0.756508,0.989912,0.050894,same v6/v7 protocol
+CICIDS2017,v9 c (+destination features),seen,"1% FPR, supervised",0.993941,0.984545,1.0,0.009867,same v6/v7 protocol
+CICIDS2017,v9 c (+destination features),seen,"5% FPR, + anomaly",0.970477,0.928942,1.0,0.04808,same v6/v7 protocol
+CICIDS2017,v9 c (+destination features),unseen,"1% FPR, supervised",0.98982,0.945188,0.990336,0.010272,same v6/v7 protocol
+CICIDS2017,v9 c (+destination features),unseen,"5% FPR, + anomaly",0.95786,0.783638,0.997742,0.049273,same v6/v7 protocol
 UNSW-NB15,v6 (all features),seen,"1% FPR, supervised",0.990745,0.962046,0.992518,0.009694,same v6/v7 protocol
 UNSW-NB15,v6 (all features),seen,"5% FPR, + anomaly",0.955233,0.815928,1.0,0.05585,same v6/v7 protocol
 UNSW-NB15,v6 (all features),unseen,"1% FPR, supervised",0.963012,0.912825,0.761009,0.009786,same v6/v7 protocol

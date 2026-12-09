@@ -14,6 +14,8 @@ RUNS = [  # (dataset, run label, file, key inside file or None)
     ("CICIDS2017", "v6 (Flow ID split)", ROOT / "runs/generalisation_v6/cicids_results.json", None),
     ("CICIDS2017", "v7 step 1 (leakage fix)", ROOT / "runs/generalisation_v7/cicids_a_results.json", None),
     ("CICIDS2017", "v7 step 2 (+context features)", ROOT / "runs/generalisation_v7/cicids_b_results.json", None),
+    ("CICIDS2017", "v9 c (+destination features)", ROOT / "runs/generalisation_v9/cicids_c_results.json", None),
+    ("CICIDS2017", "v9 d (destination features, no source counts)", ROOT / "runs/generalisation_v9/cicids_d_results.json", None),
     ("UNSW-NB15", "v6 (all features)", ROOT / "runs/generalisation_v6/unsw_results.json", "primary_all_features"),
     ("UNSW-NB15", "v6 (no TTL ablation)", ROOT / "runs/generalisation_v6/unsw_results.json", "ablation_no_ttl"),
 ]
@@ -82,8 +84,11 @@ def main():
             for label, op, pth in (("1% FPR, supervised", "op1", "supervised_only"), ("5% FPR, + anomaly", "op5", "fused")):
                 sum_rows.append({"dataset": ds, "run": run, "data": data, "setting": label,
                                  **pooled(folds, op, pth, unseen), "note": "same v6/v7 protocol"})
-    ms = ROOT / "runs/generalisation_v8/multisource_results.json"
-    if ms.exists():
+    for tag, ms in (("v7 step 2", ROOT / "runs/generalisation_v8/multisource_results.json"),
+                    ("v9 c", ROOT / "runs/generalisation_v9/cicids_c_results.json"),
+                    ("v9 d", ROOT / "runs/generalisation_v9/cicids_d_results.json")):
+        if not ms.exists():
+            continue
         folds = json.loads(ms.read_text(encoding="utf-8"))["folds"]
         for f in folds.values():
             h = f["held_out"]
@@ -91,12 +96,12 @@ def main():
                 continue
             o1, o5 = f["operating_points"]["op1"]["supervised_only"], f["operating_points"]["op5"]["fused"]
             variants = [("1 source (original)", o1["families"][h]["recall"], o1["fpr"], o5["families"][h]["recall"], o5["fpr"])]
-            for k, v in f["alt"].items():
+            for k, v in ((k, v) for k, v in f["alt"].items() if k in ("sources_10", "sources_unique")):
                 variants.append((f"{k.split('_')[1]} sources" if k != "sources_unique" else "new source per flow",
                                  v["op1"]["supervised_only"]["families"][h]["recall"], v["op1"]["supervised_only"]["fpr"],
                                  v["op5"]["fused"]["families"][h]["recall"], v["op5"]["fused"]["fpr"]))
             for run, r1, f1, r5, f5 in variants:
-                fam_rows.append({"dataset": "CICIDS2017 multi-source test", "run": run, "family": h,
+                fam_rows.append({"dataset": "CICIDS2017 multi-source test", "run": f"{tag}: {run}", "family": h,
                                  "test_rows": f["families"][h]["rows"], "seen_recall_1pct": None,
                                  "unseen_recall_1pct": r1, "unseen_fpr_1pct": f1, "unseen_recall_5pct": r5,
                                  "unseen_fpr_5pct": f5})
@@ -161,6 +166,7 @@ def main():
         {"step": "6", "name": "Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs", "status": "done" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "running"},
         {"step": "7", "name": "Joint training on CICIDS2017 + UNSW-NB15 (17 common features)", "status": "done" if joint_complete() else ("running" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "waiting")},
         {"step": "8", "name": "Joint model with a separate threshold per dataset (fair FPR comparison)", "status": "done" if (js.exists() and json.loads(js.read_text(encoding="utf-8")).get("complete")) else ("running" if joint_complete() else "waiting")},
+        {"step": "9", "name": "Destination-side context features (distinct ports / sources per target host) + multi-source re-test", "status": "done" if (ROOT / "runs/generalisation_v9/cicids_d_results.json").exists() else ("running" if (ROOT / "runs/generalisation_v9/protocol.json").exists() else "waiting")},
     ]
     for name, rows in (("families", fam_rows), ("summary", sum_rows), ("steps", steps)):
         cols = list(dict.fromkeys(k for r in rows for k in r))
