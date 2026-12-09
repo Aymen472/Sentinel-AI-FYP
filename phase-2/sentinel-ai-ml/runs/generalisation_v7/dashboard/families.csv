@@ -74,34 +74,50 @@ CICIDS2017 multi-source test,100 sources,Infiltration,36,,0.944444,0.01038,1.0,0
 CICIDS2017 multi-source test,1000 sources,Infiltration,36,,0.944444,0.01038,1.0,0.050273
 CICIDS2017 multi-source test,new source per flow,Infiltration,36,,0.944444,0.01038,1.0,0.050273
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS DoS,60000,0.999971,0.558133,0.000225,0.999933,0.035687
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS DoS,60000,,0.99815,0.0102,1.0,0.051187
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS DoS,60000,,0.994333,0.010175,0.999533,0.05025
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS DDoS,60000,1.0,1.0,0.00025,1.0,0.033537
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS DDoS,60000,,1.0,0.0106,1.0,0.04995
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS DDoS,60000,,1.0,0.01035,1.0,0.048863
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS PortScan,32211,0.999685,0.094533,7.5e-05,0.994039,0.033712
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS PortScan,32211,,0.969545,0.011113,0.996709,0.049975
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS PortScan,32211,,0.972929,0.01065,0.995188,0.050325
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Patator,6933,0.997776,0.0,0.000387,0.994952,0.03485
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Patator,6933,,0.69436,0.009538,0.999856,0.049837
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Patator,6933,,0.828934,0.010013,0.980672,0.05025
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Exploits,6677,0.996916,0.9678,0.020031,1.0,0.067577
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Exploits,6677,,0.927512,0.00964,1.0,0.050587
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Exploits,6677,,0.885727,0.009429,0.99985,0.050202
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Generic,5217,0.999097,0.794135,0.020377,1.0,0.065057
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Generic,5217,,0.337934,0.009313,1.0,0.050202
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Generic,5217,,0.259728,0.009525,1.0,0.049702
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Fuzzers,4510,0.963004,0.626386,0.01801,0.956763,0.06675
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Fuzzers,4510,,0.45388,0.010179,0.925055,0.049817
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Fuzzers,4510,,0.453215,0.00989,0.943237,0.049067
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Reconnaissance,2388,1.0,1.0,0.02055,1.0,0.066423
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Reconnaissance,2388,,0.992462,0.009429,1.0,0.050952
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Reconnaissance,2388,,0.986181,0.009505,1.0,0.050144
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW DoS,1291,1.0,0.996902,0.02055,1.0,0.063575
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW DoS,1291,,0.959721,0.009448,1.0,0.050568
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW DoS,1291,,0.941131,0.009371,1.0,0.050606
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Botnet,736,1.0,0.0,0.000313,1.0,0.034737
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Botnet,736,,0.955163,0.010063,1.0,0.049575
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Botnet,736,,0.90625,0.00995,1.0,0.0492
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Backdoor,459,1.0,0.997821,0.020531,1.0,0.066615
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Backdoor,459,,0.989107,0.009275,1.0,0.050606
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Backdoor,459,,0.982571,0.009352,1.0,0.049509
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Analysis,457,0.947917,0.859956,0.019665,1.0,0.068482
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Analysis,457,,0.798687,0.009525,1.0,0.050241
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Analysis,457,,0.768053,0.009698,1.0,0.04949
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Shellcode,357,1.0,1.0,0.020608,1.0,0.064922
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Shellcode,357,,0.983193,0.009429,1.0,0.050606
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Shellcode,357,,0.966387,0.009602,1.0,0.049759
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS WebAttack,104,1.0,0.086538,0.00025,0.990385,0.033912
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS WebAttack,104,,0.942308,0.011,1.0,0.050487
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS WebAttack,104,,0.961538,0.010675,1.0,0.048912
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Worms,40,1.0,0.975,0.020281,1.0,0.063671
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Worms,40,,0.95,0.009602,1.0,0.050144
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Worms,40,,0.95,0.009775,1.0,0.049798
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Infiltration,36,0.833333,0.055556,0.0003,0.916667,0.032337
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Infiltration,36,,0.638889,0.009362,0.944444,0.050112
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Infiltration,36,,0.861111,0.010238,0.916667,0.049938
