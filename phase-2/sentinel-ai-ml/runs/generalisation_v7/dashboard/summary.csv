@@ -19,6 +19,14 @@ UNSW-NB15,v6 (no TTL ablation),seen,"1% FPR, supervised",0.990446,0.960923,0.992
 UNSW-NB15,v6 (no TTL ablation),seen,"5% FPR, + anomaly",0.95966,0.831842,1.0,0.050397,same v6/v7 protocol
 UNSW-NB15,v6 (no TTL ablation),unseen,"1% FPR, supervised",0.905568,0.803252,0.302013,0.01031,same v6/v7 protocol
 UNSW-NB15,v6 (no TTL ablation),unseen,"5% FPR, + anomaly",0.955727,0.734625,0.998931,0.050295,same v6/v7 protocol
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold","unseen, CICIDS2017 families","1% FPR, supervised",,,0.603325,0.000257,"FPR on CICIDS2017 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold","unseen, CICIDS2017 families","5% FPR, + anomaly",,,0.998531,0.034111,"FPR on CICIDS2017 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features","unseen, CICIDS2017 families","1% FPR, supervised",,,0.984527,0.010293,"FPR on CICIDS2017 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features","unseen, CICIDS2017 families","5% FPR, + anomaly",,,0.998,0.049677,"FPR on CICIDS2017 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold","unseen, UNSW-NB15 families","1% FPR, supervised",,,0.85773,0.020067,"FPR on UNSW-NB15 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold","unseen, UNSW-NB15 families","5% FPR, + anomaly",,,0.990886,0.065897,"FPR on UNSW-NB15 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features","unseen, UNSW-NB15 families","1% FPR, supervised",,,0.657506,0.009572,"FPR on UNSW-NB15 normal test rows, mean over folds"
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features","unseen, UNSW-NB15 families","5% FPR, + anomaly",,,0.987988,0.049809,"FPR on UNSW-NB15 normal test rows, mean over folds"
 Cross-dataset,v6 CICIDS TO UNSW,unseen,"1% FPR, supervised",,,0.173451,0.125553,"trained on one dataset, tested on the other"
 Cross-dataset,v6 CICIDS TO UNSW,unseen,"5% FPR, + anomaly",,,0.246955,0.644207,"trained on one dataset, tested on the other"
 Cross-dataset,v6 CICIDS TO UNSW,adapted 1pct target benign,"1% FPR, supervised",,,0.809943,0.005713,"trained on one dataset, tested on the other"

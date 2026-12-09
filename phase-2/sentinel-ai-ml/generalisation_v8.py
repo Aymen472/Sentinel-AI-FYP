@@ -125,7 +125,7 @@ def cmd_protocol(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["protocol", "multisource", "joint"])
+    ap.add_argument("command", choices=["protocol", "multisource", "joint", "joint_site"])
     args = ap.parse_args()
     RUN.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -134,7 +134,8 @@ def main():
     if args.command != "protocol" and not (RUN / "protocol.json").exists():
         raise SystemExit("run `protocol` first")
     {"protocol": cmd_protocol, "multisource": cmd_multisource,
-     "joint": lambda a: __import__("generalisation_v8_joint").cmd_joint(a)}[args.command](args)
+     "joint": lambda a: __import__("generalisation_v8_joint").cmd_joint(a),
+     "joint_site": lambda a: __import__("generalisation_v8_joint").cmd_joint_site(a)}[args.command](args)
 
 
 if __name__ == "__main__":

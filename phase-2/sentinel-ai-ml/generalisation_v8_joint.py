@@ -96,8 +96,48 @@ def run_fold(name, X, lab, ds, buckets, train_ds, held, rng_seed):
                          "families": {l: {"recall": float(dec(s, a).mean()), "tp": int(dec(s, a).sum()), "n": int(len(s)),
                                           "held_out": l in held} for l, (s, a) in fams.items()}}
         out["ops"][op] = res
+    # per-site thresholds (v8 step 3): each dataset's own benign validation rows set its own threshold
+    vb_ds = ds[va_ben]
+    out["ops_site"] = {}
+    for op, cfg in G.OPERATING_POINTS.items():
+        thr = {}
+        for d in train_ds:
+            m = vb_ds == d
+            thr[d] = (G.threshold_at_fpr(s_vb[m], cfg["total_fpr"]),
+                      G.fused_thresholds(s_vb[m], a_vb[m], cfg["total_fpr"], cfg["anomaly_fpr"]))
+        res = {}
+        for path in ("supervised_only", "fused"):
+            def dec(s, a, d):
+                t_only, (ts, ta) = thr[d]
+                return s >= t_only if path == "supervised_only" else (s >= ts) | (a >= ta)
+            res[path] = {"fpr_by_dataset": {d: float(dec(*v, d).mean()) for d, v in sc_b.items() if d in thr},
+                         "families": {l: {"recall": float(dec(s, a, l.split(":")[0]).mean()),
+                                          "tp": int(dec(s, a, l.split(":")[0]).sum()), "n": int(len(s)),
+                                          "held_out": l in held}
+                                      for l, (s, a) in fams.items() if l.split(":")[0] in thr}}
+        out["ops_site"][op] = res
     out["auroc_heldout_vs_own_benign"] = {l: G.auroc(fams[l][0], sc_b[l.split(":")[0]][0]) for l in held if l in fams}
     return out
+
+
+def cmd_joint_site(args):
+    """v8 step 3: re-run only the JOINT folds (same seed, so identical training) and also report per-site thresholds."""
+    X, lab, ds, keys = load_joint()
+    buckets = G.bucket(keys, "joint-v8")
+    counts = {k: int(v) for k, v in pd.Series(lab).value_counts().items()}
+    attack_labels = [l for l in counts if not l.endswith(":Normal")]
+    plan = [(None, "all_families_reference")] + [([l], f"heldout_{l}") for l in attack_labels]
+    plan += [(["CIC:DoS", "UNSW:DoS"], "heldout_DoS_both_datasets")]
+    results = {"rows": int(len(lab)), "label_counts": counts, "threshold_modes": ["pooled (ops)", "per-site (ops_site)"],
+               "folds": {}}
+    out = G.RUN / "joint_sitethr_results.json"
+    for held, name in plan:
+        log.info("[joint site-thr] %s", name)
+        results["folds"][name] = {"kind": "joint", **run_fold(name, X, lab, ds, buckets, ("CIC", "UNSW"), held, G.SEED)}
+        G.dump(out, results)
+    results["complete"] = True
+    G.dump(out, results)
+    G.check_frozen_unchanged()
 
 
 def cmd_joint(args):

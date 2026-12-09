@@ -100,6 +100,41 @@ def main():
                                  "test_rows": f["families"][h]["rows"], "seen_recall_1pct": None,
                                  "unseen_recall_1pct": r1, "unseen_fpr_1pct": f1, "unseen_recall_5pct": r5,
                                  "unseen_fpr_5pct": f5})
+    jr = ROOT / "runs/generalisation_v8/joint_results.json"
+    js = ROOT / "runs/generalisation_v8/joint_sitethr_results.json"
+    if joint_complete():
+        J = json.loads(jr.read_text(encoding="utf-8"))
+        S = json.loads(js.read_text(encoding="utf-8")) if js.exists() else {"folds": {}}
+        labels = [l for l in J["label_counts"] if not l.endswith(":Normal")]
+        for l in labels:
+            d = l.split(":")[0]
+            fam = ("CICIDS " if d == "CIC" else "UNSW ") + l.split(":")[1]
+            srcs = [("joint model, one shared threshold", J["folds"].get(f"heldout_{l}"), "ops"),
+                    ("joint model, per-dataset threshold", S["folds"].get(f"heldout_{l}"), "ops_site"),
+                    ("single-dataset model, same 17 features", J["folds"].get(f"{d}_only_heldout_{l}"), "ops")]
+            ref = J["folds"]["all_families_reference"]["ops"]["op1"]["supervised_only"]["families"][l]["recall"]
+            for run, f, key in srcs:
+                if not f or key not in f:
+                    continue
+                o1, o5 = f[key]["op1"]["supervised_only"], f[key]["op5"]["fused"]
+                fam_rows.append({"dataset": "Joint CICIDS2017 + UNSW-NB15", "run": run, "family": fam,
+                                 "test_rows": o1["families"][l]["n"], "seen_recall_1pct": ref if run.startswith("joint model, one") else None,
+                                 "unseen_recall_1pct": o1["families"][l]["recall"], "unseen_fpr_1pct": o1["fpr_by_dataset"][d],
+                                 "unseen_recall_5pct": o5["families"][l]["recall"], "unseen_fpr_5pct": o5["fpr_by_dataset"][d]})
+        for d, dname in (("CIC", "CICIDS2017"), ("UNSW", "UNSW-NB15")):
+            for run, src, key, pre in (("joint model, one shared threshold", J, "ops", "heldout_"),
+                                       ("joint model, per-dataset threshold", S, "ops_site", "heldout_"),
+                                       ("single-dataset model, same 17 features", J, "ops", f"{d}_only_heldout_")):
+                fl = [src["folds"].get(pre + l) for l in labels if l.startswith(d + ":")]
+                if not all(fl) or any(key not in f for f in fl):
+                    continue
+                for label, op, pth in (("1% FPR, supervised", "op1", "supervised_only"), ("5% FPR, + anomaly", "op5", "fused")):
+                    tp = n = 0; fprs = []
+                    for l, f in zip([l for l in labels if l.startswith(d + ":")], fl):
+                        o = f[key][op][pth]; tp += o["families"][l]["tp"]; n += o["families"][l]["n"]; fprs.append(o["fpr_by_dataset"][d])
+                    sum_rows.append({"dataset": "Joint CICIDS2017 + UNSW-NB15", "run": run, "data": f"unseen, {dname} families",
+                                     "setting": label, "accuracy": None, "precision": None, "recall": tp / n,
+                                     "fpr": sum(fprs) / len(fprs), "note": f"FPR on {dname} normal test rows, mean over folds"})
     for ver, path in (("v6", ROOT / "runs/generalisation_v6/cross_results.json"),
                       ("v7 step 4", ROOT / "runs/generalisation_v7/cross_results.json")):
         if not path.exists():
@@ -125,6 +160,7 @@ def main():
         {"step": "5", "name": "Pick best variant + report", "status": "done" if (ROOT / "runs/generalisation_v7/REPORT.md").exists() else "waiting"},
         {"step": "6", "name": "Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs", "status": "done" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "running"},
         {"step": "7", "name": "Joint training on CICIDS2017 + UNSW-NB15 (17 common features)", "status": "done" if joint_complete() else ("running" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "waiting")},
+        {"step": "8", "name": "Joint model with a separate threshold per dataset (fair FPR comparison)", "status": "done" if (js.exists() and json.loads(js.read_text(encoding="utf-8")).get("complete")) else ("running" if joint_complete() else "waiting")},
     ]
     for name, rows in (("families", fam_rows), ("summary", sum_rows), ("steps", steps)):
         cols = list(dict.fromkeys(k for r in rows for k in r))

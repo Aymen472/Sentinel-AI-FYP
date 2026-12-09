@@ -5,4 +5,5 @@ step,name,status
 4,Site calibration UNSW to CICIDS,done
 5,Pick best variant + report,done
 6,Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs,done
-7,Joint training on CICIDS2017 + UNSW-NB15 (17 common features),running
+7,Joint training on CICIDS2017 + UNSW-NB15 (17 common features),done
+8,Joint model with a separate threshold per dataset (fair FPR comparison),running
