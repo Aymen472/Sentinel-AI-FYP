@@ -99,6 +99,12 @@ mfa/authelia/*.tmp
 phase-2/sentinel-ai-ml/runs/cicids_lodo_v5_candidate/*.pkl
 phase-2/sentinel-ai-ml/runs/cicids_lodo_v5_candidate/*.tmp
 
+# 10b. Phase 2 v10 unseen-attack research: keep protocol, results and reports only
+!phase-2/sentinel-ai-ml/runs/generalisation_v10/
+phase-2/sentinel-ai-ml/runs/generalisation_v10/*.partial.json
+phase-2/sentinel-ai-ml/runs/generalisation_v10/*.log
+phase-2/sentinel-ai-ml/runs/generalisation_v10/stdout_*
+
 # 11. Pre-change backups & any remaining env variants (commit-time hardening)
 *.before-*
 *.bak

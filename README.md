@@ -98,6 +98,12 @@
   - **v5 is not better than v4**, so it is not deployed and v4 stays frozen.
   - v4 scored on the same corrected-extraction rows gets about `100%` recall at about `28–32%` FPR. That reflects extractor shift, not unseen-day skill.
   - v4's documented figures (dev `99.26%` / `4.40%` FPR, Friday `0%` / `2.14%`, Portmap `0.0113%`) are unchanged.
+- **v10 unseen-attack-family study (`phase-2\sentinel-ai-ml\runs\generalisation_v10\PHASE2_VERSION_SUMMARY.md`):**
+  - Question: does the Hybrid catch an attack family it never saw in training? Each CICIDS2017 family is held out in turn; thresholds come from benign validation flows only.
+  - Path from v6 to v10: de-duplication fixed a split leak, then connection-context and destination-side features were added, and finally the scores of two Hybrids were averaged.
+  - v10 at `1%` FPR: PortScan `96.9%`, Botnet `96.9%`, Patator `79.3%`, DoS / DDoS / WebAttack `100%`. Pooled unseen recall is `98.2%` at `0.99%` FPR, and `97.8%` when the attack is spread over many source IPs.
+  - Limitations (measured): results vary by several points between data splits; most CICIDS attacks target a few hosts; and a CICIDS-trained model flags `46.2%` of UNSW-NB15 normal traffic.
+  - **Not deployed.** Phase 3 does not compute the per-host context features live yet, so the frozen v4 stays in production.
 
 ### Transport security (all 4 ELK hops)
 
