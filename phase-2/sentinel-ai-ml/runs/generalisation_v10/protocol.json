@@ -1,0 +1,72 @@
+{
+  "frozen_at_utc": "2026-12-10T01:10:58.074714+00:00",
+  "status": "RESEARCH ONLY - not deployed; production v4 / UNSW v3 / Phase 4 untouched",
+  "informed_by": "v9 results (not blind): v7 step 2 best on Botnet, v9 d best on PortScan/Patator/multi-source",
+  "models": {
+    "A": "72 flow + 6 v7 context",
+    "B": "72 flow + ctx_dst, ctx_dst_sport + 5 dst context"
+  },
+  "fusions": [
+    "A_only",
+    "B_only",
+    "max_pct",
+    "mean"
+  ],
+  "fpr_budgets": {
+    "op1": 0.01,
+    "op5": 0.05
+  },
+  "rows_and_split": "v9 c vector (union of A and B), salt cicids-v9",
+  "multisource": "as v8/v9, K in [10, 100, 1000, 'unique']",
+  "anomaly_layer": "not used in v10",
+  "seed": 20261207,
+  "hybrid_weights": {
+    "random_forest": 0.5,
+    "xgboost": 0.25,
+    "dnn": 0.25
+  },
+  "frozen_model_sha256": {
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn.keras": "e848f9b2bbabed9020caf780acdc22df91f2b2142cb0df58c100e1724cd3f3af",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/dnn_scaler.pkl": "05345bc16845a17b59d7ac9e4f82c3226f92d0f9024db418847f9b33e33c88f4",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/hybrid_config.pkl": "88e86096db83df410f42f8a9c04ef67ad1892ea3faa1c7a01f402d23a7ae2205",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/random_forest.pkl": "b4287f9470f6786233b0f2d2efd7b5f7f7bed9cb559c54506c53ec9164a594e9",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/xgboost.pkl": "e2c0abb2fecd1ed7183e76f328bed6ad5ab4a78818242235307c5e347e2b1bf0",
+    "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/reports/hybrid_results.json": "0e48fa2ddc69d73de46b89cdad26f1b5168adb87ae8e69e201d789ba34df5dbe",
+    "phase-2/sentinel-ai-ml/models/dnn_cicids_grouped.keras": "72201caba67c5a3ea6a43e67f89bc9026f9e68e1fcee591c6c3d40d77e89c87a",
+    "phase-2/sentinel-ai-ml/models/dnn_model_unsw_binary.keras": "621e549a5f6265fa3f45e2e75f1156b862aa2f03260e139c4bab44dff20078e3",
+    "phase-2/sentinel-ai-ml/models/dnn_model_unsw_fresh.keras": "6e246ba34a1b05e399fc342004a02bec719cf7a0b87435408041ca1ece4b0696",
+    "phase-2/sentinel-ai-ml/models/feature_columns_cicids.pkl": "4bfa30abc91b133a63950741a33013719238eda3fc51c7007254397af8983438",
+    "phase-2/sentinel-ai-ml/models/feature_columns_cicids_binary.pkl": "4bfa30abc91b133a63950741a33013719238eda3fc51c7007254397af8983438",
+    "phase-2/sentinel-ai-ml/models/feature_columns_cicids_binary_validation.pkl": "4bfa30abc91b133a63950741a33013719238eda3fc51c7007254397af8983438",
+    "phase-2/sentinel-ai-ml/models/feature_columns_dnn_cicids.pkl": "4bfa30abc91b133a63950741a33013719238eda3fc51c7007254397af8983438",
+    "phase-2/sentinel-ai-ml/models/feature_columns_unsw.pkl": "35c627fa2e2111663c873729814a3e48f667808c9398c452564eef178122d46c",
+    "phase-2/sentinel-ai-ml/models/feature_columns_unsw_binary.pkl": "35c627fa2e2111663c873729814a3e48f667808c9398c452564eef178122d46c",
+    "phase-2/sentinel-ai-ml/models/label_encoder_cicids.pkl": "d20052b6bff74d3270f5fe431989c22f24ec4f36a2f460a5d08c6b255e015574",
+    "phase-2/sentinel-ai-ml/models/label_encoder_dnn_cicids.pkl": "d20052b6bff74d3270f5fe431989c22f24ec4f36a2f460a5d08c6b255e015574",
+    "phase-2/sentinel-ai-ml/models/label_encoder_unsw_attack_cat.pkl": "1d20dd1efdb86b7b401b3c24e0a870bc552df3b088c0d8a6de9ede0deaab73ad",
+    "phase-2/sentinel-ai-ml/models/preprocessor_unsw.pkl": "d283b096429dd356319943f7b17ea91b47334d2fe337b75af4e81d966e8e2dda",
+    "phase-2/sentinel-ai-ml/models/preprocessor_unsw_binary.pkl": "d283b096429dd356319943f7b17ea91b47334d2fe337b75af4e81d966e8e2dda",
+    "phase-2/sentinel-ai-ml/models/random_forest_cicids_binary.pkl": "606be41429011b14edac80ca88b8aadab59cfb9d4f63633f350c875a00e2b115",
+    "phase-2/sentinel-ai-ml/models/random_forest_cicids_binary_validation.pkl": "0f5affdd0038fed519a81065d5178d4de5d5cea69f20755f3f8a9359e535e2b9",
+    "phase-2/sentinel-ai-ml/models/random_forest_cicids_dev.pkl": "e09275bd2b36866f4022b0821e192245f79ebac5319294db191c0fa6aed1ee52",
+    "phase-2/sentinel-ai-ml/models/random_forest_unsw.pkl": "6eefa618972e8f05bd0ef4ce96962a12cd2c099f40be34be1764bc7c52d66e73",
+    "phase-2/sentinel-ai-ml/models/random_forest_unsw_binary.pkl": "2da080a16e15dcd85f5a8b08b50434f469069a52582b96e7180cc65c8b190ee0",
+    "phase-2/sentinel-ai-ml/models/scaler_dnn_cicids.pkl": "182e8f26ffce20866f54fd5de87f707c661dbaaae01c3c2cf13838607f2dc942",
+    "phase-2/sentinel-ai-ml/models/xgboost_cicids_binary.pkl": "0d064debf7c2a93300cc1c6ad68d07cc703f254becb338d9c36cfe13c8cd5785",
+    "phase-2/sentinel-ai-ml/models/xgboost_cicids_dev.pkl": "c42b1aed9625cca2b48cc25fbe4f2564e9c0532b43517f2ed9918320c36ed2ef",
+    "phase-2/sentinel-ai-ml/models/xgboost_unsw.pkl": "9b3be7e356d0dd4455489b52f7258cf749d4673aa1951c853eebe19fa0788888",
+    "phase-2/sentinel-ai-ml/models/xgboost_unsw_binary.pkl": "2cbfd5ffc9f8ceccd6d1de8ffb6fa538d8bcc5a1ade9c3cbd6c27190684c948b",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/models/dnn.keras": "7123db3ca17bcd094a841ec2e13df7e56733f45877409c79fcd175140cbcaca9",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/models/hybrid_config.pkl": "2d9049dc782c5107574b1ddbead321d260c49d755850b6dc04c711984a11258a",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/models/preprocessor.pkl": "0ee47ab607ee5dd23195ba75ae5ff4a533754b1b67982704763c5ee46b71e8f6",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/models/random_forest.pkl": "b4c58709c0feaddc2c58e5d0790544b9ff1d900aeb058b7154434cbe25660e61",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/models/xgboost.pkl": "94734e7f9b872acc0a6e8780bd9136f34a2fb6e4378557ac88c35087b173d031",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/reports/unsw_hybrid_v3_results.json": "f45168ab24c3c378d159a56781432f0f63b7d776e62b2df291c5a81ad00beea5",
+    "phase-2/sentinel-ai-ml/runs/unsw_hybrid_v3/reports/unsw_raw_part4_disjoint_holdout_metrics.json": "c4d074317f05a0c117961527e4ba9db1ef96e2bdfd12ab0a68779c9e3e4d3365",
+    "phase-4/models/insider_model_bundle.pkl": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91",
+    "phase-4/models/model_manifest.json": "9621f24713b43a3f8ddd9e5e824a53bdc2e436fd60bf3439647fb798e4089f44",
+    "phase-4/models/spedia_baselines.json": "aed650a372d2c1b4d7f15716350ec74b13a57873519c22a5e137aa6af3f03922",
+    "phase-4/models/spedia_bundle.pkl": "fe709ffb6c082a1feccf01b2cce5cc74f8163871a81edfbe59890c76f8179d59",
+    "phase-4/models/user_baselines.json": "59f110ac80aca7ae605cd63302637ac422a8c1856945b1f831e5c77144652e5c"
+  }
+}
