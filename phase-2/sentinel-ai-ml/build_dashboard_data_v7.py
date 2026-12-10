@@ -155,6 +155,46 @@ def main():
                                      "data": mode.replace("_", " "), "setting": label, "accuracy": None, "precision": None,
                                      "recall": o["pooled_attack_recall"], "fpr": o["fpr"],
                                      "note": "trained on one dataset, tested on the other"})
+    fz = ROOT / "runs/generalisation_v10/fusion_results.json"
+    if fz.exists():
+        F = json.loads(fz.read_text(encoding="utf-8"))["folds"]
+        for key, run in (("A_only", "v10 v7 features only (v9 split)"), ("B_only", "v10 v9 d features only (v9 split)"),
+                         ("mean", "v10 fused (mean of both scores)")):
+            for f in F.values():
+                h = f["held_out"]
+                if not h:
+                    continue
+                o1, o5 = f["results"]["op1"][key], f["results"]["op5"][key]
+                ref = F["all_families_reference"]["results"]["op1"][key]["families"].get(h, {}).get("recall")
+                fam_rows.append({"dataset": "CICIDS2017", "run": run, "family": h, "test_rows": o1["families"][h]["n"],
+                                 "seen_recall_1pct": ref, "unseen_recall_1pct": o1["families"][h]["recall"],
+                                 "unseen_fpr_1pct": o1["fpr"], "unseen_recall_5pct": o5["families"][h]["recall"],
+                                 "unseen_fpr_5pct": o5["fpr"]})
+                if key == "mean":
+                    for src, lab in ((None, "1 source (original)"), ("sources_10", "10 sources"),
+                                     ("sources_unique", "new source per flow")):
+                        r = f["results"] if src is None else f["alt"][src]
+                        fam_rows.append({"dataset": "CICIDS2017 multi-source test", "run": f"v10 fused: {lab}",
+                                         "family": h, "test_rows": r["op1"][key]["families"][h]["n"],
+                                         "seen_recall_1pct": None,
+                                         "unseen_recall_1pct": r["op1"][key]["families"][h]["recall"],
+                                         "unseen_fpr_1pct": r["op1"][key]["fpr"],
+                                         "unseen_recall_5pct": r["op5"][key]["families"][h]["recall"],
+                                         "unseen_fpr_5pct": r["op5"][key]["fpr"]})
+            for data, unseen in (("seen", False), ("unseen", True)):
+                for label, op in (("1% FPR, supervised", "op1"), ("5% FPR, supervised", "op5")):
+                    tp = n = fp = N = 0
+                    for f in F.values():
+                        h = f["held_out"]
+                        if bool(h) != unseen:
+                            continue
+                        o = f["results"][op][key]
+                        fams = [h] if unseen else list(o["families"])
+                        tp += sum(o["families"][x]["tp"] for x in fams); n += sum(o["families"][x]["n"] for x in fams)
+                        fp += round(o["fpr"] * f["test_benign_rows"]); N += f["test_benign_rows"]
+                    sum_rows.append({"dataset": "CICIDS2017", "run": run, "data": data, "setting": label,
+                                     "accuracy": (tp + N - fp) / (n + N), "precision": tp / (tp + fp) if tp + fp else None,
+                                     "recall": tp / n, "fpr": fp / N, "note": "v10: both models on identical rows"})
     for b in BASELINES:
         sum_rows.append({**b, "setting": "documented"})
     steps = [
@@ -166,8 +206,10 @@ def main():
         {"step": "6", "name": "Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs", "status": "done" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "running"},
         {"step": "7", "name": "Joint training on CICIDS2017 + UNSW-NB15 (17 common features)", "status": "done" if joint_complete() else ("running" if (ROOT / "runs/generalisation_v8/multisource_results.json").exists() else "waiting")},
         {"step": "8", "name": "Joint model with a separate threshold per dataset (fair FPR comparison)", "status": "done" if (js.exists() and json.loads(js.read_text(encoding="utf-8")).get("complete")) else ("running" if joint_complete() else "waiting")},
+        {"step": "10", "name": "Fusion: average of the v7-feature and v9 d-feature model scores", "status": "done" if (ROOT / "runs/generalisation_v10/fusion_results.json").exists() else "waiting"},
         {"step": "9", "name": "Destination-side context features (distinct ports / sources per target host) + multi-source re-test", "status": "done" if (ROOT / "runs/generalisation_v9/cicids_d_results.json").exists() else ("running" if (ROOT / "runs/generalisation_v9/protocol.json").exists() else "waiting")},
     ]
+    steps.sort(key=lambda r: int(r["step"]))
     for name, rows in (("families", fam_rows), ("summary", sum_rows), ("steps", steps)):
         cols = list(dict.fromkeys(k for r in rows for k in r))
         with (OUT / f"{name}.csv").open("w", newline="", encoding="utf-8") as fh:

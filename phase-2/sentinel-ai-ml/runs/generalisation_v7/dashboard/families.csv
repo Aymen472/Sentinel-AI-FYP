@@ -163,3 +163,45 @@ Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Worms
 Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Infiltration,36,0.833333,0.055556,0.0003,0.916667,0.032337
 Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Infiltration,36,,0.638889,0.009362,0.944444,0.050112
 Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Infiltration,36,,0.861111,0.010238,0.916667,0.049938
+CICIDS2017,v10 v7 features only (v9 split),PortScan,60000,1.0,0.978633,0.010727,0.990067,0.050267
+CICIDS2017,v10 v7 features only (v9 split),DoS,60000,1.0,0.999633,0.010013,0.999967,0.048633
+CICIDS2017,v10 v7 features only (v9 split),DDoS,60000,1.0,1.0,0.01068,1.0,0.049593
+CICIDS2017,v10 v7 features only (v9 split),Patator,6933,1.0,0.629742,0.009833,0.981682,0.048027
+CICIDS2017,v10 v7 features only (v9 split),Botnet,736,1.0,0.972826,0.009607,1.0,0.049127
+CICIDS2017,v10 v7 features only (v9 split),WebAttack,104,1.0,1.0,0.009847,1.0,0.048793
+CICIDS2017,v10 v7 features only (v9 split),Infiltration,36,1.0,0.944444,0.009733,1.0,0.047913
+CICIDS2017,v10 v9 d features only (v9 split),PortScan,60000,1.0,0.957367,0.009993,0.966683,0.050427
+CICIDS2017,v10 v9 d features only (v9 split),DoS,60000,1.0,0.999383,0.009753,0.999917,0.049313
+CICIDS2017,v10 v9 d features only (v9 split),DDoS,60000,1.0,1.0,0.0101,1.0,0.049513
+CICIDS2017,v10 v9 d features only (v9 split),Patator,6933,1.0,0.783066,0.0096,0.979807,0.048287
+CICIDS2017,v10 v9 d features only (v9 split),Botnet,736,1.0,0.775815,0.009707,0.94837,0.04932
+CICIDS2017,v10 v9 d features only (v9 split),WebAttack,104,1.0,1.0,0.009533,1.0,0.04864
+CICIDS2017,v10 v9 d features only (v9 split),Infiltration,36,1.0,0.944444,0.00966,1.0,0.049427
+CICIDS2017,v10 fused (mean of both scores),PortScan,60000,1.0,0.968617,0.01026,0.991617,0.05038
+CICIDS2017 multi-source test,v10 fused: 1 source (original),PortScan,60000,,0.968617,0.01026,0.991617,0.05038
+CICIDS2017 multi-source test,v10 fused: 10 sources,PortScan,60000,,0.954767,0.010413,0.983333,0.050827
+CICIDS2017 multi-source test,v10 fused: new source per flow,PortScan,60000,,0.957483,0.01044,0.999317,0.050887
+CICIDS2017,v10 fused (mean of both scores),DoS,60000,1.0,0.999633,0.0101,0.999983,0.049073
+CICIDS2017 multi-source test,v10 fused: 1 source (original),DoS,60000,,0.999633,0.0101,0.999983,0.049073
+CICIDS2017 multi-source test,v10 fused: 10 sources,DoS,60000,,0.999683,0.010087,1.0,0.04952
+CICIDS2017 multi-source test,v10 fused: new source per flow,DoS,60000,,1.0,0.010073,1.0,0.049573
+CICIDS2017,v10 fused (mean of both scores),DDoS,60000,1.0,1.0,0.010273,1.0,0.049267
+CICIDS2017 multi-source test,v10 fused: 1 source (original),DDoS,60000,,1.0,0.010273,1.0,0.049267
+CICIDS2017 multi-source test,v10 fused: 10 sources,DDoS,60000,,1.0,0.01022,1.0,0.04972
+CICIDS2017 multi-source test,v10 fused: new source per flow,DDoS,60000,,1.0,0.010213,1.0,0.049753
+CICIDS2017,v10 fused (mean of both scores),Patator,6933,1.0,0.792875,0.009927,0.999856,0.049227
+CICIDS2017 multi-source test,v10 fused: 1 source (original),Patator,6933,,0.792875,0.009927,0.999856,0.049227
+CICIDS2017 multi-source test,v10 fused: 10 sources,Patator,6933,,0.789269,0.00984,1.0,0.049187
+CICIDS2017 multi-source test,v10 fused: new source per flow,Patator,6933,,0.778162,0.0098,1.0,0.049173
+CICIDS2017,v10 fused (mean of both scores),Botnet,736,1.0,0.96875,0.009553,1.0,0.049587
+CICIDS2017 multi-source test,v10 fused: 1 source (original),Botnet,736,,0.96875,0.009553,1.0,0.049587
+CICIDS2017 multi-source test,v10 fused: 10 sources,Botnet,736,,0.995924,0.009553,1.0,0.05018
+CICIDS2017 multi-source test,v10 fused: new source per flow,Botnet,736,,1.0,0.00956,1.0,0.050213
+CICIDS2017,v10 fused (mean of both scores),WebAttack,104,1.0,1.0,0.00974,1.0,0.049287
+CICIDS2017 multi-source test,v10 fused: 1 source (original),WebAttack,104,,1.0,0.00974,1.0,0.049287
+CICIDS2017 multi-source test,v10 fused: 10 sources,WebAttack,104,,1.0,0.009707,1.0,0.04966
+CICIDS2017 multi-source test,v10 fused: new source per flow,WebAttack,104,,1.0,0.00972,1.0,0.049673
+CICIDS2017,v10 fused (mean of both scores),Infiltration,36,1.0,0.916667,0.009693,1.0,0.04842
+CICIDS2017 multi-source test,v10 fused: 1 source (original),Infiltration,36,,0.916667,0.009693,1.0,0.04842
+CICIDS2017 multi-source test,v10 fused: 10 sources,Infiltration,36,,0.944444,0.009687,1.0,0.04878
+CICIDS2017 multi-source test,v10 fused: new source per flow,Infiltration,36,,0.972222,0.009687,1.0,0.048773

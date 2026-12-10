@@ -8,3 +8,4 @@ step,name,status
 7,Joint training on CICIDS2017 + UNSW-NB15 (17 common features),done
 8,Joint model with a separate threshold per dataset (fair FPR comparison),done
 9,Destination-side context features (distinct ports / sources per target host) + multi-source re-test,done
+10,Fusion: average of the v7-feature and v9 d-feature model scores,done

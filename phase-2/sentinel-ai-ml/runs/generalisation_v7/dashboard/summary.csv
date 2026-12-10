@@ -59,6 +59,18 @@ Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 1pct target benign,"1% FPR, super
 Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 1pct target benign,"5% FPR, + anomaly",,,0.005644,0.050175,"trained on one dataset, tested on the other"
 Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 5pct target benign,"1% FPR, supervised",,,0.0014,0.00985,"trained on one dataset, tested on the other"
 Cross-dataset,v7 step 4 UNSW TO CICIDS,adapted 5pct target benign,"5% FPR, + anomaly",,,0.005671,0.049287,"trained on one dataset, tested on the other"
+CICIDS2017,v10 v7 features only (v9 split),seen,"1% FPR, supervised",0.994171,0.985121,1.0,0.009493,v10: both models on identical rows
+CICIDS2017,v10 v7 features only (v9 split),seen,"5% FPR, supervised",0.96976,0.927343,1.0,0.049247,v10: both models on identical rows
+CICIDS2017,v10 v7 features only (v9 split),unseen,"1% FPR, supervised",0.988319,0.945671,0.979271,0.010063,v10: both models on identical rows
+CICIDS2017,v10 v7 features only (v9 split),unseen,"5% FPR, supervised",0.957927,0.784627,0.99614,0.048908,v10: both models on identical rows
+CICIDS2017,v10 v9 d features only (v9 split),seen,"1% FPR, supervised",0.993974,0.984627,1.0,0.009813,v10: both models on identical rows
+CICIDS2017,v10 v9 d features only (v9 split),seen,"5% FPR, supervised",0.970497,0.928988,1.0,0.048047,v10: both models on identical rows
+CICIDS2017,v10 v9 d features only (v9 split),unseen,"1% FPR, supervised",0.988271,0.947099,0.977285,0.009764,v10: both models on identical rows
+CICIDS2017,v10 v9 d features only (v9 split),unseen,"5% FPR, supervised",0.956438,0.782029,0.988382,0.049275,v10: both models on identical rows
+CICIDS2017,v10 fused (mean of both scores),seen,"1% FPR, supervised",0.993905,0.984453,1.0,0.009927,v10: both models on identical rows
+CICIDS2017,v10 fused (mean of both scores),seen,"5% FPR, supervised",0.969838,0.927517,1.0,0.04912,v10: both models on identical rows
+CICIDS2017,v10 fused (mean of both scores),unseen,"1% FPR, supervised",0.988852,0.946468,0.982072,0.009935,v10: both models on identical rows
+CICIDS2017,v10 fused (mean of both scores),unseen,"5% FPR, supervised",0.957755,0.783404,0.997311,0.04932,v10: both models on identical rows
 CICIDS2017,frozen v4 (production),seen (dev split),documented,0.9926,,,0.044,"documented dev split, different test set"
 CICIDS2017,frozen v4 (production),unseen day (Friday),documented,,,0.0214,,documented: 0% / 2.14% recall on unseen Friday
 UNSW-NB15,frozen v3 (production),seen (official test),documented,0.92667,0.98164,0.88335,0.02024,"official UNSW test CSV, different test set"

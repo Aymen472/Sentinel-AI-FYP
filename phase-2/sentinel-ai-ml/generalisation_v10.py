@@ -108,9 +108,14 @@ def cmd_run(args):
     counts = {k: int(v) for k, v in pd.Series(fam).value_counts().items()}
     log.info("v10: %d rows, families %s", len(fam), counts)
     out = RUN / "fusion_results.json"
-    folds = {}
+    part = out.with_suffix(".partial.json")
+    folds = __import__("json").loads(part.read_text(encoding="utf-8")) if part.exists() else {}
+    if folds:
+        log.info("v10: resuming, folds already done: %s", list(folds))  # each fold seeds its own RNG, so order-free
     for held in [None] + [f for f in counts if f != "Normal"]:
         name = "all_families_reference" if held is None else f"heldout_{held}"
+        if name in folds:
+            continue
         folds[name] = run_fold(name, X, fam, lab, buckets, held, alt)
         G.dump(out.with_suffix(".partial.json"), folds)
     G.dump(out, {"rows": int(len(fam)), "family_counts": counts, "dedup": info, "features_A": [names[i] for i in COLS_A],
