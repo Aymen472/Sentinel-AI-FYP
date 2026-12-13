@@ -1,0 +1,68 @@
+{
+  "name": "cert_r42_v1",
+  "frozen_utc": "2026-12-12T08:05:00Z",
+  "frozen_before": "any CERT r4.2 data was on disk (download still running when this file was written)",
+  "purpose": "Separate research evaluation of insider-threat detection on CMU CERT r4.2. Does NOT replace or modify the frozen Phase 4 model (phase-4/models/*).",
+  "data": {
+    "source": "CMU SEI / KiltHub article 12841247 'Insider Threat Test Dataset' (CC BY 4.0), r4.2.tar.bz2 + answers.tar.bz2, SHA-256 checked against the article's CHECKSUMS-sha256.txt",
+    "logs": ["logon.csv", "device.csv", "file.csv", "email.csv", "http.csv", "LDAP/*.csv"],
+    "ground_truth": "answers/insiders.csv rows with dataset == 4.2, plus the per-insider event files under answers/r4.2-*/",
+    "unit": "user-day (all activity of one user on one calendar date, dataset local time as recorded)",
+    "label": "a user-day is malicious if any event listed in that insider's answer file falls on that day; all other user-days are normal"
+  },
+  "split": {
+    "type": "chronological by calendar date, fixed boundaries",
+    "train": "date < 2010-09-01",
+    "validation": "2010-09-01 <= date < 2011-01-01",
+    "test": "date >= 2011-01-01",
+    "rule": "Boundaries are fixed here and will not be moved after seeing labels. If a split has fewer than 5 malicious insiders, that is reported, not fixed."
+  },
+  "features": {
+    "contract_10": {
+      "login_hour": "hour of first Logon of the day",
+      "is_weekend": "date is Saturday/Sunday",
+      "off_hours_flag": "same rule as the live path: hour < 7 or > 20 or weekend (any logon/device/file/email/http activity)",
+      "failed_logins": "not available in r4.2 (only successful logons): constant, imputed as in the live path",
+      "db_queries": "not available: constant, imputed as in the live path",
+      "files_downloaded": "approximation: count of file.csv events (copies to removable media)",
+      "unique_ips": "approximation: distinct PCs (CERT has no IP addresses)",
+      "session_duration_min": "sum over the day of Logon->Logoff durations per PC, capped at 24 h",
+      "data_volume_mb": "approximation: total email size (MB) sent that day incl. attachments",
+      "distinct_systems_accessed": "distinct PCs across logon/device/file/email/http"
+    },
+    "cert_native": [
+      "logons", "after_hours_logons", "logons_on_other_pcs",
+      "usb_connects", "after_hours_usb_connects",
+      "file_copies", "after_hours_file_copies", "exe_or_zip_file_copies",
+      "emails_sent", "emails_to_external_domain", "email_attachments", "after_hours_emails",
+      "http_visits", "http_visits_job_sites", "http_visits_cloud_storage_or_leak_sites", "after_hours_http"
+    ],
+    "keyword_lists_fixed_now": {
+      "job_sites": ["indeed", "monster", "careerbuilder", "linkedin", "simplyhired", "jobhuntersbible", "job"],
+      "cloud_or_leak_sites": ["wikileaks", "dropbox", "drive.google", "mega", "4shared", "box.com", "mediafire"]
+    },
+    "baselines": "for every numeric feature: per-user z-score against that user's own TRAIN-period days, and per-role z-score against the user's LDAP role in TRAIN (same idea as the V3 dual baseline; never fitted on validation/test)"
+  },
+  "models": {
+    "A_i_transfer": "frozen Phase 4 bundle (read-only) scoring the contract_10 features; its own alert decision, no retuning",
+    "A_ii_candidate": "IsolationForest(n_estimators=300, max_samples=256, random_state=42) on standardized contract_10 + cert_native + baseline features, fitted on NORMAL train user-days only",
+    "ablation": "the same IsolationForest using contract_10 + baselines only (to show what the CERT-native features add)",
+    "no_other_models": "no model or hyper-parameter search; these are the only variants"
+  },
+  "threshold": {
+    "primary": "score quantile giving 1% false-positive rate on NORMAL validation user-days",
+    "secondary_reported": "F1-optimal threshold on validation (reported, not used as headline)",
+    "test_set_used": "once, after the thresholds are fixed"
+  },
+  "metrics": {
+    "user_day": ["precision", "recall", "F1", "FPR", "ROC AUC", "PR AUC"],
+    "per_scenario": "for each r4.2 scenario (1, 2, 3): insiders present in test, insiders detected (>= 1 alerted malicious day), median days from first malicious day to first alert",
+    "uncertainty": "per-USER block bootstrap: resample users with replacement, 2000 resamples, seed 42, 95% percentile CIs for precision, recall, F1, FPR, AUC",
+    "operational": "alerts per day per 1,000 users at the chosen threshold"
+  },
+  "honesty_rules": [
+    "CERT r4.2 is synthetic; results are not claimed to transfer to real organisations.",
+    "Imputed features are listed as such.",
+    "If the frozen model transfers poorly, that is reported as the result."
+  ]
+}

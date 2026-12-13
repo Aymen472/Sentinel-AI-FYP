@@ -1,0 +1,1388 @@
+{
+  "generated_utc": "2026-12-12T18:02:22+00:00",
+  "exporter": {
+    "tool": "official CICFlowMeter (github.com/ahlashkari/CICFlowMeter)",
+    "commit": "98a5ebad0df579cc8b43eedd3421b3ae87699901",
+    "image": "sentinel-cicflowmeter:98a5eba",
+    "base_image": "eclipse-temurin:8-jdk-jammy@sha256:1875de38138b685e8fb03963db7a4bb1427c397c6eeb46f87e9e68ef427fa1b7",
+    "mode": "offline pcap files, --network none"
+  },
+  "rule": {
+    "rel_tol": 0.01,
+    "abs_tol": 1e-06,
+    "match_fraction": 0.95
+  },
+  "captures": {
+    "smb_sorted": {
+      "java_flows": 10088,
+      "python_flows": 12055,
+      "paired": 10059,
+      "strict_pairs": 10058,
+      "contract_fit": {
+        "mapped_features": 79,
+        "missing_features": [],
+        "flow_duration_median_multi_packet": 1892.0,
+        "time_unit": "microseconds",
+        "unit_conversion_needed": false
+      }
+    },
+    "ssh_sorted": {
+      "java_flows": 4144,
+      "python_flows": 6332,
+      "paired": 2533,
+      "strict_pairs": 770,
+      "contract_fit": {
+        "mapped_features": 79,
+        "missing_features": [],
+        "flow_duration_median_multi_packet": 2142645.5,
+        "time_unit": "microseconds",
+        "unit_conversion_needed": false
+      }
+    },
+    "background_sorted": {
+      "java_flows": 6969,
+      "python_flows": 6799,
+      "paired": 6571,
+      "strict_pairs": 6362,
+      "contract_fit": {
+        "mapped_features": 79,
+        "missing_features": [],
+        "flow_duration_median_multi_packet": 1322.0,
+        "time_unit": "microseconds",
+        "unit_conversion_needed": false
+      }
+    }
+  },
+  "limitations": [
+    "No CICIDS2017 pcap on this host: Java output is NOT compared with the training CSVs on the same packets.",
+    "Commit 98a5eba is CICFlowMeter-V4 master; the 2017 CSVs were made with an earlier version whose exact commit is not published.",
+    "Paired reference is the team's Python extractor (sentinel-flow-candidate-v1), not the live pip cicflowmeter of the 35/79 WARN.",
+    "The admin capture is .pcapng; the official Cmd only reads .pcap files, so it is not included.",
+    "GeNIS is a CyberRange testbed (2025), not CICIDS2017 traffic."
+  ],
+  "paired_all_pairs": {
+    "pairs": 19163,
+    "features_differing": 34,
+    "per_feature": {
+      "Source Port": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Destination Port": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Protocol": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow Duration": {
+        "within_tol_fraction": 0.9878,
+        "matches": true
+      },
+      "Total Fwd Packets": {
+        "within_tol_fraction": 0.8998,
+        "matches": false
+      },
+      "Total Backward Packets": {
+        "within_tol_fraction": 0.9971,
+        "matches": true
+      },
+      "Total Length of Fwd Packets": {
+        "within_tol_fraction": 0.9997,
+        "matches": true
+      },
+      "Total Length of Bwd Packets": {
+        "within_tol_fraction": 0.9998,
+        "matches": true
+      },
+      "Fwd Packet Length Max": {
+        "within_tol_fraction": 0.9999,
+        "matches": true
+      },
+      "Fwd Packet Length Min": {
+        "within_tol_fraction": 0.9999,
+        "matches": true
+      },
+      "Fwd Packet Length Mean": {
+        "within_tol_fraction": 0.906,
+        "matches": false
+      },
+      "Fwd Packet Length Std": {
+        "within_tol_fraction": 0.9061,
+        "matches": false
+      },
+      "Bwd Packet Length Max": {
+        "within_tol_fraction": 0.9998,
+        "matches": true
+      },
+      "Bwd Packet Length Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Packet Length Mean": {
+        "within_tol_fraction": 0.9998,
+        "matches": true
+      },
+      "Bwd Packet Length Std": {
+        "within_tol_fraction": 0.9998,
+        "matches": true
+      },
+      "Flow Bytes/s": {
+        "within_tol_fraction": 0.9933,
+        "matches": true
+      },
+      "Flow Packets/s": {
+        "within_tol_fraction": 0.8971,
+        "matches": false
+      },
+      "Flow IAT Mean": {
+        "within_tol_fraction": 0.8971,
+        "matches": false
+      },
+      "Flow IAT Std": {
+        "within_tol_fraction": 0.8976,
+        "matches": false
+      },
+      "Flow IAT Max": {
+        "within_tol_fraction": 0.9994,
+        "matches": true
+      },
+      "Flow IAT Min": {
+        "within_tol_fraction": 0.9895,
+        "matches": true
+      },
+      "Fwd IAT Total": {
+        "within_tol_fraction": 0.9004,
+        "matches": false
+      },
+      "Fwd IAT Mean": {
+        "within_tol_fraction": 0.9037,
+        "matches": false
+      },
+      "Fwd IAT Std": {
+        "within_tol_fraction": 0.9268,
+        "matches": false
+      },
+      "Fwd IAT Max": {
+        "within_tol_fraction": 0.9809,
+        "matches": true
+      },
+      "Fwd IAT Min": {
+        "within_tol_fraction": 0.9875,
+        "matches": true
+      },
+      "Bwd IAT Total": {
+        "within_tol_fraction": 0.9974,
+        "matches": true
+      },
+      "Bwd IAT Mean": {
+        "within_tol_fraction": 0.9971,
+        "matches": true
+      },
+      "Bwd IAT Std": {
+        "within_tol_fraction": 0.9971,
+        "matches": true
+      },
+      "Bwd IAT Max": {
+        "within_tol_fraction": 0.9999,
+        "matches": true
+      },
+      "Bwd IAT Min": {
+        "within_tol_fraction": 0.9971,
+        "matches": true
+      },
+      "Fwd PSH Flags": {
+        "within_tol_fraction": 0.3044,
+        "matches": false
+      },
+      "Bwd PSH Flags": {
+        "within_tol_fraction": 0.3166,
+        "matches": false
+      },
+      "Fwd URG Flags": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd URG Flags": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Header Length": {
+        "within_tol_fraction": 0.8998,
+        "matches": false
+      },
+      "Bwd Header Length": {
+        "within_tol_fraction": 0.9971,
+        "matches": true
+      },
+      "Fwd Packets/s": {
+        "within_tol_fraction": 0.8973,
+        "matches": false
+      },
+      "Bwd Packets/s": {
+        "within_tol_fraction": 0.9879,
+        "matches": true
+      },
+      "Min Packet Length": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Max Packet Length": {
+        "within_tol_fraction": 0.9997,
+        "matches": true
+      },
+      "Packet Length Mean": {
+        "within_tol_fraction": 0.3431,
+        "matches": false
+      },
+      "Packet Length Std": {
+        "within_tol_fraction": 0.3627,
+        "matches": false
+      },
+      "Packet Length Variance": {
+        "within_tol_fraction": 0.3305,
+        "matches": false
+      },
+      "FIN Flag Count": {
+        "within_tol_fraction": 0.9001,
+        "matches": false
+      },
+      "SYN Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "RST Flag Count": {
+        "within_tol_fraction": 0.9969,
+        "matches": true
+      },
+      "PSH Flag Count": {
+        "within_tol_fraction": 0.9994,
+        "matches": true
+      },
+      "ACK Flag Count": {
+        "within_tol_fraction": 0.9001,
+        "matches": false
+      },
+      "URG Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "CWE Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "ECE Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Down/Up Ratio": {
+        "within_tol_fraction": 0.3072,
+        "matches": false
+      },
+      "Average Packet Size": {
+        "within_tol_fraction": 0.6162,
+        "matches": false
+      },
+      "Avg Fwd Segment Size": {
+        "within_tol_fraction": 0.906,
+        "matches": false
+      },
+      "Avg Bwd Segment Size": {
+        "within_tol_fraction": 0.9998,
+        "matches": true
+      },
+      "Fwd Avg Bytes/Bulk": {
+        "within_tol_fraction": 0.9891,
+        "matches": true
+      },
+      "Fwd Avg Packets/Bulk": {
+        "within_tol_fraction": 0.9891,
+        "matches": true
+      },
+      "Fwd Avg Bulk Rate": {
+        "within_tol_fraction": 0.9891,
+        "matches": true
+      },
+      "Bwd Avg Bytes/Bulk": {
+        "within_tol_fraction": 0.3239,
+        "matches": false
+      },
+      "Bwd Avg Packets/Bulk": {
+        "within_tol_fraction": 0.3247,
+        "matches": false
+      },
+      "Bwd Avg Bulk Rate": {
+        "within_tol_fraction": 0.3239,
+        "matches": false
+      },
+      "Subflow Fwd Packets": {
+        "within_tol_fraction": 0.0165,
+        "matches": false
+      },
+      "Subflow Fwd Bytes": {
+        "within_tol_fraction": 0.0178,
+        "matches": false
+      },
+      "Subflow Bwd Packets": {
+        "within_tol_fraction": 0.0229,
+        "matches": false
+      },
+      "Subflow Bwd Bytes": {
+        "within_tol_fraction": 0.0373,
+        "matches": false
+      },
+      "Init_Win_bytes_forward": {
+        "within_tol_fraction": 0.7134,
+        "matches": false
+      },
+      "Init_Win_bytes_backward": {
+        "within_tol_fraction": 0.0449,
+        "matches": false
+      },
+      "act_data_pkt_fwd": {
+        "within_tol_fraction": 0.6679,
+        "matches": false
+      },
+      "min_seg_size_forward": {
+        "within_tol_fraction": 0.9999,
+        "matches": true
+      },
+      "Active Mean": {
+        "within_tol_fraction": 0.0013,
+        "matches": false
+      },
+      "Active Std": {
+        "within_tol_fraction": 0.9561,
+        "matches": true
+      },
+      "Active Max": {
+        "within_tol_fraction": 0.0462,
+        "matches": false
+      },
+      "Active Min": {
+        "within_tol_fraction": 0.0385,
+        "matches": false
+      },
+      "Idle Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Idle Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Idle Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Idle Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      }
+    }
+  },
+  "paired_strict_pairs": {
+    "pairs": 17190,
+    "features_differing": 20,
+    "per_feature": {
+      "Source Port": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Destination Port": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Protocol": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow Duration": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Total Fwd Packets": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Total Backward Packets": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Total Length of Fwd Packets": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Total Length of Bwd Packets": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Packet Length Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Packet Length Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Packet Length Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Packet Length Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Packet Length Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Packet Length Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Packet Length Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Packet Length Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow Bytes/s": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow Packets/s": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow IAT Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow IAT Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow IAT Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Flow IAT Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd IAT Total": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd IAT Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd IAT Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd IAT Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd IAT Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd IAT Total": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd IAT Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd IAT Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd IAT Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd IAT Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd PSH Flags": {
+        "within_tol_fraction": 0.3322,
+        "matches": false
+      },
+      "Bwd PSH Flags": {
+        "within_tol_fraction": 0.3421,
+        "matches": false
+      },
+      "Fwd URG Flags": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd URG Flags": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Header Length": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Header Length": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Packets/s": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Bwd Packets/s": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Min Packet Length": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Max Packet Length": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Packet Length Mean": {
+        "within_tol_fraction": 0.2785,
+        "matches": false
+      },
+      "Packet Length Std": {
+        "within_tol_fraction": 0.3001,
+        "matches": false
+      },
+      "Packet Length Variance": {
+        "within_tol_fraction": 0.2643,
+        "matches": false
+      },
+      "FIN Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "SYN Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "RST Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "PSH Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "ACK Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "URG Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "CWE Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "ECE Flag Count": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Down/Up Ratio": {
+        "within_tol_fraction": 0.3419,
+        "matches": false
+      },
+      "Average Packet Size": {
+        "within_tol_fraction": 0.6799,
+        "matches": false
+      },
+      "Avg Fwd Segment Size": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Avg Bwd Segment Size": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Fwd Avg Bytes/Bulk": {
+        "within_tol_fraction": 0.9879,
+        "matches": true
+      },
+      "Fwd Avg Packets/Bulk": {
+        "within_tol_fraction": 0.9879,
+        "matches": true
+      },
+      "Fwd Avg Bulk Rate": {
+        "within_tol_fraction": 0.9879,
+        "matches": true
+      },
+      "Bwd Avg Bytes/Bulk": {
+        "within_tol_fraction": 0.3394,
+        "matches": false
+      },
+      "Bwd Avg Packets/Bulk": {
+        "within_tol_fraction": 0.3404,
+        "matches": false
+      },
+      "Bwd Avg Bulk Rate": {
+        "within_tol_fraction": 0.3394,
+        "matches": false
+      },
+      "Subflow Fwd Packets": {
+        "within_tol_fraction": 0.0184,
+        "matches": false
+      },
+      "Subflow Fwd Bytes": {
+        "within_tol_fraction": 0.0127,
+        "matches": false
+      },
+      "Subflow Bwd Packets": {
+        "within_tol_fraction": 0.0248,
+        "matches": false
+      },
+      "Subflow Bwd Bytes": {
+        "within_tol_fraction": 0.0307,
+        "matches": false
+      },
+      "Init_Win_bytes_forward": {
+        "within_tol_fraction": 0.6805,
+        "matches": false
+      },
+      "Init_Win_bytes_backward": {
+        "within_tol_fraction": 0.0434,
+        "matches": false
+      },
+      "act_data_pkt_fwd": {
+        "within_tol_fraction": 0.6301,
+        "matches": false
+      },
+      "min_seg_size_forward": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Active Mean": {
+        "within_tol_fraction": 0.0009,
+        "matches": false
+      },
+      "Active Std": {
+        "within_tol_fraction": 0.9512,
+        "matches": true
+      },
+      "Active Max": {
+        "within_tol_fraction": 0.0508,
+        "matches": false
+      },
+      "Active Min": {
+        "within_tol_fraction": 0.0423,
+        "matches": false
+      },
+      "Idle Mean": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Idle Std": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Idle Max": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      },
+      "Idle Min": {
+        "within_tol_fraction": 1.0,
+        "matches": true
+      }
+    }
+  },
+  "structural_signature_vs_training": {
+    "train_constant_zero_features": [
+      "Bwd PSH Flags",
+      "Fwd URG Flags",
+      "Bwd URG Flags",
+      "CWE Flag Count",
+      "Fwd Avg Bytes/Bulk",
+      "Fwd Avg Packets/Bulk",
+      "Fwd Avg Bulk Rate",
+      "Bwd Avg Bytes/Bulk",
+      "Bwd Avg Packets/Bulk",
+      "Bwd Avg Bulk Rate"
+    ],
+    "java_mismatches": [
+      "URG Flag Count",
+      "ECE Flag Count",
+      "Bwd Avg Bytes/Bulk",
+      "Bwd Avg Packets/Bulk",
+      "Bwd Avg Bulk Rate"
+    ],
+    "python_mismatches": [
+      "Bwd PSH Flags",
+      "URG Flag Count",
+      "ECE Flag Count",
+      "Fwd Avg Bytes/Bulk",
+      "Fwd Avg Packets/Bulk",
+      "Fwd Avg Bulk Rate",
+      "Bwd Avg Bytes/Bulk",
+      "Bwd Avg Packets/Bulk",
+      "Bwd Avg Bulk Rate"
+    ],
+    "per_feature": {
+      "Source Port": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0146,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Destination Port": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0146,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Protocol": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0146,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow Duration": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0001,
+        "python_zero_frac": 0.0006,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Total Fwd Packets": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Total Backward Packets": {
+        "train_zero_frac": 0.2135,
+        "java_zero_frac": 0.0216,
+        "python_zero_frac": 0.0079,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Total Length of Fwd Packets": {
+        "train_zero_frac": 0.2878,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Total Length of Bwd Packets": {
+        "train_zero_frac": 0.3442,
+        "java_zero_frac": 0.1288,
+        "python_zero_frac": 0.0373,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Packet Length Max": {
+        "train_zero_frac": 0.2878,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Packet Length Min": {
+        "train_zero_frac": 0.6923,
+        "java_zero_frac": 0.7062,
+        "python_zero_frac": 0.6752,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Packet Length Mean": {
+        "train_zero_frac": 0.2878,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Packet Length Std": {
+        "train_zero_frac": 0.5914,
+        "java_zero_frac": 0.3686,
+        "python_zero_frac": 0.303,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd Packet Length Max": {
+        "train_zero_frac": 0.3442,
+        "java_zero_frac": 0.1288,
+        "python_zero_frac": 0.0373,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd Packet Length Min": {
+        "train_zero_frac": 0.6906,
+        "java_zero_frac": 0.7476,
+        "python_zero_frac": 0.7207,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd Packet Length Mean": {
+        "train_zero_frac": 0.3442,
+        "java_zero_frac": 0.1288,
+        "python_zero_frac": 0.0373,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd Packet Length Std": {
+        "train_zero_frac": 0.6515,
+        "java_zero_frac": 0.3812,
+        "python_zero_frac": 0.3165,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow Bytes/s": {
+        "train_zero_frac": 0.1838,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow Packets/s": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0,
+        "python_zero_frac": 0.0006,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow IAT Mean": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0001,
+        "python_zero_frac": 0.0006,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow IAT Std": {
+        "train_zero_frac": 0.3324,
+        "java_zero_frac": 0.3366,
+        "python_zero_frac": 0.2989,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow IAT Max": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0001,
+        "python_zero_frac": 0.0006,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Flow IAT Min": {
+        "train_zero_frac": 0.0237,
+        "java_zero_frac": 0.0057,
+        "python_zero_frac": 0.0066,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd IAT Total": {
+        "train_zero_frac": 0.2519,
+        "java_zero_frac": 0.3335,
+        "python_zero_frac": 0.2958,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd IAT Mean": {
+        "train_zero_frac": 0.2519,
+        "java_zero_frac": 0.3335,
+        "python_zero_frac": 0.2958,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd IAT Std": {
+        "train_zero_frac": 0.483,
+        "java_zero_frac": 0.3514,
+        "python_zero_frac": 0.3,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd IAT Max": {
+        "train_zero_frac": 0.2519,
+        "java_zero_frac": 0.3335,
+        "python_zero_frac": 0.2958,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd IAT Min": {
+        "train_zero_frac": 0.2719,
+        "java_zero_frac": 0.3341,
+        "python_zero_frac": 0.2964,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd IAT Total": {
+        "train_zero_frac": 0.5175,
+        "java_zero_frac": 0.3695,
+        "python_zero_frac": 0.304,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd IAT Mean": {
+        "train_zero_frac": 0.5175,
+        "java_zero_frac": 0.3695,
+        "python_zero_frac": 0.304,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd IAT Std": {
+        "train_zero_frac": 0.6388,
+        "java_zero_frac": 0.373,
+        "python_zero_frac": 0.3049,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd IAT Max": {
+        "train_zero_frac": 0.5175,
+        "java_zero_frac": 0.3695,
+        "python_zero_frac": 0.304,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd IAT Min": {
+        "train_zero_frac": 0.5181,
+        "java_zero_frac": 0.374,
+        "python_zero_frac": 0.309,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd PSH Flags": {
+        "train_zero_frac": 0.9416,
+        "java_zero_frac": 0.9588,
+        "python_zero_frac": 0.3045,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd PSH Flags": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 0.3166,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": true
+      },
+      "Fwd URG Flags": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 1.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd URG Flags": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 1.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Header Length": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0146,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd Header Length": {
+        "train_zero_frac": 0.2135,
+        "java_zero_frac": 0.0216,
+        "python_zero_frac": 0.0079,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Packets/s": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0001,
+        "python_zero_frac": 0.0006,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Bwd Packets/s": {
+        "train_zero_frac": 0.2135,
+        "java_zero_frac": 0.0216,
+        "python_zero_frac": 0.0079,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Min Packet Length": {
+        "train_zero_frac": 0.7209,
+        "java_zero_frac": 0.7409,
+        "python_zero_frac": 0.7134,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Max Packet Length": {
+        "train_zero_frac": 0.1838,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Packet Length Mean": {
+        "train_zero_frac": 0.1838,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Packet Length Std": {
+        "train_zero_frac": 0.2868,
+        "java_zero_frac": 0.2837,
+        "python_zero_frac": 0.2093,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Packet Length Variance": {
+        "train_zero_frac": 0.2868,
+        "java_zero_frac": 0.2837,
+        "python_zero_frac": 0.2093,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "FIN Flag Count": {
+        "train_zero_frac": 0.9483,
+        "java_zero_frac": 0.3336,
+        "python_zero_frac": 0.3589,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "SYN Flag Count": {
+        "train_zero_frac": 0.9416,
+        "java_zero_frac": 0.4103,
+        "python_zero_frac": 0.3487,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "RST Flag Count": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 0.5169,
+        "python_zero_frac": 0.4652,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "PSH Flag Count": {
+        "train_zero_frac": 0.535,
+        "java_zero_frac": 0.3697,
+        "python_zero_frac": 0.3045,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "ACK Flag Count": {
+        "train_zero_frac": 0.621,
+        "java_zero_frac": 0.274,
+        "python_zero_frac": 0.2871,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "URG Flag Count": {
+        "train_zero_frac": 0.9235,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 1.0,
+        "java_structural_mismatch": true,
+        "python_structural_mismatch": true
+      },
+      "CWE Flag Count": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 1.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "ECE Flag Count": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 1.0,
+        "java_structural_mismatch": true,
+        "python_structural_mismatch": true
+      },
+      "Down/Up Ratio": {
+        "train_zero_frac": 0.4546,
+        "java_zero_frac": 0.5121,
+        "python_zero_frac": 0.0079,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Average Packet Size": {
+        "train_zero_frac": 0.1838,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Avg Fwd Segment Size": {
+        "train_zero_frac": 0.2878,
+        "java_zero_frac": 0.1107,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Avg Bwd Segment Size": {
+        "train_zero_frac": 0.3442,
+        "java_zero_frac": 0.1288,
+        "python_zero_frac": 0.0373,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Fwd Avg Bytes/Bulk": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 0.9891,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": true
+      },
+      "Fwd Avg Packets/Bulk": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 0.9891,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": true
+      },
+      "Fwd Avg Bulk Rate": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 1.0,
+        "python_zero_frac": 0.9891,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": true
+      },
+      "Bwd Avg Bytes/Bulk": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 0.3879,
+        "python_zero_frac": 0.998,
+        "java_structural_mismatch": true,
+        "python_structural_mismatch": true
+      },
+      "Bwd Avg Packets/Bulk": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 0.3879,
+        "python_zero_frac": 0.998,
+        "java_structural_mismatch": true,
+        "python_structural_mismatch": true
+      },
+      "Bwd Avg Bulk Rate": {
+        "train_zero_frac": 1.0,
+        "java_zero_frac": 0.3879,
+        "python_zero_frac": 0.998,
+        "java_structural_mismatch": true,
+        "python_structural_mismatch": true
+      },
+      "Subflow Fwd Packets": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.846,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Subflow Fwd Bytes": {
+        "train_zero_frac": 0.2878,
+        "java_zero_frac": 0.8605,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Subflow Bwd Packets": {
+        "train_zero_frac": 0.2135,
+        "java_zero_frac": 0.8614,
+        "python_zero_frac": 0.0079,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Subflow Bwd Bytes": {
+        "train_zero_frac": 0.3442,
+        "java_zero_frac": 0.8615,
+        "python_zero_frac": 0.0373,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Init_Win_bytes_forward": {
+        "train_zero_frac": 0.0517,
+        "java_zero_frac": 0.2751,
+        "python_zero_frac": 0.0004,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Init_Win_bytes_backward": {
+        "train_zero_frac": 0.2152,
+        "java_zero_frac": 0.7468,
+        "python_zero_frac": 0.0002,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "act_data_pkt_fwd": {
+        "train_zero_frac": 0.4317,
+        "java_zero_frac": 0.363,
+        "python_zero_frac": 0.0178,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "min_seg_size_forward": {
+        "train_zero_frac": 0.0,
+        "java_zero_frac": 0.0146,
+        "python_zero_frac": 0.0,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Active Mean": {
+        "train_zero_frac": 0.7319,
+        "java_zero_frac": 0.9485,
+        "python_zero_frac": 0.0008,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Active Std": {
+        "train_zero_frac": 0.9792,
+        "java_zero_frac": 0.9517,
+        "python_zero_frac": 0.9528,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Active Max": {
+        "train_zero_frac": 0.7319,
+        "java_zero_frac": 0.9485,
+        "python_zero_frac": 0.0008,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Active Min": {
+        "train_zero_frac": 0.7319,
+        "java_zero_frac": 0.9485,
+        "python_zero_frac": 0.0008,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Idle Mean": {
+        "train_zero_frac": 0.7062,
+        "java_zero_frac": 0.942,
+        "python_zero_frac": 0.9525,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Idle Std": {
+        "train_zero_frac": 0.9385,
+        "java_zero_frac": 0.9436,
+        "python_zero_frac": 0.9536,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Idle Max": {
+        "train_zero_frac": 0.7062,
+        "java_zero_frac": 0.942,
+        "python_zero_frac": 0.9525,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      },
+      "Idle Min": {
+        "train_zero_frac": 0.7062,
+        "java_zero_frac": 0.942,
+        "python_zero_frac": 0.9525,
+        "java_structural_mismatch": false,
+        "python_structural_mismatch": false
+      }
+    }
+  },
+  "time_unit_check": {
+    "Flow Duration": {
+      "java_median_nonzero": 1888.0,
+      "train_median_nonzero": 144121.0
+    },
+    "Flow IAT Mean": {
+      "java_median_nonzero": 247.45,
+      "train_median_nonzero": 37561.33333
+    },
+    "Flow IAT Std": {
+      "java_median_nonzero": 366.0089403886802,
+      "train_median_nonzero": 1051006.313
+    },
+    "Flow IAT Max": {
+      "java_median_nonzero": 1133.0,
+      "train_median_nonzero": 131968.0
+    },
+    "Flow IAT Min": {
+      "java_median_nonzero": 19.0,
+      "train_median_nonzero": 19.0
+    },
+    "Fwd IAT Total": {
+      "java_median_nonzero": 1834.0,
+      "train_median_nonzero": 5016490.5
+    },
+    "Fwd IAT Mean": {
+      "java_median_nonzero": 368.9,
+      "train_median_nonzero": 699160.1875
+    },
+    "Fwd IAT Std": {
+      "java_median_nonzero": 532.1588108826161,
+      "train_median_nonzero": 2459932.8200000003
+    },
+    "Fwd IAT Max": {
+      "java_median_nonzero": 1280.0,
+      "train_median_nonzero": 2605920.5
+    },
+    "Fwd IAT Min": {
+      "java_median_nonzero": 18.0,
+      "train_median_nonzero": 47.0
+    },
+    "Bwd IAT Total": {
+      "java_median_nonzero": 1757.0,
+      "train_median_nonzero": 715299.0
+    },
+    "Bwd IAT Mean": {
+      "java_median_nonzero": 439.5,
+      "train_median_nonzero": 174744.25
+    },
+    "Bwd IAT Std": {
+      "java_median_nonzero": 569.4187094455772,
+      "train_median_nonzero": 775561.9877500001
+    },
+    "Bwd IAT Max": {
+      "java_median_nonzero": 1277.0,
+      "train_median_nonzero": 646852.0
+    },
+    "Bwd IAT Min": {
+      "java_median_nonzero": 20.0,
+      "train_median_nonzero": 45.0
+    },
+    "Active Mean": {
+      "java_median_nonzero": 3143194.2,
+      "train_median_nonzero": 2002.0
+    },
+    "Active Std": {
+      "java_median_nonzero": 3413560.923003927,
+      "train_median_nonzero": 4534940.953
+    },
+    "Active Max": {
+      "java_median_nonzero": 8248105.0,
+      "train_median_nonzero": 2002.0
+    },
+    "Active Min": {
+      "java_median_nonzero": 45051.0,
+      "train_median_nonzero": 1265.0
+    },
+    "Idle Mean": {
+      "java_median_nonzero": 16210508.133333333,
+      "train_median_nonzero": 38100000.0
+    },
+    "Idle Std": {
+      "java_median_nonzero": 8841463.988712966,
+      "train_median_nonzero": 18800000.0
+    },
+    "Idle Max": {
+      "java_median_nonzero": 29018072.0,
+      "train_median_nonzero": 51400000.0
+    },
+    "Idle Min": {
+      "java_median_nonzero": 6920112.5,
+      "train_median_nonzero": 12500000.0
+    }
+  }
+}

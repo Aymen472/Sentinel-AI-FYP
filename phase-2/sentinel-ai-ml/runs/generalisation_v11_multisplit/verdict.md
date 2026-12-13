@@ -1,0 +1,7 @@
+Repeating the v10 fusion study on five row splits confirms the pooled result. split_0 is the published v10 split; it was re-run and reproduced exactly (largest recall difference 0.00 points). Over the five splits, the mean-fused Hybrid detects 98.4 ± 0.4% of unseen-family attack rows at 0.99% benign FPR (97.9 ± 0.5% with the attack spread over 10 sources, 98.0 ± 0.4% with a new source per attack flow). At 5% FPR the pooled figure is 99.6 ± 0.2%.
+
+The per-family picture is less stable. DoS, DDoS and WebAttack are 100% on every split, PortScan is 96.6 ± 0.2%, and Infiltration is 92.2 ± 1.2% (36 rows only). Patator (88.9 ± 9.1%, range 79.3-98.5%) and Botnet (87.2 ± 12.7%, range 72.3-96.9%) depend strongly on the split, so the worst split must be quoted with the mean. The published v10 Patator figure (79.3%) was the worst of the five splits, and the published Botnet figure (96.9%) was the best.
+
+The fusion is justified by the failures it avoids: model A alone falls to 2.3% on unseen PortScan in one split when every attack flow has a new source IP, and model B alone falls to 39.0% on unseen Botnet in one split; the mean fusion avoids both.
+
+Scope is unchanged: every split is drawn from CICIDS2017 (unseen attack family, same network and capture). The cross-day and cross-dataset limits (Friday, CICDDoS2019 Portmap, UNSW-NB15) are not addressed by this study. Research only: the frozen v4 model remains the live detector, and the 42 frozen files were re-hashed unchanged after the run.

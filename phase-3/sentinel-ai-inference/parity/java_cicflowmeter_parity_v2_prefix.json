@@ -1,0 +1,539 @@
+{
+  "generated_utc": "2026-12-13T05:48:26+00:00",
+  "exporter": {
+    "tool": "official CICFlowMeter",
+    "commit": "98a5ebad0df579cc8b43eedd3421b3ae87699901",
+    "image": "sentinel-cicflowmeter:98a5eba",
+    "mode": "offline, --network none"
+  },
+  "pcap": "PREFIX of Friday-WorkingHours.pcap (unfinished download; MD5 not checkable)",
+  "reference": "data/cicids_dev.csv rows dated 7/7/2017 (original CICIDS2017 extraction = v4 training contract)",
+  "matching": {
+    "reference_rows": 0,
+    "java_flows": 10277,
+    "matched": 0,
+    "match_rate": 0.0,
+    "how": {
+      "same_minute": 0,
+      "adjacent_minute": 0,
+      "reverse_direction": 0
+    },
+    "reference_labels": {},
+    "matched_labels": {}
+  },
+  "prefix": {
+    "window_utc": [
+      "2017-07-07 11:59:39.599128",
+      "2017-07-07 12:21:48.052926"
+    ],
+    "friday_reference_rows_whole_day": 41956,
+    "pcap_prefix_info": {
+      "source": "Unconfirmed 143116.crdownload",
+      "prefix_bytes": 1949999144,
+      "packets": 1579708,
+      "format": "pcapng",
+      "pcap_version": "None.None",
+      "linktype": null,
+      "snaplen": null,
+      "first_packet_utc": "2017-07-07T11:59:39.599128+00:00",
+      "last_packet_utc": "2017-07-07T12:21:48.052926+00:00",
+      "stopped_on_corrupt_record": false,
+      "integrity_note": "prefix of an unfinished download; publisher MD5 cannot be checked on a prefix"
+    },
+    "edge_rule": "flows starting <1 min after the first packet or ending <2 min before the last are excluded"
+  },
+  "rule": {
+    "rel_tol": 0.01,
+    "abs_tol": 1e-06,
+    "match_fraction": 0.95
+  },
+  "features_differing": 79,
+  "features_exact_on_all_pairs": 0,
+  "per_feature": {
+    "Source Port": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Destination Port": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Protocol": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow Duration": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Total Fwd Packets": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Total Backward Packets": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Total Length of Fwd Packets": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Total Length of Bwd Packets": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Packet Length Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Packet Length Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Packet Length Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Packet Length Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Packet Length Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Packet Length Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Packet Length Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Packet Length Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow Bytes/s": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow Packets/s": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow IAT Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow IAT Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow IAT Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Flow IAT Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd IAT Total": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd IAT Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd IAT Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd IAT Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd IAT Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd IAT Total": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd IAT Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd IAT Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd IAT Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd IAT Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd PSH Flags": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd PSH Flags": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd URG Flags": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd URG Flags": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Header Length": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Header Length": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Packets/s": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Packets/s": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Min Packet Length": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Max Packet Length": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Packet Length Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Packet Length Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Packet Length Variance": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "FIN Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "SYN Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "RST Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "PSH Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "ACK Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "URG Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "CWE Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "ECE Flag Count": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Down/Up Ratio": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Average Packet Size": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Avg Fwd Segment Size": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Avg Bwd Segment Size": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Avg Bytes/Bulk": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Avg Packets/Bulk": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Fwd Avg Bulk Rate": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Avg Bytes/Bulk": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Avg Packets/Bulk": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Bwd Avg Bulk Rate": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Subflow Fwd Packets": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Subflow Fwd Bytes": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Subflow Bwd Packets": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Subflow Bwd Bytes": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Init_Win_bytes_forward": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Init_Win_bytes_backward": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "act_data_pkt_fwd": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "min_seg_size_forward": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Active Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Active Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Active Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Active Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Idle Mean": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Idle Std": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Idle Max": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    },
+    "Idle Min": {
+      "exact": NaN,
+      "within_1pct": NaN,
+      "differs": NaN,
+      "matches": false
+    }
+  },
+  "frozen_v4_predictions": {
+    "threshold": 0.02011871886248357,
+    "note": "no Friday training rows inside this window"
+  },
+  "benign_fpr_via_improved_labels": {
+    "java_flows_labelled_benign": 9733,
+    "java_alerts": 2388,
+    "fpr": 0.2454,
+    "caveat": "benign labels come from the corrected re-extraction, not the training CSV; key = Flow ID + start minute."
+  },
+  "frozen_models_unchanged": true
+}

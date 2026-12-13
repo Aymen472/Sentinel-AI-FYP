@@ -1,0 +1,279 @@
+{
+  "generated_utc": "2026-12-11T18:44:33.345907+00:00",
+  "status": "Offline evaluation of per-alert explanations; frozen v4 models used read-only",
+  "rows_sampled": 332,
+  "alerts_explained": 332,
+  "sampled_rows_scored_benign_skipped": 0,
+  "per_label_cap": 25,
+  "seed": 2026,
+  "reference_mode": "protocol-matched benign median",
+  "alerts_by_reference": {
+    "benign median, protocol 6": 332
+  },
+  "alerts_by_protocol": {
+    "6": 332
+  },
+  "protocol_by_label": {
+    "Bot": {
+      "6": 25
+    },
+    "DDoS": {
+      "6": 25
+    },
+    "DoS GoldenEye": {
+      "6": 25
+    },
+    "DoS Hulk": {
+      "6": 25
+    },
+    "DoS Slowhttptest": {
+      "6": 25
+    },
+    "DoS slowloris": {
+      "6": 25
+    },
+    "FTP-Patator": {
+      "6": 25
+    },
+    "Heartbleed": {
+      "6": 11
+    },
+    "Infiltration": {
+      "6": 25
+    },
+    "PortScan": {
+      "6": 25
+    },
+    "SSH-Patator": {
+      "6": 25
+    },
+    "Web Attack - Brute Force": {
+      "6": 25
+    },
+    "Web Attack - Sql Injection": {
+      "6": 21
+    },
+    "Web Attack - XSS": {
+      "6": 25
+    }
+  },
+  "labels": {
+    "Bot": 25,
+    "DDoS": 25,
+    "DoS GoldenEye": 25,
+    "DoS Hulk": 25,
+    "DoS Slowhttptest": 25,
+    "DoS slowloris": 25,
+    "FTP-Patator": 25,
+    "Heartbleed": 11,
+    "Infiltration": 25,
+    "PortScan": 25,
+    "SSH-Patator": 25,
+    "Web Attack - Brute Force": 25,
+    "Web Attack - Sql Injection": 21,
+    "Web Attack - XSS": 25
+  },
+  "methods": {
+    "kernel_shap": 332
+  },
+  "additivity_error_max": 5.551115123125783e-16,
+  "explain_ms": {
+    "median": 816.7,
+    "p95": 1581.1884999999997,
+    "max": 2396.6
+  },
+  "deletion_test": {
+    "mean_score_drop_top5": 0.8977345845842573,
+    "mean_score_drop_random5": 0.1882908639344212,
+    "share_top5_beats_random5": 0.9969879518072289,
+    "alerts_flipped_to_benign_by_removing_top5": 0.1536144578313253
+  },
+  "kernel_top5_jaccard_two_seeds": {
+    "n": 332,
+    "mean": 0.7710126219162364,
+    "min": 0.25
+  },
+  "top1_feature_by_label": {
+    "Bot": [
+      [
+        "PSH Flag Count",
+        15
+      ],
+      [
+        "Source Port",
+        6
+      ],
+      [
+        "Avg Fwd Segment Size",
+        3
+      ]
+    ],
+    "DDoS": [
+      [
+        "Destination Port",
+        21
+      ],
+      [
+        "Source Port",
+        4
+      ]
+    ],
+    "DoS GoldenEye": [
+      [
+        "Destination Port",
+        19
+      ],
+      [
+        "Source Port",
+        5
+      ],
+      [
+        "Flow IAT Mean",
+        1
+      ]
+    ],
+    "DoS Hulk": [
+      [
+        "Destination Port",
+        13
+      ],
+      [
+        "Source Port",
+        12
+      ]
+    ],
+    "DoS Slowhttptest": [
+      [
+        "Destination Port",
+        22
+      ],
+      [
+        "Bwd IAT Std",
+        2
+      ],
+      [
+        "Bwd Packets/s",
+        1
+      ]
+    ],
+    "DoS slowloris": [
+      [
+        "Destination Port",
+        14
+      ],
+      [
+        "PSH Flag Count",
+        9
+      ],
+      [
+        "Source Port",
+        2
+      ]
+    ],
+    "FTP-Patator": [
+      [
+        "Source Port",
+        15
+      ],
+      [
+        "PSH Flag Count",
+        10
+      ]
+    ],
+    "Heartbleed": [
+      [
+        "Fwd Header Length",
+        11
+      ]
+    ],
+    "Infiltration": [
+      [
+        "Destination Port",
+        14
+      ],
+      [
+        "Fwd Header Length",
+        7
+      ],
+      [
+        "Bwd Packets/s",
+        2
+      ]
+    ],
+    "PortScan": [
+      [
+        "Source Port",
+        18
+      ],
+      [
+        "PSH Flag Count",
+        7
+      ]
+    ],
+    "SSH-Patator": [
+      [
+        "Source Port",
+        15
+      ],
+      [
+        "PSH Flag Count",
+        10
+      ]
+    ],
+    "Web Attack - Brute Force": [
+      [
+        "PSH Flag Count",
+        20
+      ],
+      [
+        "Fwd Header Length",
+        2
+      ],
+      [
+        "Source Port",
+        2
+      ]
+    ],
+    "Web Attack - Sql Injection": [
+      [
+        "Destination Port",
+        9
+      ],
+      [
+        "Source Port",
+        9
+      ],
+      [
+        "PSH Flag Count",
+        3
+      ]
+    ],
+    "Web Attack - XSS": [
+      [
+        "PSH Flag Count",
+        19
+      ],
+      [
+        "Destination Port",
+        4
+      ],
+      [
+        "Source Port",
+        1
+      ]
+    ]
+  },
+  "reference": {
+    "generated_utc": "2026-12-11T18:05:39.159310+00:00",
+    "description": "median of BENIGN rows, phase-2 data/cicids_dev.csv",
+    "source_csv": "phase-2/sentinel-ai-ml/data/cicids_dev.csv",
+    "source_sha256": "a2f277f410fade78eba8a7326f5ea1b74c2f57bcec2d6b3f6e314c16436bfc62",
+    "benign_rows": 20000,
+    "feature_count": 79,
+    "by_protocol_min_rows": 500,
+    "by_protocol_rows": {
+      "6": 7330,
+      "17": 12669
+    }
+  }
+}
