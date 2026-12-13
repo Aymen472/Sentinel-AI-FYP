@@ -46,7 +46,12 @@
   - It removes the unit/naming problem: `79/79` names map, and time is in microseconds.
   - It differs from the 2017 extractor version on some features.
   - On local GeNIS pcaps it disagrees with the team Python extractor on `20/79` features (strict pairs).
-  - Same-flow parity with the CICIDS2017 training rows was **not measured**, because the official Friday pcap download failed repeatedly.
+  - Same-flow parity with the CICIDS2017 training rows was **not measured**: that pcap sits behind a registration wall (`HTTP 403` without the browser session), and the browser download failed repeatedly.
+  - **Same-packet parity with CIC's official CSV, including attacks, was measured on CSE-CIC-IDS2018 (2026-12-14, v3).**
+    - Data: the attacked web server's pcap, fetched from CIC's public bucket, CRC-32 verified.
+    - Result: `2,537` matched flows, of which `1,954` DoS GoldenEye/Slowloris. Frozen v4 verdicts agree on **`99.29%`** of them; DoS recall is `100%` on both sides.
+    - `57/78` features match on equal-packet pairs.
+    - The remaining gap is a changed TCP flag-count rule (official CSVs are 0/1, today's source counts flags), plus subflow and active/idle logic.
   - In the first 22 min of Friday, benign FPR with the frozen v4 is `24.5%` on Java features and `28.0%` on the corrected CSV. That is a model limitation, not the extractor.
   - **Not wired live; the Phase 3 live WARN stays.**
 

@@ -55,13 +55,60 @@ Pairing: 5-tuple plus start second. SSH pairs only 2,533 of 4,144 Java flows, be
 - Data: `java_cicflowmeter_parity_v2_prefix.json`. Harness: `java_cicflowmeter_parity_v2.py` (with a prefix window via
   `PARITY_PREFIX_JSON`) and `run_prefix_parity.ps1`. Prefix file: `phase-2/sentinel-ai-ml/data/cicids2017_pcap/` (gitignored).
 
+## v3, 2026-12-14: same packets as CIC's official CSV, including attack flows (CSE-CIC-IDS2018)
+Why 2018: the CICIDS2017 pcap link returns `HTTP 403 "Registration required"` to any client without the browser session,
+so a resumable download was not possible without using the user's cookies, which we do not do. CIC publishes
+CSE-CIC-IDS2018 in a public AWS bucket, with the raw pcaps and its own CICFlowMeter CSVs, and no login.
+- **Packets.** Thursday 15-02-2018 `pcap.zip` (41.3 GB) member `pcap/UCAP172.31.69.25`. This is the web server attacked that day by
+  DoS-GoldenEye and DoS-Slowloris. Only this member was fetched, by HTTP range (120.7 MB compressed, 189,153,280 bytes raw).
+  **CRC-32 matches the zip directory** (`fetch_zip_member.py`).
+- **Java run.** Image `sentinel-cicflowmeter:98a5eba`, offline. 424,625 packets (422,098 valid) gave **54,539 flows**.
+- **Reference.** `Thursday-15-02-2018_TrafficForML_CICFlowMeter.csv` is CIC's official output. It has 1,048,575 rows (all hosts,
+  as published) and no IPs or Source Port.
+- **Matching** (`java_cicflowmeter_parity_v3_cse2018.py`):
+  - Key: (Dst Port, Protocol, start second). The reference clock is shifted +4 h, the value with the most unique-key overlap.
+  - Groups with the same number of flows on both sides are paired. One flow each gives a *unique* pair, with no feature used.
+    Several flows are paired by Flow Duration rank, so Flow Duration agreement is biased for those pairs.
+  - Result: **2,537 pairs** (560 unique, 1,977 rank-paired): **1,954 attack flows** (GoldenEye 1,433, Slowloris 521) and 583 benign.
+    The other Java flows share a second/port with traffic of other hosts in the all-host CSV, so their group counts differ.
+
+| Measure (78 features; Source Port absent in the 2018 CSV) | Result |
+|---|---|
+| Features matching (≥95% of pairs within 1%), all 2,537 pairs | 43/78 (35 differ) |
+| Same, pairs with equal packet counts (2,236) | **57/78 (21 differ)** |
+| Same, unique pairs with equal packet counts | 64/78 (14 differ) |
+| Frozen v4 verdict agreement, Java vs official features (all pairs) | **99.29%** |
+| Same, unique pairs / equal-packet pairs | 96.79% / 99.19% |
+| v4 recall on the 1,954 DoS flows, official CSV vs Java | **100% vs 100%** (1,954/1,954 each) |
+| v4 alert rate on the 583 benign flows, official CSV vs Java | 88.9% vs 89.2% (cross-dataset; see below) |
+
+**What differs, and why.**
+- **TCP flag counts.** In the CICIDS2017 training CSV and in the official 2018 CSV, all six flag columns are 0/1 only.
+  The current official source (98a5eba) **counts** flags: ACK up to 4,748; SYN > 1 in 63% of flows.
+  - Capping at 1 does not reproduce the official values. Official SYN = 1 in only 7.3% of these TCP flows, and ACK in 29.1%.
+  - So the older CIC build used a different flag rule. It is not a unit or naming issue.
+  - In the frozen v4 hybrid, swapping ACK Flag Count alone moves the median score by 0.30.
+  - This is why raw scores differ (median |Δscore| 0.72: official median 0.92, Java median 0.17), while the alert/no-alert verdict
+    still agrees on 99.3% of flows at threshold 0.0201.
+- **Subflow, Active/Idle and Bwd bulk features.** These differ between the CIC version that made the CSV and the current source.
+  The same version gap was seen in v1.
+- **Benign alert rate 88.9% (official features).** The frozen CICIDS2017 model is being applied to another network and year. This is the
+  documented cross-dataset limit, and both feature sources give it (88.9% vs 89.2%). It is a model property, not an exporter defect.
+
+**Reading.** On the same packets, our Java build gives the same v4 verdicts as CIC's official CSV for 99.3% of flows, and the same
+100% detection of the DoS flows. The training contract cannot be reproduced exactly by today's official source. The flag-count rule
+and the subflow/active-idle logic changed between CIC releases. So a "drop-in" live exporter needs a **pinned older CIC
+release** or a flag adapter validated against training rows, not just this build. Data: `java_cicflowmeter_parity_v3_cse2018.json`.
+The frozen models' SHA-256 is unchanged (checked before and after in the script).
+
 ## Summary and decision
 | Item | Status |
 |---|---|
 | Official tool built and pinned (commit 98a5eba, digest-pinned JDK 8 image, offline, `--network none`) | Done |
 | Units/naming (cause of the 35/79 WARN) | Solved by construction: 79/79 names, microseconds |
 | Version gap vs the 2017 extractor | Visible: Bwd bulk ×3 filled (training always 0); URG never set (training 7.7%); Active-time medians differ |
-| Same-flow parity with the training CSV | **Not measured** (official pcap download failed repeatedly) |
+| Same-flow parity with the CICIDS2017 training CSV | Not measured: the 2017 pcap is behind a registration wall (403) and the browser download failed repeatedly |
+| Same-flow parity with CIC's official CSV, incl. attacks (CSE-CIC-IDS2018, v3) | **Measured:** 2,537 pairs, 1,954 DoS; v4 verdict agreement 99.29%; DoS recall 100% vs 100%; 57/78 features match on equal-packet pairs; flag-count rule differs |
 | Benign FPR, Java vs corrected CSV (first 22 min of Friday) | 24.5% vs 28.0%, a model limitation |
 
 **Decision:** the Java CICFlowMeter stays an **offline research exporter**. It is **not wired live** (S3 not built). The Phase 3 live

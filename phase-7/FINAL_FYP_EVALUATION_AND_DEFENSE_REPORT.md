@@ -136,7 +136,12 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
 - **Java CICFlowMeter (official, Docker, offline).**
   - Units and names are fixed (`79/79`, microseconds).
   - Version-gap features are visible: Bwd bulk ×3, URG, Active times.
-  - Same-flow parity with the training rows was not measured, because the official pcap download failed repeatedly.
+  - Same-flow parity with the CICIDS2017 training rows was not measured: that pcap is registration-gated (`HTTP 403`), and the browser download failed repeatedly.
+  - Same-packet parity with CIC's official CSV was measured on CSE-CIC-IDS2018 instead (v3, 2026-12-14; public bucket, CRC-32 verified).
+    - `2,537` flows matched, `1,954` of them DoS.
+    - Frozen v4 verdict agreement is `99.29%`; DoS recall is `100%` on both sides.
+    - `57/78` features match on equal-packet pairs.
+    - The gap is the TCP flag-count rule (0/1 in the official CSVs, counts in today's source) and subflow/active-idle logic, so live use needs a pinned older CIC release or a validated adapter.
   - Benign FPR in the first 22 min of Friday: `24.5%` (Java) vs `28.0%` (corrected CSV), a model limitation.
   - Not wired live (`phase-3\sentinel-ai-inference\parity\JAVA_CICFLOWMETER_REPORT.md`).
 
@@ -159,7 +164,7 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
 8. **Still open (honest):**
    - **MFA scope:** the ES API `9200`, Windows logon, the Phase 5 API `8002` and local loopback access to `5601` / `8080` are not behind MFA (why `PR.AA-03` is only `Partially compliant`).
    - **Phase 2 unseen-day generalisation** (Friday `0%` / `2.14%`, Portmap `0.0113%`) is unchanged. The separately trained v5 leave-one-day-out candidate (L6b) lowers FPR but does not recover recall on unseen attack families (Tuesday `0.07%`, Friday `29.6%`), so it is not deployed.
-   - **Live CICFlowMeter feature contract** (`35/79` fields differ) is unchanged; the live exporter was not re-measured (no captures available). *Update 2026-12-13:* the official Java CICFlowMeter now runs offline in Docker and removes the unit/naming issue. Its same-flow parity with the training CSV is still unmeasured, so it is not wired live (see §3 additions).
+   - **Live CICFlowMeter feature contract** (`35/79` fields differ) is unchanged; the live exporter was not re-measured (no captures available). *Update 2026-12-13:* the official Java CICFlowMeter now runs offline in Docker and removes the unit/naming issue. Its same-flow parity with the 2017 training CSV is unmeasured (registration-gated pcap). On CSE-CIC-IDS2018 packets it gives the same frozen v4 verdict as CIC's official CSV on `99.29%` of `2,537` flows, but the flag-count rule differs, so it is not wired live (see §3 additions).
    - **Port-number shortcut (2026-12-11 SHAP finding):** the frozen v4 model often uses Destination/Source Port as its top reason, which may not transfer to other networks.
    - **Insider detection on external data (2026-12-12):** only `3/9` OTRF attack datasets were detected, and frozen V3 transfer to CERT r4.2 is no better than chance (AUC `0.400`, 95% CI `0.315–0.503`). Slow exfiltration (CERT scenario 2) was not detected by any model.
    - **SOAR-lite is recommendation-only:** containment actions are never executed.
