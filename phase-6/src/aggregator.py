@@ -624,6 +624,11 @@ def collect_unified_snapshot(
                         "risk_score": s.get("risk_score"),
                         "test_run": bool(s.get("test_run", False)),
                         "dataset": ev.get("dataset"),
+                        "why": [
+                            {"feature": t.get("feature"), "contribution": t.get("contribution")}
+                            for t in ((s.get("explanation") or {}).get("top_features") or [])[:3]
+                        ],
+                        "why_method": (s.get("explanation") or {}).get("method"),
                     }
                 )
         except Exception as exc:
@@ -828,6 +833,8 @@ def collect_unified_snapshot(
                 "severity": str(a.get("severity") or "medium").lower(),
                 "provenance": "REPLAY_TEST" if a.get("test_run") else "LIVE_ELK",
                 "mitre": [t["id"] for t in (tags_for_network(a.get("threat_type")) if tags_for_network else [])],
+                "why": a.get("why") or [],
+                "why_method": a.get("why_method"),
             }
         )
     for ia in insider_ueba.get("recent_alerts", [])[:8]:

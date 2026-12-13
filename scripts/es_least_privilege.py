@@ -54,8 +54,9 @@ ROLES: Dict[str, dict] = {
         ],
     },
     # Phase 6 dashboard / aggregator: read-only on sentinel-* (+ GET / and _cluster/health).
+    # read_ilm (read-only) lets the policy-compliance evaluator prove log retention from the live ILM policy.
     "sentinel_dashboard_reader": {
-        "cluster": ["monitor"],
+        "cluster": ["monitor", "read_ilm"],
         "indices": [{"names": ["sentinel-*"], "privileges": ["read", "view_index_metadata"]}],
     },
     # Phase 6 generate_executive_report --push-es: reader + write only sentinel-executive-reports*.

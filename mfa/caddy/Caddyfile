@@ -24,6 +24,8 @@ auth.sentinel.lab:443 {
 
 soc.sentinel.lab:443 {
 	import sentinel_tls
+	# Internal push path (Phase 3 receiver -> dashboard on 127.0.0.1:8080): never reachable through the proxy.
+	respond /api/stream/ingest* 403
 	import require_mfa
 	reverse_proxy sentinel-dashboard:8080
 }

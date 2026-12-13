@@ -16,6 +16,13 @@ services:
       - HOST_COMPUTERNAME=${COMPUTERNAME:-DESKTOP-839O98J}
       - ES_CA_PATH=/app/external/certs/elasticsearch-ca.pem
       - SENTINEL_ANALYSTS_FILE=/app/config/analysts.json
+      # Organisation Policy Compliance module (separate from Phase 5): code ro, its own data dir rw, evidence ro
+      - SENTINEL_POLICY_SRC=/app/policy-module/src
+      - SENTINEL_POLICY_DATA=/app/policy-module/data
+      - POLICY_WINDOWS_JSON=/app/policy-module/data/windows_policy.json
+      - POLICY_AUTHELIA_CONFIG=/app/external/authelia/configuration.yml
+      - POLICY_PHASE5_REPORTS=/app/external/phase-5-reports
+      - POLICY_PHASE7_REPORTS=/app/external/phase-7-reports
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -24,10 +31,17 @@ services:
       # Public CA certificate only (no keys, no .env) for verified TLS to ES/Kibana.
       - "../phase-1/Sentinel AI/elasticsearch/config/certs/kibana/elasticsearch-ca.pem:/app/external/certs/elasticsearch-ca.pem:ro"
       - ../phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4:/app/external/phase-2-model:ro
+      # Model manifests (read-only metadata for the assessment report appendix; frozen models are not mounted rw)
+      - ../phase-2/sentinel-ai-ml/model_manifest.json:/app/external/phase-2-model-manifest.json:ro
+      - ../phase-4/models/model_manifest.json:/app/external/phase-4-model-manifest.json:ro
       - ../phase-3/sentinel-ai-inference/reports:/app/external/phase-3-reports:ro
       - ../phase-4/reports:/app/external/phase-4-reports:ro
       - ../phase-5/reports:/app/external/phase-5-reports:ro
       - ../phase-7/reports:/app/external/phase-7-reports:ro
+      - ../policy-module/src:/app/policy-module/src:ro
+      - ../policy-module/data:/app/policy-module/data
+      # Authelia config has no secrets (they come from *_FILE env vars); read-only, for MFA/session evidence
+      - ../mfa/authelia/configuration.yml:/app/external/authelia/configuration.yml:ro
     restart: unless-stopped
     networks:
       - sentinel_elk

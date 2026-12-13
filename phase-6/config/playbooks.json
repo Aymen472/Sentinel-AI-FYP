@@ -1,0 +1,92 @@
+{
+  "schema": "sentinel-playbooks-v1",
+  "note": "Declarative SOAR-lite playbooks. Every recommended action is DRY-RUN text for an analyst to review; Sentinel-AI never executes it. First matching playbook wins (top to bottom).",
+  "dedupe_window_minutes": 30,
+  "related_window_minutes": 60,
+  "playbooks": [
+    {
+      "id": "PB-RECON-FLOOD",
+      "name": "Network reconnaissance / flooding",
+      "trigger": {"source": "NETWORK AI", "min_severity": "high", "threat_types": ["PortScan*", "DoS*", "DDoS*"]},
+      "steps": ["create_or_append_case", "enrich", "recommend", "notify"],
+      "recommended_actions": [
+        {"id": "block_src_ip", "title": "Block the attacking source IP at the Windows firewall (inbound)",
+         "command_template": "New-NetFirewallRule -DisplayName \"Sentinel-AI block {src_ip} ({case_id})\" -Direction Inbound -RemoteAddress {src_ip} -Action Block -Profile Any",
+         "rollback_template": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI block {src_ip} ({case_id})\""},
+        {"id": "rate_limit_review", "title": "Review exposed service {dst_ip}:{dst_port} (rate limiting / upstream filtering)",
+         "command_template": "Get-NetTCPConnection -LocalPort {dst_port} | Group-Object RemoteAddress | Sort-Object Count -Descending | Select-Object -First 10",
+         "rollback_template": ""}
+      ]
+    },
+    {
+      "id": "PB-BRUTEFORCE",
+      "name": "Credential brute force",
+      "trigger": {"source": "NETWORK AI", "min_severity": "high", "threat_types": ["*Patator*", "*Brute*"]},
+      "steps": ["create_or_append_case", "enrich", "recommend", "notify"],
+      "recommended_actions": [
+        {"id": "block_src_ip", "title": "Block the brute-force source IP at the Windows firewall (inbound)",
+         "command_template": "New-NetFirewallRule -DisplayName \"Sentinel-AI block {src_ip} ({case_id})\" -Direction Inbound -RemoteAddress {src_ip} -Action Block -Profile Any",
+         "rollback_template": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI block {src_ip} ({case_id})\""},
+        {"id": "lockout_policy", "title": "Enforce an account lockout threshold (policy says 5 failed attempts)",
+         "command_template": "net accounts /lockoutthreshold:5 /lockoutwindow:15 /lockoutduration:15",
+         "rollback_template": "net accounts /lockoutthreshold:10 /lockoutwindow:10 /lockoutduration:10"},
+        {"id": "disable_account_review", "title": "Review the targeted account and disable it if it was compromised",
+         "command_template": "Disable-LocalUser -Name \"<targeted account - confirm first>\"",
+         "rollback_template": "Enable-LocalUser -Name \"<targeted account>\""}
+      ]
+    },
+    {
+      "id": "PB-WEB",
+      "name": "Web application attack",
+      "trigger": {"source": "NETWORK AI", "min_severity": "high", "threat_types": ["Web*", "*XSS*", "*Sql*"]},
+      "steps": ["create_or_append_case", "enrich", "recommend", "notify"],
+      "recommended_actions": [
+        {"id": "block_src_ip", "title": "Block the source IP at the Windows firewall (inbound)",
+         "command_template": "New-NetFirewallRule -DisplayName \"Sentinel-AI block {src_ip} ({case_id})\" -Direction Inbound -RemoteAddress {src_ip} -Action Block -Profile Any",
+         "rollback_template": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI block {src_ip} ({case_id})\""},
+        {"id": "web_log_review", "title": "Review web server logs for requests from {src_ip}",
+         "command_template": "Select-String -Path \"<web server log folder>\\*.log\" -Pattern \"{src_ip}\" | Select-Object -Last 50",
+         "rollback_template": ""}
+      ]
+    },
+    {
+      "id": "PB-COMPROMISED-HOST",
+      "name": "Possible compromised host (botnet / infiltration)",
+      "trigger": {"source": "NETWORK AI", "min_severity": "high", "threat_types": ["Bot*", "Infiltration*"]},
+      "steps": ["create_or_append_case", "enrich", "recommend", "notify"],
+      "recommended_actions": [
+        {"id": "isolate_host", "title": "Isolate the suspected host {src_ip} (EDR isolation or switch-port shutdown)",
+         "command_template": "New-NetFirewallRule -DisplayName \"Sentinel-AI isolate {src_ip} ({case_id})\" -Direction Outbound -RemoteAddress {src_ip} -Action Block -Profile Any",
+         "rollback_template": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI isolate {src_ip} ({case_id})\""},
+        {"id": "block_c2", "title": "Block outbound traffic to the contacted address {dst_ip}",
+         "command_template": "New-NetFirewallRule -DisplayName \"Sentinel-AI block C2 {dst_ip} ({case_id})\" -Direction Outbound -RemoteAddress {dst_ip} -Action Block -Profile Any",
+         "rollback_template": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI block C2 {dst_ip} ({case_id})\""}
+      ]
+    },
+    {
+      "id": "PB-INSIDER",
+      "name": "Insider risk (UEBA)",
+      "trigger": {"source": "INSIDER UEBA", "min_severity": "high", "threat_types": ["*"]},
+      "steps": ["create_or_append_case", "enrich", "recommend", "notify"],
+      "recommended_actions": [
+        {"id": "session_review", "title": "Review the active sessions of {user}",
+         "command_template": "query user; Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,4672} -MaxEvents 200 | Where-Object { $_.Message -match \"{user_short}\" }",
+         "rollback_template": ""},
+        {"id": "suspend_account_request", "title": "Request suspension of account {user} (HR / manager approval required)",
+         "command_template": "Disable-LocalUser -Name \"{user_short}\"",
+         "rollback_template": "Enable-LocalUser -Name \"{user_short}\""}
+      ]
+    },
+    {
+      "id": "PB-DEFAULT",
+      "name": "Unclassified high-risk network activity",
+      "trigger": {"source": "NETWORK AI", "min_severity": "high", "threat_types": ["*"]},
+      "steps": ["create_or_append_case", "enrich", "recommend", "notify"],
+      "recommended_actions": [
+        {"id": "isolate_host", "title": "Isolate the involved host {src_ip} pending investigation",
+         "command_template": "New-NetFirewallRule -DisplayName \"Sentinel-AI isolate {src_ip} ({case_id})\" -Direction Inbound -RemoteAddress {src_ip} -Action Block -Profile Any",
+         "rollback_template": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI isolate {src_ip} ({case_id})\""}
+      ]
+    }
+  ]
+}

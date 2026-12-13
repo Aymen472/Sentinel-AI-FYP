@@ -8,6 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY requirements-docker.txt .
 RUN pip install --no-cache-dir -r requirements-docker.txt
+COPY requirements-report.txt .
+RUN pip install --no-cache-dir --default-timeout=120 --retries 8 -r requirements-report.txt
 
 COPY src/ ./src/
 RUN mkdir -p /app/reports
