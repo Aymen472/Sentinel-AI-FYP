@@ -5,6 +5,51 @@
 
 ---
 
+## Additions 2026-12-11 to 2026-12-13 (research + SOC features; frozen models unchanged)
+
+*Every number below is copied from the named report file. The frozen Phase 2 / Phase 4 models were not modified (hashes re-checked). Phase 5 scores were not changed by this work. Nothing here is an official certification.*
+
+- **Per-alert SHAP explanations (Phase 3).** Files: `phase-3\sentinel-ai-inference\explain_hybrid.py` and `reports\explanation_evaluation.json`.
+  - Offline evaluation covered `332` alerts (KernelSHAP), with additivity error ≤ `5.6e-16`. Median explain time is `816.7 ms` (p95 `1,581 ms`).
+  - Removing the top-5 features lowers the attack score by `0.898` on average, against `0.188` for 5 random features; top-5 beats random in `99.7%` of alerts. Top-5 overlap between two seeds (Jaccard) averages `0.771`.
+  - The reference is a protocol-matched benign median (`explain_reference.json`, `20,000` benign dev rows).
+  - **Shortcut finding:** with this reference, a port feature (Destination/Source Port) is the top-1 reason in `205/327` listed top-1 entries (`62.7%`); with a global reference it is `0`. This shows the frozen v4 model leans on port numbers, so it is reported as a limitation, not hidden.
+  - Live path: explanations run **asynchronously** after the alert is indexed (`phase3_live_e2e_report.json`: `70/70` done, `0` failed).
+- **Real-time SOC alerting (Phase 6).** Server-Sent Events alert stream plus a push path from the Phase 3 receiver (`phase3_live_e2e_report.json`: dashboard push `70` sent, `0` failed). The Phase 7 run shows `120` events sent and `0` dropped.
+  - Email notifier runs in **dry-run**: `.eml` files go to `phase-6\reports\outbox\` and are audited in `notifications_audit.jsonl`. A heartbeat runs every `300 s`; healthchecks.io is not configured yet. Setup guide: `docs\ALERTING_SETUP_GUIDE.md`.
+  - **Measured delivery latency** (`phase-7\reports\sse_latency_20261213T145654Z.json`, `phase-7\src\measure_sse_latency.py`, 2026-12-13): `n=10` replay alerts, all arrived by **push**. From the alert `@timestamp` (set by the Phase 3 receiver) to an SSE client on loopback `8080`, the median is **`113 ms`** (p95 `163 ms`). Detection inside the dashboard takes median `79 ms` (p95 `119 ms`). Single host; the Docker VM clock can be slightly offset.
+- **Organisation Policy Compliance module** (`policy-module\`). This is separate from the Phase 5 score. The sample policy `sample_policy_sentinel_lab.docx` has `18` rules: **Pass `8` / Fail `6` / Manual `4` / Not evidenced `0`**. Evidence coverage is `77.8%`, and the pass rate of evidenced rules is `57.1%` (`policy-module\data\policy_results.json`).
+  - The log-retention rule reads the **live ILM policy** (Pass / Fail / Not evidenced).
+  - A daily Windows scheduled task, "Sentinel-AI Policy Evidence" (07:30, current user, limited rights), refreshes `windows_policy.json`.
+- **Elasticsearch green + retention** (`phase-7\reports\es_green_20261212.json`). Cluster went from `yellow` (`5` unassigned replica shards of Kibana system indices) to **green `233/233`**, by setting `auto_expand_replicas 0-1` on those `5` indices.
+  - ILM policy `sentinel-retention` has a hot phase only and **no delete**. It applies to new `sentinel-*` indices through a template; existing indices were not attached.
+  - The dashboard role gained the cluster privilege `read_ilm`. Least-privilege test: `7` PASS / `0` FAIL; dashboard write is still `403`.
+- **SOAR-lite (Phase 6, dry-run only)** (`phase-6\config\playbooks.json`, `phase-6\src\playbooks.py`, `reports\soar_lite_demo_20261212.json`).
+  - `6` declarative playbooks. Auto-cases are deduplicated per source|entity|threat type within `30` min, with read-only ES enrichment.
+  - The workflow open → investigating → containment approved → closed needs an analyst token, and every attempt is audited.
+  - The demo produced `10` cases from `20` alerts. API checks: no token `401`, bad token `401`, short note `400`.
+  - **No code path executes a command.** Containment produces only command and rollback text, and an AST test (`tests\test_soar_lite.py`) enforces this. Firewall check after approval: `0` "Sentinel-AI*" rules exist. Full test suite: `137` OK.
+- **Phase 2 v11 multi-split study** (research; `phase-2\sentinel-ai-ml\runs\generalisation_v11_multisplit\`).
+  - Across 5 row splits, the mean-fused hybrid detects **`98.4 ± 0.4%`** of unseen-family attack rows at `0.99%` benign FPR (`99.6 ± 0.2%` at 5% FPR).
+  - **Per-family results are less stable.** Patator is `88.9 ± 9.1%` (range `79.3–98.5%`) and Botnet `87.2 ± 12.7%` (range `72.3–96.9%`), so the worst split is quoted together with the mean.
+  - Same network and capture only. The cross-day and cross-dataset limits (Friday, Portmap, UNSW-NB15) are **not** addressed.
+- **Phase 4 insider: external tests** (research, dry-run; `phase-4\research\`).
+  - **OTRF Security-Datasets replay** through the unchanged live-Windows path: `9` datasets, `40` sessions, `20` alerts.
+  - **`3/9`** attack datasets were clearly detected (mimikatz logonpasswords, Empire psexec, WMIC add-user backdoor). Most other alerts were driven by unknown users and login hour, so they are likely false positives.
+  - Missed: LSASS dump via comsvcs, SAM copy via esentutl, RDP Task Manager LSASS dump, and scheduled-task creation. There are no rules for Sysmon 10 on LSASS, 4698, 7045 or 4720.
+  - **CERT r4.2** (CMU, CC BY 4.0, checksum-verified; protocol frozen before data). Test-period ROC AUC:
+    - frozen V3 transfer **`0.400`** [0.315, 0.503]
+    - day-level research IsolationForest **`0.819`** [0.794, 0.844]
+    - week-level v2 with sequence features **`0.764`** [0.736, 0.803], **not better**
+  - Slow-exfiltration insiders (scenario 2) are `0/10` in test for every model. CERT is synthetic.
+- **Official Java CICFlowMeter in Docker** (`phase-3\sentinel-ai-inference\parity\JAVA_CICFLOWMETER_REPORT.md`). Built from the official source at pinned commit `98a5eba`, offline only.
+  - It removes the unit/naming problem: `79/79` names map, and time is in microseconds.
+  - It differs from the 2017 extractor version on some features.
+  - On local GeNIS pcaps it disagrees with the team Python extractor on `20/79` features (strict pairs).
+  - Same-flow parity with the CICIDS2017 training rows was **not measured**, because the official Friday pcap download failed repeatedly.
+  - In the first 22 min of Friday, benign FPR with the frozen v4 is `24.5%` on Java features and `28.0%` on the corrected CSV. That is a model limitation, not the extractor.
+  - **Not wired live; the Phase 3 live WARN stays.**
+
 ## Latest verified results (2026-12-06)
 
 *(Source: `phase-7\reports\history\phase7_e2e_20261206T171528Z_VERIFIED.json` — latest run, after TLS on all hops, least-privilege service accounts, the L1–L4 hardening (analyst tokens, non-blocking refresh, per-service env files, off-host snapshot copy), L5 web MFA and the L6 research studies, `phase-5\reports\compliance_summary.json`, `phase-6\reports\executive_summary.json`)*

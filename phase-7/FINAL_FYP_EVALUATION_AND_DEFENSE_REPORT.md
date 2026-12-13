@@ -111,6 +111,35 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
 - **Elasticsearch snapshots:** filesystem repository `sentinel_fs` (`path.repo`, bind-mounted `es-snapshots\`); snapshot `sentinel-20261206t150531z` = `SUCCESS`, `147` indices, `147/147` shards, `0` failures, `328.5 MB`; renamed-index restore test matched (`6 = 6` docs) and only the renamed copy was deleted. Repeat with `scripts\es_snapshot.ps1`.
 - **Index health:** `147/147` `sentinel-*` indices green (live `_cat/indices`, 2026-12-06).
 
+### Additions 2026-12-11 to 2026-12-13 (frozen models unchanged; numbers copied from the named files)
+- **Explainability (SHAP).** Source: `phase-3\sentinel-ai-inference\reports\explanation_evaluation.json`.
+  - `332` alerts explained (KernelSHAP), additivity error ≤ `5.6e-16`. Explain time: median `816.7 ms`, p95 `1,581 ms`.
+  - Deletion test: removing the top-5 features drops the score by `0.898`, versus `0.188` for random-5; top-5 beats random in `99.7%` of alerts. Mean seed-stability Jaccard is `0.771`.
+  - The reference is a protocol-matched benign median.
+  - **Port-shortcut finding:** a port feature is top-1 in `62.7%` of listed top-1 entries (`205/327`). The model leans on port numbers, which is a validity limitation for unseen networks.
+  - Live explanations are asynchronous (`70/70` done, `0` failed, `phase3_live_e2e_report.json`).
+- **Real-time SOC alerting.** SSE stream plus a receiver push (`70` sent / `0` failed). The Phase 7 run shows `120` events sent and `0` dropped.
+  - The email notifier is in dry-run (outbox + audit log), with a `300 s` heartbeat; healthchecks.io is not configured.
+  - Measured delivery latency (`reports\sse_latency_20261213T145654Z.json`): `n=10` alerts, all by push; alert `@timestamp` → SSE client median `113 ms` (p95 `163 ms`); dashboard detection median `79 ms`. Single host.
+- **Policy Compliance module.** This is separate from Phase 5. The sample policy has `18` rules: Pass `8` / Fail `6` / Manual `4` / Not evidenced `0`. Coverage is `77.8%` (`policy-module\data\policy_results.json`).
+  - The log-retention rule reads the live ILM policy.
+  - A daily scheduled evidence task runs at 07:30.
+- **Elasticsearch.** The cluster is green `233/233` after `auto_expand_replicas 0-1` on `5` Kibana system indices. ILM `sentinel-retention` (hot only, no delete) applies to new `sentinel-*` indices. The dashboard role gained `read_ilm`. Least-privilege test: `7/7` PASS (`phase-7\reports\es_green_20261212.json`).
+- **SOAR-lite (dry-run only).** `6` playbooks; the demo produced `10` cases from `20` alerts. The workflow uses token-gated, audited transitions (`401`/`401`/`400` checks). No execution path exists: an AST test enforces this, and `0` firewall rules were created. Full suite: `137` tests OK.
+- **Phase 2 v11 multi-split (research).**
+  - Over 5 splits: `98.4 ± 0.4%` unseen-family detection at `0.99%` FPR.
+  - Patator `88.9 ± 9.1%` (range `79.3–98.5%`); Botnet `87.2 ± 12.7%` (range `72.3–96.9%`).
+  - Same-capture scope only; the cross-day and cross-dataset limits are unchanged.
+- **Phase 4 external tests (research, dry-run).**
+  - OTRF replay: `3/9` attack datasets detected; `20` alerts across `40` sessions, mostly unknown-user/login-hour false positives. There are no rules for LSASS access, 4698, 7045 or 4720.
+  - CERT r4.2 test ROC AUC: frozen V3 transfer `0.400` [0.315, 0.503]; research day-level model `0.819` [0.794, 0.844]; week-level v2 `0.764` [0.736, 0.803], not better. Scenario 2 is `0/10` for all models.
+- **Java CICFlowMeter (official, Docker, offline).**
+  - Units and names are fixed (`79/79`, microseconds).
+  - Version-gap features are visible: Bwd bulk ×3, URG, Active times.
+  - Same-flow parity with the training rows was not measured, because the official pcap download failed repeatedly.
+  - Benign FPR in the first 22 min of Friday: `24.5%` (Java) vs `28.0%` (corrected CSV), a model limitation.
+  - Not wired live (`phase-3\sentinel-ai-inference\parity\JAVA_CICFLOWMETER_REPORT.md`).
+
 ---
 
 ## 4. Honest Limitations & Future Work
@@ -130,7 +159,11 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
 8. **Still open (honest):**
    - **MFA scope:** the ES API `9200`, Windows logon, the Phase 5 API `8002` and local loopback access to `5601` / `8080` are not behind MFA (why `PR.AA-03` is only `Partially compliant`).
    - **Phase 2 unseen-day generalisation** (Friday `0%` / `2.14%`, Portmap `0.0113%`) is unchanged. The separately trained v5 leave-one-day-out candidate (L6b) lowers FPR but does not recover recall on unseen attack families (Tuesday `0.07%`, Friday `29.6%`), so it is not deployed.
-   - **Live CICFlowMeter feature contract** (`35/79` fields differ) is unchanged; the live exporter was not re-measured (no captures available).
+   - **Live CICFlowMeter feature contract** (`35/79` fields differ) is unchanged; the live exporter was not re-measured (no captures available). *Update 2026-12-13:* the official Java CICFlowMeter now runs offline in Docker and removes the unit/naming issue. Its same-flow parity with the training CSV is still unmeasured, so it is not wired live (see §3 additions).
+   - **Port-number shortcut (2026-12-11 SHAP finding):** the frozen v4 model often uses Destination/Source Port as its top reason, which may not transfer to other networks.
+   - **Insider detection on external data (2026-12-12):** only `3/9` OTRF attack datasets were detected, and frozen V3 transfer to CERT r4.2 is no better than chance (AUC `0.400`, 95% CI `0.315–0.503`). Slow exfiltration (CERT scenario 2) was not detected by any model.
+   - **SOAR-lite is recommendation-only:** containment actions are never executed.
+   - **Update to item 7 (2026-12-12):** the cluster is now green `233/233` (`es_green_20261212.json`). ILM retention has no delete phase, so data grows without limit until a delete phase is approved.
    - **Audit client IP:** inside Docker the triage audit log records the Docker gateway address, not the analyst's browser IP.
 
 ---

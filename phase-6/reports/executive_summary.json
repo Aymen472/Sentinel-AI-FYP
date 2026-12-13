@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_utc": "2026-12-07T02:17:24.529173+00:00",
+    "generated_utc": "2026-12-13T18:25:12.875234+00:00",
     "module": "phase-6-unified-dashboard",
     "runtime_mode": "docker",
     "es_url": "https://elasticsearch:9200",
@@ -24,7 +24,7 @@
   "platform_health": {
     "es_reachable": true,
     "es_version": "9.5.2",
-    "es_cluster_status": "yellow",
+    "es_cluster_status": "green",
     "es_error": null,
     "kibana_reachable": true,
     "kibana_status": "available",
@@ -59,8 +59,8 @@
     },
     "index_counts": {
       "auth_logs": 26,
-      "windows_events": 228755,
-      "ml_alerts": 2617,
+      "windows_events": 452185,
+      "ml_alerts": 3257,
       "insider_alerts": 50,
       "compliance_controls_docs": 240,
       "compliance_summary_docs": 8,
@@ -68,6 +68,18 @@
     },
     "local_cni_host": "DESKTOP-839O98J",
     "monitored_cni_hosts": [
+      {
+        "host": "DESKTOP-839O98J",
+        "events": 278662,
+        "latest_timestamp": "2026-12-13T18:24:34.824Z",
+        "channels": [
+          "Security",
+          "System",
+          "Windows PowerShell",
+          "Application"
+        ],
+        "is_local_node": true
+      },
       {
         "host": "DESKTOP-AOHKK4C",
         "events": 173523,
@@ -79,31 +91,19 @@
           "Windows PowerShell"
         ],
         "is_local_node": false
-      },
-      {
-        "host": "DESKTOP-839O98J",
-        "events": 55232,
-        "latest_timestamp": "2026-12-07T02:16:26.434Z",
-        "channels": [
-          "Security",
-          "System",
-          "Windows PowerShell",
-          "Application"
-        ],
-        "is_local_node": true
       }
     ],
     "recent_host_events": [
       {
-        "timestamp": "2026-12-07T02:16:26.434Z",
+        "timestamp": "2026-12-13T18:24:34.824Z",
         "host": "DESKTOP-839O98J",
         "channel": "Security",
-        "event_id": "5058",
-        "user": "DESKTOP-839O98J",
-        "task": "Other System Events"
+        "event_id": "4688",
+        "user": "-",
+        "task": "Process Creation"
       },
       {
-        "timestamp": "2026-12-07T02:16:26.434Z",
+        "timestamp": "2026-12-13T18:23:59.229Z",
         "host": "DESKTOP-839O98J",
         "channel": "Security",
         "event_id": "5061",
@@ -111,15 +111,7 @@
         "task": "System Integrity"
       },
       {
-        "timestamp": "2026-12-07T02:16:26.397Z",
-        "host": "DESKTOP-839O98J",
-        "channel": "Security",
-        "event_id": "5061",
-        "user": "DESKTOP-839O98J",
-        "task": "System Integrity"
-      },
-      {
-        "timestamp": "2026-12-07T02:16:26.396Z",
+        "timestamp": "2026-12-13T18:23:59.228Z",
         "host": "DESKTOP-839O98J",
         "channel": "Security",
         "event_id": "5058",
@@ -127,39 +119,47 @@
         "task": "Other System Events"
       },
       {
-        "timestamp": "2026-12-07T02:15:55.274Z",
+        "timestamp": "2026-12-13T18:23:59.173Z",
         "host": "DESKTOP-839O98J",
         "channel": "Security",
-        "event_id": "4798",
+        "event_id": "5061",
+        "user": "DESKTOP-839O98J",
+        "task": "System Integrity"
+      },
+      {
+        "timestamp": "2026-12-13T18:23:59.171Z",
+        "host": "DESKTOP-839O98J",
+        "channel": "Security",
+        "event_id": "5058",
+        "user": "DESKTOP-839O98J",
+        "task": "Other System Events"
+      },
+      {
+        "timestamp": "2026-12-13T18:23:58.329Z",
+        "host": "DESKTOP-839O98J",
+        "channel": "Security",
+        "event_id": "4688",
+        "user": "-",
+        "task": "Process Creation"
+      },
+      {
+        "timestamp": "2026-12-13T18:23:58.281Z",
+        "host": "DESKTOP-839O98J",
+        "channel": "Security",
+        "event_id": "4688",
         "user": "IT STOCK",
+        "task": "Process Creation"
+      },
+      {
+        "timestamp": "2026-12-13T18:23:19.072Z",
+        "host": "DESKTOP-839O98J",
+        "channel": "Security",
+        "event_id": "5379",
+        "user": "DESKTOP-839O98J",
         "task": "User Account Management"
-      },
-      {
-        "timestamp": "2026-12-07T02:15:22.201Z",
-        "host": "DESKTOP-839O98J",
-        "channel": "Security",
-        "event_id": "5061",
-        "user": "DESKTOP-839O98J",
-        "task": "System Integrity"
-      },
-      {
-        "timestamp": "2026-12-07T02:15:22.200Z",
-        "host": "DESKTOP-839O98J",
-        "channel": "Security",
-        "event_id": "5058",
-        "user": "DESKTOP-839O98J",
-        "task": "Other System Events"
-      },
-      {
-        "timestamp": "2026-12-07T02:15:22.161Z",
-        "host": "DESKTOP-839O98J",
-        "channel": "Security",
-        "event_id": "5061",
-        "user": "DESKTOP-839O98J",
-        "task": "System Integrity"
       }
     ],
-    "total_telemetry_events": 231448
+    "total_telemetry_events": 455518
   },
   "ml_governance": {
     "provenance": "OFFLINE_EVAL_ARTIFACT",
@@ -188,183 +188,226 @@
   },
   "network_detection": {
     "provenance": "LIVE_ELK_WITH_REPLAY_SEPARATION",
-    "total_docs": 2617,
+    "total_docs": 3257,
     "prediction_counts": {
-      "BENIGN": 2182,
-      "ATTACK": 435
+      "BENIGN": 2502,
+      "ATTACK": 755
     },
     "severity_counts": {
-      "none": 331,
-      "high": 320,
+      "none": 651,
+      "high": 640,
       "low": 20
     },
     "test_run_counts": {
-      "true": 671
+      "true": 1311
     },
     "threat_type_counts": {
-      "benign": 331,
-      "Bot": 32,
-      "DDoS": 32,
-      "DoS GoldenEye": 32,
-      "DoS Hulk": 32,
-      "DoS Slowhttptest": 32,
-      "DoS slowloris": 32,
-      "FTP-Patator": 32,
-      "Heartbleed": 32,
-      "Infiltration": 32,
-      "PortScan": 32,
+      "benign": 651,
+      "Bot": 64,
+      "DDoS": 64,
+      "DoS GoldenEye": 64,
+      "DoS Hulk": 64,
+      "DoS Slowhttptest": 64,
+      "DoS slowloris": 64,
+      "FTP-Patator": 64,
+      "Heartbleed": 64,
+      "Infiltration": 64,
+      "PortScan": 64,
       "unclassified_attack": 20
     },
     "recent_attacks": [
       {
-        "timestamp": "2026-12-06T20:31:49.533514+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-019",
+        "timestamp": "2026-12-13T18:15:41.945812+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-019",
         "prediction": "ATTACK",
         "threat_type": "PortScan",
         "severity": "high",
         "risk_score": 99.99,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:48.830485+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-018",
+        "timestamp": "2026-12-13T18:15:40.492256+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-018",
         "prediction": "ATTACK",
         "threat_type": "Infiltration",
         "severity": "high",
         "risk_score": 98.93,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:48.031310+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-017",
+        "timestamp": "2026-12-13T18:15:39.246708+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-017",
         "prediction": "ATTACK",
         "threat_type": "Heartbleed",
         "severity": "high",
         "risk_score": 99.13,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:47.445504+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-016",
+        "timestamp": "2026-12-13T18:15:38.040615+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-016",
         "prediction": "ATTACK",
         "threat_type": "FTP-Patator",
         "severity": "high",
         "risk_score": 99.93,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:46.756551+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-015",
+        "timestamp": "2026-12-13T18:15:36.765160+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-015",
         "prediction": "ATTACK",
         "threat_type": "DoS slowloris",
         "severity": "high",
         "risk_score": 99.19,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:46.108206+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-014",
+        "timestamp": "2026-12-13T18:15:34.491252+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-014",
         "prediction": "ATTACK",
         "threat_type": "DoS Slowhttptest",
         "severity": "high",
         "risk_score": 99.89,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:45.407059+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-013",
+        "timestamp": "2026-12-13T18:15:32.053218+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-013",
         "prediction": "ATTACK",
         "threat_type": "DoS Hulk",
         "severity": "high",
         "risk_score": 100.0,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:44.574705+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-012",
+        "timestamp": "2026-12-13T18:15:30.794830+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-012",
         "prediction": "ATTACK",
         "threat_type": "DoS GoldenEye",
         "severity": "high",
         "risk_score": 100.0,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:43.665436+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-011",
+        "timestamp": "2026-12-13T18:15:29.236155+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-011",
         "prediction": "ATTACK",
         "threat_type": "DDoS",
         "severity": "high",
         "risk_score": 99.96,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T20:31:42.923001+00:00",
-        "flow_id": "p3-e2e-975b2bbbf7-010",
+        "timestamp": "2026-12-13T18:15:28.125695+00:00",
+        "flow_id": "p3-e2e-5c6aeff4ad-010",
         "prediction": "ATTACK",
         "threat_type": "Bot",
         "severity": "high",
         "risk_score": 99.03,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [
+          {
+            "feature": "Destination Port",
+            "contribution": 0.709613
+          },
+          {
+            "feature": "Source Port",
+            "contribution": 0.307012
+          },
+          {
+            "feature": "Init_Win_bytes_backward",
+            "contribution": -0.073198
+          }
+        ],
+        "why_method": "kernel_shap"
       },
       {
-        "timestamp": "2026-12-06T19:27:36.918264+00:00",
-        "flow_id": "p3-e2e-59f7871fde-019",
+        "timestamp": "2026-12-13T18:11:53.920744+00:00",
+        "flow_id": "p3-e2e-83d41d5bdc-019",
         "prediction": "ATTACK",
         "threat_type": "PortScan",
         "severity": "high",
         "risk_score": 99.99,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T19:27:36.316464+00:00",
-        "flow_id": "p3-e2e-59f7871fde-018",
+        "timestamp": "2026-12-13T18:11:51.318969+00:00",
+        "flow_id": "p3-e2e-83d41d5bdc-018",
         "prediction": "ATTACK",
         "threat_type": "Infiltration",
         "severity": "high",
         "risk_score": 98.93,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T19:27:35.781172+00:00",
-        "flow_id": "p3-e2e-59f7871fde-017",
+        "timestamp": "2026-12-13T18:11:48.779469+00:00",
+        "flow_id": "p3-e2e-83d41d5bdc-017",
         "prediction": "ATTACK",
         "threat_type": "Heartbleed",
         "severity": "high",
         "risk_score": 99.13,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T19:27:35.237483+00:00",
-        "flow_id": "p3-e2e-59f7871fde-016",
+        "timestamp": "2026-12-13T18:11:46.841585+00:00",
+        "flow_id": "p3-e2e-83d41d5bdc-016",
         "prediction": "ATTACK",
         "threat_type": "FTP-Patator",
         "severity": "high",
         "risk_score": 99.93,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       },
       {
-        "timestamp": "2026-12-06T19:27:34.640461+00:00",
-        "flow_id": "p3-e2e-59f7871fde-015",
+        "timestamp": "2026-12-13T18:11:43.708143+00:00",
+        "flow_id": "p3-e2e-83d41d5bdc-015",
         "prediction": "ATTACK",
         "threat_type": "DoS slowloris",
         "severity": "high",
         "risk_score": 99.19,
         "test_run": true,
-        "dataset": "cicids2017_phase3_replay"
+        "dataset": "cicids2017_phase3_replay",
+        "why": [],
+        "why_method": null
       }
     ],
     "latest_e2e_replay": {
@@ -373,12 +416,12 @@
       "benign_predicted_benign": 10,
       "attack_count": 10,
       "attack_detected": 10,
-      "api_inference_median_ms": 653.15,
-      "api_inference_p95_ms": 886.25,
-      "e2e_median_ms": 754.87,
-      "e2e_p95_ms": 985.97
+      "api_inference_median_ms": 1134.38,
+      "api_inference_p95_ms": 2049.8,
+      "e2e_median_ms": 1282.25,
+      "e2e_p95_ms": 2251.24
     },
-    "latest_e2e_batch_id": "p3-e2e-975b2bbbf7",
+    "latest_e2e_batch_id": "p3-e2e-5c6aeff4ad",
     "live_attack_count": 95,
     "live_flow_count": 1946
   },
@@ -1080,7 +1123,7 @@
         "resolved": 0,
         "false_positive": 0
       },
-      "total_active_threats": 456,
+      "total_active_threats": 776,
       "open_feed_alerts": 26,
       "pillar_scores": [
         {
@@ -1088,14 +1131,14 @@
           "weight": 0.2,
           "effective_weight": 0.2,
           "score": 100.0,
-          "detail": "ES HTTPS + Kibana + Winlogbeat (55,232 local events)"
+          "detail": "ES HTTPS + Kibana + Winlogbeat (278,662 local events)"
         },
         {
           "name": "Network AI Defense",
           "weight": 0.25,
           "effective_weight": 0.25,
           "score": 73.1,
-          "detail": "2,617 flows (95 live capture / 435 total ATTACK)"
+          "detail": "3,257 flows (95 live capture / 755 total ATTACK)"
         },
         {
           "name": "Insider Threat UEBA",
@@ -1305,16 +1348,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:49.533514+00:00",
+        "timestamp": "2026-12-13T18:15:41.945812+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-019",
+        "entity": "p3-e2e-5c6aeff4ad-019",
         "summary": "ATTACK \u2014 PortScan (risk=99.99)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1046"
         ],
-        "alert_id": "af20f9cbd19c",
+        "why": [],
+        "why_method": null,
+        "alert_id": "a2cf885e95a7",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1322,16 +1367,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:48.830485+00:00",
+        "timestamp": "2026-12-13T18:15:40.492256+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-018",
+        "entity": "p3-e2e-5c6aeff4ad-018",
         "summary": "ATTACK \u2014 Infiltration (risk=98.93)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1204.002"
         ],
-        "alert_id": "d9ab593c1a00",
+        "why": [],
+        "why_method": null,
+        "alert_id": "ab8d091be718",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1339,16 +1386,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:48.031310+00:00",
+        "timestamp": "2026-12-13T18:15:39.246708+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-017",
+        "entity": "p3-e2e-5c6aeff4ad-017",
         "summary": "ATTACK \u2014 Heartbleed (risk=99.13)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1190"
         ],
-        "alert_id": "bac2dc4d6793",
+        "why": [],
+        "why_method": null,
+        "alert_id": "e64636596966",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1356,16 +1405,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:47.445504+00:00",
+        "timestamp": "2026-12-13T18:15:38.040615+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-016",
+        "entity": "p3-e2e-5c6aeff4ad-016",
         "summary": "ATTACK \u2014 FTP-Patator (risk=99.93)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1110.001"
         ],
-        "alert_id": "e3555f85b1f6",
+        "why": [],
+        "why_method": null,
+        "alert_id": "6b440f1c3613",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1373,16 +1424,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:46.756551+00:00",
+        "timestamp": "2026-12-13T18:15:36.765160+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-015",
+        "entity": "p3-e2e-5c6aeff4ad-015",
         "summary": "ATTACK \u2014 DoS slowloris (risk=99.19)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1499.002"
         ],
-        "alert_id": "8fbc16f7871a",
+        "why": [],
+        "why_method": null,
+        "alert_id": "a101d5d32197",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1390,16 +1443,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:46.108206+00:00",
+        "timestamp": "2026-12-13T18:15:34.491252+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-014",
+        "entity": "p3-e2e-5c6aeff4ad-014",
         "summary": "ATTACK \u2014 DoS Slowhttptest (risk=99.89)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1499.002"
         ],
-        "alert_id": "6fb5adedbf3b",
+        "why": [],
+        "why_method": null,
+        "alert_id": "36e02e1c1861",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1407,16 +1462,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:45.407059+00:00",
+        "timestamp": "2026-12-13T18:15:32.053218+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-013",
+        "entity": "p3-e2e-5c6aeff4ad-013",
         "summary": "ATTACK \u2014 DoS Hulk (risk=100.0)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1499.002"
         ],
-        "alert_id": "0494bb975d22",
+        "why": [],
+        "why_method": null,
+        "alert_id": "4c8207e9ab78",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1424,16 +1481,18 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-06T20:31:44.574705+00:00",
+        "timestamp": "2026-12-13T18:15:30.794830+00:00",
         "source": "NETWORK AI",
-        "entity": "p3-e2e-975b2bbbf7-012",
+        "entity": "p3-e2e-5c6aeff4ad-012",
         "summary": "ATTACK \u2014 DoS GoldenEye (risk=100.0)",
         "severity": "high",
         "provenance": "REPLAY_TEST",
         "mitre": [
           "T1499.002"
         ],
-        "alert_id": "fda45b751643",
+        "why": [],
+        "why_method": null,
+        "alert_id": "29b930ad15a4",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1640,13 +1699,13 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-07T02:16:26.434Z",
+        "timestamp": "2026-12-13T18:24:34.824Z",
         "source": "CNI HOST",
-        "entity": "DESKTOP-839O98J (DESKTOP-839O98J)",
-        "summary": "[Security] Event 5058 \u2014 Other System Events",
+        "entity": "DESKTOP-839O98J (-)",
+        "summary": "[Security] Event 4688 \u2014 Process Creation",
         "severity": "info",
         "provenance": "LIVE_WINLOGBEAT",
-        "alert_id": "6ece46d76257",
+        "alert_id": "d1bda97cde36",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1654,27 +1713,13 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-07T02:16:26.434Z",
-        "source": "CNI HOST",
-        "entity": "DESKTOP-839O98J (DESKTOP-839O98J)",
-        "summary": "[Security] Event 5061 \u2014 System Integrity",
-        "severity": "info",
-        "provenance": "LIVE_WINLOGBEAT",
-        "alert_id": "bb7c7af15050",
-        "triage_status": "open",
-        "triage_note": "",
-        "triage_analyst": "",
-        "triage_justified": null,
-        "triage_updated_utc": null
-      },
-      {
-        "timestamp": "2026-12-07T02:16:26.397Z",
+        "timestamp": "2026-12-13T18:23:59.229Z",
         "source": "CNI HOST",
         "entity": "DESKTOP-839O98J (DESKTOP-839O98J)",
         "summary": "[Security] Event 5061 \u2014 System Integrity",
         "severity": "info",
         "provenance": "LIVE_WINLOGBEAT",
-        "alert_id": "30795a2b26d7",
+        "alert_id": "7fc5d3a991a9",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1682,13 +1727,13 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-07T02:16:26.396Z",
+        "timestamp": "2026-12-13T18:23:59.228Z",
         "source": "CNI HOST",
         "entity": "DESKTOP-839O98J (DESKTOP-839O98J)",
         "summary": "[Security] Event 5058 \u2014 Other System Events",
         "severity": "info",
         "provenance": "LIVE_WINLOGBEAT",
-        "alert_id": "79b9defa31ef",
+        "alert_id": "2425532d3b79",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1696,13 +1741,27 @@
         "triage_updated_utc": null
       },
       {
-        "timestamp": "2026-12-07T02:15:55.274Z",
+        "timestamp": "2026-12-13T18:23:59.173Z",
         "source": "CNI HOST",
-        "entity": "DESKTOP-839O98J (IT STOCK)",
-        "summary": "[Security] Event 4798 \u2014 User Account Management",
+        "entity": "DESKTOP-839O98J (DESKTOP-839O98J)",
+        "summary": "[Security] Event 5061 \u2014 System Integrity",
         "severity": "info",
         "provenance": "LIVE_WINLOGBEAT",
-        "alert_id": "1cde69459004",
+        "alert_id": "3539725cb669",
+        "triage_status": "open",
+        "triage_note": "",
+        "triage_analyst": "",
+        "triage_justified": null,
+        "triage_updated_utc": null
+      },
+      {
+        "timestamp": "2026-12-13T18:23:59.171Z",
+        "source": "CNI HOST",
+        "entity": "DESKTOP-839O98J (DESKTOP-839O98J)",
+        "summary": "[Security] Event 5058 \u2014 Other System Events",
+        "severity": "info",
+        "provenance": "LIVE_WINLOGBEAT",
+        "alert_id": "05656158359f",
         "triage_status": "open",
         "triage_note": "",
         "triage_analyst": "",
@@ -1715,7 +1774,7 @@
         "phase": "Phase 1: ELK Telemetry Foundation",
         "status": "Operational",
         "provenance": "LIVE_ELK",
-        "metric": "231,448 events indexed | ES 9.5.2 | HTTPS Verified"
+        "metric": "455,518 events indexed | ES 9.5.2 | HTTPS Verified"
       },
       {
         "phase": "Phase 2: AI Models & Calibration",
@@ -1726,8 +1785,8 @@
       {
         "phase": "Phase 3: Real-Time Network Inference",
         "status": "Live Verified (Replay)",
-        "provenance": "LIVE_ELK (671 tagged replay/test flows)",
-        "metric": "2,617 flows indexed | 435 ATTACK alerts"
+        "provenance": "LIVE_ELK (1311 tagged replay/test flows)",
+        "metric": "3,257 flows indexed | 755 ATTACK alerts"
       },
       {
         "phase": "Phase 4: Insider Threat UEBA V3",
@@ -1775,7 +1834,7 @@
         "tactic": "Impact",
         "confidence": "direct",
         "ics_analogue": "T0814 Denial of Service",
-        "network_alerts": 128,
+        "network_alerts": 256,
         "insider_alerts": 0
       },
       {
@@ -1784,7 +1843,7 @@
         "tactic": "Command and Control",
         "confidence": "approximate",
         "ics_analogue": "T0869 Standard Application Layer Protocol",
-        "network_alerts": 32,
+        "network_alerts": 64,
         "insider_alerts": 0
       },
       {
@@ -1793,7 +1852,7 @@
         "tactic": "Impact",
         "confidence": "direct",
         "ics_analogue": "T0814 Denial of Service",
-        "network_alerts": 32,
+        "network_alerts": 64,
         "insider_alerts": 0
       },
       {
@@ -1802,7 +1861,7 @@
         "tactic": "Credential Access",
         "confidence": "direct",
         "ics_analogue": "T0859 Valid Accounts (follow-on)",
-        "network_alerts": 32,
+        "network_alerts": 64,
         "insider_alerts": 0
       },
       {
@@ -1811,7 +1870,7 @@
         "tactic": "Initial Access",
         "confidence": "direct",
         "ics_analogue": "T0819 Exploit Public-Facing Application",
-        "network_alerts": 32,
+        "network_alerts": 64,
         "insider_alerts": 0
       },
       {
@@ -1820,7 +1879,7 @@
         "tactic": "Execution",
         "confidence": "approximate",
         "ics_analogue": "T0863 User Execution",
-        "network_alerts": 32,
+        "network_alerts": 64,
         "insider_alerts": 0
       },
       {
@@ -1829,7 +1888,7 @@
         "tactic": "Discovery",
         "confidence": "direct",
         "ics_analogue": "T0846 Remote System Discovery",
-        "network_alerts": 32,
+        "network_alerts": 64,
         "insider_alerts": 0
       },
       {
@@ -1896,7 +1955,7 @@
         "insider_alerts": 1
       }
     ],
-    "network_alert_docs_tagged": 320,
+    "network_alert_docs_tagged": 640,
     "insider_alerts_tagged": 21,
     "insider_alerts_total": 21,
     "techniques_observed": 14,
@@ -1916,8 +1975,8 @@
   "verification_scorecard": {
     "available": true,
     "verdict": "VERIFIED (FYP READY)",
-    "generated_utc": "2026-12-06T20:32:07.068494+00:00",
-    "total_eval_seconds": 124.58,
+    "generated_utc": "2026-12-13T18:16:07.718074+00:00",
+    "total_eval_seconds": 127.5,
     "check_counts": {
       "PASS": 18,
       "WARN": 2,
@@ -1928,28 +1987,28 @@
         "phase": "Phase 1",
         "check": "Docker Containers Healthy (All 5)",
         "status": "PASS",
-        "latency_ms": 1999.91,
-        "detail": "healthy=5/5: {'sentinel-dashboard': 'Up 3 hours (healthy)', 'sentinel-kibana': 'Up 3 hours (healthy)', 'sentinel-authelia': 'Up 3 hours (healthy)', 'sentinel-mfa-proxy': 'Up 3 hours', 'sentinel-compliance': 'Up 5 hours (healthy)', 'sentinel-logstash': 'Up 5 hours (healthy)', 'sentinel-elasticsearch': 'Up 6 hours (healthy)'}"
+        "latency_ms": 710.77,
+        "detail": "healthy=5/5: {'sentinel-dashboard': 'Up 8 minutes (healthy)', 'sentinel-kibana': 'Up 3 days (healthy)', 'sentinel-authelia': 'Up 3 days (healthy)', 'sentinel-mfa-proxy': 'Up 37 hours', 'sentinel-compliance': 'Up 3 days (healthy)', 'sentinel-logstash': 'Up 28 hours (healthy)', 'sentinel-elasticsearch': 'Up 3 days (healthy)'}"
       },
       {
         "phase": "Phase 1",
         "check": "Elasticsearch Verified HTTPS (CA Cert)",
         "status": "PASS",
-        "latency_ms": 58.54,
+        "latency_ms": 31.9,
         "detail": "ES 9.5.2 HTTP 200"
       },
       {
         "phase": "Phase 1",
         "check": "Elasticsearch Auth Enforced (401 Unauth)",
         "status": "PASS",
-        "latency_ms": 51.01,
+        "latency_ms": 26.34,
         "detail": "Unauthenticated HTTP=401"
       },
       {
         "phase": "Phase 1",
         "check": "Kibana API Status",
         "status": "PASS",
-        "latency_ms": 2692.24,
+        "latency_ms": 2137.56,
         "detail": "HTTP 200"
       },
       {
@@ -1977,8 +2036,8 @@
         "phase": "Phase 3",
         "check": "Standalone 20-Flow Live Inference -> ES E2E",
         "status": "PASS",
-        "latency_ms": 754.87,
-        "detail": "batch=p3-e2e-975b2bbbf7, benign=10/10, attack=10/10, ES retrieved=20/20, API med=653.15ms, E2E med=754.87ms"
+        "latency_ms": 1282.25,
+        "detail": "batch=p3-e2e-5c6aeff4ad, benign=10/10, attack=10/10, ES retrieved=20/20, API med=1134.38ms, E2E med=1282.25ms"
       },
       {
         "phase": "Phase 3",
@@ -1991,14 +2050,14 @@
         "phase": "Phase 4",
         "check": "Insider ES Index Health (sentinel-insider-alerts)",
         "status": "PASS",
-        "latency_ms": 4884.55,
+        "latency_ms": 6820.46,
         "detail": "index=sentinel-insider-alerts, doc_count=50"
       },
       {
         "phase": "Phase 4",
         "check": "UEBA Batch Scoring Dry-Run (30 Sessions)",
         "status": "PASS",
-        "latency_ms": 8808.38,
+        "latency_ms": 10781.12,
         "detail": "scored=30, alerts=14"
       },
       {
@@ -2012,36 +2071,36 @@
         "phase": "Phase 5",
         "check": "Compliance Container /health (Port 8002)",
         "status": "PASS",
-        "latency_ms": 17.48,
+        "latency_ms": 45.8,
         "detail": "status=ready, controls=30"
       },
       {
         "phase": "Phase 5",
         "check": "NIST CSF 2.0 + ISO 27001 Dual Audit Endpoint",
         "status": "PASS",
-        "latency_ms": 42.43,
+        "latency_ms": 69.67,
         "detail": "assessed=81.6%, conservative=81.6%, coverage=100.0%"
       },
       {
         "phase": "Phase 5",
         "check": "Live HTML Report & Read-Only Auditor CSV",
         "status": "PASS",
-        "latency_ms": 59.08,
+        "latency_ms": 108.56,
         "detail": "/report HTTP=200, manual_csv=True"
       },
       {
         "phase": "Phase 6",
         "check": "Unified Dashboard Container /health (Port 8080)",
         "status": "PASS",
-        "latency_ms": 16.38,
+        "latency_ms": 40.48,
         "detail": "status=ready, es=True, kibana=True"
       },
       {
         "phase": "Phase 6",
         "check": "Unified /api/snapshot Multi-Phase Data",
         "status": "PASS",
-        "latency_ms": 35.44,
-        "detail": "mode=docker, telemetry=228212"
+        "latency_ms": 39.84,
+        "detail": "mode=docker, telemetry=455118"
       },
       {
         "phase": "Phase 6",
@@ -2054,15 +2113,15 @@
         "phase": "Phase 6",
         "check": "Kibana Unified Executive Dashboard",
         "status": "PASS",
-        "latency_ms": 2221.84,
+        "latency_ms": 2750.09,
         "detail": "id=sentinel-ai-unified-executive-v1, panels=6"
       },
       {
         "phase": "Phase 6",
         "check": "Live Local CNI Host Connected (DESKTOP-839O98J)",
         "status": "PASS",
-        "latency_ms": 63.33,
-        "detail": "winlogbeat_events=52016, channels=['Security', 'System', 'Windows PowerShell', 'Application'], ueba_live_sessions=19"
+        "latency_ms": 108.76,
+        "detail": "winlogbeat_events=278269, channels=['Security', 'System', 'Windows PowerShell', 'Application'], ueba_live_sessions=19"
       }
     ]
   }

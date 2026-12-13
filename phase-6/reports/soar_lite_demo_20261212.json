@@ -1,0 +1,259 @@
+{
+ "generated_utc": "2026-12-12",
+ "what": "SOAR-lite demo: replay_e2e_test.py --standalone --count 20, run twice (batches p3-e2e-8ebed64e77, p3-e2e-ab67cfd64c)",
+ "dry_run_only": true,
+ "replay_results": {
+  "run1": {
+   "benign_correct": "10/10",
+   "attack_detected": "10/10"
+  },
+  "run2": {
+   "benign_correct": "10/10",
+   "attack_detected": "10/10"
+  }
+ },
+ "cases_total": 10,
+ "alerts_in_cases": 20,
+ "cases_by_playbook": {
+  "PB-COMPROMISED-HOST": 2,
+  "PB-RECON-FLOOD": 6,
+  "PB-BRUTEFORCE": 1,
+  "PB-DEFAULT": 1
+ },
+ "cases_by_status": {
+  "open": 9,
+  "closed": 1
+ },
+ "audit_events": {
+  "case_created": 10,
+  "case_appended": 10,
+  "case_change_attempt:rejected_missing_token": 1,
+  "case_change_attempt:rejected_invalid_token": 1,
+  "case_change_attempt:rejected_validation": 2,
+  "case_investigating": 1,
+  "case_containment_approved_dry_run": 1,
+  "case_closed": 1
+ },
+ "api_checks": {
+  "no_token": 401,
+  "invalid_token": 401,
+  "approve_note_too_short": 400,
+  "investigate": 200,
+  "approve_containment_dry_run": 200,
+  "close": 200,
+  "close_again": 400
+ },
+ "host_check": "Get-NetFirewallRule -DisplayName 'Sentinel-AI*' returned 0 rules after approval: nothing executed",
+ "temporary_analyst": "soar-demo-test, revoked after the demo",
+ "example_case": {
+  "id": "CASE-20261212-8DF917",
+  "status": "closed",
+  "key": "NETWORK AI|172.16.0.1|FTP-Patator",
+  "created_utc": "2026-12-12T06:37:39.815499+00:00",
+  "updated_utc": "2026-12-12T06:39:03.458769+00:00",
+  "last_alert_utc": "2026-12-12T06:38:36.232012+00:00",
+  "source": "NETWORK AI",
+  "entity": "172.16.0.1",
+  "threat_type": "FTP-Patator",
+  "severity": "high",
+  "max_risk": 99.93,
+  "test_run": true,
+  "title": "HIGH - Network attack detected: FTP-Patator from 172.16.0.1 -> 192.168.10.50:21",
+  "playbook": {
+   "id": "PB-BRUTEFORCE",
+   "name": "Credential brute force",
+   "steps": [
+    "create_or_append_case",
+    "enrich",
+    "recommend",
+    "notify"
+   ]
+  },
+  "alerts": [
+   {
+    "id": "kKD4aKIBoyY3_8DPtrAz",
+    "index": "sentinel-ml-alerts",
+    "timestamp": "2026-12-12T06:37:39.738511+00:00",
+    "severity": "high",
+    "risk_score": 99.93,
+    "title": "FTP-Patator from 172.16.0.1 -> 192.168.10.50:21",
+    "headline": "HIGH - Network attack detected: FTP-Patator from 172.16.0.1 -> 192.168.10.50:21",
+    "why": [
+     {
+      "feature": "PSH Flag Count",
+      "contribution": 0.392981
+     },
+     {
+      "feature": "Source Port",
+      "contribution": 0.194196
+     },
+     {
+      "feature": "Destination Port",
+      "contribution": 0.184785
+     }
+    ],
+    "attack": "T1110.001 Brute Force: Password Guessing (Credential Access)",
+    "tactic": "Credential Access",
+    "src_ip": "172.16.0.1",
+    "dst_ip": "192.168.10.50",
+    "dst_port": 21,
+    "user": null,
+    "test_run": true,
+    "received_utc": "2026-12-12T06:37:39.815499+00:00"
+   },
+   {
+    "id": "GKD5aKIBoyY3_8DPkrGg",
+    "index": "sentinel-ml-alerts",
+    "timestamp": "2026-12-12T06:38:36.107986+00:00",
+    "severity": "high",
+    "risk_score": 99.93,
+    "title": "FTP-Patator from 172.16.0.1 -> 192.168.10.50:21",
+    "headline": "HIGH - Network attack detected: FTP-Patator from 172.16.0.1 -> 192.168.10.50:21",
+    "why": [
+     {
+      "feature": "PSH Flag Count",
+      "contribution": 0.392981
+     },
+     {
+      "feature": "Source Port",
+      "contribution": 0.194196
+     },
+     {
+      "feature": "Destination Port",
+      "contribution": 0.184785
+     }
+    ],
+    "attack": "T1110.001 Brute Force: Password Guessing (Credential Access)",
+    "tactic": "Credential Access",
+    "src_ip": "172.16.0.1",
+    "dst_ip": "192.168.10.50",
+    "dst_port": 21,
+    "user": null,
+    "test_run": true,
+    "received_utc": "2026-12-12T06:38:36.232012+00:00"
+   }
+  ],
+  "alert_count": 2,
+  "enrichment": {
+   "related_window_minutes": 60,
+   "related_alerts_same_entity": 13,
+   "related_by": {
+    "DDoS": 2,
+    "DoS GoldenEye": 2,
+    "DoS Hulk": 2,
+    "DoS Slowhttptest": 2,
+    "DoS slowloris": 2,
+    "FTP-Patator": 1,
+    "Heartbleed": 1,
+    "PortScan": 1
+   },
+   "related_destinations": [
+    "192.168.10.50",
+    "192.168.10.51"
+   ],
+   "shap_top": [
+    {
+     "feature": "PSH Flag Count",
+     "contribution": 0.392981
+    },
+    {
+     "feature": "Source Port",
+     "contribution": 0.194196
+    },
+    {
+     "feature": "Destination Port",
+     "contribution": 0.184785
+    }
+   ],
+   "attack_technique": "T1110.001 Brute Force: Password Guessing (Credential Access)",
+   "mitre_tactic": "Credential Access",
+   "risk_score": 99.93,
+   "query": "sentinel-ml-alerts: sentinel.source_ip.keyword = 172.16.0.1, last 60 min (read-only)",
+   "status": "done"
+  },
+  "recommended_actions": [
+   {
+    "id": "block_src_ip",
+    "title": "Block the brute-force source IP at the Windows firewall (inbound)",
+    "command_text": "New-NetFirewallRule -DisplayName \"Sentinel-AI block 172.16.0.1 (CASE-20261212-8DF917)\" -Direction Inbound -RemoteAddress 172.16.0.1 -Action Block -Profile Any",
+    "rollback_text": "Remove-NetFirewallRule -DisplayName \"Sentinel-AI block 172.16.0.1 (CASE-20261212-8DF917)\"",
+    "mode": "dry-run",
+    "executed": false,
+    "status": "approved_dry_run",
+    "approved_by": "soar-demo-test",
+    "approved_utc": "2026-12-12T06:39:03.191553+00:00",
+    "approval_note": "Demo: lab replay source 172.16.0.1 confirmed FTP brute force; block rule approved as dry-run"
+   },
+   {
+    "id": "lockout_policy",
+    "title": "Enforce an account lockout threshold (policy says 5 failed attempts)",
+    "command_text": "net accounts /lockoutthreshold:5 /lockoutwindow:15 /lockoutduration:15",
+    "rollback_text": "net accounts /lockoutthreshold:10 /lockoutwindow:10 /lockoutduration:10",
+    "mode": "dry-run",
+    "executed": false,
+    "status": "proposed"
+   },
+   {
+    "id": "disable_account_review",
+    "title": "Review the targeted account and disable it if it was compromised",
+    "command_text": "Disable-LocalUser -Name \"<targeted account - confirm first>\"",
+    "rollback_text": "Enable-LocalUser -Name \"<targeted account>\"",
+    "mode": "dry-run",
+    "executed": false,
+    "status": "proposed"
+   }
+  ],
+  "dry_run_notice": "Recommendations are text only. Sentinel-AI never executes containment commands.",
+  "timeline": [
+   {
+    "ts_utc": "2026-12-12T06:37:39.815499+00:00",
+    "event": "created",
+    "by": "sentinel-ai",
+    "note": "Playbook PB-BRUTEFORCE matched FTP-Patator (high)"
+   },
+   {
+    "ts_utc": "2026-12-12T06:39:03.032356+00:00",
+    "event": "investigating",
+    "by": "soar-demo-test",
+    "note": "Replay demo: reviewing brute-force case"
+   },
+   {
+    "ts_utc": "2026-12-12T06:39:03.191553+00:00",
+    "event": "containment_approved_dry_run",
+    "by": "soar-demo-test",
+    "note": "Demo: lab replay source 172.16.0.1 confirmed FTP brute force; block rule approved as dry-run",
+    "action_id": "block_src_ip",
+    "executed": false
+   },
+   {
+    "ts_utc": "2026-12-12T06:39:03.458769+00:00",
+    "event": "closed",
+    "by": "soar-demo-test",
+    "note": "CICIDS replay test data (test_run=true); containment approved as dry-run only, nothing executed",
+    "resolution": "benign_test"
+   }
+  ],
+  "resolution": {
+   "code": "benign_test",
+   "note": "CICIDS replay test data (test_run=true); containment approved as dry-run only, nothing executed",
+   "by": "soar-demo-test",
+   "ts_utc": "2026-12-12T06:39:03.458769+00:00"
+  },
+  "mapping": {
+   "nist_csf": [
+    "RS.MA-01",
+    "RS.MA-02",
+    "RS.AN-03",
+    "RS.MI-01",
+    "RS.MI-02",
+    "RS.CO-02"
+   ],
+   "iso27001": [
+    "A.5.24",
+    "A.5.25",
+    "A.5.26"
+   ],
+   "note": "Incident-handling evidence available for review; not part of the Phase 5 score."
+  }
+ }
+}
