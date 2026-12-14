@@ -407,15 +407,21 @@ def correlate_brute_force(es: ES, start: datetime, end: datetime, failed_by_user
     return out
 
 
-def collect_network(es: ES, start: datetime, end: datetime, light: bool = False) -> Dict[str, Any]:
-    rq = _range_q(start, end)
-    # Replay/test = tagged sentinel.test_run=true, OR an offline CICIDS2017 dataset row (replay / API batch) from the
-    # older schema that predates the test_run tag. Only the remainder counts as live traffic.
-    test = {"bool": {"should": [
+def replay_filter() -> Dict[str, Any]:
+    """ES filter for replay/test network flows: tagged sentinel.test_run=true, or an offline CICIDS2017
+    dataset row (replay / API batch) from the older schema without the tag. Live/Wi-Fi captures excluded."""
+    return {"bool": {"should": [
         {"term": {"sentinel.test_run": True}},
         {"bool": {"filter": [{"prefix": {"event.dataset.keyword": "cicids2017"}}],
                   "must_not": [{"wildcard": {"event.dataset.keyword": "*live*"}},
                                {"wildcard": {"event.dataset.keyword": "*wifi*"}}]}}], "minimum_should_match": 1}}
+
+
+def collect_network(es: ES, start: datetime, end: datetime, light: bool = False) -> Dict[str, Any]:
+    rq = _range_q(start, end)
+    # Replay/test = tagged sentinel.test_run=true, OR an offline CICIDS2017 dataset row (replay / API batch) from the
+    # older schema that predates the test_run tag. Only the remainder counts as live traffic.
+    test = replay_filter()
     live = {"bool": {"must_not": [test]}}
     atk = {"term": {"sentinel.prediction.keyword": "ATTACK"}}
     body: Dict[str, Any] = {

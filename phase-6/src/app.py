@@ -36,6 +36,14 @@ except Exception as _aexc:  # pragma: no cover
     QUICK_RANGES = {}  # type: ignore
     RangeError = ValueError  # type: ignore
     _ASSESS_IMPORT_ERROR = f"{type(_aexc).__name__}: {_aexc}"
+try:
+    from chatbot import chat as chat_answer  # noqa: E402  (read-only AI security chatbot)
+except Exception:  # pragma: no cover
+    chat_answer = None  # type: ignore
+try:
+    from alert_explainer import explain_alert  # noqa: E402  (per-alert AI explainer, read-only)
+except Exception:  # pragma: no cover
+    explain_alert = None  # type: ignore
 _ASSESS_LOCK = threading.Lock()  # one report at a time (CPU-heavy); a second request gets 429
 
 REPORTS_DIR = Path(os.environ.get("PHASE6_REPORTS_OUT", str(PHASE6_ROOT / "reports")))
@@ -385,6 +393,9 @@ DASHBOARD_HTML = r"""<!doctype html>
   .tr-false_positive { background:#312e81; color:#c7d2fe; }
   .tr-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
   .tr-btn { background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:2px 7px; border-radius:5px; font-size:10.5px; cursor:pointer; }
+  .ai-exp { margin-top:6px; padding:8px 10px; border:1px solid #334155; border-left:3px solid #818cf8; border-radius:6px; background:#0b1220; font-size:11.5px; color:#cbd5e1; line-height:1.45; }
+  .ai-exp b { color:#e2e8f0; } .ai-exp ul { margin:2px 0 4px 16px; padding:0; } .ai-exp .ai-note { color:#94a3b8; font-size:10.5px; }
+  .ai-exp .ai-flag { color:#fca5a5; }
   .tr-btn:hover { background:#334155; color:#fff; }
   .chart-img { width:100%; border-radius:8px; border:1px solid var(--border); background:#0f172a; }
   .hidden { display:none; }
@@ -411,6 +422,15 @@ DASHBOARD_HTML = r"""<!doctype html>
   #liveList li.is-new { animation: newpulse 1.2s ease-in-out 8; border-color: #facc15; }
   #liveList li.focus { outline: 2px solid #facc15; }
   .new-count { background: #dc2626; color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  #chatFab { position:fixed; right:18px; bottom:18px; z-index:60; background:#4f46e5; color:#fff; border:none; border-radius:24px; padding:10px 16px; font-size:13px; cursor:pointer; box-shadow:0 4px 14px #0008; }
+  #chatPanel { position:fixed; right:18px; bottom:66px; z-index:60; width:400px; max-width:calc(100vw - 36px); height:520px; max-height:calc(100vh - 100px); display:none; flex-direction:column; background:#0f172a; border:1px solid #334155; border-radius:10px; box-shadow:0 8px 28px #000a; }
+  #chatPanel .ch-head { padding:9px 12px; border-bottom:1px solid #334155; font-size:13px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; }
+  #chatLog { flex:1; overflow-y:auto; padding:10px; font-size:12px; color:#cbd5e1; }
+  .ch-q { background:#1e293b; border-radius:8px; padding:6px 9px; margin:6px 0 6px 40px; color:#e2e8f0; }
+  .ch-a { background:#0b1220; border:1px solid #1e293b; border-left:3px solid #818cf8; border-radius:8px; padding:7px 9px; margin:6px 40px 6px 0; line-height:1.45; }
+  .ch-a ul { margin:3px 0 3px 15px; padding:0; } .ch-meta { color:#94a3b8; font-size:10.5px; } .ch-flag { color:#fca5a5; }
+  #chatPanel form { display:flex; gap:6px; padding:8px; border-top:1px solid #334155; }
+  #chatQ { flex:1; background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -435,6 +455,7 @@ DASHBOARD_HTML = r"""<!doctype html>
           <option value="custom">Custom (absolute)…</option>
         </select>
         <span id="rbCustom"><input type="datetime-local" id="rbStart" /> → <input type="datetime-local" id="rbEnd" /></span>
+        <label title="Local LLM (Ollama) explanations for the top incidents. Adds about 1-2 minutes on this CPU-only host."><input type="checkbox" id="rbAi" checked /> AI</label>
         <button class="btn btn-primary" id="rbBtn" onclick="downloadAssessment()">⬇ Download Report</button>
         <span id="rbStatus"></span>
       </span>
@@ -742,7 +763,9 @@ function renderAlertsStream() {
         <button class="tr-btn" onclick="triageAlert('${aid}', 'resolved')">Resolve</button>
         <button class="tr-btn" onclick="triageAlert('${aid}', 'false_positive')">FP</button>
         <button class="tr-btn" onclick="triageAlert('${aid}', 'open')">Reopen</button>
+        <button class="tr-btn" onclick="explainAlert('${aid}')" title="Plain-language explanation, impact and suggested fix from the local AI (Ollama). Facts come from the alert; the AI only explains.">🤖 Explain</button>
       </div>
+      <div id="aiexp-${aid}" class="ai-exp" data-done="${_AIEXP[f.alert_id] ? '1' : '0'}" style="display:${_AIEXP[f.alert_id] ? 'block' : 'none'};">${_AIEXP[f.alert_id] || ''}</div>
     </div>`;
   }).join('');
 }
@@ -1056,7 +1079,9 @@ async function downloadAssessment() {
     if (!(ed > sd)) { st.textContent = 'End must be after start.'; return; }
     qs += '&start=' + encodeURIComponent(sd.toISOString()) + '&end=' + encodeURIComponent(ed.toISOString());
   }
-  btn.disabled = true; st.textContent = 'Generating report… (up to ~1 min)';
+  const ai = document.getElementById('rbAi').checked;
+  qs += '&ai=' + (ai ? '1' : '0');
+  btn.disabled = true; st.textContent = ai ? 'Generating report with AI… (about 1-2 min)' : 'Generating report… (about 15 s)';
   try {
     const r = await fetch('/api/assessment-report?' + qs, { credentials: 'same-origin' });
     if (!r.ok) {
@@ -1182,6 +1207,70 @@ function connectStream() {
     } catch (x) {}
   });
   es.onerror = () => { pill.textContent = '● reconnecting…'; pill.className = 'live-pill off'; };
+}
+
+// ---------------- Per-alert AI explainer (local Ollama; read-only, explains only)
+var _AIEXP = {};  // alert_id -> rendered explanation, kept across dashboard auto-refreshes
+async function explainAlert(aid) {
+  const box = document.getElementById('aiexp-' + aid);
+  if (!box) return;
+  if (box.style.display === 'block' && box.dataset.done === '1') { box.style.display = 'none'; delete _AIEXP[aid]; return; }
+  box.style.display = 'block'; box.dataset.done = '0';
+  box.innerHTML = '<span class="ai-note">🤖 Asking the local AI… (first time about 20-40 s on this CPU; cached after that)</span>';
+  try {
+    const r = await fetch('/api/alerts/explain?id=' + encodeURIComponent(aid), {credentials: 'same-origin'});
+    const d = await r.json();
+    if (!r.ok) { box.innerHTML = '<span class="ai-flag">' + esc(d.error || ('HTTP ' + r.status)) + '</span>'; return; }
+    const f = d.facts || {}, ai = d.ai || {};
+    let h = d.caveat ? `<div class="ai-flag" style="font-weight:600;margin-bottom:3px;">⚠ ${esc(d.caveat)}</div>` : '';
+    if (ai.status === 'ok') {
+      h += `<div><b>What it means (AI):</b> ${esc(ai.explanation)}</div>`;
+      h += `<div><b>Possible impact (AI):</b> ${esc(ai.impact)}</div>`;
+      h += `<div><b>Suggested fix (AI):</b> ${esc(ai.fix)}</div>`;
+      if (ai.unsupported_details && ai.unsupported_details.length)
+        h += `<div class="ai-flag">Check: the AI mentioned ${esc(ai.unsupported_details.join(', '))}, which is not in the alert facts.</div>`;
+    } else {
+      h += `<div class="ai-note">AI text not available: ${esc(ai.message || ai.status || 'disabled')}. Facts and fixed-rule steps below.</div>`;
+    }
+    h += `<div style="margin-top:4px;"><b>Data origin:</b> ${esc(f.origin || '')}${f.is_test_data ? ' <span class="ai-flag">(test/research data)</span>' : ''}</div>`;
+    if (f.mitre && f.mitre.length) h += `<div><b>ATT&amp;CK:</b> ${f.mitre.map(esc).join('; ')}</div>`;
+    if (f.next_steps && f.next_steps.length) h += `<div><b>Next steps (fixed rules, no AI):</b><ul>${f.next_steps.map(s => '<li>' + esc(s) + '</li>').join('')}</ul></div>`;
+    h += `<div class="ai-note">${ai.status === 'ok' ? `Local model ${esc(ai.model || '')}${ai.cached ? ' (cached)' : ` · ${esc(ai.seconds)} s`}. ` : ''}The AI only explains; it does not change severity, triage or compliance. Treat it as a draft for the analyst.</div>`;
+    box.innerHTML = h; box.dataset.done = '1'; _AIEXP[aid] = h;
+  } catch (e) { box.innerHTML = '<span class="ai-flag">Request failed: ' + esc(String(e)) + '</span>'; }
+}
+
+// ---------------- Read-only AI security chatbot
+function toggleChat() {
+  const p = document.getElementById('chatPanel');
+  p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+  if (p.style.display === 'flex') document.getElementById('chatQ').focus();
+}
+async function sendChat(ev) {
+  ev.preventDefault();
+  const qi = document.getElementById('chatQ'), log = document.getElementById('chatLog'), btn = document.getElementById('chatSend');
+  const q = qi.value.trim(); if (q.length < 3) return;
+  const ai = document.getElementById('chatAi').checked;
+  log.insertAdjacentHTML('beforeend', `<div class="ch-q">${esc(q)}</div>`);
+  const pend = document.createElement('div'); pend.className = 'ch-a';
+  pend.innerHTML = `<span class="ch-meta">${ai ? 'Querying data and asking the local AI… (up to ~40 s on this CPU)' : 'Querying data…'}</span>`;
+  log.appendChild(pend); log.scrollTop = log.scrollHeight; qi.value = ''; btn.disabled = true;
+  try {
+    const r = await fetch('/api/chat', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q, ai})});
+    const d = await r.json();
+    if (!r.ok) { pend.innerHTML = `<span class="ch-flag">${esc(d.error || ('HTTP ' + r.status))}</span>`; return; }
+    const a = d.ai || {};
+    let h = '';
+    if (a.status === 'ok') {
+      h += `<div>${esc(a.answer)}</div>`;
+      if (a.unsupported_details && a.unsupported_details.length) h += `<div class="ch-flag">Check: the AI wrote ${esc(a.unsupported_details.join(', '))}, which is not in the facts below.</div>`;
+      if (a.source_support && Object.keys(a.source_support).length) h += `<div class="ch-meta">Word overlap with sources: ${Object.entries(a.source_support).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + '%').join(' · ')}</div>`;
+    }
+    h += `<div style="margin-top:4px;"><b>Facts</b>${d.source ? ' <span class="ch-meta">(' + esc(d.source) + ', ' + esc(d.window.label) + ')</span>' : ''}:<ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></div>`;
+    h += `<div class="ch-meta">${a.status === 'ok' ? 'AI: ' + esc(a.model || '') + (a.cached ? ' (cached)' : ' · ' + esc(a.seconds) + ' s') + ' · ' : (a.message ? esc(a.message) + ' · ' : '')}${d.routed_by ? 'routed by ' + esc(d.routed_by) : ''}</div>`;
+    pend.innerHTML = h;
+  } catch (e) { pend.innerHTML = '<span class="ch-flag">Request failed: ' + esc(String(e)) + '</span>'; }
+  finally { btn.disabled = false; log.scrollTop = log.scrollHeight; }
 }
 
 // ---------------- Organisation Policy Compliance (separate from Phase 5)
@@ -1327,6 +1416,14 @@ loadCases();
 loadSnapshot(false).then(() => { try { lastGenerated = null; } catch (e) {} });
 connectStream();
 </script>
+<button id="chatFab" onclick="toggleChat()" title="Ask questions about your security data (read-only)">💬 Ask Sentinel</button>
+<div id="chatPanel">
+  <div class="ch-head"><span>💬 Sentinel AI Assistant <span class="ch-meta">(read-only)</span></span>
+    <span><label class="ch-meta" title="Local LLM wording of the facts. Off = facts only, instant."><input type="checkbox" id="chatAi" checked /> AI</label>
+    <button class="tr-btn" onclick="toggleChat()">✕</button></span></div>
+  <div id="chatLog"><div class="ch-a">Ask about failed logins, network attacks, insider alerts, host events, compliance or posture. Add a time like "last 6 hours" or "7 days" (default: last 24 hours).<div class="ch-meta">Answers come from fixed read-only queries. The AI only words the facts; it cannot change anything.</div></div></div>
+  <form onsubmit="sendChat(event)"><input id="chatQ" maxlength="300" placeholder="e.g. How many failed logins in the last 24 hours?" autocomplete="off" /><button class="btn btn-primary" id="chatSend">Ask</button></form>
+</div>
 </body>
 </html>"""
 
@@ -1422,6 +1519,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._stream()
             return
 
+        if path == "/api/alerts/explain":
+            if explain_alert is None:
+                self._send_json(503, {"error": "AI explainer module unavailable"})
+                return
+            aid = str(parse_qs(parsed.query).get("id", [""])[0])[:32]
+            res = explain_alert(_REFRESHER.current(), aid)
+            self._send_json(int(res.pop("http", 500)), res)
+            return
+
         if path == "/api/alerts/live":
             st = realtime_status()
             st["recent"] = list(_WATCHER.recent) if _WATCHER else []
@@ -1515,7 +1621,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._send_json(429, {"error": "A report is already being generated; try again in a minute."})
             return
         try:
-            res = generate_assessment(rng, start, end)
+            res = generate_assessment(rng, start, end, ai=str(qs.get("ai", ["1"])[0]) != "0")
         except RangeError as exc:
             self._send_json(400, {"error": str(exc)})
             return
@@ -1700,6 +1806,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         if parsed.path.startswith("/api/policy/"):
             self._policy_post(parsed.path)
+            return
+        if parsed.path == "/api/chat":
+            if chat_answer is None:
+                self._send_json(503, {"error": "chatbot module unavailable"})
+                return
+            body = self._read_json_body(limit=4096)
+            if body is None:
+                return
+            res = chat_answer(str(body.get("question") or ""), _REFRESHER.current(), use_ai=body.get("ai", True) is not False)
+            self._send_json(int(res.pop("http", 500)), res)
             return
         if parsed.path == "/api/alerts/triage":
             length = int(self.headers.get("Content-Length", "0") or 0)

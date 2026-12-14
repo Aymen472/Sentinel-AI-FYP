@@ -626,13 +626,18 @@ def section_ai(d: Dict[str, Any]) -> List[Any]:
     d["ai_status"] = st
     out: List[Any] = [PR("5. AI-Powered Threat Investigation", "h1")]
     if not st.get("enabled"):
-        out.append(note_box(f"<b>{e(LLM_NOT_ENABLED)}.</b> AI-generated explanations, attack-scenario narratives and the agentic "
-                            f"investigation will appear here once the local LLM is connected. Planned: {e(st.get('planned', ''))} "
-                            "Below, the <b>rule-based correlation</b> that Sentinel-AI already performs is shown for each incident "
-                            "(no AI is involved in these checks).", "#FEF9C3", "#CA8A04"))
+        off = d.get("ai_enabled") is False
+        head = ("AI explanations switched off for this report (fast mode)." if off else f"{e(st.get('message') or LLM_NOT_ENABLED)}.")
+        tail = ("Generate the report again with AI turned on to add them." if off else f"Planned: {e(st.get('planned', ''))}")
+        out.append(note_box(f"<b>{head}</b> AI-generated explanations, attack-scenario narratives and the agentic "
+                            f"investigation will appear here once the local LLM is connected. {tail} "
+                            "Below, for each incident, the <b>rule-based correlation</b> and the steps of the <b>read-only investigation agent</b> "
+                            "(rule-based planner while no LLM is connected) are shown. No AI is involved in these checks.", "#FEF9C3", "#CA8A04"))
     else:
-        out.append(note_box(f"AI provider: <b>{e(st.get('provider'))}</b>, model <b>{e(st.get('model'))}</b> (local). The AI only explains "
-                            "the evidence shown; it does not change risk levels, compliance status or metrics."))
+        out.append(note_box(f"AI provider: <b>{e(st.get('provider'))}</b>, model <b>{e(st.get('model'))}</b>, running locally on the SOC host "
+                            "(no cloud API). The AI only explains the rule-based evidence shown for each incident; it does not change risk "
+                            "levels, compliance status or metrics. Any IP address or event ID the model mentions that is not in the "
+                            "evidence is flagged in the text. Small local models can still be wrong: treat the text as a draft for the analyst."))
     if not res["incidents"]:
         out.append(PR("No incidents to investigate in this period.", "body"))
     for inc in res["incidents"]:
@@ -643,12 +648,21 @@ def section_ai(d: Dict[str, Any]) -> List[Any]:
                      colWidths=[CONTENT_W * 0.72, CONTENT_W * 0.28])
         head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("BACKGROUND", (0, 0), (-1, -1), LIGHT)]))
         ai = inc.get("ai") or {}
+        ai_ok = ai.get("status") == "ok"
+        ai_txt = ai.get("text") or LLM_NOT_ENABLED
+        if ai_ok:
+            ai_txt += f"  [local LLM {ai.get('model')}{', cached' if ai.get('cached') else ''}; AI-generated - verify against the evidence above]"
+        impact = inc.get("impact") or "-"
+        if ai_ok and ai.get("impact"):
+            impact = f"{impact} AI view: {ai['impact']}"
+        scen = ai.get("scenario") or (ai_txt if ai.get("status") in ("skipped", "error") else LLM_NOT_ENABLED + " (narrative pending)")
         rows = [
             ["Summary", P(inc["summary"], "cell")],
             ["Why it was flagged / related events (rule-based correlation)", bullets_cell(inc["evidence"])],
-            ["AI-generated explanation", P(ai.get("text") or LLM_NOT_ENABLED, "cell")],
-            ["Possible attack scenario", P(ai.get("scenario") or (LLM_NOT_ENABLED + " (narrative pending)"), "cell")],
-            ["Potential impact", P(inc.get("impact") or "-", "cell")],
+            ["AI-generated explanation", P(ai_txt, "cell")],
+            ["Possible attack scenario", P(scen, "cell")],
+            ["Potential impact", P(impact, "cell")],
+            ["Investigation by AI agent", agent_cell(inc.get("agent"))],
             ["Recommended response actions", bullets_cell(inc.get("actions") or [])],
             ["Analyst approval / decision", P(inc.get("decision") or "-", "cell")],
         ]
@@ -657,6 +671,18 @@ def section_ai(d: Dict[str, Any]) -> List[Any]:
         out += [Spacer(1, 5), KeepTogether([head, body])]
     out.append(PageBreak())
     return out
+
+
+def agent_cell(agent: Optional[Dict[str, Any]]) -> Any:
+    if not agent or not agent.get("steps"):
+        why = (agent or {}).get("error") or (agent or {}).get("planner") or "not run"
+        return P(f"Read-only investigation agent did not run for this incident ({why}).", "cell")
+    head = (f"Read-only agent, planner: {agent.get('planner')}; window {agent['window']['start'][:16]} to "
+            f"{agent['window']['end'][:16]} UTC. Steps performed:")
+    items = [f"{i}. {s['tool']}({s['arg']}) -> {s.get('summary')}" for i, s in enumerate(agent["steps"], 1)]
+    t = Table([[P(head, "cell")]] + [[Paragraph(e(x), ST["cell"])] for x in items])
+    t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 2), ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
+    return t
 
 
 def bullets_cell(items: List[str]) -> Table:

@@ -1,6 +1,6 @@
 # Sentinel-AI Unified Executive Security & Compliance Report
 
-- **Generated (UTC):** `2026-12-13T18:25:12.875234+00:00`
+- **Generated (UTC):** `2026-12-14T15:47:41.934403+00:00`
 - **Runtime Mode:** `docker`
 - **Security Posture Score (As-a-Whole):** **`72.0/100` (Grade `C`, Risk `MODERATE` — Moderate — Active Threats / Gaps)**
 - **System Operational Health:** **`100.0/100`** | **Penalty Points:** `-0`
@@ -12,16 +12,16 @@
 
 | Module | Status | Observed Metric | Data Provenance |
 |---|---|---|---|
-| Phase 1: ELK Telemetry Foundation | Operational | 455,518 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
+| Phase 1: ELK Telemetry Foundation | Operational | 489,156 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
 | Phase 2: AI Models & Calibration | Prototype (Limited Generalization) | 79 features | Hybrid dev accuracy 99.26% | OFFLINE_EVAL |
-| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 3,257 flows indexed | 755 ATTACK alerts | LIVE_ELK (1311 tagged replay/test flows) |
+| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 3,397 flows indexed | 825 ATTACK alerts | LIVE_ELK (1451 tagged replay/test flows) |
 | Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 50 sessions | 21 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
 | Phase 5: Automated Compliance Audit | Full Prototype Evidence | Assessed 81.6% | Conservative 81.6% | Coverage 100.0% | 10 Automated + 20 Manual |
 
 ## 2. Live Telemetry Counts (Phase 1 Elasticsearch)
 
-- `sentinel-windows-*`: **452,185**
-- `sentinel-ml-alerts`: **3,257** (`ATTACK`: **755**, `BENIGN`: **2,502**, Replay `test_run=true`: **1,311**)
+- `sentinel-windows-*`: **485,683**
+- `sentinel-ml-alerts`: **3,397** (`ATTACK`: **825**, `BENIGN`: **2,572**, Replay `test_run=true`: **1,451**)
 - `sentinel-insider-alerts`: **50** (`active alerts`: **21**)
 - `sentinel-auth-*`: **26**
 

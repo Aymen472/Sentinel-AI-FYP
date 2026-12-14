@@ -1,0 +1,1161 @@
+{
+  "generated_utc": "2026-12-14T11:09:50.222149+00:00",
+  "model": "qwen2.5:1.5b",
+  "alert_explainer": {
+    "summary": {
+      "alerts": 47,
+      "answered": 47,
+      "errors": 0,
+      "hallucination_flag_rate_pct": 12.8,
+      "unsupported_id_rate_pct": 0.0,
+      "unsupported_number_rate_pct": 12.8,
+      "test_data_alerts": 33,
+      "test_data_acknowledged_pct": 30.3,
+      "overclaim_rate_pct": 0.0,
+      "complete_answer_pct": 100.0,
+      "latency_s": {
+        "mean": 33.9,
+        "median": 33.0,
+        "p95": 52.1,
+        "max": 53.4
+      },
+      "by_source": {
+        "COMPLIANCE": {
+          "n": 5,
+          "hallucination_flags": 0
+        },
+        "NETWORK AI": {
+          "n": 19,
+          "hallucination_flags": 5
+        },
+        "INSIDER UEBA": {
+          "n": 20,
+          "hallucination_flags": 1
+        },
+        "CNI HOST": {
+          "n": 3,
+          "hallucination_flags": 0
+        }
+      }
+    },
+    "rows": [
+      {
+        "alert_id": "2ec49140469d",
+        "source": "COMPLIANCE",
+        "provenance": "PHASE5_AUDIT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 35.7,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that there are some areas within your organization's administrative consoles, Kibana/VPN, and privileged accounts where multi-factor authentication (MFA) is not enforced. This means users might be able to access these systems without the required two-step verification, which could potentially compromise security.",
+          "impact": "If this were a real incident, it could lead to unauthorized access, data breaches, or other security threats that could affect sensitive information and cause significant damage to your organization's reputation and operations.",
+          "fix": "To address this issue, you should implement MFA on all administrative consoles, Kibana/VPN, and privileged accounts. This can be achieved by configuring the systems to require additional authentication methods such as SMS codes or hardware tokens."
+        }
+      },
+      {
+        "alert_id": "3997bc82962f",
+        "source": "COMPLIANCE",
+        "provenance": "PHASE5_AUDIT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 53.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that part of your organization's compliance with NIST CSF 2.0 is not fully met regarding data encryption. Specifically, it suggests that Elasticsearch should be configured to use TLS/HTTPS for both in-transit and at-rest data protection. This ensures the security of sensitive information stored on servers or volumes.",
+          "impact": "If this alert were real, it could lead to unauthorized access if data is not properly encrypted. Without proper encryption, your organization's data might be accessible by unauthorised parties, potentially leading to breaches in confidentiality and integrity.",
+          "fix": "To address this issue, investigate the current configuration of Elasticsearch and ensure that it uses TLS/HTTPS for both in-transit and at-rest communication. Verify that host/volume encryption is enabled as recommended (e.g., BitLocker/LUKS). Additionally, consider implementing regular security audits to check compliance with NIST CSF 2.0."
+        }
+      },
+      {
+        "alert_id": "3bdf5e88ba84",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 24.5,
+        "unsupported_ids": [],
+        "unsupported_numbers": [
+          "80"
+        ],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": true,
+        "answer": {
+          "explanation": "This alert indicates an attempted PortScan on port 80, which could potentially expose sensitive information if exploited.",
+          "impact": "If this were a real attack, it could lead to unauthorized access and data breaches, as well as potential security vulnerabilities that could be exploited by attackers.",
+          "fix": "Investigate the network traffic for any unusual activity. Check firewall logs and application layer protocols for signs of port scanning attempts. Monitor system services and configurations for updates or changes in service availability."
+        }
+      },
+      {
+        "alert_id": "98c68b440a71",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 34.0,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an infiltration attempt on your network with a high severity level of 98.93%. The data is from a replay/test traffic dataset, so this is not a real incident.",
+          "impact": "If it were a real attack, the organization could suffer significant damage including unauthorized access to sensitive information and potential financial losses due to compromised systems.",
+          "fix": "To investigate or remediate, follow these steps: 1. Check for any malicious files on your network that might have been uploaded in the replay dataset. 2. Review logs from firewall, intrusion detection systems, and endpoint protection software to identify if there are any signs of unauthorized access attempts. 3. Contact security teams to review the alert and take appropriate action based on the findings."
+        }
+      },
+      {
+        "alert_id": "f2ec81ff6b58",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 33.0,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an attempted Heartbleed attack on the network. The data shows a high severity level, suggesting a serious security breach risk of 99.13%. This is likely due to replay/test traffic from the CICIDS2017 dataset, which should not be considered as real incident.",
+          "impact": "If this were a real attack, it could result in unauthorized access and potential data theft or manipulation by attackers exploiting Heartbleed vulnerabilities.",
+          "fix": "Investigate the network for any signs of replay traffic. If confirmed, perform a thorough security audit to identify and patch the affected systems. Consider implementing stronger encryption protocols and regular vulnerability assessments."
+        }
+      },
+      {
+        "alert_id": "d729117099fb",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 27.1,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an attempt by an attacker using brute force methods to guess passwords for FTP services, which is a common method of gaining unauthorized access.",
+          "impact": "If this were real, it could result in sensitive data being accessed or stolen, and the attackers might gain administrative privileges on the network. This could lead to significant financial losses and operational disruptions.",
+          "fix": "To investigate further, check for any unusual login attempts using FTP services. Monitor access logs and change passwords immediately if necessary. Also, review security policies related to password management."
+        }
+      },
+      {
+        "alert_id": "a8e513dc1e85",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 44.5,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an attempted DoS attack using slowloris, which is a method of slowing down a server by sending small packets that take longer to process. The risk level is extremely high at 99.19%, suggesting this could severely impact the system if it were successful.",
+          "impact": "If real, such an attack would likely result in significant downtime and potential data loss due to slow response times or complete server unavailability.",
+          "fix": "Investigate using network traffic analysis tools to identify the source of the attack. Monitor for further attempts and implement rate limiting on affected services. Additionally, review access logs and firewall rules to ensure no unauthorized access is possible."
+        }
+      },
+      {
+        "alert_id": "1ae1de911f8e",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 40.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [
+          "80"
+        ],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": true,
+        "answer": {
+          "explanation": "This alert indicates an attempted Denial of Service attack using Slowhttptest on port 80, which is a common method for slowing down a server and preventing legitimate traffic from reaching its intended destination.",
+          "impact": "If this were a real incident, it could result in decreased performance or downtime for the affected service, potentially leading to lost revenue or customer dissatisfaction if the attack was targeting an e-commerce platform or other critical services.",
+          "fix": "To investigate further, analysts should check recent network traffic patterns and server logs. They can also perform a Slowhttptest scan on the target port using tools like nmap or Wireshark to confirm the presence of this type of attack. Further steps could include monitoring for similar activity in the future and implementing rate limiting or other security measures to prevent such attacks."
+        }
+      },
+      {
+        "alert_id": "9043a5179c88",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 26.1,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an attempted Denial of Service attack using the Hulk method, which could potentially overwhelm network resources and disrupt services.",
+          "impact": "If this were a real incident, it could lead to significant downtime for critical applications or services, affecting business operations and customer satisfaction.",
+          "fix": "Investigate the source IP address and traffic pattern. Check firewall rules and application configurations for any potential misconfigurations that might be exploited in such an attack. Monitor network traffic closely for further indications of malicious activity."
+        }
+      },
+      {
+        "alert_id": "daf73b2ac967",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 24.9,
+        "unsupported_ids": [],
+        "unsupported_numbers": [
+          "445"
+        ],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": true,
+        "answer": {
+          "explanation": "This alert indicates an attempted Denial of Service attack using GoldenEye method on port 445, which could lead to a significant disruption in network services.",
+          "impact": "If this were a real incident, it would result in critical service degradation or even complete shutdown of the affected systems, potentially leading to data loss and business interruption.",
+          "fix": "Investigate the traffic pattern using anomaly detection tools. Analyze logs for any unusual activity on port 445. Perform a network scan to identify potential vulnerabilities that could be exploited by attackers."
+        }
+      },
+      {
+        "alert_id": "6b898867f896",
+        "source": "COMPLIANCE",
+        "provenance": "PHASE5_AUDIT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 37.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that your organization's data backup and artifact integrity measures are partially compliant with ISO/IEC 27001:2022 standards, specifically related to using SHA-256 models for manifesting backups. The evidence suggests a scheduled off-host Elasticsearch snapshot backup was performed as part of the compliance audit.",
+          "impact": "If this is a real incident and not replay/test data or research dataset, it could indicate that your organization's data integrity practices are not fully in place. This might lead to potential loss of sensitive information if backups are tampered with or compromised.",
+          "fix": "To investigate the compliance status, review the backup logs for any scheduled off-host Elasticsearch snapshots and ensure they match expected manifest files. Additionally, verify that automated processes are correctly configured to trigger these backups."
+        }
+      },
+      {
+        "alert_id": "15511f6c3b36",
+        "source": "COMPLIANCE",
+        "provenance": "PHASE5_AUDIT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 39.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that your organization has partially met its compliance requirements for vulnerability scanning as per NIST CSF 2.0. The system performed scheduled authenticated vulnerability scans, but did not record evidence of remediation steps taken after each scan.",
+          "impact": "If this is a real incident, it could indicate a lack of proper documentation and tracking of vulnerabilities found during scans. This might lead to incomplete risk management practices and potential missed opportunities for addressing security issues promptly.",
+          "fix": "To investigate and remediate this issue, the following steps should be taken: 1. Review all scheduled vulnerability scans performed since the last audit. 2. Ensure that evidence of any vulnerabilities found during these scans is recorded and documented properly. 3. Implement a system to track and document each step taken in response to identified vulnerabilities."
+        }
+      },
+      {
+        "alert_id": "68a576f1263a",
+        "source": "COMPLIANCE",
+        "provenance": "PHASE5_AUDIT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 30.6,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "The alert indicates that the organization's password policy is partially compliant with NIST CSF 2.0 standards, as it enforces minimum length and complexity requirements for passwords, requires credential rotation, and prohibits default prototype passwords before production.",
+          "impact": "If this were a real incident, it could lead to security breaches where unauthorized access might occur due to weak or easily guessable passwords.",
+          "fix": "Investigate the password policy enforcement mechanism. Ensure that all new accounts are created with strong passwords and that existing accounts have their default prototype passwords removed before being used in production environments."
+        }
+      },
+      {
+        "alert_id": "ccdb28fe1c6b",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 44.9,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an anomaly in employee activity on INSIDER UEBA, with high risk detected by isolation_forest_anomaly and a slight increase in db_queries_above_user_baseline compared to previous baseline values.",
+          "impact": "If this were real, it could indicate unauthorized access or data theft due to abnormal database queries. The organization might experience compromised user accounts or sensitive information leaks if the attacker gained elevated privileges.",
+          "fix": "Investigate employee activity logs and review recent db_queries for any unusual patterns. Monitor the insider threat model for further alerts and consider retraining the model with real-time data."
+        }
+      },
+      {
+        "alert_id": "bcdf82e147de",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 45.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that Employee_0001 has shown unusual activity in their database queries, suggesting potential unauthorized access or data exfiltration attempts.",
+          "impact": "If this were a real incident, it could lead to sensitive information being accessed without authorization and potentially compromise user accounts. The organization might also face legal issues if the data is stolen or misused.",
+          "fix": "To investigate further, check Employee_0001's recent database access patterns against their usual behavior. Monitor for any unauthorized queries or changes in their workstation activity. Additionally, review the network traffic to detect any unusual outbound connections that might indicate exfiltration attempts."
+        }
+      },
+      {
+        "alert_id": "80a525dad9bd",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 52.1,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an anomaly in employee activity that requires immediate attention. The isolation_forest_anomaly detector flagged a high risk due to unusual behavior, while db_queries_above_user_baseline suggests queries exceeding normal usage patterns by the analyst. This could indicate unauthorized access or malicious activities.",
+          "impact": "If this is a real incident, it could result in sensitive data being accessed without authorization, leading to potential breaches and loss of confidential information. The high risk level indicates that there's a significant concern for security and compliance violations.",
+          "fix": "To investigate further, the analyst should review the employee's recent activities closely, check for any unauthorized access attempts or suspicious queries. Additionally, the system administrator should monitor the database activity to detect any unusual exfiltration patterns. Implementing stricter access controls and reviewing the user logs can help prevent such incidents in the future."
+        }
+      },
+      {
+        "alert_id": "8b30430cb0fc",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 44.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that there's an unusual activity detected in EMP_0061's database queries, which is considered high risk due to a score of 100 out of 100 for isolation_forest_anomaly and db_queries_above_user_baseline. The data comes from a synthetic employee dataset used for testing purposes.",
+          "impact": "If this were real, it could lead to unauthorized access or data exfiltration through alternative protocols, potentially compromising sensitive information. It might also indicate that the account has been compromised with elevated privileges.",
+          "fix": "Investigate EMP_0061's database activity and compare against baseline queries. Check for any suspicious changes in their logins and permissions. Monitor for unauthorized access attempts or data exfiltration activities."
+        }
+      },
+      {
+        "alert_id": "8211e2774446",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 35.5,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an unusual pattern of failed login attempts for EMP_0008, which is a synthetic employee in our Insider model batch score on the SPEDIA research dataset. The anomaly detection system flagged this as high risk due to a spike from 2.89 to 5.40 failed logins within a short time frame.",
+          "impact": "If real, such spikes could indicate unauthorized access attempts or compromised credentials, potentially leading to data breaches or privilege escalation attacks.",
+          "fix": "To investigate this alert, the analyst should review EMP_0008's login history and privileges. Further investigation might include monitoring their network activity, reviewing logs for suspicious activities, and possibly re-enabling two-factor authentication on their account."
+        }
+      },
+      {
+        "alert_id": "ebefbab6249b",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 39.3,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that there's an unusual pattern of activity for EMP_0032, the analyst, involving high-risk behavior detected by the Insider model. The isolation_forest_anomaly detector flagged a score of 95.6 out of 100, suggesting potential unauthorized access or data exfiltration attempts. Additionally, db_queries_above_user_baseline shows that the analyst's queries are significantly higher than usual, indicating possible malicious activity.",
+          "impact": "If this is a real incident and not replay/test traffic, it could lead to sensitive information being accessed without authorization, potentially compromising user trust and leading to data breaches or financial losses. The organization might also face legal repercussions if evidence of unauthorized access is found.",
+          "fix": "To investigate the alert, EMP_0032 should be contacted for further details on their activities since this time frame. Immediate actions include reviewing recent queries and transactions that could indicate suspicious behavior. Additionally, the analyst's system logs should be checked to identify any anomalies or unusual activity patterns."
+        }
+      },
+      {
+        "alert_id": "d17166b3b720",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 42.1,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that there's an unusual pattern of failed login attempts for EMP_0045, which is a high-risk employee analyst. The system detected a spike in failed logins from 2.89 to 10.12 within the last hour, suggesting potential credential compromise or brute force attacks on their account.",
+          "impact": "If this data originates from real employees and not synthetic data, it could indicate that EMP_0045's account has been compromised, leading to unauthorized access attempts. This breach could allow an attacker to escalate privileges within the organization, potentially enabling lateral movement through remote services or brute force attacks on other accounts.",
+          "fix": "To investigate this alert, the analyst should review EMP_0045's login history and credentials for any unusual activity. They should also check their system logs for failed login attempts and verify that no unauthorized access was made during this period. Additionally, they can run an isolation forest anomaly detection on the employee's account to confirm if there are any suspicious patterns of behavior."
+        }
+      },
+      {
+        "alert_id": "6740af2dd1d3",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 46.0,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that there's an unusual pattern of activity involving EMP_0012, which could be a potential insider threat. The isolation_forest_anomaly detector flagged this as high risk with a score of 100%, suggesting it stands out significantly from normal behavior. Additionally, the db_queries_above_user_baseline metric shows suspicious database queries that are much higher than usual for EMP_0012, indicating possible unauthorized access or data exfiltration attempts.",
+          "impact": "If this is a real incident, it could lead to sensitive information being accessed by an unauthorized user, potentially leading to data breaches and financial losses. The organization might also face reputational damage due to the breach of security protocols.",
+          "fix": "To investigate further, the analyst should review EMP_0012's recent activities on the system, check for any changes in their access patterns or permissions that could indicate unauthorized activity. Additionally, they should monitor database queries and logs closely for any suspicious behavior. The IT department should also perform a thorough audit of network traffic to identify potential exfiltration attempts."
+        }
+      },
+      {
+        "alert_id": "3b8ca21131e0",
+        "source": "CNI HOST",
+        "provenance": "LIVE_WINLOGBEAT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 24.3,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that a new process has been created on the monitored host, which could potentially indicate unauthorized software installation or an attempt at privilege escalation.",
+          "impact": "If this is a real incident, it could lead to unauthorized access, data breaches, and operational disruptions. The organization might need to investigate further for potential malware infections or insider threats.",
+          "fix": "1. Check the event log for any other suspicious activity around the same time frame."
+        }
+      },
+      {
+        "alert_id": "6a06d9bd86bd",
+        "source": "CNI HOST",
+        "provenance": "LIVE_WINLOGBEAT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 28.3,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that there has been an attempt to modify system integrity on the monitored host, DESKTOP-839O98J.",
+          "impact": "If this were a real incident, it could potentially compromise the security of sensitive data and services running on the host. Unauthorized modifications can lead to vulnerabilities being exploited or critical systems being compromised.",
+          "fix": "To investigate further, check for any recent changes made by unauthorized users or processes. Ensure that all access logs are reviewed for suspicious activity. Implement additional monitoring tools like Windows Defender Event Logs or similar solutions to detect and prevent such actions in the future."
+        }
+      },
+      {
+        "alert_id": "6ce0bd21eb65",
+        "source": "CNI HOST",
+        "provenance": "LIVE_WINLOGBEAT",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 26.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates an unusual system event on DESKTOP-839O98J, a monitored host. The event is labeled 'Other System Events' and occurred at 2026-12-14T10:42:19.356Z.",
+          "impact": "If this were a real incident, it could indicate unauthorized access attempts or system misconfigurations that might compromise security.",
+          "fix": "To investigate the alert, check the event log for any suspicious activities and review permissions on DESKTOP-839O98J. Ensure all users have appropriate access levels and regularly monitor system configurations."
+        }
+      },
+      {
+        "alert_id": "es-y6QUdKIBoyY3_8DPbogq",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 45.5,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates a high-level network attack detected from IP address 205.174.165.73, targeting port 2917 on host 192.168.10.8. The risk is extremely high at 99.03%, suggesting this could be a real threat.",
+          "impact": "If the data origin confirms it's not a replay/test or research dataset, this would likely result in unauthorized access and potential compromise of sensitive information on the network.",
+          "fix": "Investigate further by checking the traffic logs for any other suspicious activity from IP 205.174.165.73. Monitor the affected host (192.168.10.8) closely and consider implementing additional security measures such as firewalls, intrusion detection systems, or network segmentation."
+        }
+      },
+      {
+        "alert_id": "es-zKQUdKIBoyY3_8DPcYiR",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 34.1,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates a high severity network attack detected from IP address 172.16.0.1 attempting to connect to port 80 on IP address 192.168.10.50, with a risk level of 99.96%.",
+          "impact": "If this were real and not replay/test traffic, it could potentially cause significant disruption to the organization's services by overwhelming its network infrastructure or causing service unavailability.",
+          "fix": "Investigate further using packet capture tools on the affected network segment to identify the source of the attack. Check firewall logs for any rules that might have been inadvertently opened. Review security policies and configurations to ensure they are up-to-date."
+        }
+      },
+      {
+        "alert_id": "es-z6QUdKIBoyY3_8DPhojV",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 27.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [
+          "100"
+        ],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": true,
+        "answer": {
+          "explanation": "This alert indicates that an attempted DoS attack was detected on port 80 from IP address 172.16.0.1 towards 192.168.10.50, with a high severity level of 100%. The risk is rated at 100%, suggesting it could cause significant harm.",
+          "impact": "If this were a real attack on the network, it would likely result in service disruption and potential data loss due to resource exhaustion.",
+          "fix": "To investigate further, the analyst should check for any unauthorized access attempts or unusual traffic patterns. The immediate steps include reviewing firewall logs, monitoring network traffic for anomalies, and conducting a thorough review of recent software updates and configurations."
+        }
+      },
+      {
+        "alert_id": "es-0aQUdKIBoyY3_8DPnIjR",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 40.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [
+          "100"
+        ],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": true,
+        "answer": {
+          "explanation": "A high-severity alert indicates that an attempt at a Denial of Service (DoS) attack was detected on network traffic from IP address 172.16.0.1 to 192.168.10.50:80. This is considered a critical threat as the risk level is set at 100%, indicating it could potentially cause significant disruption.",
+          "impact": "If this were a real attack, it would likely result in network congestion and potential service degradation for users on the affected host (192.168.10.50). The organization might experience downtime or reduced performance of its services.",
+          "fix": "To investigate and remediate this alert, the following steps should be taken: - Verify the source IP address to ensure it is not a false positive. - Check the network traffic logs for any other suspicious activity around the same time period. - Contact the affected host (192.168.10.50) and inform them of the potential threat, requesting immediate attention."
+        }
+      },
+      {
+        "alert_id": "es-36QUdKIBoyY3_8DPpoiB",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 27.1,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "A high-severity alert indicates that an attempt was made to perform a Denial of Service attack on port 80 of the target IP 192.168.10.50 from the source IP 172.16.0.1.",
+          "impact": "If this were a real incident, it could result in unauthorized access to critical services or data, leading to potential financial losses and operational disruptions.",
+          "fix": "Investigate further by checking network traffic logs for similar patterns from the source IP, monitor the target service closely, and consider implementing additional security measures such as firewalls and intrusion detection systems."
+        }
+      },
+      {
+        "alert_id": "es-4qQUdKIBoyY3_8DPsYgi",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 31.3,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that an attempted Denial of Service (DoS) attack using Slowloris was detected on network traffic from IP address 172.16.0.1 to 192.168.10.50:80. The risk level is extremely high at 99.19%, suggesting a severe threat.",
+          "impact": "If this were a real attack, it could potentially cause significant disruption to services on the network by exhausting resources and slowing down or completely blocking access for legitimate users.",
+          "fix": "To investigate further, examine the traffic patterns from IP address 172.16.0.1; check if there are any unauthorized connections or unusual activity. Additionally, review firewall rules and ensure they are configured to block such attacks."
+        }
+      },
+      {
+        "alert_id": "es-46QUdKIBoyY3_8DPuogF",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 32.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "A high-severity network attack was detected where unauthorized FTP traffic attempted to connect from IP address 172.16.0.1 to a target of 192.168.10.50:21.",
+          "impact": "If this were real, it could compromise the security of sensitive data and services on the network, potentially leading to unauthorized access or data breaches.",
+          "fix": "Investigate further by checking the source IP address for any legitimate connections and reviewing firewall rules and access logs. Additionally, review the network configuration and ensure that no unintended ports are open."
+        }
+      },
+      {
+        "alert_id": "es-5KQUdKIBoyY3_8DPwYj5",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 32.7,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "A high-severity alert indicates a potential network attack from 172.16.0.1 attempting to exploit Heartbleed on port 444, targeting 192.168.10.51 with a risk of 99.13.",
+          "impact": "If this were real, it could compromise sensitive data and potentially expose the network's internal systems.",
+          "fix": "Investigate by checking the logs for unauthorized access attempts from 172.16.0.1 to 192.168.10.51 on port 444. Verify if there are any recent changes in firewall rules or network configurations that might have allowed this traffic."
+        }
+      },
+      {
+        "alert_id": "es-5aQUdKIBoyY3_8DPxoj9",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 33.7,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates that unauthorized access was detected from IP address 192.168.10.8 towards 205.174.165.73 on port 444, with a high severity level of 98.93 risk. This suggests an infiltration attempt.",
+          "impact": "If this were a real incident, it could compromise the network's security and potentially lead to data breaches or unauthorized access to sensitive information.",
+          "fix": "To investigate further, check the firewall logs for any entries related to the IP address 192.168.10.8. Additionally, review the system configurations of ports 444 and ensure they are properly secured against external connections."
+        }
+      },
+      {
+        "alert_id": "es-76QUdKIBoyY3_8DPzog_",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 25.2,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "A high-severity network attack was detected from IP address 172.16.0.1 attempting a port scan on IP 192.168.10.50 at port 2103.",
+          "impact": "If this were real, it could potentially compromise the security of the target system and expose sensitive information.",
+          "fix": "Investigate further by checking network traffic logs for unauthorized access attempts from IP 172.16.0.1. Confirm with the user that they initiated the scan or investigate if there are any misconfigurations on their end."
+        }
+      },
+      {
+        "alert_id": "es-ph_kA6IBYhujpTg9JvqO",
+        "source": "NETWORK AI",
+        "provenance": "REPLAY_TEST",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 39.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "A low-severity alert indicates that an unclassified network attack was detected from IP address 192.168.100.4 towards 172.64.155.209 on port 443. The risk level is rated as 2.41, suggesting a moderate threat.",
+          "impact": "If this were a real incident, it could potentially compromise sensitive data or services running over the affected ports (HTTPS in this case). However, since the data origin states that it's replay/test traffic from the CICIDS2017 dataset, it is not a real attack on your network.",
+          "fix": "To investigate and remediate this alert, follow these steps: - Verify the IP addresses and ports involved. - Check for any recent changes in network configurations or security policies that might have been altered due to this activity. - Perform a thorough review of logs from both endpoints (192.168.100.4 and 172.64.155.209) to identify the source of the traffic."
+        }
+      },
+      {
+        "alert_id": "es-f6gKLKIBvw43DpemZs3I",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 28.6,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": true,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by test-user that could potentially indicate insider risk. The isolation_forest_anomaly detector found a score of 66.4 out of 100, suggesting it's concerning but not severe. Additionally, the login hour is significantly different from the baseline, indicating an unusual pattern.",
+          "impact": "If this were real and not replay/test data, it could lead to unauthorized access or misuse of sensitive information by someone with elevated privileges.",
+          "fix": "Investigate test-user's activity for any anomalies that might indicate insider threat. Monitor login times closely and review the isolation_forest_anomaly model for further insights."
+        }
+      },
+      {
+        "alert_id": "es-fqgKLKIBvw43DpemRs1G",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 28.7,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by EMP_0024 that could potentially indicate insider risk. The isolation_forest_anomaly detector flagged a score of 92.5, suggesting significant anomalies in user activity. Additionally, there are higher-than-normal database queries and file downloads compared to the baseline for this individual.",
+          "impact": "If real, this could lead to unauthorized access or data breaches due to unusual activities that go unnoticed by normal monitoring systems.",
+          "fix": "Investigate EMP_0024's recent activity. Review their login logs, database query history, and file download patterns against the baseline. Consider setting up more detailed monitoring tools for this user."
+        }
+      },
+      {
+        "alert_id": "es-fagKLKIBvw43DpemRs1G",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 28.9,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by EMP_0063 that could pose insider risk. The isolation_forest_anomaly detector flagged a high score, suggesting potential unauthorized access or activity. The db_queries_above_user_baseline and failed_logins_spike metrics show increased database queries and login attempts outside normal patterns, indicating suspicious activity.",
+          "impact": "If real, this could lead to sensitive data breaches, financial losses due to unauthorized transactions, and compromised systems that could be exploited by attackers.",
+          "fix": "Investigate the user's recent activities, review access logs for EMP_0063, and monitor database queries closely. Additionally, conduct a thorough security assessment of the employee's work environment."
+        }
+      },
+      {
+        "alert_id": "es-fKgKLKIBvw43DpemRs1G",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 29.7,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual user behavior by EMP_0001, suggesting potential insider risk. The isolation_forest_anomaly detector flagged a score of 97.2/100, indicating high suspicion. Additionally, there are anomalies in the number of database queries and file downloads compared to normal baseline levels.",
+          "impact": "If this is a real incident, it could lead to unauthorized access or data theft due to EMP_0001's actions being outside their usual patterns. The organization might also face legal issues if evidence of insider misuse is found.",
+          "fix": "Investigate the user behavior and database activity logs for EMP_0001. Review file download history and compare with normal baseline levels. Conduct a thorough review of access permissions to ensure no unauthorized changes have been made."
+        }
+      },
+      {
+        "alert_id": "es-e6gKLKIBvw43DpemRs1G",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 20.3,
+        "unsupported_ids": [],
+        "unsupported_numbers": [
+          "50"
+        ],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": true,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by EMP_0071 at 5:50 AM, which is later than usual login hours (5:50 PM), suggesting potential insider risk.",
+          "impact": "If real, this could indicate unauthorized access or activity that compromises the security of sensitive systems and data.",
+          "fix": "Investigate EMP_0071's account for unusual login times. Review their recent activities and monitor their behavior closely."
+        }
+      },
+      {
+        "alert_id": "es-eqgKLKIBvw43DpemRs1G",
+        "source": "INSIDER UEBA",
+        "provenance": "UEBA_BATCH",
+        "is_test_data": true,
+        "status": "ok",
+        "seconds": 23.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": false,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by EMP_0046 that could potentially indicate insider risk. The isolation_forest_anomaly detector flagged a score of 100, suggesting high likelihood of anomaly. Additionally, there were anomalies in database queries and file downloads above the user's baseline activity.",
+          "impact": "If this is real, it could lead to unauthorized access or data breaches due to suspicious activities that go unnoticed by normal monitoring systems.",
+          "fix": "Investigate EMP_0046's recent actions for any unusual patterns. Monitor database queries and file downloads closely. Review the user\u2019s activity logs and network traffic for signs of unauthorized access."
+        }
+      },
+      {
+        "alert_id": "es-live-win-DESKTOP-839",
+        "source": "INSIDER UEBA",
+        "provenance": "LIVE_WINDOWS",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 18.4,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by DESKTOP-839O98J\\",
+          "impact": "If real, could lead to unauthorized access or data theft.",
+          "fix": "Investigate login patterns and PowerShell activity logs for irregularities. Review user isolation settings and baseline login hours."
+        }
+      },
+      {
+        "alert_id": "es-live-win-DESKTOP-839",
+        "source": "INSIDER UEBA",
+        "provenance": "LIVE_WINDOWS",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 36.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by DESKTOP-839O98J/Administrators, which could be a sign of insider risk. The isolation_forest_anomaly detector suggests there's an anomaly in their login patterns compared to normal user behavior. Additionally, the unusual_login_hour_vs_user_baseline shows that they are logging into the system at times outside typical hours for this role.",
+          "impact": "If real, this could lead to unauthorized access or data breaches due to irregular login times and anomalous activity patterns.",
+          "fix": "Investigate the user's recent activities and logins. Check if there have been any changes in their work schedule or responsibilities that might explain these anomalies. Monitor their system usage closely for further signs of unusual behavior."
+        }
+      },
+      {
+        "alert_id": "es-live-win-DESKTOP-839",
+        "source": "INSIDER UEBA",
+        "provenance": "LIVE_WINDOWS",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 18.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by DESKTOP-839O98J\\",
+          "impact": "If real, unauthorized access could compromise sensitive information or systems.",
+          "fix": "Investigate the user's activity and review their permissions. Contact IT for further analysis of the data origin."
+        }
+      },
+      {
+        "alert_id": "es-live-win-DESKTOP-839",
+        "source": "INSIDER UEBA",
+        "provenance": "LIVE_WINDOWS",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 36.5,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual user behavior on DESKTOP-839O98J extbackslash{}100C8E92-6826-4400-A2DA-8D00D41810AF, suggesting potential insider risk. The data originates from a live Windows host behavior analysis by the UEBA model.",
+          "impact": "If this is a real incident, it could indicate unauthorized access or malicious activity on the system, potentially compromising sensitive information and disrupting operations.",
+          "fix": "Investigate the user's recent activities, review security logs for any unusual changes in permissions or usage patterns. Consider re-verifying the identity of the user and conducting further analysis to confirm the alert."
+        }
+      },
+      {
+        "alert_id": "es-live-win-DESKTOP-839",
+        "source": "INSIDER UEBA",
+        "provenance": "LIVE_WINDOWS",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 53.0,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by DESKTOP-839O98J extsubscript{1950E3D5-B533-45D9-9E6F-4EB2CD5F835D} that could potentially compromise the organization's security. The data suggests this user is engaging in actions outside their usual pattern, which might indicate a risk of insider threat.",
+          "impact": "If real, unauthorized access or manipulation of system resources by DESKTOP-839O98J extsubscript{1950E3D5-B533-45D9-9E6F-4EB2CD5F835D} could lead to data breaches, loss of sensitive information, or system compromise. This could result in financial losses and reputational damage.",
+          "fix": "To investigate this alert, the analyst should perform a detailed review of DESKTOP-839O98J extsubscript{1950E3D5-B533-45D9-9E6F-4EB2CD5F835D}'s recent activities. This includes checking for any unusual log entries, monitoring system permissions changes, and reviewing access logs. The organization should also consider implementing stricter security measures or conducting a risk assessment to mitigate the potential risks."
+        }
+      },
+      {
+        "alert_id": "es-live-win-DESKTOP-839",
+        "source": "INSIDER UEBA",
+        "provenance": "LIVE_WINDOWS",
+        "is_test_data": false,
+        "status": "ok",
+        "seconds": 17.8,
+        "unsupported_ids": [],
+        "unsupported_numbers": [],
+        "empty_fields": [],
+        "overclaim": [],
+        "test_acknowledged": null,
+        "hallucination_flag": false,
+        "answer": {
+          "explanation": "This alert indicates unusual behavior by DESKTOP-839O98J\backup operators, suggesting a potential insider threat risk.",
+          "impact": "If this is not real replay/test data, it could indicate unauthorized access or activities that compromise system security and sensitive information.",
+          "fix": "Investigate the user's activity patterns; review recent changes to their permissions; monitor for any suspicious log entries."
+        }
+      }
+    ]
+  },
+  "chatbot": {
+    "questions": 17,
+    "routing_accuracy_pct": 94.1,
+    "answered_by_ai": 17,
+    "answers_with_unsupported_details_pct": 47.1,
+    "rows": [
+      {
+        "question": "How many failed logins in the last 24 hours?",
+        "expected": "failed_logons",
+        "intent": "failed_logons",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "24"
+        ],
+        "answer": "There have been no failed logins in the last 24 hours.",
+        "seconds": 8.8
+      },
+      {
+        "question": "pichle 7 din mein failed login kitne hue?",
+        "expected": "failed_logons",
+        "intent": "failed_logons",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "In Pichle 7's failed login attempt records, there were 7 unsuccessful logins in total.",
+        "seconds": 12.1
+      },
+      {
+        "question": "Was there any brute force attack this week?",
+        "expected": "failed_logons",
+        "intent": "failed_logons",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "Yes, there was a brute force attack this week on 'sentinel_bf_test' account with 6 failed logons followed by no successful login attempt.",
+        "seconds": 10.7
+      },
+      {
+        "question": "How many successful logons in the last 6 hours?",
+        "expected": "logons",
+        "intent": "logons",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "In the last 6 hours, there were 69 successful logons.",
+        "seconds": 8.2
+      },
+      {
+        "question": "How many network attacks in the last 7 days?",
+        "expected": "network",
+        "intent": "network",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "In the last 7 days, there were 0 network attacks detected.",
+        "seconds": 11.4
+      },
+      {
+        "question": "Show DDoS traffic in the last 30 days",
+        "expected": "network",
+        "intent": "network",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "30"
+        ],
+        "answer": "The DDoS traffic has been observed in the last 30 days.",
+        "seconds": 12.8
+      },
+      {
+        "question": "Any insider threat alerts in the last 30 days?",
+        "expected": "insider",
+        "intent": "insider",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "30"
+        ],
+        "answer": "Yes, there have been 7 insider alerts in the last 30 days.",
+        "seconds": 8.4
+      },
+      {
+        "question": "What are the top Windows events in the last hour?",
+        "expected": "host_events",
+        "intent": "host_events",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "The top Windows events in the last hour include creating processes (4688), logon attempts (5061), and system-related events such as '2' (2) and '1014' (1).",
+        "seconds": 17.7
+      },
+      {
+        "question": "How many PowerShell process events today?",
+        "expected": "host_events",
+        "intent": "host_events",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "Today's PowerShell process events on the monitored host include 4688 process creation events.",
+        "seconds": 11.1
+      },
+      {
+        "question": "What is our compliance status?",
+        "expected": "compliance",
+        "intent": "compliance",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "The compliance status of Sentinel-AI's assessment is 81.6% conservative readiness with gaps in MFA (Partially compliant), encryption at rest and in transit (Partially compliant), and data backup integrity (Partially compliant). The organization has partially met the requirements for NIST CSF 2.0 and ISO/IEC 27001:2022, but there are gaps that need to be addressed.",
+        "seconds": 22.5
+      },
+      {
+        "question": "What is the NIST CSF readiness percentage?",
+        "expected": "compliance",
+        "intent": "compliance",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "The NIST CSF readiness percentage for this assessment is 81.2%.",
+        "seconds": 15.1
+      },
+      {
+        "question": "What is our security posture score?",
+        "expected": "posture",
+        "intent": "posture",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [],
+        "answer": "The security posture score is 72.0/100 with an operational health of 100%, indicating a moderate active threat risk. The platform and live CNI telemetry, network AI defense, insider threat UEBA, and compliance & governance pillars all have scores ranging from 100% to 81.6%. There are currently open alerts totaling 26.",
+        "seconds": 23.0
+      },
+      {
+        "question": "Why is PR.AA-03 only partially compliant?",
+        "expected": "compliance_knowledge",
+        "intent": "compliance_knowledge",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "no source cited by the AI"
+        ],
+        "answer": "PR.AA-03 is partially compliant because while it meets NIST CSF 2.0 requirements for MFA (PROTECT), it lacks hardware/TOTP multi-factor authentication integration in local Kibana and Elasticsearch, which are using single-factor credentials by default.",
+        "seconds": 11.2
+      },
+      {
+        "question": "backup ki RTO policy kya hai?",
+        "expected": "compliance_knowledge",
+        "intent": "compliance_knowledge",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "no source cited by the AI"
+        ],
+        "answer": "The Recovery Time Objective (RTO) policy for backup systems at Sentinel-AI specifies that no data loss should occur during backups. This means that frozen ML models are preserved on `D:\\Sentinel_AI_Project` and `C:` backups, ensuring zero data loss in case of a disaster recovery scenario.",
+        "seconds": 23.0
+      },
+      {
+        "question": "Who is responsible for incident response?",
+        "expected": "compliance_knowledge",
+        "intent": "compliance_knowledge",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "no source cited by the AI"
+        ],
+        "answer": "The incident response plan exists and is compliant with NIST CSF 2.0, designated for the Response team, and includes a documented 4-step CNI SOC incident triage containment and recovery playbook.",
+        "seconds": 32.1
+      },
+      {
+        "question": "Give me a summary of what happened in the last 24 hours",
+        "expected": "summary",
+        "intent": "summary",
+        "routed_by": "keyword rules",
+        "correct_route": true,
+        "ai_status": "ok",
+        "unsupported": [
+          "24",
+          "72"
+        ],
+        "answer": "In the last 24 hours, there were no failed logons detected (0 events). No accounts experienced failures. A total of 240 network flows were scored, with none being classified as attacks or benign. There was no replay/test traffic observed in the dataset provided. Insider sessions and alerts did not trigger any incidents. The security posture score is 72 out of 100, indicating a moderate active threat risk.",
+        "seconds": 22.5
+      },
+      {
+        "question": "What is the weather in Lahore?",
+        "expected": null,
+        "intent": "compliance_knowledge",
+        "routed_by": "local LLM (fixed list)",
+        "correct_route": false,
+        "ai_status": "ok",
+        "unsupported": [
+          "no source cited by the AI"
+        ],
+        "answer": "The weather in Lahore cannot be determined from the available information.",
+        "seconds": 16.5
+      }
+    ]
+  }
+}

@@ -48,8 +48,12 @@ class Investigator:
 class DisabledInvestigator(Investigator):
     name = "none"
 
+    def __init__(self, reason: str = "") -> None:
+        self.reason = reason
+
     def status(self) -> Dict[str, Any]:
-        return {"enabled": False, "provider": "none", "model": None, "message": LLM_NOT_ENABLED,
+        msg = LLM_NOT_ENABLED + (f" ({self.reason})" if self.reason else "")
+        return {"enabled": False, "provider": "none", "model": None, "message": msg,
                 "planned": "Local LLM via Ollama (small model, e.g. Qwen2.5 1.5B/3B) on the SOC host; no cloud API."}
 
     def explain(self, incident: Dict[str, Any]) -> Dict[str, Any]:
@@ -65,14 +69,19 @@ def register_provider(name: str, factory: Any) -> None:
 
 def get_investigator() -> Investigator:
     name = (os.environ.get("SENTINEL_LLM_PROVIDER") or "none").strip().lower()
+    if name == "ollama" and "ollama" not in _PROVIDERS:
+        try:
+            import llm_ollama  # noqa: F401  (registers itself)
+        except Exception as exc:
+            return DisabledInvestigator(f"Ollama provider failed to load: {type(exc).__name__}")
     factory = _PROVIDERS.get(name)
     if factory is None:
         return DisabledInvestigator()
     try:
-        inv = factory()
-        return inv
-    except Exception:
-        return DisabledInvestigator()
+        return factory()
+    except Exception as exc:
+        why = "server not reachable" if "Connection" in type(exc).__name__ or "Max retries" in str(exc) else str(exc)[:100]
+        return DisabledInvestigator(f"{name}: {why}")
 
 
 # ------------------------------------------------------------------------------------------ incidents
@@ -122,6 +131,8 @@ def build_incidents(d: Dict[str, Any], limit: int = 6) -> List[Dict[str, Any]]:
                 if b.get("success_after") else "none found in the period.")),
         ]
         incidents.append({
+            "kind": "bruteforce",
+            "entities": {"users": [b["user"]], "ips": [i for i in b.get("ips") or [] if i and i != "-"], "hosts": list(b.get("hosts") or [])},
             "id": f"INC-BF-{b['user'][:24]}", "type": "Possible brute-force / password guessing",
             "severity": "high" if b.get("success_after") else "medium", "live": True,
             "summary": f"{b['count']} failed logons on account '{b['user']}'" + (" followed by a successful logon." if b.get("success_after") else "."),
@@ -158,7 +169,9 @@ def build_incidents(d: Dict[str, Any], limit: int = 6) -> List[Dict[str, Any]]:
         if not actions:
             actions = ["Validate the alert against host logs for the destination system.",
                        "If confirmed, block the source at the firewall (SOAR-lite playbook, dry-run) and review the exposed service."]
+        ips = [str(src)] + sorted({str(x.get("dst_ip")) for x in al if x.get("dst_ip")})
         incidents.append({
+            "kind": "network", "entities": {"ips": [i for i in dict.fromkeys(ips) if i and i != "None"]},
             "id": f"INC-NET-{str(src)}-{str(ttype)}"[:48], "type": f"Network detection: {ttype}",
             "severity": top.get("severity") or "-", "live": not is_test,
             "summary": f"{ttype} pattern from {src} (MITRE {mitre}).", "evidence": checks,
@@ -167,13 +180,20 @@ def build_incidents(d: Dict[str, Any], limit: int = 6) -> List[Dict[str, Any]]:
         })
 
     # Insider UEBA
-    for ia in (d.get("insider", {}).get("top_alerts") or [])[:2]:
+    seen_users = set()
+    for ia in (d.get("insider", {}).get("top_alerts") or []):
+        if ia.get("user") in seen_users or len(seen_users) >= 2:
+            continue  # one incident per user (highest-risk session); the agent covers the rest of that user's history
+        seen_users.add(ia.get("user"))
         sig = ia.get("signals") or {}
         checks = [f"Session risk {ia.get('risk_score')} (threshold {ia.get('threshold')}): ML anomaly {ia.get('ml_score')}, user-baseline deviation {ia.get('baseline_score')}."]
         checks += [f"Reason: {r}" for r in (ia.get("reasons") or [])[:4]]
         if sig:
             checks.append("Windows signals in the window: " + ", ".join(f"{k}={v}" for k, v in sig.items()))
         incidents.append({
+            "kind": "ueba",
+            "entities": {"ueba_users": [str(ia.get("user"))], "users": [str(ia.get("user")).split("\\")[-1]],
+                         "hosts": [ia["host"]] if ia.get("host") else []},
             "id": f"INC-UEBA-{str(ia.get('user'))[:24]}", "type": "Insider behaviour anomaly (UEBA)",
             "severity": ia.get("severity") or "-", "live": "live" in str(ia.get("dataset") or ""),
             "summary": f"Unusual session for user {ia.get('user')} on {ia.get('host') or '-'} ({ia.get('dataset')}).",
@@ -189,10 +209,41 @@ def build_incidents(d: Dict[str, Any], limit: int = 6) -> List[Dict[str, Any]]:
     return incidents[:limit]
 
 
+def _run_agents(d: Dict[str, Any], incidents: List[Dict[str, Any]], inv: Investigator) -> None:
+    """Read-only investigation agent per incident (rule-based planner, or LLM-planned when enabled)."""
+    if os.environ.get("SENTINEL_AGENT_ENABLED", "1") != "1" or not incidents:
+        return
+    try:
+        from assessment_data import ES
+        from investigation_agent import Toolbox, run_agent
+        tb = Toolbox(ES(), d["range"]["start"], d["range"]["end"], d.get("cases") or [])
+    except Exception as exc:
+        for inc in incidents:
+            inc["agent"] = {"planner": "unavailable", "steps": [], "error": type(exc).__name__}
+        return
+    # LLM tool planning is opt-in (SENTINEL_AGENT_LLM_PLAN=1): on a CPU-only host each planner call costs ~15-20 s,
+    # and the deterministic rule plan already covers the whitelisted tools. The LLM still writes the explanations.
+    llm_plan_on = os.environ.get("SENTINEL_AGENT_LLM_PLAN", "0") == "1"
+    ask = getattr(inv, "ask", None) if (inv.enabled and llm_plan_on) else None
+    max_ai = int(os.environ.get("SENTINEL_LLM_MAX_INCIDENTS", "2"))
+    for i, inc in enumerate(incidents):
+        try:
+            inc["agent"] = run_agent(inc, tb, ask if i < max_ai else None)
+        except Exception as exc:
+            inc["agent"] = {"planner": "error", "steps": [], "error": type(exc).__name__}
+
+
 def investigate(d: Dict[str, Any], investigator: Optional[Investigator] = None) -> Dict[str, Any]:
+    if investigator is None and d.get("ai_enabled") is False:
+        investigator = DisabledInvestigator("AI explanations were switched off for this report (fast mode)")
     inv = investigator or get_investigator()
     incidents = build_incidents(d)
-    for inc in incidents:
+    _run_agents(d, incidents, inv)
+    max_ai = int(os.environ.get("SENTINEL_LLM_MAX_INCIDENTS", "2"))
+    for i, inc in enumerate(incidents):
+        if inv.enabled and i >= max_ai:
+            inc["ai"] = {"status": "skipped", "text": f"Not sent to the LLM (only the top {max_ai} incidents are explained per report to keep generation time low)."}
+            continue
         try:
             inc["ai"] = inv.explain(inc)
         except Exception as exc:
