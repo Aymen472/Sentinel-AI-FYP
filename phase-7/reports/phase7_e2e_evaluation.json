@@ -1,17 +1,17 @@
 {
   "module": "phase-7-final-e2e-evaluation",
-  "generated_utc": "2026-12-14T15:49:11.509351+00:00",
-  "total_eval_seconds": 94.55,
+  "generated_utc": "2026-12-15T12:56:29.221782+00:00",
+  "total_eval_seconds": 136.11,
   "verdict": "VERIFIED (FYP READY)",
   "readiness": {
     "healthy_containers": "5/5",
     "es_cluster_status": "green",
     "kibana_ok": true,
-    "waited_seconds": 3.5,
+    "waited_seconds": 3.0,
     "ready": true,
     "dashboard_snapshot_refresh": {
       "http": 200,
-      "ms": 11292.97
+      "ms": 16902.29
     }
   },
   "check_counts": {
@@ -24,28 +24,28 @@
       "phase": "Phase 1",
       "check": "Docker Containers Healthy (All 5)",
       "status": "PASS",
-      "latency_ms": 576.02,
-      "detail": "healthy=5/5: {'sentinel-dashboard': 'Up 3 minutes (healthy)', 'sentinel-kibana': 'Up 4 days (healthy)', 'sentinel-authelia': 'Up 4 days (healthy)', 'sentinel-mfa-proxy': 'Up 2 days', 'sentinel-compliance': 'Up 4 days (healthy)', 'sentinel-logstash': 'Up 2 days (healthy)', 'sentinel-elasticsearch': 'Up 4 days (healthy)'}"
+      "latency_ms": 673.67,
+      "detail": "healthy=5/5: {'sentinel-compliance': 'Up 21 hours (healthy)', 'sentinel-dashboard': 'Up 21 hours (healthy)', 'sentinel-kibana': 'Up 5 days (healthy)', 'sentinel-authelia': 'Up 5 days (healthy)', 'sentinel-mfa-proxy': 'Up 3 days', 'sentinel-logstash': 'Up 2 days (healthy)', 'sentinel-elasticsearch': 'Up 5 days (healthy)'}"
     },
     {
       "phase": "Phase 1",
       "check": "Elasticsearch Verified HTTPS (CA Cert)",
       "status": "PASS",
-      "latency_ms": 41.12,
+      "latency_ms": 32.09,
       "detail": "ES 9.5.2 HTTP 200"
     },
     {
       "phase": "Phase 1",
       "check": "Elasticsearch Auth Enforced (401 Unauth)",
       "status": "PASS",
-      "latency_ms": 39.67,
+      "latency_ms": 25.28,
       "detail": "Unauthenticated HTTP=401"
     },
     {
       "phase": "Phase 1",
       "check": "Kibana API Status",
       "status": "PASS",
-      "latency_ms": 2116.67,
+      "latency_ms": 2133.53,
       "detail": "HTTP 200"
     },
     {
@@ -73,8 +73,8 @@
       "phase": "Phase 3",
       "check": "Standalone 20-Flow Live Inference -> ES E2E",
       "status": "PASS",
-      "latency_ms": 685.67,
-      "detail": "batch=p3-e2e-1bc7b3a20a, benign=10/10, attack=10/10, ES retrieved=20/20, API med=616.56ms, E2E med=685.67ms"
+      "latency_ms": 602.19,
+      "detail": "batch=p3-e2e-9c2cf99367, benign=10/10, attack=10/10, ES retrieved=20/20, API med=472.41ms, E2E med=602.19ms"
     },
     {
       "phase": "Phase 3",
@@ -87,14 +87,14 @@
       "phase": "Phase 4",
       "check": "Insider ES Index Health (sentinel-insider-alerts)",
       "status": "PASS",
-      "latency_ms": 3368.58,
+      "latency_ms": 9021.14,
       "detail": "index=sentinel-insider-alerts, doc_count=50"
     },
     {
       "phase": "Phase 4",
       "check": "UEBA Batch Scoring Dry-Run (30 Sessions)",
       "status": "PASS",
-      "latency_ms": 6940.24,
+      "latency_ms": 23487.32,
       "detail": "scored=30, alerts=14"
     },
     {
@@ -108,36 +108,36 @@
       "phase": "Phase 5",
       "check": "Compliance Container /health (Port 8002)",
       "status": "PASS",
-      "latency_ms": 37.57,
+      "latency_ms": 14.76,
       "detail": "status=ready, controls=30"
     },
     {
       "phase": "Phase 5",
       "check": "NIST CSF 2.0 + ISO 27001 Dual Audit Endpoint",
       "status": "PASS",
-      "latency_ms": 30.71,
-      "detail": "assessed=81.6%, conservative=81.6%, coverage=100.0%"
+      "latency_ms": 43.61,
+      "detail": "assessed=79.8%, conservative=79.8%, coverage=100.0%"
     },
     {
       "phase": "Phase 5",
       "check": "Live HTML Report & Read-Only Auditor CSV",
       "status": "PASS",
-      "latency_ms": 40.38,
+      "latency_ms": 20.56,
       "detail": "/report HTTP=200, manual_csv=True"
     },
     {
       "phase": "Phase 6",
       "check": "Unified Dashboard Container /health (Port 8080)",
       "status": "PASS",
-      "latency_ms": 27.48,
+      "latency_ms": 30.78,
       "detail": "status=ready, es=True, kibana=True"
     },
     {
       "phase": "Phase 6",
       "check": "Unified /api/snapshot Multi-Phase Data",
       "status": "PASS",
-      "latency_ms": 36.72,
-      "detail": "mode=docker, telemetry=489156"
+      "latency_ms": 24.06,
+      "detail": "mode=docker, telemetry=504959"
     },
     {
       "phase": "Phase 6",
@@ -150,38 +150,38 @@
       "phase": "Phase 6",
       "check": "Kibana Unified Executive Dashboard",
       "status": "PASS",
-      "latency_ms": 2148.83,
+      "latency_ms": 2191.73,
       "detail": "id=sentinel-ai-unified-executive-v1, panels=6"
     },
     {
       "phase": "Phase 6",
       "check": "Live Local CNI Host Connected (DESKTOP-839O98J)",
       "status": "PASS",
-      "latency_ms": 23.04,
-      "detail": "winlogbeat_events=312160, channels=['Security', 'System', 'Windows PowerShell', 'Application'], ueba_live_sessions=19"
+      "latency_ms": 56.05,
+      "detail": "winlogbeat_events=327923, channels=['Security', 'System', 'Windows PowerShell', 'Application'], ueba_live_sessions=19"
     }
   ],
   "phases": {
     "phase1": {
       "containers": {
-        "sentinel-dashboard": "Up 3 minutes (healthy)",
-        "sentinel-kibana": "Up 4 days (healthy)",
-        "sentinel-authelia": "Up 4 days (healthy)",
-        "sentinel-mfa-proxy": "Up 2 days",
-        "sentinel-compliance": "Up 4 days (healthy)",
+        "sentinel-compliance": "Up 21 hours (healthy)",
+        "sentinel-dashboard": "Up 21 hours (healthy)",
+        "sentinel-kibana": "Up 5 days (healthy)",
+        "sentinel-authelia": "Up 5 days (healthy)",
+        "sentinel-mfa-proxy": "Up 3 days",
         "sentinel-logstash": "Up 2 days (healthy)",
-        "sentinel-elasticsearch": "Up 4 days (healthy)"
+        "sentinel-elasticsearch": "Up 5 days (healthy)"
       },
       "es_version": "9.5.2",
-      "es_latency_ms": 41.12,
-      "kibana_latency_ms": 2116.67,
+      "es_latency_ms": 32.09,
+      "kibana_latency_ms": 2133.53,
       "index_counts": {
         "sentinel-auth-*": 26,
-        "sentinel-windows-*": 485718,
-        "sentinel-ml-alerts": 3397,
+        "sentinel-windows-*": 501454,
+        "sentinel-ml-alerts": 3437,
         "sentinel-insider-alerts": 50,
-        "sentinel-compliance-controls": 240,
-        "sentinel-compliance-summary": 8,
+        "sentinel-compliance-controls": 270,
+        "sentinel-compliance-summary": 9,
         "sentinel-executive-reports": 3
       },
       "ca_path": "D:\\Sentinel_AI_Project\\phase-1\\Sentinel AI\\elasticsearch\\config\\certs\\kibana\\elasticsearch-ca.pem"
@@ -616,7 +616,7 @@
     },
     "phase3": {
       "replay_result": {
-        "test_batch_id": "p3-e2e-1bc7b3a20a",
+        "test_batch_id": "p3-e2e-9c2cf99367",
         "api_feature_count": 79,
         "snake_case_mapper_check": {
           "input_format": "cicflowmeter_snake_case",
@@ -629,19 +629,19 @@
           "benign_predicted_benign": 10,
           "attack_count": 10,
           "attack_detected": 10,
-          "api_inference_median_ms": 616.56,
-          "api_inference_p95_ms": 1087.79,
-          "e2e_median_ms": 685.67,
-          "e2e_p95_ms": 1211.35
+          "api_inference_median_ms": 472.41,
+          "api_inference_p95_ms": 846.74,
+          "e2e_median_ms": 602.19,
+          "e2e_p95_ms": 1013.83
         },
         "elasticsearch_verification": {
           "checked": true,
           "index": "sentinel-ml-alerts",
-          "test_batch_id": "p3-e2e-1bc7b3a20a",
+          "test_batch_id": "p3-e2e-9c2cf99367",
           "retrieved_count": 20
         }
       },
-      "wall_ms": 63703.86
+      "wall_ms": 77131.32
     },
     "phase4": {
       "bootstrap_ci": {
@@ -831,8 +831,8 @@
         "fpr_mean": 0.0142,
         "roc_auc_mean": 0.9976
       },
-      "health_ms": 3368.58,
-      "dry_run_ms": 6940.24
+      "health_ms": 9021.14,
+      "dry_run_ms": 23487.32
     },
     "phase5": {
       "health": {
@@ -849,11 +849,11 @@
         "applicable_controls": 29,
         "assessed_controls": 29,
         "evidence_coverage_pct": 100.0,
-        "assessed_compliance_pct": 81.6,
-        "conservative_readiness_pct": 81.6
+        "assessed_compliance_pct": 79.8,
+        "conservative_readiness_pct": 79.8
       },
-      "health_ms": 37.57,
-      "audit_ms": 30.71
+      "health_ms": 14.76,
+      "audit_ms": 43.61
     },
     "phase6": {
       "health": {
@@ -862,9 +862,9 @@
         "port": 8080,
         "es_reachable": true,
         "kibana_reachable": true,
-        "last_generated_utc": "2026-12-14T15:47:41.934403+00:00",
+        "last_generated_utc": "2026-12-15T12:54:17.765766+00:00",
         "refreshing": false,
-        "last_refresh_seconds": 11.255,
+        "last_refresh_seconds": 16.795,
         "last_refresh_error": null,
         "realtime": {
           "watcher": {
@@ -878,17 +878,17 @@
               "sentinel-ml-alerts",
               "sentinel-insider-alerts"
             ],
-            "started_utc": "2026-12-14T15:45:42.225532+00:00",
-            "polls": 198,
+            "started_utc": "2026-12-14T16:21:01.824459+00:00",
+            "polls": 14042,
             "poll_errors": 0,
-            "last_poll_utc": "2026-12-14T15:49:08.227596+00:00",
-            "last_ok_utc": "2026-12-14T15:49:08.227596+00:00",
+            "last_poll_utc": "2026-12-15T12:56:25.969814+00:00",
+            "last_ok_utc": "2026-12-15T12:56:25.969814+00:00",
             "last_error": null,
             "subscribers": 2,
-            "events_sent": 24,
+            "events_sent": 46,
             "events_dropped": 0,
             "pending_why": 8,
-            "ingested_push": 10,
+            "ingested_push": 20,
             "ingest_duplicates": 0
           },
           "notifier": {
@@ -903,17 +903,17 @@
             ],
             "window_seconds": 300.0,
             "buffered_alerts": 10,
-            "sent": 0,
+            "sent": 2,
             "failed": 0,
             "digest_hour_pkt": 8,
             "heartbeat_seconds": 300.0,
             "healthchecks_configured": false,
-            "last_heartbeat_utc": "2026-12-14T15:45:42.440775+00:00",
+            "last_heartbeat_utc": "2026-12-15T12:55:51.459857+00:00",
             "last_ping_result": null
           },
           "cases": {
             "running": true,
-            "processed": 12,
+            "processed": 23,
             "errors": 0,
             "dry_run_only": true
           }
@@ -927,11 +927,11 @@
         "/report/chart.png": 200
       },
       "kibana_panels": 6,
-      "snapshot_ms": 36.72,
+      "snapshot_ms": 24.06,
       "local_cni_host": {
         "host": "DESKTOP-839O98J",
-        "events": 312160,
-        "latest_timestamp": "2026-12-14T15:47:06.190Z",
+        "events": 327923,
+        "latest_timestamp": "2026-12-15T12:54:04.934Z",
         "channels": [
           "Security",
           "System",
