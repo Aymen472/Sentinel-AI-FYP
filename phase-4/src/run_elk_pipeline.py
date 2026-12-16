@@ -210,10 +210,18 @@ def fetch_windows_events_as_sessions(
     auth: Tuple[str, str],
     ca_path: Path,
     engine: InsiderThreatEngine,
+    window: Optional[Tuple[datetime, datetime]] = None,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Query live sentinel-windows-* Winlogbeat events and aggregate per-(host, user) sessions."""
-    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
-    filters: List[Dict[str, Any]] = [{"range": {"@timestamp": {"gte": since}}}]
+    """Query live sentinel-windows-* Winlogbeat events and aggregate per-(host, user) sessions.
+
+    window=(start, end) scores exactly [start, end) instead of the last `hours`; the scheduled job uses aligned
+    clock-hour windows so a user's document id (user + hour) is stable and re-runs overwrite instead of duplicating.
+    """
+    if window:
+        filters: List[Dict[str, Any]] = [{"range": {"@timestamp": {"gte": window[0].isoformat(), "lt": window[1].isoformat()}}}]
+    else:
+        since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+        filters = [{"range": {"@timestamp": {"gte": since}}}]
     if host_filter:
         filters.append({"term": {"host.name.keyword": host_filter}})
 
@@ -404,6 +412,8 @@ def main() -> None:
     parser.add_argument("--index", default="sentinel-insider-alerts")
     parser.add_argument("--hours", type=int, default=24)
     parser.add_argument("--host", default=None, help="Host filter for --mode live-windows (default: current host)")
+    parser.add_argument("--window-start", default=None, help="live-windows: score events from this ISO UTC time (with --window-end)")
+    parser.add_argument("--window-end", default=None, help="live-windows: score events before this ISO UTC time")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--dry-run-out",
@@ -444,8 +454,14 @@ def main() -> None:
     else:
         auth, ca_path = resolve_es_auth_and_ca(phase1_dir)
         target_host = args.host or socket.gethostname()
+        window = None
+        if args.window_start or args.window_end:
+            if not (args.window_start and args.window_end):
+                parser.error("--window-start and --window-end go together")
+            window = tuple(datetime.fromisoformat(v.replace("Z", "+00:00")).astimezone(timezone.utc)
+                           for v in (args.window_start, args.window_end))
         records, meta_list = fetch_windows_events_as_sessions(
-            args.es_url, args.hours, target_host, auth, ca_path, engine
+            args.es_url, args.hours, target_host, auth, ca_path, engine, window=window
         )
 
     if not records:
@@ -558,6 +574,12 @@ def main() -> None:
         return
 
     auth, ca_path = resolve_es_auth_and_ca(phase1_dir)
+    if args.mode != "batch":
+        # @timestamp is the event time (can be minutes old when indexed); event.ingested is when Sentinel scored it,
+        # so the dashboard's real-time watcher can also pick up late-indexed alerts.
+        ingested = datetime.now(timezone.utc).isoformat()
+        for d in ecs_docs:
+            d.setdefault("event", {})["ingested"] = ingested
     es_res = bulk_index_docs(args.es_url, args.index, ecs_docs, auth, ca_path, doc_ids=doc_ids)
     summary["elasticsearch"] = es_res
     print(json.dumps(summary, indent=2))

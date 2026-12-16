@@ -48,6 +48,8 @@ services:
       - ../phase-7/reports:/app/external/phase-7-reports:ro
       - ../policy-module/src:/app/policy-module/src:ro
       - ../policy-module/data:/app/policy-module/data
+      # bundled DEMO policy (invented organisation), loaded only via "Load SAMPLE policy (demo)"
+      - ../policy-module/samples:/app/policy-module/samples:ro
       # Authelia config has no secrets (they come from *_FILE env vars); read-only, for MFA/session evidence
       - ../mfa/authelia/configuration.yml:/app/external/authelia/configuration.yml:ro
     restart: unless-stopped

@@ -79,6 +79,12 @@ except Exception as _exc:  # module absent: policy endpoints answer 503, dashboa
     _POLICY_IMPORT_ERROR = f"{type(_exc).__name__}: {_exc}"
 _POLICY_STORE = PolicyStore() if PolicyStore else None
 POLICY_RULE_PATH = "/api/policy/rules/"
+# Bundled DEMO policy (fictional "Sentinel Lab"), loaded only when an analyst clicks "Load SAMPLE policy (demo)".
+POLICY_SAMPLE_CANDIDATES = [Path(p) for p in (
+    os.environ.get("SENTINEL_POLICY_SAMPLE", ""),
+    "/app/policy-module/samples/sample_policy_sentinel_lab.docx",
+    str(SRC_DIR.parents[1] / "policy-module" / "samples" / "sample_policy_sentinel_lab.docx"),
+    str(SRC_DIR.parents[1] / "docs" / "sample_policy_sentinel_lab.docx")) if p]
 
 
 # Report artifacts (PDF/HTML/MD/PNG) are CPU-heavy. Auto-refresh (every 15 s from open pages) only re-collects the
@@ -649,6 +655,7 @@ DASHBOARD_HTML = r"""<!doctype html>
           <input type="file" id="policyFile" accept=".pdf,.docx" style="color:#cbd5e1;">
           <button class="btn" onclick="uploadPolicy()">Upload &amp; extract</button>
           <button class="btn" onclick="evaluatePolicy()">Evaluate confirmed rules</button>
+          <button class="btn" onclick="loadSamplePolicy()" title="Loads the bundled policy of an invented organisation, for demonstration only">Load SAMPLE policy (demo)</button>
           <span id="policyMsg" style="font-size:12px;color:#94a3b8;"></span>
         </div>
         <div id="policyDoc" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>
@@ -1296,16 +1303,21 @@ const polBadge = s => {
 };
 const polReq = r => r.parameter === 'manual' ? '<i>manual review</i>' :
   esc(`${r.operator} ${r.value === true ? 'required' : r.value}${r.unit && r.value !== true ? ' ' + r.unit : ''}${r.scope ? ' (' + r.scope + ')' : ''}`);
+const POL_SAMPLE_TAG = '<span style="background:#a855f722;color:#c084fc;border:1px solid #a855f7;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;white-space:nowrap;">SAMPLE / DEMO — not your organisation\'s policy</span>';
+const POL_SAMPLE_CELL = '<span style="background:#a855f722;color:#c084fc;border:1px solid #a855f7;border-radius:4px;padding:0 4px;font-size:10px;font-weight:600;">SAMPLE</span>';
 async function loadPolicy() {
   try {
     const d = await (await fetch('/api/policy/rules')).json();
     const doc = d.document;
+    const smp = !!(doc && doc.sample);
     document.getElementById('policyDoc').innerHTML = doc
-      ? `Active policy: <b>${esc(doc.filename)}</b> · ${esc(doc.kind)} · sha256 ${esc(doc.sha256.slice(0, 12))}… · uploaded ${esc(doc.uploaded_utc.slice(0, 19))}Z by ${esc(doc.uploaded_by)} · ` +
+      ? (smp ? POL_SAMPLE_TAG + '<br>' : '') +
+        `Active policy: <b>${esc(doc.filename)}</b> · ${esc(doc.kind)} · sha256 ${esc(doc.sha256.slice(0, 12))}… · uploaded ${esc(doc.uploaded_utc.slice(0, 19))}Z by ${esc(doc.uploaded_by)} · ` +
         `${doc.measurable_rules} measurable + ${doc.manual_rules} manual · review: ${Object.entries(d.counts || {}).map(([k, v]) => k + ' ' + v).join(', ')}`
-      : (d.error ? esc(d.error) : 'No policy uploaded yet.');
+      : (d.error ? esc(d.error) : '<b>Abhi koi policy upload nahi hui.</b> (No policy uploaded yet.) Upload your organisation\'s policy above; ' +
+        'or click <i>Load SAMPLE policy (demo)</i> to see the flow with an invented organisation\'s policy.');
     const rows = (d.rules || []).map(r => `<tr>
-      <td style="white-space:nowrap;">${esc(r.id.split('-').pop())}</td><td>${esc(r.category)}</td>
+      <td style="white-space:nowrap;">${esc(r.id.split('-').pop())}${smp ? '<br>' + POL_SAMPLE_CELL : ''}</td><td>${esc(r.category)}</td>
       <td><code>${esc(r.parameter)}</code><br>${polReq(r)}</td>
       <td style="font-size:11px;color:#cbd5e1;">“${esc(r.source_text)}”<br><span style="color:#64748b;">${esc(r.location)} · conf ${r.confidence} · ${esc((r.mapping.nist_csf || []).concat(r.mapping.iso27001 || []).join(', '))}</span></td>
       <td>${polBadge(r.status)}</td>
@@ -1320,12 +1332,14 @@ async function loadPolicy() {
 }
 function renderPolicyResults(r) {
   const c = r.counts || {};
+  const smp = !!r.sample;
   document.getElementById('policyCounts').textContent = r.evaluated_utc
-    ? `Pass ${c.Pass || 0} · Fail ${c.Fail || 0} · Not evidenced ${c['Not evidenced'] || 0} · Manual ${c.Manual || 0}` : 'not evaluated';
+    ? `${smp ? 'SAMPLE / DEMO · ' : ''}Pass ${c.Pass || 0} · Fail ${c.Fail || 0} · Not evidenced ${c['Not evidenced'] || 0} · Manual ${c.Manual || 0}` : 'not evaluated';
   document.getElementById('policySummary').innerHTML = r.evaluated_utc
-    ? `Evaluated ${esc(r.evaluated_utc.slice(0, 19))}Z by ${esc(r.evaluated_by || '')} · ${r.rules_evaluated} confirmed rules · pass rate of evidenced rules ${r.pass_rate_of_evidenced ?? '—'}% · ` +
-      `not evaluated: ${esc(JSON.stringify(r.rules_not_evaluated || {}))}. ${esc(r.method || '')}` : '';
-  const rows = (r.results || []).map(x => `<tr><td>${esc(x.rule_id.split('-').pop())}</td><td>${esc(x.category)}<br><code style="font-size:11px;">${esc(x.requirement)}</code></td>
+    ? (smp ? POL_SAMPLE_TAG + ' These results check THIS host against an invented organisation\'s demo policy.<br>' : '') +
+      `Evaluated ${esc(r.evaluated_utc.slice(0, 19))}Z by ${esc(r.evaluated_by || '')} · ${r.rules_evaluated} confirmed rules · pass rate of evidenced rules ${r.pass_rate_of_evidenced ?? '—'}% · ` +
+      `not evaluated: ${esc(JSON.stringify(r.rules_not_evaluated || {}))}. ${esc(r.method || '')}` : 'No evaluation yet: upload a policy, confirm its rules, then click Evaluate.';
+  const rows = (r.results || []).map(x => `<tr><td>${esc(x.rule_id.split('-').pop())}${smp ? '<br>' + POL_SAMPLE_CELL : ''}</td><td>${esc(x.category)}<br><code style="font-size:11px;">${esc(x.requirement)}</code></td>
     <td>${polBadge(x.status)}</td><td style="font-size:11px;">${esc(x.evidence)}${(x.notes || []).map(n => '<br><span style="color:#f59e0b;">note: ' + esc(n) + '</span>').join('')}
     <br><span style="color:#64748b;">${esc((x.evidence_refs || []).join(' · '))}</span></td></tr>`).join('');
   document.getElementById('policyResults').innerHTML = rows ? '<tr><th>#</th><th>Rule</th><th>Result</th><th>Evidence</th></tr>' + rows : '';
@@ -1337,6 +1351,13 @@ async function uploadPolicy() {
   document.getElementById('policyMsg').textContent = 'Uploading…';
   const out = await policyFetch('/api/policy/upload', {method: 'POST', headers: {'Content-Type': 'application/octet-stream', 'X-Filename': f.name}, body: f});
   document.getElementById('policyMsg').textContent = out ? `${out.rules_proposed} rules proposed${out.duplicate ? ' (same file as before)' : ''}. Review them below.` : '';
+  loadPolicy();
+}
+async function loadSamplePolicy() {
+  if (!window.confirm('Load the SAMPLE / DEMO policy of an invented organisation ("Sentinel Lab")? It will be clearly labelled as a demo and becomes the active policy until you upload your own.')) return;
+  document.getElementById('policyMsg').textContent = 'Loading sample…';
+  const out = await policyFetch('/api/policy/load-sample', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+  document.getElementById('policyMsg').textContent = out ? `SAMPLE / DEMO policy loaded: ${out.rules_proposed} rules proposed.` : '';
   loadPolicy();
 }
 async function reviewRule(id, action, changes) {
@@ -1602,7 +1623,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out["label"] = "Organisation Policy Compliance (separate from the Phase 5 NIST/ISO score)"
                     self._send_json(200, out)
                 else:
-                    self._send_json(200, _POLICY_STORE.load_results() or {"results": [], "counts": {}, "evaluated_utc": None})
+                    self._send_json(200, _POLICY_STORE.results_for_active() or {"results": [], "counts": {}, "evaluated_utc": None})
             except Exception as exc:
                 self._send_json(500, {"error": f"policy store error: {type(exc).__name__}"})
             return
@@ -1696,6 +1717,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                   "note": "Rules are PROPOSED. Confirm, edit or reject each one before evaluation."})
             return
 
+        if path == "/api/policy/load-sample":
+            if self._read_json_body() is None:
+                return
+            analyst = self._policy_auth("policy_load_sample")
+            if analyst is None:
+                return
+            sample = next((p for p in POLICY_SAMPLE_CANDIDATES if p.is_file()), None)
+            if sample is None:
+                self._send_json(404, {"error": "Sample policy file is not available on this server."})
+                return
+            out = _POLICY_STORE.ingest(sample.name, sample.read_bytes(), analyst, sample=True)
+            self._send_json(200, {"status": "ok", "sample": True, "document": out["document"],
+                                  "rules_proposed": len(out["rules"]),
+                                  "note": "SAMPLE / DEMO policy of an invented organisation - not your organisation's policy."})
+            return
+
         if path.startswith(POLICY_RULE_PATH):
             rule_id = path[len(POLICY_RULE_PATH):][:64]
             body = self._read_json_body()
@@ -1731,6 +1768,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             results = policy_evaluator.evaluate(_policy_evidence_context(), act["document"], act["rules"])
             results["evaluated_by"] = analyst
+            results["sample"] = act["sample"]
             _POLICY_STORE.save_results(results)
             _POLICY_STORE.audit(event="policy_evaluate", result="success", http_status=200, analyst=analyst,
                                 client_ip=client_ip, document_id=act["document"]["id"], counts=results["counts"],

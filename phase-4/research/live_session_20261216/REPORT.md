@@ -45,3 +45,28 @@ signature (1)", "Burst of discovery commands (5 kinds)", "Process elevated (UAC)
 `sentinel_test` unchanged (HIGH, 81.33, T1110). So **4 of 4 behaviours are now flagged**. Caveat: the operator's risk is
 capped at 100 and also includes pre-existing signals (IF anomaly, 4672 volume), so a fresh re-test is the fair measurement.
 `--mode batch --dry-run` stays 30 scored / 14 alerts; frozen bundle SHA-256 unchanged; verify 20261216T124411Z FAIL=0.
+
+## Fresh re-test with the new rules (2026-12-16 12:58:34 - 13:03:21 UTC)
+Same operator steps 2-5, performed by the user; scored with `run_elk_pipeline.py --mode live-windows --hours 1`
+(dry run first, then indexed to `sentinel-insider-alerts`). Frozen model unchanged.
+
+| Step | Logged in ES (exact window) | Caught | Evidence |
+|---|---|---|---|
+| 2. 5 wrong passwords (`runas /user:sentinel_test`) | 5 x 4625 (12:59:03-12:59:37) | **Yes** | `sentinel_test` HIGH, risk 100.0 (IF 100.0), "Repeated Windows logon failures (Event 4625: 5)", T1110 |
+| 3. Encoded PowerShell (demo marker) | 4688 at 12:59:56 | **Yes** | `IT STOCK`: "Suspicious PowerShell execution signature detected (1)", T1059.001 |
+| 4. Recon | 4688: whoami /priv, whoami /groups, net user, net localgroup administrators (4 of the 6 planned commands; systeminfo and ipconfig /all were not run) = 3 kinds | **Yes** | "Burst of discovery commands via Event 4688 (3 kinds: net_group, net_user, whoami)", T1033 |
+| 5. Run as administrator | 4688 explorer -> powershell, full token, 13:02:52 | **Yes** | "Process elevated (UAC) to full admin token", T1548.002 |
+
+**Result: 4 of 4 behaviours caught** (first session: 1 of 4). `IT STOCK` scored HIGH, risk 100.0 (IF 95.04).
+Honest notes:
+- The 1-hour live window also contains two earlier elevations by the same user (12:32-12:33, the admin PowerShell
+  used for the pktmon test), so the reported elevation count is 3, of which 1 is from this re-test. The recon
+  threshold (3 kinds) was met with no margin.
+- The operator account's score also includes pre-existing signals (IF anomaly, 4672 volume, login hour), so the
+  100.0 is not attributable to the new rules alone; the new rules add the explicit, explainable reasons and MITRE tags.
+- Dashboard: the `IT STOCK` alert reached the live feed within seconds and opened case CASE-20261216-5648E9.
+  The `sentinel_test` alert is in `sentinel-insider-alerts` (visible in Kibana / reports) but was NOT pushed to the live
+  feed: its `@timestamp` is the event time (12:59:37) and it was indexed at 13:06, older than the real-time
+  watcher's look-back window. Fix proposed (not done): stamp `event.ingested` on insider documents and let the watcher
+  query on ingest time, or run the live insider job on a short schedule.
+- There is no scheduled live insider job yet; scoring was run by hand after the test.

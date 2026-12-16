@@ -63,6 +63,11 @@ class TestAlertStream(unittest.TestCase):
         self.assertIn({"term": {"sentinel.alert": True}}, f)
         self.assertIn({"terms": {"sentinel.severity.keyword": ["high", "critical"]}}, f)
         self.assertEqual(q["sort"][0]["@timestamp"]["order"], "asc")
+        # late-indexed alerts (old event time, fresh ingest time) are matched too
+        should = q["query"]["bool"]["should"]
+        self.assertIn({"range": {"@timestamp": {"gte": T0.isoformat()}}}, should)
+        self.assertIn({"range": {"event.ingested": {"gte": T0.isoformat()}}}, should)
+        self.assertEqual(q["query"]["bool"]["minimum_should_match"], 1)
 
     def test_poll_dedupes_and_follows_pending_shap(self):
         calls = {"n": 0}
