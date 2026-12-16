@@ -299,6 +299,13 @@ class ReceiverState:
         t0 = time.perf_counter()
         raw_features = payload.get("features") if isinstance(payload.get("features"), dict) else payload
         mapped_features, map_meta = map_flow_to_cicids(raw_features)
+        # Opt-in exporter adapter (Java CICFlowMeter 98a5eba -> CICIDS2017 contract). Off unless
+        # SENTINEL_CFM_ADAPTER lists rules (e.g. "subflow"); applied only to CICIDS-named (Java) input.
+        rules = [r.strip() for r in os.environ.get("SENTINEL_CFM_ADAPTER", "").split(",") if r.strip()]
+        if rules and map_meta.get("input_format") == "cicids_direct":
+            from cicflowmeter_adapter import adapt_record
+            mapped_features = {k: adapt_record(mapped_features, rules).get(k, v) for k, v in mapped_features.items()}
+            map_meta = {**map_meta, "exporter_adapter_rules": rules}
 
         api_resp = requests.post(
             f"{self.api_url}/predict",

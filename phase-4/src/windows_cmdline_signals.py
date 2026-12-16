@@ -1,0 +1,90 @@
+"""Signals from Windows process-creation events (Security 4688) for the live UEBA path.
+
+Added 2026-12-16 after the live insider session: encoded PowerShell, recon commands and UAC elevation reached
+Elasticsearch as 4688 events but were not scored (the PowerShell check only read the Windows PowerShell channel,
+which is not arriving). Rule layer only; the frozen Phase 4 model is not touched.
+"""
+from __future__ import annotations
+
+import base64
+import os
+import re
+from typing import Any, Dict, Iterable
+
+# -e / -en / -enc / ... / -EncodedCommand followed by a base64 payload (>= 16 chars). "-Encoding utf8" does not match.
+_ENC_FLAG = "e(?:n(?:c(?:o(?:d(?:e(?:d(?:c(?:o(?:m(?:m(?:a(?:n(?:d)?)?)?)?)?)?)?)?)?)?)?)?)?"
+ENCODED_PS = re.compile(r"(?:^|\s)[-/]" + _ENC_FLAG + r"\s+['\"]?([A-Za-z0-9+/=]{16,})", re.I)
+# Checked in the command line AND in the decoded -EncodedCommand payload. Encoding alone, and Invoke-Expression alone,
+# are common in legitimate automation (on this PC, 3 days: ~570 encoded PowerShell launches and ~160 Invoke-Expression
+# per 2 h, all from the Claude Code agent), so only attack signatures count: a strong marker, or download + execute.
+PS_STRONG = ("mimikatz", "sentinel_demo_alert", "add-mppreference -exclusion")
+# A hidden window is normal for scheduled jobs (this project's own daily collect_windows_policy.ps1 uses it), so it
+# only counts together with an encoded payload.
+PS_HIDDEN = ("-windowstyle hidden", "-w hidden", "-win hidden")
+PS_DOWNLOAD = ("downloadstring", "downloadfile", "net.webclient", "invoke-webrequest", "iwr ", "start-bitstransfer")
+PS_EXEC = ("invoke-expression", "iex(", "iex ", "| iex")
+PS_MARKERS = PS_STRONG + PS_DOWNLOAD + PS_EXEC  # kept for reference
+ELEVATED_SHELLS = {"powershell.exe", "pwsh.exe", "cmd.exe", "wt.exe", "mmc.exe", "regedit.exe"}
+RECON = {
+    "whoami": re.compile(r"\bwhoami(?:\.exe)?\"?\s+/(?:priv|groups|all)", re.I),
+    "net_user": re.compile(r"\bnet1?(?:\.exe)?\"?\s+user\b", re.I),
+    "net_group": re.compile(r"\bnet1?(?:\.exe)?\"?\s+(?:localgroup|group)\b", re.I),
+    "systeminfo": re.compile(r"\bsysteminfo(?:\.exe)?\b", re.I),
+    "ipconfig_all": re.compile(r"\bipconfig(?:\.exe)?\"?\s+/all", re.I),
+    "nltest": re.compile(r"\bnltest(?:\.exe)?\b", re.I),
+    "quser": re.compile(r"\b(?:quser|query\s+user)\b", re.I),
+}
+
+
+def _cmdline(ev: Dict[str, Any]) -> str:
+    ed = ((ev.get("winlog") or {}).get("event_data") or {})
+    return str(((ev.get("process") or {}).get("command_line")) or ed.get("CommandLine") or "")
+
+
+def is_encoded_powershell(ev: Dict[str, Any]) -> bool:
+    ed = ((ev.get("winlog") or {}).get("event_data") or {})
+    cl = _cmdline(ev)
+    proc = (str(ed.get("NewProcessName") or "") + " " + cl).lower()
+    if "powershell" not in proc and "pwsh" not in proc:
+        return False
+    text = cl.lower()
+    m = ENCODED_PS.search(cl)
+    if m:
+        try:
+            text += " " + base64.b64decode(m.group(1) + "===").decode("utf-16-le", "ignore").lower()
+        except (ValueError, UnicodeDecodeError):
+            pass
+    if any(k in text for k in PS_STRONG):
+        return True
+    if m and any(k in cl.lower() for k in PS_HIDDEN):
+        return True
+    return any(k in text for k in PS_DOWNLOAD) and any(k in text for k in PS_EXEC)
+
+
+def recon_kinds(ev: Dict[str, Any]) -> set:
+    cl = _cmdline(ev)
+    return {k for k, rx in RECON.items() if rx.search(cl)}
+
+
+def is_user_elevation(ev: Dict[str, Any]) -> bool:
+    """4688 with a full (elevated) token and high integrity, run for a user account (not a machine account).
+    A UAC "Run as administrator" is logged with Subject = the machine account and Target = the user."""
+    ed = ((ev.get("winlog") or {}).get("event_data") or {})
+    target = str(ed.get("TargetUserName") or "").strip()
+    actor = target if target and target != "-" else str(ed.get("SubjectUserName") or "").strip()
+    full = "1937" in str(ed.get("TokenElevationType") or "") or "Full" in str(ed.get("TokenElevationType") or "")
+    high = str(ed.get("MandatoryLabel") or "") == "S-1-16-12288"
+    shell = os.path.basename(str(ed.get("NewProcessName") or "").replace("\\", "/")).lower() in ELEVATED_SHELLS
+    return full and high and shell and bool(actor) and not actor.endswith("$") and actor.lower() != "system"
+
+
+def summarize_4688(events: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
+    enc, kinds, elev = 0, set(), 0
+    for ev in events:
+        code = str((ev.get("winlog") or {}).get("event_id") or (ev.get("event") or {}).get("code") or "")
+        if code != "4688":
+            continue
+        enc += int(is_encoded_powershell(ev))
+        kinds |= recon_kinds(ev)
+        elev += int(is_user_elevation(ev))
+    return {"encoded_ps_4688": enc, "recon_kinds": sorted(kinds), "elevation_4688": elev}

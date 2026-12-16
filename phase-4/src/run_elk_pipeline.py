@@ -21,6 +21,9 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from insider_engine import InsiderThreatEngine  # noqa: E402
+from windows_cmdline_signals import summarize_4688  # noqa: E402
+
+LOGON_EVENT_IDS = {"4624", "4625", "4634", "4647", "4648", "4768", "4769", "4771", "4776"}
 
 try:  # ATT&CK tagging is metadata only; scoring/alert counts are unaffected
     from mitre_attack import ecs_threat_block, tags_for_insider  # noqa: E402
@@ -215,7 +218,7 @@ def fetch_windows_events_as_sessions(
         filters.append({"term": {"host.name.keyword": host_filter}})
 
     query = {
-        "size": 2000,
+        "size": 10000,
         "sort": [{"@timestamp": {"order": "desc"}}],
         "query": {"bool": {"filter": filters}},
     }
@@ -241,8 +244,22 @@ def fetch_windows_events_as_sessions(
         winlog = src.get("winlog", {}) or {}
         ev_data = winlog.get("event_data", {}) or {}
 
+        # Attribute each event to the account that ACTED: the target for logon events (4624/4625/...), otherwise the
+        # subject (e.g. 4688 process creation, 4798/4799 group enumeration), falling back to the target when the
+        # subject is a machine account or empty (a UAC "Run as administrator" 4688 has Subject = MACHINE$).
+        code = str(winlog.get("event_id") or (src.get("event") or {}).get("code") or "")
+        tgt = str(ev_data.get("TargetUserName") or "").strip()
+        subj = str(ev_data.get("SubjectUserName") or "").strip()
+        tgt = "" if tgt == "-" else tgt
+        subj = "" if (subj == "-" or subj.endswith("$")) else subj
+        if code in LOGON_EVENT_IDS:
+            actor = tgt or subj
+        elif code == "4688":
+            actor = subj or tgt
+        else:  # e.g. 4798/4799 run by the machine account: the target is the enumerated account, not an actor
+            actor = subj
         raw_user = (
-            ev_data.get("TargetUserName")
+            actor
             or (src.get("user") or {}).get("name")
             or (winlog.get("user") or {}).get("name")
             or ""
@@ -301,6 +318,8 @@ def fetch_windows_events_as_sessions(
             if ip and str(ip).strip() not in {"-", "", "127.0.0.1", "::1"}:
                 ips.add(str(ip).strip())
 
+        cmd_sig = summarize_4688(events)
+        suspicious_ps += cmd_sig["encoded_ps_4688"]
         latest_ts = max(timestamps) if timestamps else datetime.now(timezone.utc)
         earliest_ts = min(timestamps) if timestamps else latest_ts
         local_ts = latest_ts.astimezone()
@@ -345,6 +364,9 @@ def fetch_windows_events_as_sessions(
                     "proc_4688": proc_4688,
                     "ps_events": ps_events,
                     "suspicious_ps": suspicious_ps,
+                    "encoded_ps_4688": cmd_sig["encoded_ps_4688"],
+                    "recon_kinds": cmd_sig["recon_kinds"],
+                    "elevation_4688": cmd_sig["elevation_4688"],
                 },
             }
         )
@@ -473,6 +495,17 @@ def main() -> None:
                 boost += 20.0
                 score_dict["reasons"].append(
                     f"Repeated Windows logon failures (Event 4625: {sig['failed_4625']})"
+                )
+            recon = sig.get("recon_kinds") or []
+            if len(recon) >= 3:
+                boost += 25.0
+                score_dict["reasons"].append(
+                    f"Burst of discovery commands via Event 4688 ({len(recon)} kinds: {', '.join(recon)})"
+                )
+            if sig.get("elevation_4688", 0) >= 1:
+                boost += 10.0
+                score_dict["reasons"].append(
+                    f"Process elevated (UAC) to full admin token (Event 4688: {sig['elevation_4688']})"
                 )
             if boost > 0.0:
                 new_risk = round(min(100.0, score_dict["risk_score"] + boost), 2)

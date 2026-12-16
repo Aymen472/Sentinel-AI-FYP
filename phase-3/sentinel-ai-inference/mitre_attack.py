@@ -53,6 +53,8 @@ _NETWORK_LOOKUP: Dict[str, Dict[str, str]] = {_norm(k): v for k, v in NETWORK_FA
 # Order matters: first matching keyword wins for each reason string.
 INSIDER_REASON_MAP: List[Dict[str, Any]] = [
     {"keywords": ["powershell"], "id": "T1059.001", "name": "Command and Scripting Interpreter: PowerShell", "tactic": "Execution", "confidence": "direct"},
+    {"keywords": ["discovery commands"], "id": "T1033", "name": "System Owner/User Discovery (+ T1082 System Information Discovery)", "tactic": "Discovery", "confidence": "direct"},
+    {"keywords": ["elevated (uac)"], "id": "T1548.002", "name": "Abuse Elevation Control Mechanism: Bypass/Use of UAC", "tactic": "Privilege Escalation", "confidence": "approximate"},
     {"keywords": ["4625", "failed_login", "logon failures"], "id": "T1110", "name": "Brute Force", "tactic": "Credential Access", "confidence": "direct"},
     {"keywords": ["4672", "special-privilege"], "id": "T1078", "name": "Valid Accounts (privileged use)", "tactic": "Privilege Escalation", "confidence": "approximate"},
     {"keywords": ["unusual_login_hour", "off_pattern_activity_hour"], "id": "T1078", "name": "Valid Accounts (off-hours use)", "tactic": "Defense Evasion", "confidence": "approximate"},
