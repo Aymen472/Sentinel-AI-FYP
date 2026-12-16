@@ -1,0 +1,235 @@
+{
+  "generated_utc": "2026-12-11T17:55:27.600701+00:00",
+  "status": "Offline evaluation of per-alert explanations; frozen v4 models used read-only",
+  "rows_sampled": 332,
+  "alerts_explained": 332,
+  "sampled_rows_scored_benign_skipped": 0,
+  "per_label_cap": 25,
+  "seed": 2026,
+  "labels": {
+    "Bot": 25,
+    "DDoS": 25,
+    "DoS GoldenEye": 25,
+    "DoS Hulk": 25,
+    "DoS Slowhttptest": 25,
+    "DoS slowloris": 25,
+    "FTP-Patator": 25,
+    "Heartbleed": 11,
+    "Infiltration": 25,
+    "PortScan": 25,
+    "SSH-Patator": 25,
+    "Web Attack - Brute Force": 25,
+    "Web Attack - Sql Injection": 21,
+    "Web Attack - XSS": 25
+  },
+  "methods": {
+    "kernel_shap": 332
+  },
+  "additivity_error_max": 4.440892098500626e-16,
+  "explain_ms": {
+    "median": 869.4,
+    "p95": 2026.1354999999999,
+    "max": 4663.18
+  },
+  "deletion_test": {
+    "mean_score_drop_top5": 0.8425359453991634,
+    "mean_score_drop_random5": 0.15351438444012508,
+    "share_top5_beats_random5": 0.9969879518072289,
+    "alerts_flipped_to_benign_by_removing_top5": 0.0030120481927710845
+  },
+  "kernel_top5_jaccard_two_seeds": {
+    "n": 332,
+    "mean": 0.8696572002294894,
+    "min": 0.25
+  },
+  "top1_feature_by_label": {
+    "Bot": [
+      [
+        "Protocol",
+        7
+      ],
+      [
+        "Bwd Packet Length Min",
+        6
+      ],
+      [
+        "PSH Flag Count",
+        5
+      ]
+    ],
+    "DDoS": [
+      [
+        "Protocol",
+        14
+      ],
+      [
+        "Min Packet Length",
+        10
+      ],
+      [
+        "Packet Length Std",
+        1
+      ]
+    ],
+    "DoS GoldenEye": [
+      [
+        "Protocol",
+        18
+      ],
+      [
+        "Bwd Packet Length Min",
+        5
+      ],
+      [
+        "Flow IAT Std",
+        1
+      ]
+    ],
+    "DoS Hulk": [
+      [
+        "Protocol",
+        19
+      ],
+      [
+        "Min Packet Length",
+        4
+      ],
+      [
+        "Bwd Packet Length Min",
+        2
+      ]
+    ],
+    "DoS Slowhttptest": [
+      [
+        "Protocol",
+        13
+      ],
+      [
+        "Bwd IAT Std",
+        10
+      ],
+      [
+        "Min Packet Length",
+        1
+      ]
+    ],
+    "DoS slowloris": [
+      [
+        "Min Packet Length",
+        12
+      ],
+      [
+        "Bwd Packet Length Min",
+        11
+      ],
+      [
+        "Flow IAT Std",
+        2
+      ]
+    ],
+    "FTP-Patator": [
+      [
+        "Bwd Packet Length Min",
+        17
+      ],
+      [
+        "Protocol",
+        8
+      ]
+    ],
+    "Heartbleed": [
+      [
+        "Fwd Header Length",
+        11
+      ]
+    ],
+    "Infiltration": [
+      [
+        "Protocol",
+        13
+      ],
+      [
+        "Fwd Header Length",
+        8
+      ],
+      [
+        "Fwd Packet Length Std",
+        1
+      ]
+    ],
+    "PortScan": [
+      [
+        "PSH Flag Count",
+        17
+      ],
+      [
+        "Bwd Packets/s",
+        6
+      ],
+      [
+        "Min Packet Length",
+        2
+      ]
+    ],
+    "SSH-Patator": [
+      [
+        "Protocol",
+        20
+      ],
+      [
+        "Bwd Packet Length Min",
+        3
+      ],
+      [
+        "Bwd Packets/s",
+        2
+      ]
+    ],
+    "Web Attack - Brute Force": [
+      [
+        "Protocol",
+        21
+      ],
+      [
+        "Fwd Header Length",
+        2
+      ],
+      [
+        "Min Packet Length",
+        1
+      ]
+    ],
+    "Web Attack - Sql Injection": [
+      [
+        "Bwd Packet Length Min",
+        12
+      ],
+      [
+        "Protocol",
+        9
+      ]
+    ],
+    "Web Attack - XSS": [
+      [
+        "Protocol",
+        22
+      ],
+      [
+        "Bwd Packet Length Min",
+        2
+      ],
+      [
+        "Fwd Header Length",
+        1
+      ]
+    ]
+  },
+  "reference": {
+    "generated_utc": "2026-12-11T12:31:59.583351+00:00",
+    "description": "median of BENIGN rows, phase-2 data/cicids_dev.csv",
+    "source_csv": "phase-2/sentinel-ai-ml/data/cicids_dev.csv",
+    "source_sha256": "a2f277f410fade78eba8a7326f5ea1b74c2f57bcec2d6b3f6e314c16436bfc62",
+    "benign_rows": 20000,
+    "feature_count": 79
+  }
+}

@@ -1,0 +1,207 @@
+dataset,run,family,test_rows,seen_recall_1pct,unseen_recall_1pct,unseen_fpr_1pct,unseen_recall_5pct,unseen_fpr_5pct
+CICIDS2017,v6 (Flow ID split),PortScan,60000,1.0,0.003417,0.00986,0.0428,0.04834
+CICIDS2017,v6 (Flow ID split),DoS,60000,1.0,0.988433,0.009213,0.999683,0.046707
+CICIDS2017,v6 (Flow ID split),DDoS,60000,1.0,1.0,0.00932,1.0,0.046353
+CICIDS2017,v6 (Flow ID split),Patator,6933,1.0,0.573922,0.009447,0.999135,0.047353
+CICIDS2017,v6 (Flow ID split),Botnet,736,1.0,0.959239,0.0091,0.993207,0.04788
+CICIDS2017,v6 (Flow ID split),WebAttack,104,0.952381,0.163462,0.009247,0.990385,0.047013
+CICIDS2017,v6 (Flow ID split),Infiltration,36,,0.916667,0.00976,1.0,0.046173
+CICIDS2017,v7 step 1 (leakage fix),DoS,60000,1.0,0.9809,0.010073,0.999817,0.050507
+CICIDS2017,v7 step 1 (leakage fix),DDoS,60000,1.0,1.0,0.01014,1.0,0.05126
+CICIDS2017,v7 step 1 (leakage fix),PortScan,7465,0.999325,0.094709,0.00946,0.352043,0.050053
+CICIDS2017,v7 step 1 (leakage fix),Patator,6933,1.0,0.592961,0.00978,0.996538,0.050093
+CICIDS2017,v7 step 1 (leakage fix),Botnet,736,1.0,0.158967,0.010187,0.966033,0.05006
+CICIDS2017,v7 step 1 (leakage fix),WebAttack,104,1.0,0.490385,0.009973,0.990385,0.0502
+CICIDS2017,v7 step 1 (leakage fix),Infiltration,36,1.0,0.888889,0.00976,0.972222,0.04974
+CICIDS2017,v7 step 2 (+context features),DoS,60000,1.0,0.999967,0.01078,1.0,0.05126
+CICIDS2017,v7 step 2 (+context features),DDoS,60000,1.0,1.0,0.010233,1.0,0.05056
+CICIDS2017,v7 step 2 (+context features),PortScan,39913,1.0,0.840202,0.01062,0.957959,0.05174
+CICIDS2017,v7 step 2 (+context features),Patator,6933,1.0,0.836579,0.01028,0.998558,0.050733
+CICIDS2017,v7 step 2 (+context features),Botnet,736,1.0,0.967391,0.010227,0.995924,0.050967
+CICIDS2017,v7 step 2 (+context features),WebAttack,104,1.0,1.0,0.01014,1.0,0.050693
+CICIDS2017,v7 step 2 (+context features),Infiltration,36,0.928571,0.916667,0.010373,0.972222,0.050307
+CICIDS2017,v9 c (+destination features),PortScan,60000,1.0,0.98565,0.01056,0.99435,0.04908
+CICIDS2017,v9 c (+destination features),DoS,60000,1.0,0.999817,0.010633,1.0,0.04972
+CICIDS2017,v9 c (+destination features),DDoS,60000,1.0,1.0,0.01064,1.0,0.0496
+CICIDS2017,v9 c (+destination features),Patator,6933,1.0,0.939132,0.0099,0.999135,0.04918
+CICIDS2017,v9 c (+destination features),Botnet,736,1.0,0.294837,0.0101,0.892663,0.04904
+CICIDS2017,v9 c (+destination features),WebAttack,104,1.0,1.0,0.00984,1.0,0.049747
+CICIDS2017,v9 c (+destination features),Infiltration,36,1.0,0.944444,0.010233,1.0,0.048547
+CICIDS2017,"v9 d (destination features, no source counts)",PortScan,60000,1.0,0.958483,0.0097,0.983817,0.048947
+CICIDS2017,"v9 d (destination features, no source counts)",DoS,60000,1.0,0.999717,0.009913,0.999967,0.0491
+CICIDS2017,"v9 d (destination features, no source counts)",DDoS,60000,1.0,1.0,0.00976,1.0,0.050287
+CICIDS2017,"v9 d (destination features, no source counts)",Patator,6933,1.0,0.988173,0.010253,0.999856,0.049707
+CICIDS2017,"v9 d (destination features, no source counts)",Botnet,736,1.0,0.122283,0.00988,0.684783,0.049113
+CICIDS2017,"v9 d (destination features, no source counts)",WebAttack,104,1.0,1.0,0.009773,1.0,0.050007
+CICIDS2017,"v9 d (destination features, no source counts)",Infiltration,36,1.0,0.916667,0.00986,1.0,0.050033
+UNSW-NB15,v6 (all features),Generic,60000,1.0,0.696833,0.009903,1.0,0.046379
+UNSW-NB15,v6 (all features),Exploits,11439,0.995928,0.982603,0.009666,1.0,0.04915
+UNSW-NB15,v6 (all features),Fuzzers,5390,0.889698,0.586456,0.01,1.0,0.060334
+UNSW-NB15,v6 (all features),DoS,4907,1.0,0.997758,0.009889,1.0,0.049582
+UNSW-NB15,v6 (all features),Reconnaissance,3530,1.0,0.984136,0.009721,1.0,0.051504
+UNSW-NB15,v6 (all features),Analysis,670,0.860656,0.847761,0.009833,1.0,0.049095
+UNSW-NB15,v6 (all features),Backdoor,666,1.0,1.0,0.009638,1.0,0.043538
+UNSW-NB15,v6 (all features),Shellcode,371,0.982759,0.981132,0.009721,1.0,0.050933
+UNSW-NB15,v6 (all features),Worms,43,1.0,0.953488,0.009708,1.0,0.049248
+UNSW-NB15,v6 (no TTL ablation),Generic,60000,0.999917,0.030867,0.010307,1.0,0.052113
+UNSW-NB15,v6 (no TTL ablation),Exploits,11439,0.994439,0.981292,0.01074,1.0,0.051579
+UNSW-NB15,v6 (no TTL ablation),Fuzzers,5390,0.908265,0.586271,0.01025,0.982746,0.048956
+UNSW-NB15,v6 (no TTL ablation),DoS,4907,0.997755,0.996739,0.01025,1.0,0.048682
+UNSW-NB15,v6 (no TTL ablation),Reconnaissance,3530,1.0,0.995751,0.01012,1.0,0.050167
+UNSW-NB15,v6 (no TTL ablation),Analysis,670,0.887931,0.841791,0.01025,1.0,0.050123
+UNSW-NB15,v6 (no TTL ablation),Backdoor,666,1.0,1.0,0.010523,1.0,0.050512
+UNSW-NB15,v6 (no TTL ablation),Shellcode,371,1.0,0.983827,0.010278,1.0,0.05021
+UNSW-NB15,v6 (no TTL ablation),Worms,43,0.916667,0.976744,0.010077,1.0,0.050311
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),DoS,60000,,0.999967,0.01078,1.0,0.05126
+CICIDS2017 multi-source test,v7 step 2: 10 sources,DoS,60000,,0.9997,0.010733,1.0,0.051233
+CICIDS2017 multi-source test,v7 step 2: new source per flow,DoS,60000,,0.99985,0.010733,1.0,0.051233
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),DDoS,60000,,1.0,0.010233,1.0,0.05056
+CICIDS2017 multi-source test,v7 step 2: 10 sources,DDoS,60000,,1.0,0.01024,1.0,0.050567
+CICIDS2017 multi-source test,v7 step 2: new source per flow,DDoS,60000,,1.0,0.01024,1.0,0.050567
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),PortScan,39913,,0.840202,0.01062,0.957959,0.05174
+CICIDS2017 multi-source test,v7 step 2: 10 sources,PortScan,39913,,0.166412,0.010707,0.892842,0.051847
+CICIDS2017 multi-source test,v7 step 2: new source per flow,PortScan,39913,,0.440032,0.010707,0.949365,0.051847
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),Patator,6933,,0.836579,0.01028,0.998558,0.050733
+CICIDS2017 multi-source test,v7 step 2: 10 sources,Patator,6933,,0.71138,0.010267,0.997692,0.050693
+CICIDS2017 multi-source test,v7 step 2: new source per flow,Patator,6933,,0.696091,0.010267,0.997548,0.050693
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),Botnet,736,,0.967391,0.010227,0.995924,0.050967
+CICIDS2017 multi-source test,v7 step 2: 10 sources,Botnet,736,,0.990489,0.01022,1.0,0.050913
+CICIDS2017 multi-source test,v7 step 2: new source per flow,Botnet,736,,0.997283,0.01022,1.0,0.050913
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),WebAttack,104,,1.0,0.01014,1.0,0.050693
+CICIDS2017 multi-source test,v7 step 2: 10 sources,WebAttack,104,,1.0,0.01016,1.0,0.0507
+CICIDS2017 multi-source test,v7 step 2: new source per flow,WebAttack,104,,1.0,0.01016,1.0,0.0507
+CICIDS2017 multi-source test,v7 step 2: 1 source (original),Infiltration,36,,0.916667,0.010373,0.972222,0.050307
+CICIDS2017 multi-source test,v7 step 2: 10 sources,Infiltration,36,,0.944444,0.01038,1.0,0.050273
+CICIDS2017 multi-source test,v7 step 2: new source per flow,Infiltration,36,,0.944444,0.01038,1.0,0.050273
+CICIDS2017 multi-source test,v9 c: 1 source (original),PortScan,60000,,0.98565,0.01056,0.99435,0.04908
+CICIDS2017 multi-source test,v9 c: 10 sources,PortScan,60000,,0.958567,0.011153,0.98895,0.049787
+CICIDS2017 multi-source test,v9 c: new source per flow,PortScan,60000,,0.959333,0.011293,0.985117,0.04996
+CICIDS2017 multi-source test,v9 c: 1 source (original),DoS,60000,,0.999817,0.010633,1.0,0.04972
+CICIDS2017 multi-source test,v9 c: 10 sources,DoS,60000,,0.99985,0.010933,1.0,0.05
+CICIDS2017 multi-source test,v9 c: new source per flow,DoS,60000,,1.0,0.01104,1.0,0.050093
+CICIDS2017 multi-source test,v9 c: 1 source (original),DDoS,60000,,1.0,0.01064,1.0,0.0496
+CICIDS2017 multi-source test,v9 c: 10 sources,DDoS,60000,,1.0,0.010773,1.0,0.0499
+CICIDS2017 multi-source test,v9 c: new source per flow,DDoS,60000,,1.0,0.01082,1.0,0.04996
+CICIDS2017 multi-source test,v9 c: 1 source (original),Patator,6933,,0.939132,0.0099,0.999135,0.04918
+CICIDS2017 multi-source test,v9 c: 10 sources,Patator,6933,,0.968268,0.009853,1.0,0.049447
+CICIDS2017 multi-source test,v9 c: new source per flow,Patator,6933,,0.988028,0.00984,1.0,0.0495
+CICIDS2017 multi-source test,v9 c: 1 source (original),Botnet,736,,0.294837,0.0101,0.892663,0.04904
+CICIDS2017 multi-source test,v9 c: 10 sources,Botnet,736,,0.84375,0.010273,0.997283,0.04958
+CICIDS2017 multi-source test,v9 c: new source per flow,Botnet,736,,0.993207,0.0103,0.998641,0.049593
+CICIDS2017 multi-source test,v9 c: 1 source (original),WebAttack,104,,1.0,0.00984,1.0,0.049747
+CICIDS2017 multi-source test,v9 c: 10 sources,WebAttack,104,,1.0,0.009913,1.0,0.050133
+CICIDS2017 multi-source test,v9 c: new source per flow,WebAttack,104,,1.0,0.009867,1.0,0.050133
+CICIDS2017 multi-source test,v9 c: 1 source (original),Infiltration,36,,0.944444,0.010233,1.0,0.048547
+CICIDS2017 multi-source test,v9 c: 10 sources,Infiltration,36,,1.0,0.010413,1.0,0.049027
+CICIDS2017 multi-source test,v9 c: new source per flow,Infiltration,36,,1.0,0.01042,1.0,0.04902
+CICIDS2017 multi-source test,v9 d: 1 source (original),PortScan,60000,,0.958483,0.0097,0.983817,0.048947
+CICIDS2017 multi-source test,v9 d: 10 sources,PortScan,60000,,0.958417,0.009713,0.98435,0.049047
+CICIDS2017 multi-source test,v9 d: new source per flow,PortScan,60000,,0.959767,0.009693,0.984833,0.049167
+CICIDS2017 multi-source test,v9 d: 1 source (original),DoS,60000,,0.999717,0.009913,0.999967,0.0491
+CICIDS2017 multi-source test,v9 d: 10 sources,DoS,60000,,0.999783,0.010087,0.999867,0.04942
+CICIDS2017 multi-source test,v9 d: new source per flow,DoS,60000,,1.0,0.0102,1.0,0.049527
+CICIDS2017 multi-source test,v9 d: 1 source (original),DDoS,60000,,1.0,0.00976,1.0,0.050287
+CICIDS2017 multi-source test,v9 d: 10 sources,DDoS,60000,,1.0,0.009793,1.0,0.050793
+CICIDS2017 multi-source test,v9 d: new source per flow,DDoS,60000,,1.0,0.00978,1.0,0.050853
+CICIDS2017 multi-source test,v9 d: 1 source (original),Patator,6933,,0.988173,0.010253,0.999856,0.049707
+CICIDS2017 multi-source test,v9 d: 10 sources,Patator,6933,,0.989903,0.010253,1.0,0.049733
+CICIDS2017 multi-source test,v9 d: new source per flow,Patator,6933,,0.989903,0.010213,1.0,0.049733
+CICIDS2017 multi-source test,v9 d: 1 source (original),Botnet,736,,0.122283,0.00988,0.684783,0.049113
+CICIDS2017 multi-source test,v9 d: 10 sources,Botnet,736,,0.122283,0.010087,0.697011,0.049633
+CICIDS2017 multi-source test,v9 d: new source per flow,Botnet,736,,0.888587,0.010087,0.997283,0.04964
+CICIDS2017 multi-source test,v9 d: 1 source (original),WebAttack,104,,1.0,0.009773,1.0,0.050007
+CICIDS2017 multi-source test,v9 d: 10 sources,WebAttack,104,,1.0,0.00978,1.0,0.050413
+CICIDS2017 multi-source test,v9 d: new source per flow,WebAttack,104,,1.0,0.009787,1.0,0.050467
+CICIDS2017 multi-source test,v9 d: 1 source (original),Infiltration,36,,0.916667,0.00986,1.0,0.050033
+CICIDS2017 multi-source test,v9 d: 10 sources,Infiltration,36,,0.916667,0.01014,1.0,0.05052
+CICIDS2017 multi-source test,v9 d: new source per flow,Infiltration,36,,1.0,0.010227,1.0,0.050513
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS DoS,60000,0.999971,0.558133,0.000225,0.999933,0.035687
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS DoS,60000,,0.99815,0.0102,1.0,0.051187
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS DoS,60000,,0.994333,0.010175,0.999533,0.05025
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS DDoS,60000,1.0,1.0,0.00025,1.0,0.033537
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS DDoS,60000,,1.0,0.0106,1.0,0.04995
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS DDoS,60000,,1.0,0.01035,1.0,0.048863
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS PortScan,32211,0.999685,0.094533,7.5e-05,0.994039,0.033712
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS PortScan,32211,,0.969545,0.011113,0.996709,0.049975
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS PortScan,32211,,0.972929,0.01065,0.995188,0.050325
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Patator,6933,0.997776,0.0,0.000387,0.994952,0.03485
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Patator,6933,,0.69436,0.009538,0.999856,0.049837
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Patator,6933,,0.828934,0.010013,0.980672,0.05025
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Exploits,6677,0.996916,0.9678,0.020031,1.0,0.067577
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Exploits,6677,,0.927512,0.00964,1.0,0.050587
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Exploits,6677,,0.885727,0.009429,0.99985,0.050202
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Generic,5217,0.999097,0.794135,0.020377,1.0,0.065057
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Generic,5217,,0.337934,0.009313,1.0,0.050202
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Generic,5217,,0.259728,0.009525,1.0,0.049702
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Fuzzers,4510,0.963004,0.626386,0.01801,0.956763,0.06675
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Fuzzers,4510,,0.45388,0.010179,0.925055,0.049817
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Fuzzers,4510,,0.453215,0.00989,0.943237,0.049067
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Reconnaissance,2388,1.0,1.0,0.02055,1.0,0.066423
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Reconnaissance,2388,,0.992462,0.009429,1.0,0.050952
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Reconnaissance,2388,,0.986181,0.009505,1.0,0.050144
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW DoS,1291,1.0,0.996902,0.02055,1.0,0.063575
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW DoS,1291,,0.959721,0.009448,1.0,0.050568
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW DoS,1291,,0.941131,0.009371,1.0,0.050606
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Botnet,736,1.0,0.0,0.000313,1.0,0.034737
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Botnet,736,,0.955163,0.010063,1.0,0.049575
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Botnet,736,,0.90625,0.00995,1.0,0.0492
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Backdoor,459,1.0,0.997821,0.020531,1.0,0.066615
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Backdoor,459,,0.989107,0.009275,1.0,0.050606
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Backdoor,459,,0.982571,0.009352,1.0,0.049509
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Analysis,457,0.947917,0.859956,0.019665,1.0,0.068482
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Analysis,457,,0.798687,0.009525,1.0,0.050241
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Analysis,457,,0.768053,0.009698,1.0,0.04949
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Shellcode,357,1.0,1.0,0.020608,1.0,0.064922
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Shellcode,357,,0.983193,0.009429,1.0,0.050606
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Shellcode,357,,0.966387,0.009602,1.0,0.049759
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS WebAttack,104,1.0,0.086538,0.00025,0.990385,0.033912
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS WebAttack,104,,0.942308,0.011,1.0,0.050487
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS WebAttack,104,,0.961538,0.010675,1.0,0.048912
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",UNSW Worms,40,1.0,0.975,0.020281,1.0,0.063671
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",UNSW Worms,40,,0.95,0.009602,1.0,0.050144
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",UNSW Worms,40,,0.95,0.009775,1.0,0.049798
+Joint CICIDS2017 + UNSW-NB15,"joint model, one shared threshold",CICIDS Infiltration,36,0.833333,0.055556,0.0003,0.916667,0.032337
+Joint CICIDS2017 + UNSW-NB15,"joint model, per-dataset threshold",CICIDS Infiltration,36,,0.638889,0.009362,0.944444,0.050112
+Joint CICIDS2017 + UNSW-NB15,"single-dataset model, same 17 features",CICIDS Infiltration,36,,0.861111,0.010238,0.916667,0.049938
+CICIDS2017,v10 v7 features only (v9 split),PortScan,60000,1.0,0.978633,0.010727,0.990067,0.050267
+CICIDS2017,v10 v7 features only (v9 split),DoS,60000,1.0,0.999633,0.010013,0.999967,0.048633
+CICIDS2017,v10 v7 features only (v9 split),DDoS,60000,1.0,1.0,0.01068,1.0,0.049593
+CICIDS2017,v10 v7 features only (v9 split),Patator,6933,1.0,0.629742,0.009833,0.981682,0.048027
+CICIDS2017,v10 v7 features only (v9 split),Botnet,736,1.0,0.972826,0.009607,1.0,0.049127
+CICIDS2017,v10 v7 features only (v9 split),WebAttack,104,1.0,1.0,0.009847,1.0,0.048793
+CICIDS2017,v10 v7 features only (v9 split),Infiltration,36,1.0,0.944444,0.009733,1.0,0.047913
+CICIDS2017,v10 v9 d features only (v9 split),PortScan,60000,1.0,0.957367,0.009993,0.966683,0.050427
+CICIDS2017,v10 v9 d features only (v9 split),DoS,60000,1.0,0.999383,0.009753,0.999917,0.049313
+CICIDS2017,v10 v9 d features only (v9 split),DDoS,60000,1.0,1.0,0.0101,1.0,0.049513
+CICIDS2017,v10 v9 d features only (v9 split),Patator,6933,1.0,0.783066,0.0096,0.979807,0.048287
+CICIDS2017,v10 v9 d features only (v9 split),Botnet,736,1.0,0.775815,0.009707,0.94837,0.04932
+CICIDS2017,v10 v9 d features only (v9 split),WebAttack,104,1.0,1.0,0.009533,1.0,0.04864
+CICIDS2017,v10 v9 d features only (v9 split),Infiltration,36,1.0,0.944444,0.00966,1.0,0.049427
+CICIDS2017,v10 fused (mean of both scores),PortScan,60000,1.0,0.968617,0.01026,0.991617,0.05038
+CICIDS2017 multi-source test,v10 fused: 1 source (original),PortScan,60000,,0.968617,0.01026,0.991617,0.05038
+CICIDS2017 multi-source test,v10 fused: 10 sources,PortScan,60000,,0.954767,0.010413,0.983333,0.050827
+CICIDS2017 multi-source test,v10 fused: new source per flow,PortScan,60000,,0.957483,0.01044,0.999317,0.050887
+CICIDS2017,v10 fused (mean of both scores),DoS,60000,1.0,0.999633,0.0101,0.999983,0.049073
+CICIDS2017 multi-source test,v10 fused: 1 source (original),DoS,60000,,0.999633,0.0101,0.999983,0.049073
+CICIDS2017 multi-source test,v10 fused: 10 sources,DoS,60000,,0.999683,0.010087,1.0,0.04952
+CICIDS2017 multi-source test,v10 fused: new source per flow,DoS,60000,,1.0,0.010073,1.0,0.049573
+CICIDS2017,v10 fused (mean of both scores),DDoS,60000,1.0,1.0,0.010273,1.0,0.049267
+CICIDS2017 multi-source test,v10 fused: 1 source (original),DDoS,60000,,1.0,0.010273,1.0,0.049267
+CICIDS2017 multi-source test,v10 fused: 10 sources,DDoS,60000,,1.0,0.01022,1.0,0.04972
+CICIDS2017 multi-source test,v10 fused: new source per flow,DDoS,60000,,1.0,0.010213,1.0,0.049753
+CICIDS2017,v10 fused (mean of both scores),Patator,6933,1.0,0.792875,0.009927,0.999856,0.049227
+CICIDS2017 multi-source test,v10 fused: 1 source (original),Patator,6933,,0.792875,0.009927,0.999856,0.049227
+CICIDS2017 multi-source test,v10 fused: 10 sources,Patator,6933,,0.789269,0.00984,1.0,0.049187
+CICIDS2017 multi-source test,v10 fused: new source per flow,Patator,6933,,0.778162,0.0098,1.0,0.049173
+CICIDS2017,v10 fused (mean of both scores),Botnet,736,1.0,0.96875,0.009553,1.0,0.049587
+CICIDS2017 multi-source test,v10 fused: 1 source (original),Botnet,736,,0.96875,0.009553,1.0,0.049587
+CICIDS2017 multi-source test,v10 fused: 10 sources,Botnet,736,,0.995924,0.009553,1.0,0.05018
+CICIDS2017 multi-source test,v10 fused: new source per flow,Botnet,736,,1.0,0.00956,1.0,0.050213
+CICIDS2017,v10 fused (mean of both scores),WebAttack,104,1.0,1.0,0.00974,1.0,0.049287
+CICIDS2017 multi-source test,v10 fused: 1 source (original),WebAttack,104,,1.0,0.00974,1.0,0.049287
+CICIDS2017 multi-source test,v10 fused: 10 sources,WebAttack,104,,1.0,0.009707,1.0,0.04966
+CICIDS2017 multi-source test,v10 fused: new source per flow,WebAttack,104,,1.0,0.00972,1.0,0.049673
+CICIDS2017,v10 fused (mean of both scores),Infiltration,36,1.0,0.916667,0.009693,1.0,0.04842
+CICIDS2017 multi-source test,v10 fused: 1 source (original),Infiltration,36,,0.916667,0.009693,1.0,0.04842
+CICIDS2017 multi-source test,v10 fused: 10 sources,Infiltration,36,,0.944444,0.009687,1.0,0.04878
+CICIDS2017 multi-source test,v10 fused: new source per flow,Infiltration,36,,0.972222,0.009687,1.0,0.048773

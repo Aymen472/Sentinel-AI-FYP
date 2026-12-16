@@ -1,0 +1,1307 @@
+{
+  "module": "phase2-option1-step1-robust-features",
+  "status": "RESEARCH ONLY",
+  "created_utc": "2026-12-06T21:16:29.931939+00:00",
+  "seed": 20261206,
+  "rule": {
+    "excluded_categories": {
+      "timing": [
+        "Flow Duration",
+        "Flow IAT Mean",
+        "Flow IAT Std",
+        "Flow IAT Max",
+        "Flow IAT Min",
+        "Fwd IAT Total",
+        "Fwd IAT Mean",
+        "Fwd IAT Std",
+        "Fwd IAT Max",
+        "Fwd IAT Min",
+        "Bwd IAT Total",
+        "Bwd IAT Mean",
+        "Bwd IAT Std",
+        "Bwd IAT Max",
+        "Bwd IAT Min",
+        "Active Mean",
+        "Active Std",
+        "Active Max",
+        "Active Min",
+        "Idle Mean",
+        "Idle Std",
+        "Idle Max",
+        "Idle Min"
+      ],
+      "rate": [
+        "Flow Bytes/s",
+        "Flow Packets/s",
+        "Fwd Packets/s",
+        "Bwd Packets/s"
+      ],
+      "bulk": [
+        "Fwd Avg Bytes/Bulk",
+        "Fwd Avg Packets/Bulk",
+        "Fwd Avg Bulk Rate",
+        "Bwd Avg Bytes/Bulk",
+        "Bwd Avg Packets/Bulk",
+        "Bwd Avg Bulk Rate"
+      ],
+      "subflow": [
+        "Subflow Fwd Packets",
+        "Subflow Fwd Bytes",
+        "Subflow Bwd Packets",
+        "Subflow Bwd Bytes"
+      ],
+      "capture_specific": [
+        "Source Port",
+        "Destination Port",
+        "Fwd Header Length",
+        "Bwd Header Length",
+        "Init_Win_bytes_forward",
+        "Init_Win_bytes_backward",
+        "min_seg_size_forward"
+      ]
+    },
+    "ks_extractor_max": 0.25,
+    "ks_year_max": 0.3,
+    "min_features": 10,
+    "samples": {
+      "2017_corrected_benign": 100000,
+      "2017_original_benign": 20000,
+      "2018_benign": 120000,
+      "rows_per_day": 20000
+    },
+    "labels_used": "BENIGN rows only; no attack labels; no CICDDoS2019 data"
+  },
+  "derived_definitions": {
+    "r_fwd_pkt_share": {
+      "numerator": [
+        "Total Fwd Packets"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_fwd_byte_share": {
+      "numerator": [
+        "Total Length of Fwd Packets"
+      ],
+      "denominator": [
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets"
+      ]
+    },
+    "r_fwd_bytes_per_pkt": {
+      "numerator": [
+        "Total Length of Fwd Packets"
+      ],
+      "denominator": [
+        "Total Fwd Packets"
+      ]
+    },
+    "r_bwd_bytes_per_pkt": {
+      "numerator": [
+        "Total Length of Bwd Packets"
+      ],
+      "denominator": [
+        "Total Backward Packets"
+      ]
+    },
+    "r_bytes_per_pkt": {
+      "numerator": [
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_pkt_len_cv": {
+      "numerator": [
+        "Packet Length Std"
+      ],
+      "denominator": [
+        "Packet Length Mean"
+      ]
+    },
+    "r_fwd_len_cv": {
+      "numerator": [
+        "Fwd Packet Length Std"
+      ],
+      "denominator": [
+        "Fwd Packet Length Mean"
+      ]
+    },
+    "r_bwd_len_cv": {
+      "numerator": [
+        "Bwd Packet Length Std"
+      ],
+      "denominator": [
+        "Bwd Packet Length Mean"
+      ]
+    },
+    "r_fwd_data_pkt_share": {
+      "numerator": [
+        "act_data_pkt_fwd"
+      ],
+      "denominator": [
+        "Total Fwd Packets"
+      ]
+    },
+    "r_fin_per_pkt": {
+      "numerator": [
+        "FIN Flag Count"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_syn_per_pkt": {
+      "numerator": [
+        "SYN Flag Count"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_rst_per_pkt": {
+      "numerator": [
+        "RST Flag Count"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_psh_per_pkt": {
+      "numerator": [
+        "PSH Flag Count"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_ack_per_pkt": {
+      "numerator": [
+        "ACK Flag Count"
+      ],
+      "denominator": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ]
+    },
+    "r_fwd_max_over_mean": {
+      "numerator": [
+        "Fwd Packet Length Max"
+      ],
+      "denominator": [
+        "Fwd Packet Length Mean"
+      ]
+    },
+    "r_max_len_over_mean": {
+      "numerator": [
+        "Max Packet Length"
+      ],
+      "denominator": [
+        "Packet Length Mean"
+      ]
+    }
+  },
+  "indicator_definitions": {
+    "i_fwd_zero_payload": "Total Length of Fwd Packets == 0",
+    "i_bwd_zero_payload": "Total Length of Bwd Packets == 0",
+    "i_no_bwd_packets": "Total Backward Packets == 0"
+  },
+  "selected": [
+    "Average Packet Size",
+    "RST Flag Count",
+    "URG Flag Count",
+    "CWE Flag Count",
+    "ECE Flag Count",
+    "act_data_pkt_fwd",
+    "r_rst_per_pkt",
+    "i_fwd_zero_payload",
+    "i_bwd_zero_payload",
+    "i_no_bwd_packets"
+  ],
+  "selected_count": 10,
+  "reasons": {
+    "Protocol": "dropped: 2017->2018 benign shift KS=0.431 > 0.3",
+    "Total Fwd Packets": "dropped: extractor shift KS=0.307 > 0.25",
+    "Total Backward Packets": "dropped: extractor shift KS=0.291 > 0.25",
+    "Total Length of Fwd Packets": "dropped: extractor shift KS=0.286 > 0.25; 2017->2018 benign shift KS=0.319 > 0.3",
+    "Total Length of Bwd Packets": "dropped: extractor shift KS=0.276 > 0.25",
+    "Fwd Packet Length Max": "dropped: extractor shift KS=0.416 > 0.25; 2017->2018 benign shift KS=0.359 > 0.3",
+    "Fwd Packet Length Min": "dropped: 2017->2018 benign shift KS=0.434 > 0.3",
+    "Fwd Packet Length Mean": "dropped: extractor shift KS=0.325 > 0.25; 2017->2018 benign shift KS=0.371 > 0.3",
+    "Fwd Packet Length Std": "dropped: extractor shift KS=0.279 > 0.25; 2017->2018 benign shift KS=0.349 > 0.3",
+    "Bwd Packet Length Max": "dropped: extractor shift KS=0.292 > 0.25",
+    "Bwd Packet Length Min": "dropped: 2017->2018 benign shift KS=0.432 > 0.3",
+    "Bwd Packet Length Mean": "dropped: extractor shift KS=0.276 > 0.25",
+    "Bwd Packet Length Std": "dropped: extractor shift KS=0.302 > 0.25",
+    "Min Packet Length": "dropped: 2017->2018 benign shift KS=0.435 > 0.3",
+    "Max Packet Length": "dropped: extractor shift KS=0.293 > 0.25",
+    "Packet Length Mean": "dropped: extractor shift KS=0.351 > 0.25",
+    "Packet Length Std": "dropped: extractor shift KS=0.347 > 0.25",
+    "Packet Length Variance": "dropped: extractor shift KS=0.347 > 0.25",
+    "Average Packet Size": "kept (top-up to minimum): extractor shift KS=0.265 > 0.25",
+    "Avg Fwd Segment Size": "dropped: extractor shift KS=0.325 > 0.25; 2017->2018 benign shift KS=0.371 > 0.3",
+    "Avg Bwd Segment Size": "dropped: extractor shift KS=0.276 > 0.25",
+    "Fwd PSH Flags": "dropped: extractor shift KS=0.310 > 0.25",
+    "Bwd PSH Flags": "dropped: extractor shift KS=0.319 > 0.25; 2017->2018 benign shift KS=0.319 > 0.3",
+    "Fwd URG Flags": "dropped: constant in all benign samples",
+    "Bwd URG Flags": "dropped: constant in all benign samples",
+    "FIN Flag Count": "dropped: extractor shift KS=0.299 > 0.25; 2017->2018 benign shift KS=0.309 > 0.3",
+    "SYN Flag Count": "dropped: extractor shift KS=0.325 > 0.25; 2017->2018 benign shift KS=0.325 > 0.3",
+    "RST Flag Count": "kept: stable across extractors and years",
+    "PSH Flag Count": "dropped: extractor shift KS=0.322 > 0.25; 2017->2018 benign shift KS=0.322 > 0.3",
+    "ACK Flag Count": "dropped: extractor shift KS=0.362 > 0.25; 2017->2018 benign shift KS=0.362 > 0.3",
+    "URG Flag Count": "kept: stable across extractors and years",
+    "CWE Flag Count": "kept: stable across extractors and years",
+    "ECE Flag Count": "kept: stable across extractors and years",
+    "Down/Up Ratio": "dropped: 2017->2018 benign shift KS=0.646 > 0.3",
+    "act_data_pkt_fwd": "kept: stable across extractors and years",
+    "r_fwd_pkt_share": "dropped: 2017->2018 benign shift KS=0.428 > 0.3",
+    "r_fwd_byte_share": "dropped: 2017->2018 benign shift KS=0.319 > 0.3",
+    "r_fwd_bytes_per_pkt": "dropped: extractor shift KS=0.325 > 0.25; 2017->2018 benign shift KS=0.371 > 0.3",
+    "r_bwd_bytes_per_pkt": "dropped: extractor shift KS=0.276 > 0.25",
+    "r_bytes_per_pkt": "dropped: extractor shift KS=0.278 > 0.25",
+    "r_pkt_len_cv": "dropped: extractor shift KS=0.261 > 0.25; 2017->2018 benign shift KS=0.309 > 0.3",
+    "r_fwd_len_cv": "dropped: extractor shift KS=0.279 > 0.25",
+    "r_bwd_len_cv": "dropped: extractor shift KS=0.302 > 0.25; 2017->2018 benign shift KS=0.308 > 0.3",
+    "r_fwd_data_pkt_share": "dropped: 2017->2018 benign shift KS=0.381 > 0.3",
+    "r_fin_per_pkt": "dropped: extractor shift KS=0.270 > 0.25; 2017->2018 benign shift KS=0.309 > 0.3",
+    "r_syn_per_pkt": "dropped: extractor shift KS=0.316 > 0.25; 2017->2018 benign shift KS=0.300 > 0.3",
+    "r_rst_per_pkt": "kept: stable across extractors and years",
+    "r_psh_per_pkt": "dropped: extractor shift KS=0.303 > 0.25",
+    "r_ack_per_pkt": "dropped: extractor shift KS=0.361 > 0.25; 2017->2018 benign shift KS=0.361 > 0.3",
+    "r_fwd_max_over_mean": "dropped: extractor shift KS=0.281 > 0.25",
+    "r_max_len_over_mean": "dropped: extractor shift KS=0.262 > 0.25",
+    "i_fwd_zero_payload": "kept: stable across extractors and years",
+    "i_bwd_zero_payload": "kept: stable across extractors and years",
+    "i_no_bwd_packets": "kept: stable across extractors and years"
+  },
+  "stats": {
+    "Protocol": {
+      "kind": "raw",
+      "inputs": [
+        "Protocol"
+      ],
+      "ks_extractor": 0.0015700000000000158,
+      "ks_year": 0.430955,
+      "ks_network_same_extractor": 0.432525,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Protocol": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 17.0,
+        "2017_original": 17.0,
+        "2018": 6.0
+      }
+    },
+    "Total Fwd Packets": {
+      "kind": "raw",
+      "inputs": [
+        "Total Fwd Packets"
+      ],
+      "ks_extractor": 0.30656000000000005,
+      "ks_year": 0.22736499999999993,
+      "ks_network_same_extractor": 0.5203249999999999,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Fwd Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 2.0,
+        "2017_original": 2.0,
+        "2018": 5.0
+      }
+    },
+    "Total Backward Packets": {
+      "kind": "raw",
+      "inputs": [
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.29114000000000007,
+      "ks_year": 0.19221500000000002,
+      "ks_network_same_extractor": 0.3546166666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 2.0,
+        "2017_original": 2.0,
+        "2018": 2.0
+      }
+    },
+    "Total Length of Fwd Packets": {
+      "kind": "raw",
+      "inputs": [
+        "Total Length of Fwd Packets"
+      ],
+      "ks_extractor": 0.28570000000000007,
+      "ks_year": 0.3187716666666667,
+      "ks_network_same_extractor": 0.4885333333333334,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Fwd Packets": 0.6439
+      },
+      "benign_median": {
+        "2017_corrected": 86.0,
+        "2017_original": 66.0,
+        "2018": 455.0
+      }
+    },
+    "Total Length of Bwd Packets": {
+      "kind": "raw",
+      "inputs": [
+        "Total Length of Bwd Packets"
+      ],
+      "ks_extractor": 0.27623,
+      "ks_year": 0.17838833333333332,
+      "ks_network_same_extractor": 0.33999166666666664,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Bwd Packets": 0.3254
+      },
+      "benign_median": {
+        "2017_corrected": 212.0,
+        "2017_original": 140.0,
+        "2018": 287.0
+      }
+    },
+    "Fwd Packet Length Max": {
+      "kind": "raw",
+      "inputs": [
+        "Fwd Packet Length Max"
+      ],
+      "ks_extractor": 0.41594000000000003,
+      "ks_year": 0.3586033333333333,
+      "ks_network_same_extractor": 0.5317583333333333,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd Packet Length Max": 0.6825
+      },
+      "benign_median": {
+        "2017_corrected": 47.0,
+        "2017_original": 34.0,
+        "2018": 202.0
+      }
+    },
+    "Fwd Packet Length Min": {
+      "kind": "raw",
+      "inputs": [
+        "Fwd Packet Length Min"
+      ],
+      "ks_extractor": 0.17027,
+      "ks_year": 0.4344366666666667,
+      "ks_network_same_extractor": 0.6005333333333334,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd Packet Length Min": 0.7369
+      },
+      "benign_median": {
+        "2017_corrected": 34.0,
+        "2017_original": 32.0,
+        "2018": 0.0
+      }
+    },
+    "Fwd Packet Length Mean": {
+      "kind": "raw",
+      "inputs": [
+        "Fwd Packet Length Mean"
+      ],
+      "ks_extractor": 0.32521000000000005,
+      "ks_year": 0.37135166666666664,
+      "ks_network_same_extractor": 0.47015,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd Packet Length Mean": 0.6439
+      },
+      "benign_median": {
+        "2017_corrected": 43.0,
+        "2017_original": 33.0,
+        "2018": 56.22222137451172
+      }
+    },
+    "Fwd Packet Length Std": {
+      "kind": "raw",
+      "inputs": [
+        "Fwd Packet Length Std"
+      ],
+      "ks_extractor": 0.27942,
+      "ks_year": 0.3488916666666667,
+      "ks_network_same_extractor": 0.5579166666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd Packet Length Std": 0.9069
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 92.9533920288086
+      }
+    },
+    "Bwd Packet Length Max": {
+      "kind": "raw",
+      "inputs": [
+        "Bwd Packet Length Max"
+      ],
+      "ks_extractor": 0.2923,
+      "ks_year": 0.25544,
+      "ks_network_same_extractor": 0.50285,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Bwd Packet Length Max": 0.2692
+      },
+      "benign_median": {
+        "2017_corrected": 127.0,
+        "2017_original": 72.0,
+        "2018": 268.0
+      }
+    },
+    "Bwd Packet Length Min": {
+      "kind": "raw",
+      "inputs": [
+        "Bwd Packet Length Min"
+      ],
+      "ks_extractor": 0.14307000000000003,
+      "ks_year": 0.4317933333333333,
+      "ks_network_same_extractor": 0.5748416666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Bwd Packet Length Min": 0.3813
+      },
+      "benign_median": {
+        "2017_corrected": 65.0,
+        "2017_original": 63.0,
+        "2018": 0.0
+      }
+    },
+    "Bwd Packet Length Mean": {
+      "kind": "raw",
+      "inputs": [
+        "Bwd Packet Length Mean"
+      ],
+      "ks_extractor": 0.27616999999999997,
+      "ks_year": 0.17550666666666664,
+      "ks_network_same_extractor": 0.25594999999999996,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Bwd Packet Length Mean": 0.3254
+      },
+      "benign_median": {
+        "2017_corrected": 113.0,
+        "2017_original": 71.0,
+        "2018": 116.4000015258789
+      }
+    },
+    "Bwd Packet Length Std": {
+      "kind": "raw",
+      "inputs": [
+        "Bwd Packet Length Std"
+      ],
+      "ks_extractor": 0.30184,
+      "ks_year": 0.28156,
+      "ks_network_same_extractor": 0.5363166666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Bwd Packet Length Std": 0.8775
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 171.5
+      }
+    },
+    "Min Packet Length": {
+      "kind": "raw",
+      "inputs": [
+        "Min Packet Length"
+      ],
+      "ks_extractor": 0.16821999999999998,
+      "ks_year": 0.43528333333333336,
+      "ks_network_same_extractor": 0.59935,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Min Packet Length": 0.7354
+      },
+      "benign_median": {
+        "2017_corrected": 34.0,
+        "2017_original": 32.0,
+        "2018": 0.0
+      }
+    },
+    "Max Packet Length": {
+      "kind": "raw",
+      "inputs": [
+        "Max Packet Length"
+      ],
+      "ks_extractor": 0.29339999999999994,
+      "ks_year": 0.2516466666666667,
+      "ks_network_same_extractor": 0.5021500000000001,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Max Packet Length": 0.3266
+      },
+      "benign_median": {
+        "2017_corrected": 128.0,
+        "2017_original": 73.0,
+        "2018": 706.0
+      }
+    },
+    "Packet Length Mean": {
+      "kind": "raw",
+      "inputs": [
+        "Packet Length Mean"
+      ],
+      "ks_extractor": 0.35062,
+      "ks_year": 0.21353500000000003,
+      "ks_network_same_extractor": 0.4401583333333333,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Packet Length Mean": 0.1396
+      },
+      "benign_median": {
+        "2017_corrected": 80.5,
+        "2017_original": 51.400001525878906,
+        "2018": 109.98684692382812
+      }
+    },
+    "Packet Length Std": {
+      "kind": "raw",
+      "inputs": [
+        "Packet Length Std"
+      ],
+      "ks_extractor": 0.34668,
+      "ks_year": 0.25252166666666676,
+      "ks_network_same_extractor": 0.48215833333333336,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Packet Length Std": 0.1744
+      },
+      "benign_median": {
+        "2017_corrected": 49.64037322998047,
+        "2017_original": 17.897857666015625,
+        "2018": 181.071044921875
+      }
+    },
+    "Packet Length Variance": {
+      "kind": "raw",
+      "inputs": [
+        "Packet Length Variance"
+      ],
+      "ks_extractor": 0.34668,
+      "ks_year": 0.25252166666666676,
+      "ks_network_same_extractor": 0.48215833333333336,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Packet Length Variance": 0.1591
+      },
+      "benign_median": {
+        "2017_corrected": 2464.16650390625,
+        "2017_original": 320.3333435058594,
+        "2018": 32786.765625
+      }
+    },
+    "Average Packet Size": {
+      "kind": "raw",
+      "inputs": [
+        "Average Packet Size"
+      ],
+      "ks_extractor": 0.26524000000000003,
+      "ks_year": 0.2515866666666666,
+      "ks_network_same_extractor": 0.4264416666666666,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Average Packet Size": 0.3294
+      },
+      "benign_median": {
+        "2017_corrected": 80.5,
+        "2017_original": 63.75,
+        "2018": 137.0
+      }
+    },
+    "Avg Fwd Segment Size": {
+      "kind": "raw",
+      "inputs": [
+        "Avg Fwd Segment Size"
+      ],
+      "ks_extractor": 0.32521000000000005,
+      "ks_year": 0.37135166666666664,
+      "ks_network_same_extractor": 0.47015,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Avg Fwd Segment Size": 0.6439
+      },
+      "benign_median": {
+        "2017_corrected": 43.0,
+        "2017_original": 33.0,
+        "2018": 56.22222137451172
+      }
+    },
+    "Avg Bwd Segment Size": {
+      "kind": "raw",
+      "inputs": [
+        "Avg Bwd Segment Size"
+      ],
+      "ks_extractor": 0.27616999999999997,
+      "ks_year": 0.17550666666666664,
+      "ks_network_same_extractor": 0.25594999999999996,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Avg Bwd Segment Size": 0.3254
+      },
+      "benign_median": {
+        "2017_corrected": 113.0,
+        "2017_original": 71.0,
+        "2018": 116.4000015258789
+      }
+    },
+    "Fwd PSH Flags": {
+      "kind": "raw",
+      "inputs": [
+        "Fwd PSH Flags"
+      ],
+      "ks_extractor": 0.31010000000000004,
+      "ks_year": 0.2948166666666666,
+      "ks_network_same_extractor": 0.015283333333333426,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd PSH Flags": 0.7711
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "Bwd PSH Flags": {
+      "kind": "raw",
+      "inputs": [
+        "Bwd PSH Flags"
+      ],
+      "ks_extractor": 0.31932000000000005,
+      "ks_year": 0.31932000000000005,
+      "ks_network_same_extractor": 0.0,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Bwd PSH Flags": 0.8958
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "Fwd URG Flags": {
+      "kind": "raw",
+      "inputs": [
+        "Fwd URG Flags"
+      ],
+      "ks_extractor": 0.0,
+      "ks_year": 0.0,
+      "ks_network_same_extractor": 0.0,
+      "degenerate": true,
+      "parity_strict_agreement": {
+        "Fwd URG Flags": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "Bwd URG Flags": {
+      "kind": "raw",
+      "inputs": [
+        "Bwd URG Flags"
+      ],
+      "ks_extractor": 0.0,
+      "ks_year": 0.0,
+      "ks_network_same_extractor": 0.0,
+      "degenerate": true,
+      "parity_strict_agreement": {
+        "Bwd URG Flags": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "FIN Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "FIN Flag Count"
+      ],
+      "ks_extractor": 0.29940999999999995,
+      "ks_year": 0.30851166666666663,
+      "ks_network_same_extractor": 0.0383916666666666,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "FIN Flag Count": 0.908
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "SYN Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "SYN Flag Count"
+      ],
+      "ks_extractor": 0.3254,
+      "ks_year": 0.3254,
+      "ks_network_same_extractor": 0.015283333333333426,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "SYN Flag Count": 0.001
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "RST Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "RST Flag Count"
+      ],
+      "ks_extractor": 0.09103000000000006,
+      "ks_year": 0.1440783333333333,
+      "ks_network_same_extractor": 0.23510833333333336,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "RST Flag Count": 0.222
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "PSH Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "PSH Flag Count"
+      ],
+      "ks_extractor": 0.32187,
+      "ks_year": 0.32187,
+      "ks_network_same_extractor": 0.3840083333333334,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "PSH Flag Count": 0.0016
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "ACK Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "ACK Flag Count"
+      ],
+      "ks_extractor": 0.36184000000000005,
+      "ks_year": 0.36184000000000005,
+      "ks_network_same_extractor": 0.07184166666666669,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "ACK Flag Count": 0.1366
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "URG Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "URG Flag Count"
+      ],
+      "ks_extractor": 0.22245000000000004,
+      "ks_year": 0.038058333333333305,
+      "ks_network_same_extractor": 0.18439166666666673,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "URG Flag Count": 0.9998
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "CWE Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "CWE Flag Count"
+      ],
+      "ks_extractor": 0.0005300000000000304,
+      "ks_year": 0.0005300000000000304,
+      "ks_network_same_extractor": 0.0,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "CWE Flag Count": 0.9999
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "ECE Flag Count": {
+      "kind": "raw",
+      "inputs": [
+        "ECE Flag Count"
+      ],
+      "ks_extractor": 0.00041000000000002146,
+      "ks_year": 0.23479833333333333,
+      "ks_network_same_extractor": 0.23510833333333336,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "ECE Flag Count": 0.9999
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "Down/Up Ratio": {
+      "kind": "raw",
+      "inputs": [
+        "Down/Up Ratio"
+      ],
+      "ks_extractor": 0.14715999999999999,
+      "ks_year": 0.6456016666666667,
+      "ks_network_same_extractor": 0.4984416666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Down/Up Ratio": 0.8138
+      },
+      "benign_median": {
+        "2017_corrected": 1.0,
+        "2017_original": 1.0,
+        "2018": 0.0
+      }
+    },
+    "act_data_pkt_fwd": {
+      "kind": "raw",
+      "inputs": [
+        "act_data_pkt_fwd"
+      ],
+      "ks_extractor": 0.22779000000000005,
+      "ks_year": 0.13449666666666665,
+      "ks_network_same_extractor": 0.14845833333333325,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "act_data_pkt_fwd": 0.9441
+      },
+      "benign_median": {
+        "2017_corrected": 1.0,
+        "2017_original": 1.0,
+        "2018": 1.0
+      }
+    },
+    "r_fwd_pkt_share": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.10737999999999992,
+      "ks_year": 0.42782,
+      "ks_network_same_extractor": 0.49847499999999995,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.5,
+        "2017_original": 0.5,
+        "2018": 0.625
+      }
+    },
+    "r_fwd_byte_share": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets"
+      ],
+      "ks_extractor": 0.10288,
+      "ks_year": 0.3188666666666667,
+      "ks_network_same_extractor": 0.30245,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Fwd Packets": 0.6439,
+        "Total Length of Bwd Packets": 0.3254
+      },
+      "benign_median": {
+        "2017_corrected": 0.2886597812175751,
+        "2017_original": 0.302325576543808,
+        "2018": 0.41725027561187744
+      }
+    },
+    "r_fwd_bytes_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Total Length of Fwd Packets",
+        "Total Fwd Packets"
+      ],
+      "ks_extractor": 0.32521000000000005,
+      "ks_year": 0.37135166666666664,
+      "ks_network_same_extractor": 0.47015,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Fwd Packets": 0.6439,
+        "Total Fwd Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 43.0,
+        "2017_original": 33.0,
+        "2018": 56.22222137451172
+      }
+    },
+    "r_bwd_bytes_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Total Length of Bwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.27616999999999997,
+      "ks_year": 0.17550666666666664,
+      "ks_network_same_extractor": 0.25594999999999996,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Bwd Packets": 0.3254,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 113.0,
+        "2017_original": 71.0,
+        "2018": 116.4000015258789
+      }
+    },
+    "r_bytes_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets",
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.27776,
+      "ks_year": 0.24356166666666668,
+      "ks_network_same_extractor": 0.4362666666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Fwd Packets": 0.6439,
+        "Total Length of Bwd Packets": 0.3254,
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 80.5,
+        "2017_original": 55.0,
+        "2018": 126.0
+      }
+    },
+    "r_pkt_len_cv": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Packet Length Std",
+        "Packet Length Mean"
+      ],
+      "ks_extractor": 0.2611,
+      "ks_year": 0.30887333333333333,
+      "ks_network_same_extractor": 0.529825,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Packet Length Std": 0.1744,
+        "Packet Length Mean": 0.1396
+      },
+      "benign_median": {
+        "2017_corrected": 0.6365656852722168,
+        "2017_original": 0.3985294699668884,
+        "2018": 1.8740156888961792
+      }
+    },
+    "r_fwd_len_cv": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Fwd Packet Length Std",
+        "Fwd Packet Length Mean"
+      ],
+      "ks_extractor": 0.27942,
+      "ks_year": 0.2906366666666667,
+      "ks_network_same_extractor": 0.5521666666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd Packet Length Std": 0.9069,
+        "Fwd Packet Length Mean": 0.6439
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 1.5941952466964722
+      }
+    },
+    "r_bwd_len_cv": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Bwd Packet Length Std",
+        "Bwd Packet Length Mean"
+      ],
+      "ks_extractor": 0.30167,
+      "ks_year": 0.30757333333333337,
+      "ks_network_same_extractor": 0.5340583333333333,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Bwd Packet Length Std": 0.8775,
+        "Bwd Packet Length Mean": 0.3254
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 1.4142135381698608
+      }
+    },
+    "r_fwd_data_pkt_share": {
+      "kind": "derived ratio",
+      "inputs": [
+        "act_data_pkt_fwd",
+        "Total Fwd Packets"
+      ],
+      "ks_extractor": 0.17920999999999998,
+      "ks_year": 0.3814316666666667,
+      "ks_network_same_extractor": 0.5035666666666666,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "act_data_pkt_fwd": 0.9441,
+        "Total Fwd Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.5,
+        "2017_original": 0.5,
+        "2018": 0.20000000298023224
+      }
+    },
+    "r_fin_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "FIN Flag Count",
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.27012,
+      "ks_year": 0.30851166666666663,
+      "ks_network_same_extractor": 0.0383916666666666,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "FIN Flag Count": 0.908,
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "r_syn_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "SYN Flag Count",
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.31567,
+      "ks_year": 0.3004800000000001,
+      "ks_network_same_extractor": 0.015283333333333426,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "SYN Flag Count": 0.001,
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "r_rst_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "RST Flag Count",
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.09103000000000006,
+      "ks_year": 0.16074,
+      "ks_network_same_extractor": 0.23510833333333336,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "RST Flag Count": 0.222,
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "r_psh_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "PSH Flag Count",
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.30278000000000005,
+      "ks_year": 0.2526966666666667,
+      "ks_network_same_extractor": 0.3840083333333334,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "PSH Flag Count": 0.0016,
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "r_ack_per_pkt": {
+      "kind": "derived ratio",
+      "inputs": [
+        "ACK Flag Count",
+        "Total Fwd Packets",
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.36056999999999995,
+      "ks_year": 0.36056999999999995,
+      "ks_network_same_extractor": 0.09658333333333335,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "ACK Flag Count": 0.1366,
+        "Total Fwd Packets": 1.0,
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "r_fwd_max_over_mean": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Fwd Packet Length Max",
+        "Fwd Packet Length Mean"
+      ],
+      "ks_extractor": 0.28139000000000003,
+      "ks_year": 0.29052333333333336,
+      "ks_network_same_extractor": 0.5530416666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Fwd Packet Length Max": 0.6825,
+        "Fwd Packet Length Mean": 0.6439
+      },
+      "benign_median": {
+        "2017_corrected": 1.0,
+        "2017_original": 1.0,
+        "2018": 4.0
+      }
+    },
+    "r_max_len_over_mean": {
+      "kind": "derived ratio",
+      "inputs": [
+        "Max Packet Length",
+        "Packet Length Mean"
+      ],
+      "ks_extractor": 0.26222999999999996,
+      "ks_year": 0.2975616666666666,
+      "ks_network_same_extractor": 0.5252166666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Max Packet Length": 0.3266,
+        "Packet Length Mean": 0.1396
+      },
+      "benign_median": {
+        "2017_corrected": 1.5463917255401611,
+        "2017_original": 1.4370079040527344,
+        "2018": 5.656382083892822
+      }
+    },
+    "i_fwd_zero_payload": {
+      "kind": "indicator",
+      "inputs": [
+        "Total Length of Fwd Packets"
+      ],
+      "ks_extractor": 0.10277999999999998,
+      "ks_year": 0.1392216666666667,
+      "ks_network_same_extractor": 0.036441666666666706,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Fwd Packets": 0.6439
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "i_bwd_zero_payload": {
+      "kind": "indicator",
+      "inputs": [
+        "Total Length of Bwd Packets"
+      ],
+      "ks_extractor": 0.14003999999999994,
+      "ks_year": 0.1755066666666666,
+      "ks_network_same_extractor": 0.035466666666666646,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Length of Bwd Packets": 0.3254
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    },
+    "i_no_bwd_packets": {
+      "kind": "indicator",
+      "inputs": [
+        "Total Backward Packets"
+      ],
+      "ks_extractor": 0.05103000000000002,
+      "ks_year": 0.15097166666666673,
+      "ks_network_same_extractor": 0.0999416666666667,
+      "degenerate": false,
+      "parity_strict_agreement": {
+        "Total Backward Packets": 1.0
+      },
+      "benign_median": {
+        "2017_corrected": 0.0,
+        "2017_original": 0.0,
+        "2018": 0.0
+      }
+    }
+  }
+}

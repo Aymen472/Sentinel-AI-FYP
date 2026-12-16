@@ -26,6 +26,15 @@ try:  # ATT&CK tagging is metadata only
 except Exception:  # pragma: no cover
     tags_for_network = None
 
+try:  # per-alert SHAP explanations (read-only use of the frozen models)
+    from explain_hybrid import HybridExplainer, public as explanation_public  # noqa: E402
+except Exception as _exc:  # pragma: no cover
+    HybridExplainer = None
+    explanation_public = None
+    _EXPLAIN_IMPORT_ERROR = str(_exc)
+else:
+    _EXPLAIN_IMPORT_ERROR = None
+
 
 def discover_phase2_dir(explicit: Optional[Path] = None) -> Path:
     """Locate phase-2/sentinel-ai-ml directory containing hybrid_engine.py and models."""
@@ -91,12 +100,36 @@ class Phase3Predictor:
             self.mc_features = list(joblib.load(fc_path))
             self.multiclass_loaded = True
 
-    def predict_flow(self, raw_payload: Dict[str, Any]) -> Dict[str, Any]:
+        # Explanations are computed for ALERTS only; SENTINEL_EXPLAIN=0 switches them off.
+        # SENTINEL_EXPLAIN_MODE: "async" (default) = /predict returns at once with explanation_pending and the
+        # caller fetches POST /explain afterwards (the receiver does this in a background worker, so alert
+        # latency is not increased); "inline" = /predict computes the explanation before answering.
+        mode = os.environ.get("SENTINEL_EXPLAIN_MODE", "async").strip().lower()
+        self.explain_mode = mode if mode in ("async", "inline") else "async"
+        self.explainer = None
+        self.explain_error: Optional[str] = _EXPLAIN_IMPORT_ERROR
+        if os.environ.get("SENTINEL_EXPLAIN", "1") != "0" and HybridExplainer is not None:
+            try:
+                # The explainer takes the model lock per scoring chunk, never for the whole explanation, so a
+                # /predict waits at most one chunk while an explanation is running.
+                self.explainer = HybridExplainer(self.hybrid, model_lock=self.lock)
+            except Exception as exc:  # missing reference file etc.: API still serves predictions
+                self.explain_error = str(exc)
+
+    def _map(self, raw_payload: Dict[str, Any]):
         raw_features = raw_payload.get("features") if isinstance(raw_payload.get("features"), dict) else raw_payload
         norm_units = bool(raw_payload.get("normalize_live_units", False))
-        mapped_features, map_meta = map_flow_to_cicids(
-            raw_features, self.hybrid.features, normalize_live_units=norm_units
-        )
+        return map_flow_to_cicids(raw_features, self.hybrid.features, normalize_live_units=norm_units)
+
+    def explain_flow(self, raw_payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Explanation only (same payload and feature mapping as /predict). Raises if no explainer is loaded."""
+        if self.explainer is None:
+            raise RuntimeError(self.explain_error or "explainer not loaded")
+        mapped_features, _ = self._map(raw_payload)
+        return explanation_public(self.explainer.explain(mapped_features))
+
+    def predict_flow(self, raw_payload: Dict[str, Any]) -> Dict[str, Any]:
+        mapped_features, map_meta = self._map(raw_payload)
 
         t0 = time.perf_counter()
         with self.lock:
@@ -125,6 +158,17 @@ class Phase3Predictor:
         risk_score = round(min(max(attack_score * 100.0, 0.0), 100.0), 2)
         severity = compute_severity(prediction, attack_score)
 
+        explanation = None
+        explanation_pending = False
+        if is_alert and self.explainer is not None:
+            if self.explain_mode == "inline":
+                try:  # timed separately from inference_ms (explain_ms inside the explanation)
+                    explanation = explanation_public(self.explainer.explain(mapped_features))
+                except Exception as exc:
+                    explanation = {"error": str(exc)}
+            else:
+                explanation_pending = True
+
         if is_alert:
             threat_type = family_hypothesis if family_hypothesis not in {"BENIGN", "UNKNOWN"} else "unclassified_attack"
         else:
@@ -146,6 +190,8 @@ class Phase3Predictor:
             "family_hypothesis_score": round(family_score, 6),
             "mitre_attack": (tags_for_network(threat_type) if (is_alert and tags_for_network) else []),
             "inference_ms": inference_ms,
+            "explanation": explanation,
+            "explanation_pending": explanation_pending,
             "unit_normalized_sec_to_us": bool(map_meta.get("unit_normalized_sec_to_us", False)),
             "feature_mapping": map_meta,
             "score_note": "Prototype score-derived values; not calibrated probabilities or validated severity.",
@@ -184,11 +230,14 @@ def make_handler(predictor: Phase3Predictor):
                         "threshold": predictor.hybrid.threshold,
                         "weights": predictor.hybrid.weights,
                         "multiclass_loaded": predictor.multiclass_loaded,
+                        "explainer_loaded": predictor.explainer is not None,
+                        "explain_error": predictor.explain_error,
+                        "explain_mode": predictor.explain_mode,
                         "phase2_dir": str(predictor.phase2_dir),
                     },
                 )
                 return
-            self._send_json(404, {"error": "Not found", "endpoints": ["GET /health", "POST /predict", "POST /predict/batch"]})
+            self._send_json(404, {"error": "Not found", "endpoints": ["GET /health", "POST /predict", "POST /predict/batch", "POST /explain"]})
 
         def do_POST(self) -> None:  # noqa: N802
             path = self.path.split("?", 1)[0]
@@ -208,6 +257,15 @@ def make_handler(predictor: Phase3Predictor):
                         self._send_json(400, {"error": "Expected JSON object"})
                         return
                     self._send_json(200, predictor.predict_flow(payload))
+                    return
+                if path == "/explain":
+                    if not isinstance(payload, dict):
+                        self._send_json(400, {"error": "Expected JSON object"})
+                        return
+                    if predictor.explainer is None:
+                        self._send_json(503, {"error": "explainer not loaded", "detail": predictor.explain_error})
+                        return
+                    self._send_json(200, {"explanation": predictor.explain_flow(payload)})
                     return
                 if path == "/predict/batch":
                     flows = payload.get("flows") if isinstance(payload, dict) else None

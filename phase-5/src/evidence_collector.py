@@ -226,6 +226,7 @@ def inspect_live_elk(
             "sentinel_auth_count": 0,
             "sentinel_windows_count": 0,
             "sentinel_ml_alerts_count": 0,
+            "sentinel_ml_live_flows_count": 0,
             "sentinel_insider_alerts_count": 0,
             "sentinel_insider_active_alerts": 0,
         },
@@ -277,6 +278,22 @@ def inspect_live_elk(
             )
             if c_resp.status_code == 200:
                 live["indices"][key] = int(c_resp.json().get("count", 0))
+
+        # Live network monitoring evidence (DE.CM-01): flows captured on this host's network and scored by the
+        # Phase 3 model, excluding replay/test traffic.
+        n_resp = requests.post(
+            f"{base_es}/sentinel-ml-alerts/_count",
+            json={"query": {"bool": {
+                "should": [{"wildcard": {"event.dataset.keyword": "*live*"}},
+                           {"wildcard": {"event.dataset.keyword": "*wifi*"}}],
+                "minimum_should_match": 1,
+                "must_not": [{"term": {"sentinel.test_run": True}}]}}},
+            auth=auth,
+            verify=str(ca_path),
+            timeout=timeout_sec,
+        )
+        if n_resp.status_code == 200:
+            live["indices"]["sentinel_ml_live_flows_count"] = int(n_resp.json().get("count", 0))
 
         a_resp = requests.post(
             f"{base_es}/sentinel-insider-alerts/_count",
@@ -349,7 +366,7 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
             "evidence": "xpack.security.enabled is disabled or missing in elasticsearch.yml.",
         }
 
-    # 2. Data encryption at rest and in transit (PR.DS-01) — honest distinction!
+    # 2. Data at rest protected (PR.DS-01) + data in transit (PR.DS-02 evidence) — honest distinction!
     if disk["es_http_ssl_enabled"] and disk["es_http_p12_exists"] and disk["es_ca_exists"]:
         transit_note = "live HTTPS verified" if es_live_ok else "HTTPS certificates configured on disk"
         probes["encryption_tls_and_rest"] = {
@@ -392,22 +409,36 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
             ),
         }
 
-    # 4. Logging enabled (DE.CM-01)
+    # 4. Networks and network services monitored (DE.CM-01, NIST CSF 2.0 official wording).
+    #    Needs live network flows scored by the Phase 3 model; host log pipelines are supporting evidence only.
     log_docs = idx["sentinel_auth_count"] + idx["sentinel_windows_count"]
-    if disk["logstash_auth_input"] and es_live_ok and log_docs > 0:
-        probes["logging_pipeline_active"] = {
+    live_flows = idx.get("sentinel_ml_live_flows_count", 0)
+    log_note = (f"supporting host logs: {idx['sentinel_auth_count']} auth + {idx['sentinel_windows_count']} Windows docs"
+                if log_docs > 0 else "no host log docs confirmed")
+    if es_live_ok and live_flows > 0 and disk["phase3_app_exists"]:
+        probes["network_and_log_monitoring"] = {
             "status": "Compliant",
             "source": "automated-live",
             "evidence": (
-                f"Logstash auth.log + Beats (5044) configured; live ES contains "
-                f"{idx['sentinel_auth_count']} auth docs and {idx['sentinel_windows_count']} Windows docs."
+                f"{live_flows} live network flows (non-test datasets) captured and scored by the Phase 3 model in "
+                f"sentinel-ml-alerts; {log_note}. Known limit: live CICFlowMeter features differ from the training "
+                "contract (documented in Phase 3)."
+            ),
+        }
+    elif es_live_ok and (idx["sentinel_ml_alerts_count"] > 0 or log_docs > 0):
+        probes["network_and_log_monitoring"] = {
+            "status": "Partially compliant",
+            "source": "automated-live",
+            "evidence": (
+                f"No live (non-test) network flows found; {idx['sentinel_ml_alerts_count']} replay/test flow docs; "
+                f"{log_note}."
             ),
         }
     elif disk["logstash_auth_input"] or disk["logstash_beats_input"]:
-        probes["logging_pipeline_active"] = {
+        probes["network_and_log_monitoring"] = {
             "status": "Partially compliant",
             "source": "automated-config",
-            "evidence": "Logstash inputs configured on disk; live indexed log counts not currently confirmed.",
+            "evidence": "Pipelines configured on disk; live indexed network flows and log counts not confirmed.",
         }
 
     # 5. Continuous monitoring active (DE.CM-09)
@@ -455,7 +486,7 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
             ),
         }
 
-    # 7. Alerting system configured (RS.AN-03)
+    # 7. Adverse-event information provided to analysts and tools / alerting (DE.AE-06)
     active_alerts = idx["sentinel_insider_active_alerts"] + idx["sentinel_ml_alerts_count"]
     if es_live_ok and active_alerts > 0 and live["kibana_available"]:
         probes["alerting_pipeline_configured"] = {

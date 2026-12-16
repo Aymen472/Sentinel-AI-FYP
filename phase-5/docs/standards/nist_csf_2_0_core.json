@@ -1,0 +1,786 @@
+{
+ "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+ "publication": "NIST CSWP 29",
+ "date": "2024-02-26",
+ "doi": "https://doi.org/10.6028/NIST.CSWP.29",
+ "source_url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+ "source_pdf_sha256": "3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c",
+ "license_note": "US Government work (NIST); not subject to copyright in the United States.",
+ "extraction": "Appendix A (CSF Core) extracted with pdftotext -layout and parsed by Sentinel-AI; wording unchanged.",
+ "functions": {
+  "GV": {
+   "name": "Govern",
+   "description": "The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored"
+  },
+  "ID": {
+   "name": "Identify",
+   "description": "The organization's current cybersecurity risks are understood"
+  },
+  "PR": {
+   "name": "Protect",
+   "description": "Safeguards to manage the organization's cybersecurity risks are used"
+  },
+  "DE": {
+   "name": "Detect",
+   "description": "Possible cybersecurity attacks and compromises are found and analyzed"
+  },
+  "RS": {
+   "name": "Respond",
+   "description": "Actions regarding a detected cybersecurity incident are taken"
+  },
+  "RC": {
+   "name": "Recover",
+   "description": "Assets and operations affected by a cybersecurity incident are restored"
+  }
+ },
+ "categories": {
+  "GV.OC": {
+   "name": "Organizational Context",
+   "description": "The circumstances -- mission, stakeholder expectations, dependencies, and legal, regulatory, and contractual requirements -- surrounding the organization's cybersecurity risk management decisions are understood",
+   "function": "GV"
+  },
+  "GV.RM": {
+   "name": "Risk Management Strategy",
+   "description": "The organization's priorities, constraints, risk tolerance and appetite statements, and assumptions are established, communicated, and used to support operational risk decisions",
+   "function": "GV"
+  },
+  "GV.RR": {
+   "name": "Roles, Responsibilities, and Authorities",
+   "description": "Cybersecurity roles, responsibilities, and authorities to foster accountability, performance assessment, and continuous improvement are established and communicated",
+   "function": "GV"
+  },
+  "GV.PO": {
+   "name": "Policy",
+   "description": "Organizational cybersecurity policy is established, communicated, and enforced",
+   "function": "GV"
+  },
+  "GV.OV": {
+   "name": "Oversight",
+   "description": "Results of organization-wide cybersecurity risk management activities and performance are used to inform, improve, and adjust the risk management strategy",
+   "function": "GV"
+  },
+  "GV.SC": {
+   "name": "Cybersecurity Supply Chain Risk Management",
+   "description": "Cyber supply chain risk management processes are identified, established, managed, monitored, and improved by organizational stakeholders",
+   "function": "GV"
+  },
+  "ID.AM": {
+   "name": "Asset Management",
+   "description": "Assets (e.g., data, hardware, software, systems, facilities, services, people) that enable the organization to achieve business purposes are identified and managed consistent with their relative importance to organizational objectives and the organization's risk strategy",
+   "function": "ID"
+  },
+  "ID.RA": {
+   "name": "Risk Assessment",
+   "description": "The cybersecurity risk to the organization, assets, and individuals is understood by the organization",
+   "function": "ID"
+  },
+  "ID.IM": {
+   "name": "Improvement",
+   "description": "Improvements to organizational cybersecurity risk management processes, procedures and activities are identified across all CSF Functions",
+   "function": "ID"
+  },
+  "PR.AA": {
+   "name": "Identity Management, Authentication, and Access Control",
+   "description": "Access to physical and logical assets is limited to authorized users, services, and hardware and managed commensurate with the assessed risk of unauthorized access",
+   "function": "PR"
+  },
+  "PR.AT": {
+   "name": "Awareness and Training",
+   "description": "The organization's personnel are provided with cybersecurity awareness and training so that they can perform their cybersecurity-related tasks",
+   "function": "PR"
+  },
+  "PR.DS": {
+   "name": "Data Security",
+   "description": "Data are managed consistent with the organization's risk strategy to protect the confidentiality, integrity, and availability of information",
+   "function": "PR"
+  },
+  "PR.PS": {
+   "name": "Platform Security",
+   "description": "The hardware, software (e.g., firmware, operating systems, applications), and services of physical and virtual platforms are managed consistent with the organization's risk strategy to protect their confidentiality, integrity, and availability",
+   "function": "PR"
+  },
+  "PR.IR": {
+   "name": "Technology Infrastructure Resilience",
+   "description": "Security architectures are managed with the organization's risk strategy to protect asset confidentiality, integrity, and availability, and organizational resilience",
+   "function": "PR"
+  },
+  "DE.CM": {
+   "name": "Continuous Monitoring",
+   "description": "Assets are monitored to find anomalies, indicators of compromise, and other potentially adverse events",
+   "function": "DE"
+  },
+  "DE.AE": {
+   "name": "Adverse Event Analysis",
+   "description": "Anomalies, indicators of compromise, and other potentially adverse events are analyzed to characterize the events and detect cybersecurity incidents",
+   "function": "DE"
+  },
+  "RS.MA": {
+   "name": "Incident Management",
+   "description": "Responses to detected cybersecurity incidents are managed",
+   "function": "RS"
+  },
+  "RS.AN": {
+   "name": "Incident Analysis",
+   "description": "Investigations are conducted to ensure effective response and support forensics and recovery activities",
+   "function": "RS"
+  },
+  "RS.CO": {
+   "name": "Incident Response Reporting and Communication",
+   "description": "Response activities are coordinated with internal and external stakeholders as required by laws, regulations, or policies",
+   "function": "RS"
+  },
+  "RS.MI": {
+   "name": "Incident Mitigation",
+   "description": "Activities are performed to prevent expansion of an event and mitigate its effects",
+   "function": "RS"
+  },
+  "RC.RP": {
+   "name": "Incident Recovery Plan Execution",
+   "description": "Restoration activities are performed to ensure operational availability of systems and services affected by cybersecurity incidents",
+   "function": "RC"
+  },
+  "RC.CO": {
+   "name": "Incident Recovery Communication",
+   "description": "Restoration activities are coordinated with internal and external parties",
+   "function": "RC"
+  }
+ },
+ "subcategories": [
+  {
+   "id": "GV.OC-01",
+   "text": "The organizational mission is understood and informs cybersecurity risk management",
+   "category": "GV.OC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OC-02",
+   "text": "Internal and external stakeholders are understood, and their needs and expectations regarding cybersecurity risk management are understood and considered",
+   "category": "GV.OC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OC-03",
+   "text": "Legal, regulatory, and contractual requirements regarding cybersecurity -- including privacy and civil liberties obligations -- are understood and managed",
+   "category": "GV.OC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OC-04",
+   "text": "Critical objectives, capabilities, and services that external stakeholders depend on or expect from the organization are understood and communicated",
+   "category": "GV.OC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OC-05",
+   "text": "Outcomes, capabilities, and services that the organization depends on are understood and communicated",
+   "category": "GV.OC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-01",
+   "text": "Risk management objectives are established and agreed to by organizational stakeholders",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-02",
+   "text": "Risk appetite and risk tolerance statements are established, communicated, and maintained",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-03",
+   "text": "Cybersecurity risk management activities and outcomes are included in enterprise risk management processes",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-04",
+   "text": "Strategic direction that describes appropriate risk response options is established and communicated",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-05",
+   "text": "Lines of communication across the organization are established for cybersecurity risks, including risks from suppliers and other third parties",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-06",
+   "text": "A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RM-07",
+   "text": "Strategic opportunities (i.e., positive risks) are characterized and are included in organizational cybersecurity risk discussions",
+   "category": "GV.RM",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RR-01",
+   "text": "Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving",
+   "category": "GV.RR",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RR-02",
+   "text": "Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced",
+   "category": "GV.RR",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RR-03",
+   "text": "Adequate resources are allocated commensurate with the cybersecurity risk strategy, roles, responsibilities, and policies",
+   "category": "GV.RR",
+   "function": "GV"
+  },
+  {
+   "id": "GV.RR-04",
+   "text": "Cybersecurity is included in human resources practices",
+   "category": "GV.RR",
+   "function": "GV"
+  },
+  {
+   "id": "GV.PO-01",
+   "text": "Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced",
+   "category": "GV.PO",
+   "function": "GV"
+  },
+  {
+   "id": "GV.PO-02",
+   "text": "Policy for managing cybersecurity risks is reviewed, updated, communicated, and enforced to reflect changes in requirements, threats, technology, and organizational mission",
+   "category": "GV.PO",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OV-01",
+   "text": "Cybersecurity risk management strategy outcomes are reviewed to inform and adjust strategy and direction",
+   "category": "GV.OV",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OV-02",
+   "text": "The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage of organizational requirements and risks",
+   "category": "GV.OV",
+   "function": "GV"
+  },
+  {
+   "id": "GV.OV-03",
+   "text": "Organizational cybersecurity risk management performance is evaluated and reviewed for adjustments needed",
+   "category": "GV.OV",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-01",
+   "text": "A cybersecurity supply chain risk management program, strategy, objectives, policies, and processes are established and agreed to by organizational stakeholders",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-02",
+   "text": "Cybersecurity roles and responsibilities for suppliers, customers, and partners are established, communicated, and coordinated internally and externally",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-03",
+   "text": "Cybersecurity supply chain risk management is integrated into cybersecurity and enterprise risk management, risk assessment, and improvement processes",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-04",
+   "text": "Suppliers are known and prioritized by criticality",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-05",
+   "text": "Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other types of agreements with suppliers and other relevant third parties",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-06",
+   "text": "Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-07",
+   "text": "The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-08",
+   "text": "Relevant suppliers and other third parties are included in incident planning, response, and recovery activities",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-09",
+   "text": "Supply chain security practices are integrated into cybersecurity and enterprise risk management programs, and their performance is monitored throughout the technology product and service life cycle",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "GV.SC-10",
+   "text": "Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement",
+   "category": "GV.SC",
+   "function": "GV"
+  },
+  {
+   "id": "ID.AM-01",
+   "text": "Inventories of hardware managed by the organization are maintained",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.AM-02",
+   "text": "Inventories of software, services, and systems managed by the organization are maintained",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.AM-03",
+   "text": "Representations of the organization's authorized network communication and internal and external network data flows are maintained",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.AM-04",
+   "text": "Inventories of services provided by suppliers are maintained",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.AM-05",
+   "text": "Assets are prioritized based on classification, criticality, resources, and impact on the mission",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.AM-07",
+   "text": "Inventories of data and corresponding metadata for designated data types are maintained",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.AM-08",
+   "text": "Systems, hardware, software, services, and data are managed throughout their life cycles",
+   "category": "ID.AM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-01",
+   "text": "Vulnerabilities in assets are identified, validated, and recorded",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-02",
+   "text": "Cyber threat intelligence is received from information sharing forums and sources",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-03",
+   "text": "Internal and external threats to the organization are identified and recorded",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-04",
+   "text": "Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and recorded",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-05",
+   "text": "Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-06",
+   "text": "Risk responses are chosen, prioritized, planned, tracked, and communicated",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-07",
+   "text": "Changes and exceptions are managed, assessed for risk impact, recorded, and tracked",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-08",
+   "text": "Processes for receiving, analyzing, and responding to vulnerability disclosures are established",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-09",
+   "text": "The authenticity and integrity of hardware and software are assessed prior to acquisition and use",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.RA-10",
+   "text": "Critical suppliers are assessed prior to acquisition",
+   "category": "ID.RA",
+   "function": "ID"
+  },
+  {
+   "id": "ID.IM-01",
+   "text": "Improvements are identified from evaluations",
+   "category": "ID.IM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.IM-02",
+   "text": "Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties",
+   "category": "ID.IM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.IM-03",
+   "text": "Improvements are identified from execution of operational processes, procedures, and activities",
+   "category": "ID.IM",
+   "function": "ID"
+  },
+  {
+   "id": "ID.IM-04",
+   "text": "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved",
+   "category": "ID.IM",
+   "function": "ID"
+  },
+  {
+   "id": "PR.AA-01",
+   "text": "Identities and credentials for authorized users, services, and hardware are managed by the organization",
+   "category": "PR.AA",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AA-02",
+   "text": "Identities are proofed and bound to credentials based on the context of interactions",
+   "category": "PR.AA",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AA-03",
+   "text": "Users, services, and hardware are authenticated",
+   "category": "PR.AA",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AA-04",
+   "text": "Identity assertions are protected, conveyed, and verified",
+   "category": "PR.AA",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AA-05",
+   "text": "Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties",
+   "category": "PR.AA",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AA-06",
+   "text": "Physical access to assets is managed, monitored, and enforced commensurate with risk",
+   "category": "PR.AA",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AT-01",
+   "text": "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind",
+   "category": "PR.AT",
+   "function": "PR"
+  },
+  {
+   "id": "PR.AT-02",
+   "text": "Individuals in specialized roles are provided with awareness and training so that they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind",
+   "category": "PR.AT",
+   "function": "PR"
+  },
+  {
+   "id": "PR.DS-01",
+   "text": "The confidentiality, integrity, and availability of data-at-rest are protected",
+   "category": "PR.DS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.DS-02",
+   "text": "The confidentiality, integrity, and availability of data-in-transit are protected",
+   "category": "PR.DS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.DS-10",
+   "text": "The confidentiality, integrity, and availability of data-in-use are protected",
+   "category": "PR.DS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.DS-11",
+   "text": "Backups of data are created, protected, maintained, and tested",
+   "category": "PR.DS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.PS-01",
+   "text": "Configuration management practices are established and applied",
+   "category": "PR.PS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.PS-02",
+   "text": "Software is maintained, replaced, and removed commensurate with risk",
+   "category": "PR.PS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.PS-03",
+   "text": "Hardware is maintained, replaced, and removed commensurate with risk",
+   "category": "PR.PS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.PS-04",
+   "text": "Log records are generated and made available for continuous monitoring",
+   "category": "PR.PS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.PS-05",
+   "text": "Installation and execution of unauthorized software are prevented",
+   "category": "PR.PS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.PS-06",
+   "text": "Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle",
+   "category": "PR.PS",
+   "function": "PR"
+  },
+  {
+   "id": "PR.IR-01",
+   "text": "Networks and environments are protected from unauthorized logical access and usage",
+   "category": "PR.IR",
+   "function": "PR"
+  },
+  {
+   "id": "PR.IR-02",
+   "text": "The organization's technology assets are protected from environmental threats",
+   "category": "PR.IR",
+   "function": "PR"
+  },
+  {
+   "id": "PR.IR-03",
+   "text": "Mechanisms are implemented to achieve resilience requirements in normal and adverse situations",
+   "category": "PR.IR",
+   "function": "PR"
+  },
+  {
+   "id": "PR.IR-04",
+   "text": "Adequate resource capacity to ensure availability is maintained",
+   "category": "PR.IR",
+   "function": "PR"
+  },
+  {
+   "id": "DE.CM-01",
+   "text": "Networks and network services are monitored to find potentially adverse events",
+   "category": "DE.CM",
+   "function": "DE"
+  },
+  {
+   "id": "DE.CM-02",
+   "text": "The physical environment is monitored to find potentially adverse events",
+   "category": "DE.CM",
+   "function": "DE"
+  },
+  {
+   "id": "DE.CM-03",
+   "text": "Personnel activity and technology usage are monitored to find potentially adverse events",
+   "category": "DE.CM",
+   "function": "DE"
+  },
+  {
+   "id": "DE.CM-06",
+   "text": "External service provider activities and services are monitored to find potentially adverse events",
+   "category": "DE.CM",
+   "function": "DE"
+  },
+  {
+   "id": "DE.CM-09",
+   "text": "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events",
+   "category": "DE.CM",
+   "function": "DE"
+  },
+  {
+   "id": "DE.AE-02",
+   "text": "Potentially adverse events are analyzed to better understand associated activities",
+   "category": "DE.AE",
+   "function": "DE"
+  },
+  {
+   "id": "DE.AE-03",
+   "text": "Information is correlated from multiple sources",
+   "category": "DE.AE",
+   "function": "DE"
+  },
+  {
+   "id": "DE.AE-04",
+   "text": "The estimated impact and scope of adverse events are understood",
+   "category": "DE.AE",
+   "function": "DE"
+  },
+  {
+   "id": "DE.AE-06",
+   "text": "Information on adverse events is provided to authorized staff and tools",
+   "category": "DE.AE",
+   "function": "DE"
+  },
+  {
+   "id": "DE.AE-07",
+   "text": "Cyber threat intelligence and other contextual information are integrated into the analysis",
+   "category": "DE.AE",
+   "function": "DE"
+  },
+  {
+   "id": "DE.AE-08",
+   "text": "Incidents are declared when adverse events meet the defined incident criteria",
+   "category": "DE.AE",
+   "function": "DE"
+  },
+  {
+   "id": "RS.MA-01",
+   "text": "The incident response plan is executed in coordination with relevant third parties once an incident is declared",
+   "category": "RS.MA",
+   "function": "RS"
+  },
+  {
+   "id": "RS.MA-02",
+   "text": "Incident reports are triaged and validated",
+   "category": "RS.MA",
+   "function": "RS"
+  },
+  {
+   "id": "RS.MA-03",
+   "text": "Incidents are categorized and prioritized",
+   "category": "RS.MA",
+   "function": "RS"
+  },
+  {
+   "id": "RS.MA-04",
+   "text": "Incidents are escalated or elevated as needed",
+   "category": "RS.MA",
+   "function": "RS"
+  },
+  {
+   "id": "RS.MA-05",
+   "text": "The criteria for initiating incident recovery are applied",
+   "category": "RS.MA",
+   "function": "RS"
+  },
+  {
+   "id": "RS.AN-03",
+   "text": "Analysis is performed to establish what has taken place during an incident and the root cause of the incident",
+   "category": "RS.AN",
+   "function": "RS"
+  },
+  {
+   "id": "RS.AN-06",
+   "text": "Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved",
+   "category": "RS.AN",
+   "function": "RS"
+  },
+  {
+   "id": "RS.AN-07",
+   "text": "Incident data and metadata are collected, and their integrity and provenance are preserved",
+   "category": "RS.AN",
+   "function": "RS"
+  },
+  {
+   "id": "RS.AN-08",
+   "text": "An incident's magnitude is estimated and validated",
+   "category": "RS.AN",
+   "function": "RS"
+  },
+  {
+   "id": "RS.CO-02",
+   "text": "Internal and external stakeholders are notified of incidents",
+   "category": "RS.CO",
+   "function": "RS"
+  },
+  {
+   "id": "RS.CO-03",
+   "text": "Information is shared with designated internal and external stakeholders",
+   "category": "RS.CO",
+   "function": "RS"
+  },
+  {
+   "id": "RS.MI-01",
+   "text": "Incidents are contained",
+   "category": "RS.MI",
+   "function": "RS"
+  },
+  {
+   "id": "RS.MI-02",
+   "text": "Incidents are eradicated",
+   "category": "RS.MI",
+   "function": "RS"
+  },
+  {
+   "id": "RC.RP-01",
+   "text": "The recovery portion of the incident response plan is executed once initiated from the incident response process",
+   "category": "RC.RP",
+   "function": "RC"
+  },
+  {
+   "id": "RC.RP-02",
+   "text": "Recovery actions are selected, scoped, prioritized, and performed",
+   "category": "RC.RP",
+   "function": "RC"
+  },
+  {
+   "id": "RC.RP-03",
+   "text": "The integrity of backups and other restoration assets is verified before using them for restoration",
+   "category": "RC.RP",
+   "function": "RC"
+  },
+  {
+   "id": "RC.RP-04",
+   "text": "Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms",
+   "category": "RC.RP",
+   "function": "RC"
+  },
+  {
+   "id": "RC.RP-05",
+   "text": "The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed",
+   "category": "RC.RP",
+   "function": "RC"
+  },
+  {
+   "id": "RC.RP-06",
+   "text": "The end of incident recovery is declared based on criteria, and incident- related documentation is completed",
+   "category": "RC.RP",
+   "function": "RC"
+  },
+  {
+   "id": "RC.CO-03",
+   "text": "Recovery activities and progress in restoring operational capabilities are communicated to designated internal and external stakeholders",
+   "category": "RC.CO",
+   "function": "RC"
+  },
+  {
+   "id": "RC.CO-04",
+   "text": "Public updates on incident recovery are shared using approved methods and messaging",
+   "category": "RC.CO",
+   "function": "RC"
+  }
+ ]
+}

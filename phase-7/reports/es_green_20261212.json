@@ -1,0 +1,361 @@
+{
+ "generated_utc": "2026-12-12T06:25:32.654242+00:00",
+ "task": "ES green + retention policy (no delete)",
+ "before": {
+  "health": {
+   "status": "yellow",
+   "number_of_nodes": 1,
+   "active_primary_shards": 233,
+   "active_shards": 233,
+   "unassigned_shards": 5,
+   "active_shards_percent_as_number": 97.89915966386555
+  },
+  "unassigned": [
+   {
+    "index": ".ds-.items-default-2026.09.10-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.lists-default-2026.09.10-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.rule-events-2026.09.02-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.alert-actions-2026.09.02-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   }
+  ],
+  "index_health": {
+   "green": 228,
+   "yellow": 5
+  },
+  "non_green_indices": [
+   [
+    ".ds-.alert-actions-2026.09.02-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.items-default-2026.09.10-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.lists-default-2026.09.10-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.rule-events-2026.09.02-000001",
+    "1",
+    "yellow"
+   ]
+  ],
+  "sentinel_indices_with_replicas": []
+ },
+ "actions": [
+  {
+   "step": "PUT _ilm/policy/sentinel-retention",
+   "http": 200,
+   "result": {
+    "acknowledged": true
+   }
+  },
+  {
+   "step": "PUT _index_template/sentinel-retention-single-node (create only)",
+   "http": 200,
+   "result": {
+    "acknowledged": true
+   }
+  },
+  {
+   "step": "simulate new index sentinel-windows-2099.01.01",
+   "http": 200,
+   "settings": {
+    "lifecycle": {
+     "name": "sentinel-retention"
+    },
+    "number_of_replicas": "0",
+    "routing": {
+     "allocation": {
+      "include": {
+       "_tier_preference": "data_content"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "GET policy back",
+   "http": 200,
+   "phases": [
+    "hot"
+   ]
+  }
+ ],
+ "after": {
+  "health": {
+   "status": "yellow",
+   "number_of_nodes": 1,
+   "active_primary_shards": 233,
+   "active_shards": 233,
+   "unassigned_shards": 5,
+   "active_shards_percent_as_number": 97.89915966386555
+  },
+  "unassigned": [
+   {
+    "index": ".ds-.items-default-2026.09.10-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.lists-default-2026.09.10-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.rule-events-2026.09.02-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   },
+   {
+    "index": ".ds-.alert-actions-2026.09.02-000001",
+    "shard": "0",
+    "prirep": "r",
+    "state": "UNASSIGNED",
+    "unassigned.reason": "CLUSTER_RECOVERED"
+   }
+  ],
+  "index_health": {
+   "green": 228,
+   "yellow": 5
+  },
+  "non_green_indices": [
+   [
+    ".ds-.alert-actions-2026.09.02-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.items-default-2026.09.10-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.lists-default-2026.09.10-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+    "1",
+    "yellow"
+   ],
+   [
+    ".ds-.rule-events-2026.09.02-000001",
+    "1",
+    "yellow"
+   ]
+  ],
+  "sentinel_indices_with_replicas": []
+ },
+ "notes": [
+  "All sentinel-* indices already had 0 replicas and were green (template sentinel-single-node-replicas, priority 100, left unchanged).",
+  "Existing indices were NOT attached to the ILM policy; only new sentinel-* indices get it via the template.",
+  "No secrets in this file."
+ ],
+ "step2_kibana_system_indices": {
+  "generated_utc": "2026-12-12T07:53:26.597455+00:00",
+  "setting": {
+   "index.auto_expand_replicas": "0-1"
+  },
+  "before": {
+   "health": {
+    "status": "yellow",
+    "number_of_nodes": 1,
+    "active_primary_shards": 233,
+    "active_shards": 233,
+    "unassigned_shards": 5,
+    "active_shards_percent_as_number": 97.89915966386555
+   },
+   "unassigned": [
+    {
+     "index": ".ds-.items-default-2026.09.10-000001",
+     "shard": "0",
+     "prirep": "r",
+     "state": "UNASSIGNED",
+     "unassigned.reason": "CLUSTER_RECOVERED"
+    },
+    {
+     "index": ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+     "shard": "0",
+     "prirep": "r",
+     "state": "UNASSIGNED",
+     "unassigned.reason": "CLUSTER_RECOVERED"
+    },
+    {
+     "index": ".ds-.lists-default-2026.09.10-000001",
+     "shard": "0",
+     "prirep": "r",
+     "state": "UNASSIGNED",
+     "unassigned.reason": "CLUSTER_RECOVERED"
+    },
+    {
+     "index": ".ds-.rule-events-2026.09.02-000001",
+     "shard": "0",
+     "prirep": "r",
+     "state": "UNASSIGNED",
+     "unassigned.reason": "CLUSTER_RECOVERED"
+    },
+    {
+     "index": ".ds-.alert-actions-2026.09.02-000001",
+     "shard": "0",
+     "prirep": "r",
+     "state": "UNASSIGNED",
+     "unassigned.reason": "CLUSTER_RECOVERED"
+    }
+   ],
+   "index_health": {
+    "green": 228,
+    "yellow": 5
+   },
+   "non_green_indices": [
+    [
+     ".ds-.alert-actions-2026.09.02-000001",
+     "1",
+     "yellow"
+    ],
+    [
+     ".ds-.items-default-2026.09.10-000001",
+     "1",
+     "yellow"
+    ],
+    [
+     ".ds-.lists-default-2026.09.10-000001",
+     "1",
+     "yellow"
+    ],
+    [
+     ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+     "1",
+     "yellow"
+    ],
+    [
+     ".ds-.rule-events-2026.09.02-000001",
+     "1",
+     "yellow"
+    ]
+   ],
+   "sentinel_indices_with_replicas": []
+  },
+  "steps": [
+   {
+    "index": ".ds-.alert-actions-2026.09.02-000001",
+    "before_settings": {
+     "index.number_of_replicas": "1"
+    },
+    "http": 200,
+    "result": {
+     "acknowledged": true
+    }
+   },
+   {
+    "index": ".ds-.items-default-2026.09.10-000001",
+    "before_settings": {
+     "index.number_of_replicas": "1"
+    },
+    "http": 200,
+    "result": {
+     "acknowledged": true
+    }
+   },
+   {
+    "index": ".ds-.lists-default-2026.09.10-000001",
+    "before_settings": {
+     "index.number_of_replicas": "1"
+    },
+    "http": 200,
+    "result": {
+     "acknowledged": true
+    }
+   },
+   {
+    "index": ".ds-.logs-endpoint.actions-default-2026.09.24-000001",
+    "before_settings": {
+     "index.number_of_replicas": "1"
+    },
+    "http": 200,
+    "result": {
+     "acknowledged": true
+    }
+   },
+   {
+    "index": ".ds-.rule-events-2026.09.02-000001",
+    "before_settings": {
+     "index.number_of_replicas": "1"
+    },
+    "http": 200,
+    "result": {
+     "acknowledged": true
+    }
+   }
+  ],
+  "after": {
+   "health": {
+    "status": "green",
+    "number_of_nodes": 1,
+    "active_primary_shards": 233,
+    "active_shards": 233,
+    "unassigned_shards": 0,
+    "active_shards_percent_as_number": 100.0
+   },
+   "unassigned": [],
+   "index_health": {
+    "green": 233
+   },
+   "non_green_indices": [],
+   "sentinel_indices_with_replicas": []
+  },
+  "note": "Kibana templates NOT edited. Future rollovers of these Kibana data streams may create backing indices with 1 replica (yellow again); fix with the same PUT <index>/_settings {\"index\":{\"auto_expand_replicas\":\"0-1\"}}."
+ }
+}

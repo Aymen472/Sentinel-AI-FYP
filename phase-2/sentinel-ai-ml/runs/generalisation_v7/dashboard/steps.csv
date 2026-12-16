@@ -1,0 +1,11 @@
+step,name,status
+1,"Leakage fix (split by exact feature vector, de-duplicated)",done
+2,Connection-context features for PortScan,done
+3,Fusion with 0.2% anomaly share,done
+4,Site calibration UNSW to CICIDS,done
+5,Pick best variant + report,done
+6,Multi-source test: attack spread over 10 / 100 / 1000 fake source IPs,done
+7,Joint training on CICIDS2017 + UNSW-NB15 (17 common features),done
+8,Joint model with a separate threshold per dataset (fair FPR comparison),done
+9,Destination-side context features (distinct ports / sources per target host) + multi-source re-test,done
+10,Fusion: average of the v7-feature and v9 d-feature model scores,done

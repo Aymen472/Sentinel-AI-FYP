@@ -1,0 +1,20 @@
+{
+  "module": "phase-7-final-e2e-evaluation",
+  "generated_utc": "2026-12-16T11:50:39.890140+00:00",
+  "total_eval_seconds": 426.43,
+  "verdict": "NOT READY (STACK STARTING) - NO CHECKS RUN",
+  "readiness": {
+    "healthy_containers": "4/5",
+    "es_cluster_status": "red",
+    "kibana_ok": false,
+    "waited_seconds": 426.4,
+    "ready": false
+  },
+  "check_counts": {
+    "PASS": 0,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "checks": [],
+  "promoted": false
+}

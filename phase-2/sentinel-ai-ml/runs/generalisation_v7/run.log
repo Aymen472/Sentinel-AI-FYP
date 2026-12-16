@@ -1,0 +1,39 @@
+2026-12-07 21:07:50,494 INFO protocol frozen (42 frozen files hashed)
+2026-12-07 21:08:27,335 INFO loaded monday: 371621 rows
+2026-12-07 21:08:40,647 INFO loaded tuesday: 322039 rows
+2026-12-07 21:09:04,882 INFO loaded wednesday: 490764 rows
+2026-12-07 21:09:20,661 INFO loaded thursday: 360078 rows
+2026-12-07 21:09:40,638 INFO loaded friday: 543490 rows
+2026-12-07 21:09:53,675 INFO dedup: {'rows_before_dedup': 2087992, 'rows_after_dedup': 1703416, 'rows_in_vector_groups_with_more_than_one_label': 312}
+2026-12-07 21:09:59,465 INFO CICIDS v7a: 1703416 rows, 72 features, families {'Normal': 1421770, 'DoS': 171228, 'DDoS': 95144, 'PortScan': 7465, 'Patator': 6933, 'Botnet': 736, 'WebAttack': 104, 'Infiltration': 36}
+2026-12-07 21:10:04,118 INFO [all_families_reference] training rows 396792 (attack 96792), held out None
+2026-12-07 21:18:18,216 INFO [heldout_DoS] training rows 349085 (attack 49085), held out DoS
+2026-12-07 21:27:34,117 INFO [heldout_DDoS] training rows 356792 (attack 56792), held out DDoS
+2026-12-07 21:34:39,809 INFO [heldout_PortScan] training rows 392323 (attack 92323), held out PortScan
+2026-12-07 21:43:20,462 INFO [heldout_Patator] training rows 392711 (attack 92711), held out Patator
+2026-12-07 21:52:07,529 INFO [heldout_Botnet] training rows 396348 (attack 96348), held out Botnet
+2026-12-07 22:00:29,960 INFO [heldout_WebAttack] training rows 396724 (attack 96724), held out WebAttack
+2026-12-07 22:12:01,914 INFO [heldout_Infiltration] training rows 396769 (attack 96769), held out Infiltration
+2026-12-07 22:22:09,000 INFO frozen production artefacts unchanged (42 files re-hashed)
+2026-12-07 22:23:12,084 INFO loaded monday: 371621 rows
+2026-12-07 22:23:36,511 INFO loaded tuesday: 322039 rows
+2026-12-07 22:24:05,478 INFO loaded wednesday: 490764 rows
+2026-12-07 22:24:29,839 INFO loaded thursday: 360078 rows
+2026-12-07 22:25:05,474 INFO loaded friday: 543490 rows
+2026-12-07 22:25:21,862 INFO dedup: {'rows_before_dedup': 2087992, 'rows_after_dedup': 1888897, 'rows_in_vector_groups_with_more_than_one_label': 836}
+2026-12-07 22:25:31,059 INFO CICIDS v7b: 1888897 rows, 78 features, families {'Normal': 1574411, 'DoS': 171620, 'DDoS': 95144, 'PortScan': 39913, 'Patator': 6933, 'Botnet': 736, 'WebAttack': 104, 'Infiltration': 36}
+2026-12-07 22:25:38,782 INFO [all_families_reference] training rows 416517 (attack 116517), held out None
+2026-12-07 22:37:26,667 INFO [heldout_DoS] training rows 368661 (attack 68661), held out DoS
+2026-12-07 22:48:14,484 INFO [heldout_DDoS] training rows 376517 (attack 76517), held out DDoS
+2026-12-07 22:55:01,803 INFO [heldout_PortScan] training rows 392554 (attack 92554), held out PortScan
+2026-12-07 23:01:15,683 INFO [heldout_Patator] training rows 412343 (attack 112343), held out Patator
+2026-12-07 23:10:09,435 INFO [heldout_Botnet] training rows 416073 (attack 116073), held out Botnet
+2026-12-07 23:20:12,166 INFO [heldout_WebAttack] training rows 416453 (attack 116453), held out WebAttack
+2026-12-07 23:29:00,618 INFO [heldout_Infiltration] training rows 416501 (attack 116501), held out Infiltration
+2026-12-07 23:38:37,966 INFO frozen production artefacts unchanged (42 files re-hashed)
+2026-12-07 23:40:44,676 INFO cross: loaded monday 371624 rows
+2026-12-07 23:41:00,891 INFO cross: loaded tuesday 322039 rows
+2026-12-07 23:41:26,431 INFO cross: loaded wednesday 490765 rows
+2026-12-07 23:41:43,530 INFO cross: loaded thursday 360079 rows
+2026-12-07 23:42:11,272 INFO cross: loaded friday 543490 rows
+2026-12-07 23:52:49,946 INFO frozen production artefacts unchanged (42 files re-hashed)

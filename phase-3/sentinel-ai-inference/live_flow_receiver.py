@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import queue
 import sys
 import threading
 import time
@@ -87,6 +88,35 @@ def _opt_int(val: Any, default: int = 0) -> int:
         return default
 
 
+def explanation_block(expl: Dict[str, Any]) -> Dict[str, Any]:
+    """The part of an API explanation stored in ES (sentinel.explanation)."""
+    return {
+        "method": expl.get("method"),
+        "top_features": expl.get("top_features"),
+        "top_feature_names": [t.get("feature") for t in expl.get("top_features", [])],
+        "reference": expl.get("reference"),
+        "score": expl.get("score"),
+        "reference_score": expl.get("reference_score"),
+        "additivity_error": expl.get("additivity_error"),
+        "players": expl.get("players"),
+        "explain_ms": expl.get("explain_ms"),
+        "note": expl.get("note"),
+    }
+
+
+def load_push_secret() -> str:
+    """Shared secret for the dashboard push path: env SENTINEL_STREAM_INGEST_SECRET, else the
+    git-ignored file .env.push next to this script. Never logged. Empty = push disabled."""
+    val = os.environ.get("SENTINEL_STREAM_INGEST_SECRET", "").strip()
+    if val:
+        return val
+    try:
+        vals = parse_env_file(Path(__file__).resolve().parent / ".env.push")
+    except Exception:
+        return ""
+    return str(vals.get("SENTINEL_STREAM_INGEST_SECRET", "")).strip()
+
+
 def build_es_flow_doc(
     payload: Dict[str, Any],
     mapped_features: Dict[str, float],
@@ -124,6 +154,12 @@ def build_es_flow_doc(
         "inference_ms": pred.get("inference_ms", 0.0),
         "test_run": bool(payload.get("test_run", False)),
     }
+    expl = pred.get("explanation")
+    if is_alert and isinstance(expl, dict) and expl.get("top_features"):
+        sentinel_block["explanation"] = explanation_block(expl)
+        sentinel_block["explanation_status"] = "done"
+    elif is_alert and pred.get("explanation_pending"):
+        sentinel_block["explanation_status"] = "pending"
     if payload.get("test_batch_id"):
         sentinel_block["test_batch_id"] = str(payload["test_batch_id"])
     if payload.get("ground_truth_label"):
@@ -166,6 +202,98 @@ class ReceiverState:
         self.alerts_indexed = 0
         self.benign_indexed = 0
         self.es_errors = 0
+        # Asynchronous explanations: alerts are indexed first, then one background worker asks the API for the
+        # explanation and updates the same ES document. Bounded queue; when full, explanations are dropped
+        # (counted) and the alert stays explanation_status=pending. Alerting itself never waits for this.
+        self.explanations_done = 0
+        self.explanations_failed = 0
+        self.explanations_dropped = 0
+        self.explain_queue: "queue.Queue[Tuple[Dict[str, Any], str, str]]" = queue.Queue(
+            maxsize=int(os.environ.get("SENTINEL_EXPLAIN_QUEUE", "1000")))
+        self.explain_worker = threading.Thread(target=self._explain_loop, name="explain-worker", daemon=True)
+        self.explain_worker.start()
+        # Push path to the SOC dashboard: after a successful ES index of a High/Critical alert, hand the
+        # document to the dashboard's /api/stream/ingest so the SSE event does not wait for ES refresh +
+        # polling. Background thread, 1 s timeout; it never delays or blocks indexing; failures are counted.
+        # The dashboard's ES poller remains the fallback and dedupes by index/_id.
+        self.push_url = os.environ.get("SENTINEL_STREAM_INGEST_URL", "http://127.0.0.1:8080/api/stream/ingest")
+        self.push_secret = load_push_secret()
+        self.push_sent = 0
+        self.push_failed = 0
+        self.push_dropped = 0
+        self.push_queue: "queue.Queue[Dict[str, Any]]" = queue.Queue(maxsize=1000)
+        if self.push_secret and not self.dry_run:
+            threading.Thread(target=self._push_loop, name="dashboard-push", daemon=True).start()
+
+    def _push_loop(self) -> None:
+        session = requests.Session()
+        while True:
+            hit = self.push_queue.get()
+            try:
+                r = session.post(self.push_url, json=hit, timeout=1.0,
+                                 headers={"X-Sentinel-Ingest-Secret": self.push_secret})
+                with self.lock:
+                    if r.status_code == 200:
+                        self.push_sent += 1
+                    else:
+                        self.push_failed += 1
+            except Exception:
+                with self.lock:
+                    self.push_failed += 1
+            finally:
+                self.push_queue.task_done()
+
+    def push_alert(self, index: str, doc_id: str, es_doc: Dict[str, Any]) -> None:
+        if not self.push_secret or self.dry_run:
+            return
+        sev = str((es_doc.get("sentinel") or {}).get("severity") or "").lower()
+        if sev not in ("high", "critical"):
+            return
+        try:
+            self.push_queue.put_nowait({"_index": index, "_id": doc_id, "_source": es_doc})
+        except queue.Full:
+            with self.lock:
+                self.push_dropped += 1
+
+    def _es_update_sentinel(self, index: str, doc_id: str, fields: Dict[str, Any]) -> None:
+        resp = requests.post(
+            f"{self.es_url}/{index}/_update/{doc_id}",
+            json={"doc": {"sentinel": fields}},
+            auth=self.auth,
+            verify=str(self.ca_path),
+            timeout=20,
+        )
+        resp.raise_for_status()
+
+    def _explain_loop(self) -> None:
+        while True:
+            features, index, doc_id = self.explain_queue.get()
+            try:
+                r = requests.post(f"{self.api_url}/explain", json={"features": features}, timeout=120)
+                if r.status_code == 200 and isinstance(r.json().get("explanation"), dict) \
+                        and r.json()["explanation"].get("top_features"):
+                    self._es_update_sentinel(index, doc_id, {
+                        "explanation": explanation_block(r.json()["explanation"]),
+                        "explanation_status": "done"})
+                    with self.lock:
+                        self.explanations_done += 1
+                else:
+                    msg = (r.json().get("error") if r.headers.get("Content-Type", "").startswith("application/json")
+                           else None) or f"HTTP {r.status_code}"
+                    self._es_update_sentinel(index, doc_id, {"explanation_status": "error",
+                                                             "explanation_error": str(msg)[:300]})
+                    with self.lock:
+                        self.explanations_failed += 1
+            except Exception as exc:
+                with self.lock:
+                    self.explanations_failed += 1
+                try:
+                    self._es_update_sentinel(index, doc_id, {"explanation_status": "error",
+                                                             "explanation_error": str(exc)[:300]})
+                except Exception:
+                    pass
+            finally:
+                self.explain_queue.task_done()
 
     def process_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         t0 = time.perf_counter()
@@ -201,6 +329,17 @@ class ReceiverState:
                 "id": es_body.get("_id"),
                 "result": es_body.get("result"),
             }
+            if pred.get("alert") and es_body.get("_id"):
+                self.push_alert(es_body.get("_index") or self.es_index, es_body["_id"], es_doc)
+            if pred.get("alert") and pred.get("explanation_pending") and es_body.get("_id"):
+                try:
+                    self.explain_queue.put_nowait((mapped_features, es_body.get("_index") or self.es_index,
+                                                   es_body["_id"]))
+                    es_status["explanation"] = "queued"
+                except queue.Full:
+                    with self.lock:
+                        self.explanations_dropped += 1
+                    es_status["explanation"] = "dropped"
 
         e2e_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         with self.lock:
@@ -259,6 +398,13 @@ def make_handler(state: ReceiverState):
                         "processed_flows": state.processed_flows,
                         "alerts_indexed": state.alerts_indexed,
                         "benign_indexed": state.benign_indexed,
+                        "explanations_done": state.explanations_done,
+                        "explanations_failed": state.explanations_failed,
+                        "explanations_dropped": state.explanations_dropped,
+                        "explanations_queued": state.explain_queue.qsize(),
+                        "dashboard_push": {"enabled": bool(state.push_secret and not state.dry_run),
+                                           "sent": state.push_sent, "failed": state.push_failed,
+                                           "dropped": state.push_dropped, "queued": state.push_queue.qsize()},
                     },
                 )
                 return

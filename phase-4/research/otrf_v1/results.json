@@ -1,0 +1,1162 @@
+{
+ "frozen_bundle_sha256_before": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91",
+ "frozen_bundle_ok_before": true,
+ "datasets": [
+  {
+   "dataset": "credential_access__cmd_sam_copy_esentutl.zip",
+   "zip_sha256": "f7a71135778aeff605abcb88a14a076f0814ab5cb136d07103bdf13c45551b64",
+   "events_total": 915,
+   "event_ids_of_interest": {
+    "4624": 0,
+    "4625": 0,
+    "4672": 0,
+    "4688": 1,
+    "4103": 0,
+    "4104": 0,
+    "4720": 0,
+    "4698": 0,
+    "7045": 0,
+    "1": 1,
+    "10": 245
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 711,
+    "Security": 202,
+    "System": 2
+   },
+   "events_fed_to_live_path": 915,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 4,
+   "alerts": 0,
+   "sessions": [
+    {
+     "user": "WORKSTATION5\\IT STOCK",
+     "host": "WORKSTATION5",
+     "risk_score": 7.22,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 1,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5\\wardog",
+     "host": "WORKSTATION5",
+     "risk_score": 7.22,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5\\Backup Operators",
+     "host": "WORKSTATION5",
+     "risk_score": 7.22,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5\\Administrators",
+     "host": "WORKSTATION5",
+     "risk_score": 7.22,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    }
+   ]
+  },
+  {
+   "dataset": "credential_access__empire_mimikatz_logonpasswords.zip",
+   "zip_sha256": "bb4c057b62d781be5426e011872ba1a15070c07afbb24848a14458f4b22b06fb",
+   "events_total": 6026,
+   "event_ids_of_interest": {
+    "4624": 10,
+    "4625": 0,
+    "4672": 10,
+    "4688": 1,
+    "4103": 1695,
+    "4104": 0,
+    "4720": 0,
+    "4698": 0,
+    "7045": 0,
+    "1": 1,
+    "10": 272
+   },
+   "channels": {
+    "Windows PowerShell": 2949,
+    "Microsoft-Windows-PowerShell/Operational": 1695,
+    "Security": 702,
+    "Microsoft-Windows-Sysmon/Operational": 679,
+    "Microsoft-Windows-WMI-Activity/Operational": 1
+   },
+   "events_fed_to_live_path": 2000,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 4,
+   "alerts": 4,
+   "sessions": [
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 94.78,
+     "severity": "high",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 1255,
+      "suspicious_ps": 1255
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.9/100)",
+      "unusual_login_hour_vs_user_baseline (8.04 vs 5.50)",
+      "Suspicious PowerShell execution signature detected (1255 event(s))"
+     ],
+     "attack": {
+      "id": [
+       "T1078",
+       "T1059.001"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)",
+       "Command and Scripting Interpreter: PowerShell"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\pgustavo",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 59.78,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.9/100)",
+      "unusual_login_hour_vs_user_baseline (8.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 59.78,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.9/100)",
+      "unusual_login_hour_vs_user_baseline (8.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "MORDORDC.theshire.local\\IT STOCK",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 59.78,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 4,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.9/100)",
+      "unusual_login_hour_vs_user_baseline (8.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "dataset": "credential_access__psh_lsass_memory_dump_comsvcs.zip",
+   "zip_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+   "events_total": 184,
+   "event_ids_of_interest": {
+    "4624": 0,
+    "4625": 0,
+    "4672": 0,
+    "4688": 1,
+    "4103": 0,
+    "4104": 0,
+    "4720": 0,
+    "4698": 0,
+    "7045": 0,
+    "1": 1,
+    "10": 68
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 148,
+    "Security": 36
+   },
+   "events_fed_to_live_path": 184,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 2,
+   "alerts": 0,
+   "sessions": [
+    {
+     "user": "WORKSTATION5\\IT STOCK",
+     "host": "WORKSTATION5",
+     "risk_score": 23.72,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 1,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=79.1/100)"
+     ],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5\\wardog",
+     "host": "WORKSTATION5",
+     "risk_score": 23.72,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=79.1/100)"
+     ],
+     "attack": []
+    }
+   ]
+  },
+  {
+   "dataset": "credential_access__rdp_interactive_taskmanager_lsass_dump.zip",
+   "zip_sha256": "a7761e64c891162e949afebf367084a6dddd2f3dac7b91bce870fcf9f6206fba",
+   "events_total": 5489,
+   "event_ids_of_interest": {
+    "4624": 18,
+    "4625": 0,
+    "4672": 14,
+    "4688": 17,
+    "4103": 0,
+    "4104": 0,
+    "4720": 0,
+    "4698": 0,
+    "7045": 0,
+    "1": 17,
+    "10": 1962
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 4688,
+    "security": 587,
+    "Security": 206,
+    "Microsoft-Windows-TaskScheduler/Operational": 3,
+    "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational": 2,
+    "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational": 2
+   },
+   "events_fed_to_live_path": 2000,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 6,
+   "alerts": 0,
+   "sessions": [
+    {
+     "user": "MORDORDC.theshire.local\\IT STOCK",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 51.58,
+     "severity": "low",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 5,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=66.9/100)",
+      "multi_ip_session_anomaly (8.99 vs 3.46)"
+     ],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\pgustavo",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 7.63,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 7.63,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 2,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 7.63,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "MORDORDC.theshire.local\\pgustavo",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 7.63,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 2,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "MORDORDC.theshire.local\\pgustavo@THESHIRE.LOCAL",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 2.34,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    }
+   ]
+  },
+  {
+   "dataset": "defense_evasion__empire_wmic_add_user_backdoor.zip",
+   "zip_sha256": "4b18e693ed39cc75c429bc6f4b02400eda7dd01f336303e3edaf3cc3262bbac4",
+   "events_total": 12278,
+   "event_ids_of_interest": {
+    "4624": 26,
+    "4625": 0,
+    "4672": 18,
+    "4688": 25,
+    "4103": 90,
+    "4104": 0,
+    "4720": 1,
+    "4698": 0,
+    "7045": 0,
+    "1": 25,
+    "10": 1655
+   },
+   "channels": {
+    "Security": 6138,
+    "Microsoft-Windows-Sysmon/Operational": 5883,
+    "Windows PowerShell": 108,
+    "Microsoft-Windows-PowerShell/Operational": 90,
+    "Microsoft-Windows-WMI-Activity/Operational": 53,
+    "Microsoft-Windows-TaskScheduler/Operational": 2
+   },
+   "events_fed_to_live_path": 2000,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 5,
+   "alerts": 5,
+   "sessions": [
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 92.68,
+     "severity": "high",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 2,
+      "proc_4688": 3,
+      "ps_events": 50,
+      "suspicious_ps": 50
+     },
+     "reasons": [
+      "unusual_login_hour_vs_user_baseline (6.04 vs 5.50)",
+      "Suspicious PowerShell execution signature detected (50 event(s))"
+     ],
+     "attack": {
+      "id": [
+       "T1078",
+       "T1059.001"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)",
+       "Command and Scripting Interpreter: PowerShell"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 57.68,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "unusual_login_hour_vs_user_baseline (6.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "MORDORDC.theshire.local\\IT STOCK",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 57.68,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "unusual_login_hour_vs_user_baseline (6.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\pgustavo",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 57.68,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "unusual_login_hour_vs_user_baseline (6.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\wardog",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 57.68,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 3,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "unusual_login_hour_vs_user_baseline (6.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "dataset": "lateral_movement__covenant_psremoting_command.zip",
+   "zip_sha256": "4a2e0f9688c87a90b17b608ff38fb2230ceb7305ea0368703dcfe53269e3f096",
+   "events_total": 4284,
+   "event_ids_of_interest": {
+    "4624": 16,
+    "4625": 0,
+    "4672": 13,
+    "4688": 8,
+    "4103": 1,
+    "4104": 0,
+    "4720": 0,
+    "4698": 0,
+    "7045": 0,
+    "1": 8,
+    "10": 1923
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 3351,
+    "Security": 904,
+    "Windows PowerShell": 23,
+    "System": 3,
+    "Microsoft-Windows-PowerShell/Operational": 2,
+    "Microsoft-Windows-TaskScheduler/Operational": 1
+   },
+   "events_fed_to_live_path": 2000,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 6,
+   "alerts": 6,
+   "sessions": [
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 59.73,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 3,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.8/100)",
+      "unusual_login_hour_vs_user_baseline (9.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 59.73,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 2,
+      "ps_events": 3,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.8/100)",
+      "unusual_login_hour_vs_user_baseline (9.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "MORDORDC.theshire.local\\IT STOCK",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 68.5,
+     "severity": "medium",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 5,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=100.0/100)",
+      "unusual_login_hour_vs_user_baseline (9.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\sbeavers",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 59.73,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 2,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.8/100)",
+      "unusual_login_hour_vs_user_baseline (9.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\pgustavo",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 59.73,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.8/100)",
+      "unusual_login_hour_vs_user_baseline (9.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\pgustavo",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 59.73,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 2,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=70.8/100)",
+      "unusual_login_hour_vs_user_baseline (9.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "dataset": "lateral_movement__empire_psexec_dcerpc_tcp_svcctl.zip",
+   "zip_sha256": "8f40e7fc86bbbf31ebd50b3ba537cf0f4378392ae3e74de84bee00aeb0de1fa5",
+   "events_total": 4348,
+   "event_ids_of_interest": {
+    "4624": 8,
+    "4625": 0,
+    "4672": 8,
+    "4688": 7,
+    "4103": 350,
+    "4104": 1,
+    "4720": 0,
+    "4698": 0,
+    "7045": 1,
+    "1": 6,
+    "10": 1493
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 2941,
+    "Windows PowerShell": 440,
+    "security": 383,
+    "Microsoft-Windows-PowerShell/Operational": 354,
+    "Security": 216,
+    "System": 10
+   },
+   "events_fed_to_live_path": 2000,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 5,
+   "alerts": 5,
+   "sessions": [
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 100.0,
+     "severity": "high",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 2,
+      "ps_events": 115,
+      "suspicious_ps": 115
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=99.1/100)",
+      "unusual_login_hour_vs_user_baseline (10.04 vs 5.50)",
+      "Suspicious PowerShell execution signature detected (115 event(s))"
+     ],
+     "attack": {
+      "id": [
+       "T1078",
+       "T1059.001"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)",
+       "Command and Scripting Interpreter: PowerShell"
+      ]
+     }
+    },
+    {
+     "user": "MORDORDC.theshire.local\\IT STOCK",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 68.22,
+     "severity": "medium",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 2,
+      "proc_4688": 1,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=99.1/100)",
+      "unusual_login_hour_vs_user_baseline (10.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 100.0,
+     "severity": "high",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 195,
+      "suspicious_ps": 195
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=99.1/100)",
+      "unusual_login_hour_vs_user_baseline (10.04 vs 5.50)",
+      "Suspicious PowerShell execution signature detected (195 event(s))"
+     ],
+     "attack": {
+      "id": [
+       "T1078",
+       "T1059.001"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)",
+       "Command and Scripting Interpreter: PowerShell"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6\\IT STOCK",
+     "host": "WORKSTATION6",
+     "risk_score": 100.0,
+     "severity": "high",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 132,
+      "suspicious_ps": 132
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=99.1/100)",
+      "unusual_login_hour_vs_user_baseline (10.04 vs 5.50)",
+      "Suspicious PowerShell execution signature detected (132 event(s))"
+     ],
+     "attack": {
+      "id": [
+       "T1078",
+       "T1059.001"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)",
+       "Command and Scripting Interpreter: PowerShell"
+      ]
+     }
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\pgustavo",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 63.22,
+     "severity": "low",
+     "alert": true,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [
+      "isolation_forest_anomaly (score=82.4/100)",
+      "unusual_login_hour_vs_user_baseline (10.04 vs 5.50)"
+     ],
+     "attack": {
+      "id": [
+       "T1078"
+      ],
+      "name": [
+       "Valid Accounts (off-hours use)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "dataset": "lateral_movement__schtask_create.zip",
+   "zip_sha256": "74394c64b660d5b229936d00ea8b3ceb900126cd9e261f58fa2be766579ec5de",
+   "events_total": 1041,
+   "event_ids_of_interest": {
+    "4624": 1,
+    "4625": 0,
+    "4672": 1,
+    "4688": 10,
+    "4103": 0,
+    "4104": 0,
+    "4720": 0,
+    "4698": 1,
+    "7045": 0,
+    "1": 10,
+    "10": 404
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 906,
+    "Security": 133,
+    "Microsoft-Windows-TaskScheduler/Operational": 2
+   },
+   "events_fed_to_live_path": 1041,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 4,
+   "alerts": 0,
+   "sessions": [
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 15.07,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 4,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 15.07,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 6,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\pgustavo",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 15.07,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\pgustavo",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 15.07,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 1,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    }
+   ]
+  },
+  {
+   "dataset": "persistence__empire_schtasks_creation_standard_user.zip",
+   "zip_sha256": "b073a18420c90394cd2b6ad7589c78d90eba32dc155ed04b12ac824a8fc591b4",
+   "events_total": 1297,
+   "event_ids_of_interest": {
+    "4624": 8,
+    "4625": 0,
+    "4672": 8,
+    "4688": 2,
+    "4103": 172,
+    "4104": 0,
+    "4720": 0,
+    "4698": 1,
+    "7045": 0,
+    "1": 1,
+    "10": 584
+   },
+   "channels": {
+    "Microsoft-Windows-Sysmon/Operational": 691,
+    "Windows PowerShell": 199,
+    "Security": 198,
+    "Microsoft-Windows-PowerShell/Operational": 172,
+    "security": 35,
+    "Microsoft-Windows-TaskScheduler/Operational": 1
+   },
+   "events_fed_to_live_path": 1297,
+   "es_requests": [
+    "https://127.0.0.1:9200/sentinel-windows-*/_search"
+   ],
+   "sessions_scored": 4,
+   "alerts": 0,
+   "sessions": [
+    {
+     "user": "WORKSTATION5.theshire.local\\IT STOCK",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 42.22,
+     "severity": "low",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 1,
+      "ps_events": 371,
+      "suspicious_ps": 371
+     },
+     "reasons": [
+      "Suspicious PowerShell execution signature detected (371 event(s))"
+     ],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION6.theshire.local\\IT STOCK",
+     "host": "WORKSTATION6.theshire.local",
+     "risk_score": 7.22,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "MORDORDC.theshire.local\\IT STOCK",
+     "host": "MORDORDC.theshire.local",
+     "risk_score": 16.39,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 8,
+      "proc_4688": 1,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    },
+    {
+     "user": "WORKSTATION5.theshire.local\\pgustavo",
+     "host": "WORKSTATION5.theshire.local",
+     "risk_score": 7.22,
+     "severity": "none",
+     "alert": false,
+     "windows_signals": {
+      "failed_4625": 0,
+      "priv_4672": 0,
+      "proc_4688": 0,
+      "ps_events": 0,
+      "suspicious_ps": 0
+     },
+     "reasons": [],
+     "attack": []
+    }
+   ]
+  }
+ ],
+ "frozen_bundle_sha256_after": "82c453fb428a7b9cc7fd04968d1b1710657d0b700b61113050f1b26eb2bd3a91",
+ "frozen_bundle_ok_after": true
+}

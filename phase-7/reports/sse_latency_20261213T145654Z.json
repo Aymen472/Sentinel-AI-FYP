@@ -1,0 +1,113 @@
+{
+  "generated_utc": "2026-12-13T14:56:54+00:00",
+  "method": "SSE client on loopback 8080 + replay_e2e_test.py --standalone; lag measured from the alert @timestamp set by the Phase 3 receiver",
+  "replay_exit_code": 0,
+  "replay_summary_tail": [
+    "    \"retrieved_count\": 20",
+    "  }",
+    "}"
+  ],
+  "alerts_received": 10,
+  "all": {
+    "n": 10,
+    "server_lag_ms": {
+      "median": 78.9,
+      "p95": 118.6,
+      "max": 118.6
+    },
+    "client_lag_ms": {
+      "median": 113.0,
+      "p95": 162.8,
+      "max": 162.8
+    }
+  },
+  "push": {
+    "n": 10,
+    "server_lag_ms": {
+      "median": 78.9,
+      "p95": 118.6,
+      "max": 118.6
+    },
+    "client_lag_ms": {
+      "median": 113.0,
+      "p95": 162.8,
+      "max": 162.8
+    }
+  },
+  "poll": {
+    "n": 0,
+    "server_lag_ms": {
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "client_lag_ms": {
+      "median": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "rows": [
+    {
+      "via": "push",
+      "server_lag_ms": 91.1,
+      "client_lag_ms": 113.2,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 71.3,
+      "client_lag_ms": 104.2,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 76.6,
+      "client_lag_ms": 112.8,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 88.6,
+      "client_lag_ms": 127.0,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 71.6,
+      "client_lag_ms": 106.6,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 59.4,
+      "client_lag_ms": 95.3,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 118.6,
+      "client_lag_ms": 162.8,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 81.2,
+      "client_lag_ms": 135.7,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 68.1,
+      "client_lag_ms": 110.1,
+      "source": "NETWORK AI"
+    },
+    {
+      "via": "push",
+      "server_lag_ms": 88.8,
+      "client_lag_ms": 120.4,
+      "source": "NETWORK AI"
+    }
+  ],
+  "caveat": "single Windows host; the dashboard runs in Docker (WSL2 VM clock) while the receiver and this client use the Windows clock, so a small clock offset can shift server_lag_ms; @timestamp is taken when the receiver builds the alert document, so the lag covers ES indexing + push/poll + SSE delivery."
+}

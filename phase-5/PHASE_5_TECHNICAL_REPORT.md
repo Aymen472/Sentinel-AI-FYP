@@ -73,7 +73,10 @@ Sections A and B above are kept as development-stage tests. The live audit on `2
    Because `83.3%` in V1 came from random `0/1` flips and hardcoded `= 1` overrides. In V2, unreviewed organizational/people/physical controls are honestly marked `Insufficient evidence` (`0%` conservative contribution) and technical controls are marked `Partially compliant` when Phase 1/4 configs exist on disk while live Docker services are stopped — demonstrating genuine scientific integrity.
 2. **How does Phase 5 connect to Phase 1, Phase 3, and Phase 4?**  
    `evidence_collector.py` directly inspects Phase 1's `elasticsearch.yml`, `logstash.conf`, `docker-compose.yml`, `.gitignore`, live `HTTP 401` enforcement, and indexed log counts (`sentinel-auth-*`, `sentinel-windows-*`), plus Phase 4's `model_manifest.json` and `sentinel-insider-alerts` (and Phase 3's `app.py` / `sentinel-ml-alerts` when merged).
-3. **Why is `PR.DS-01` (Data encryption at rest and in transit) `Partially compliant` even when Phase 1 is live?**  
+3. **Why is `PR.DS-01` (data at rest; TLS in transit is shown as supporting evidence) `Partially compliant` even when Phase 1 is live?**  
    Because Elasticsearch verifies TLS encryption **in transit** (`http.p12` + `elasticsearch-ca.pem`), whereas OS/volume encryption **at rest** (BitLocker/LUKS) must be confirmed by an auditor or host check.
 4. **Is this an official ISO/NIST certification tool?**  
    No — it is an academic automated security-posture assessment tool covering a 30-control subset of NIST CSF 2.0 and ISO/IEC 27001:2022, explicitly separating automated technical verification from manual auditor evidence.
+
+## Update 2026-12-14: NIST CSF 2.0 ID alignment
+After the official NIST CSF 2.0 text (NIST CSWP 29) was added to the project (`docs/standards/`), eight NIST rows were checked against the official Subcategory wording. Four were re-mapped to the correct ID (ID.RA-05, ID.RA-01, DE.AE-06, PR.DS-11), two kept their ID but now use the official meaning (RS.CO-02 and RC.RP-03, both now `Partially compliant`), and two were re-titled (PR.DS-01, DE.CM-01). Readiness went from `81.6%` to `79.8%`. Full before/after table: `docs/standards/README.md`.

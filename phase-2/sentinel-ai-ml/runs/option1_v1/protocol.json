@@ -1,0 +1,135 @@
+{
+  "module": "phase2-option1-v1",
+  "status": "RESEARCH ONLY - not deployed; v4, v5 and Phase 4 untouched",
+  "frozen_utc": "2026-12-06T21:17:28.379935+00:00",
+  "seed": 20261206,
+  "pre_registration": "Written after step 1 (benign-only feature selection) and BEFORE any model in this study was trained or any held-out/external row was scored. External captures are evaluated exactly once with this design and are never used for tuning.",
+  "features": {
+    "primary": [
+      "Average Packet Size",
+      "RST Flag Count",
+      "URG Flag Count",
+      "CWE Flag Count",
+      "ECE Flag Count",
+      "act_data_pkt_fwd",
+      "r_rst_per_pkt",
+      "i_fwd_zero_payload",
+      "i_bwd_zero_payload",
+      "i_no_bwd_packets"
+    ],
+    "count": 10,
+    "feature_selection_sha256": "40c2c6c6fcb4f6e5aed900d32c04cf035c9ee6e87b05f5f6faa6e872ff718631",
+    "ablation_all72": "v5's 72 features through the identical pipeline (isolates the feature effect)",
+    "sensitivity_relaxed": {
+      "features": [
+        "Total Fwd Packets",
+        "Total Backward Packets",
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets",
+        "Fwd Packet Length Std",
+        "Bwd Packet Length Max",
+        "Bwd Packet Length Mean",
+        "Bwd Packet Length Std",
+        "Max Packet Length",
+        "Packet Length Std",
+        "Packet Length Variance",
+        "Average Packet Size",
+        "Avg Bwd Segment Size",
+        "Fwd PSH Flags",
+        "Bwd PSH Flags",
+        "FIN Flag Count",
+        "SYN Flag Count",
+        "RST Flag Count",
+        "PSH Flag Count",
+        "URG Flag Count",
+        "CWE Flag Count",
+        "ECE Flag Count",
+        "act_data_pkt_fwd",
+        "r_fwd_byte_share",
+        "r_bwd_bytes_per_pkt",
+        "r_bytes_per_pkt",
+        "r_pkt_len_cv",
+        "r_fwd_len_cv",
+        "r_bwd_len_cv",
+        "r_fin_per_pkt",
+        "r_syn_per_pkt",
+        "r_rst_per_pkt",
+        "r_psh_per_pkt",
+        "r_fwd_max_over_mean",
+        "r_max_len_over_mean",
+        "i_fwd_zero_payload",
+        "i_bwd_zero_payload",
+        "i_no_bwd_packets"
+      ],
+      "ks_limit_both": 0.35,
+      "why": "Declared AFTER seeing the benign-only KS statistics of step 1 (the strict primary rule left 10 features, 4 of them near-constant flags) but BEFORE any model was trained or any detection result existed. Reported as a sensitivity analysis, not as the primary."
+    }
+  },
+  "data": {
+    "2017": "corrected CICIDS2017 (Engelen et al.), all five days, Attempted-* rows excluded",
+    "2018": {
+      "cse_14-02": "data\\cse_cic_2018_subset_v1\\Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv",
+      "cse_15-02": "data\\cse_cic_2018_domain_v1\\validation\\Thursday-15-02-2018_TrafficForML_CICFlowMeter.csv",
+      "cse_16-02": "data\\cse_cic_2018_subset_v1\\Friday-16-02-2018_TrafficForML_CICFlowMeter.csv",
+      "cse_21-02": "data\\cse_cic_2018_subset_v1\\Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv",
+      "cse_23-02": "data\\external_cse_cic_ids2018\\Friday-23-02-2018_TrafficForML_CICFlowMeter.csv",
+      "cse_02-03": "data\\cse_cic_2018_subset_v1\\Friday-02-03-2018_TrafficForML_CICFlowMeter.csv"
+    },
+    "2018_sampling": "per day <= 150,000 benign + <= 60,000 per attack label, seeds as cse2018_crossyear_v1 (identical rows)",
+    "validation_split": "20% grouped hash split per day (2017 Flow ID; 2018 Timestamp|Dst Port)"
+  },
+  "normalisation": {
+    "transform": "signed log1p, then (x - median) / IQR",
+    "training_days": "statistics of that day's own BENIGN training-split rows",
+    "unseen_primary": "pooled reference of benign training rows (<= 20000 per training day)",
+    "transductive_secondary": "statistics of all rows of the test capture (label-free; v5 convention)",
+    "adapted": "statistics of a random ['1%', '5%'] of the test capture's BENIGN rows"
+  },
+  "model": {
+    "supervised": "HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1, max_leaf_nodes=63, l2_regularization=1.0, early_stopping=False) with group-balanced sample weights",
+    "weights": "each class 1/2; within class equal per dataset, per day, per attack label (option1_lib.balanced_weights)",
+    "training_sample": "per day <= 60000 benign, <= 20000 per attack label",
+    "anomaly": "IsolationForest(200, max_samples=512) on <= 20000 benign training rows per day"
+  },
+  "threshold_rule": {
+    "anomaly": "t_a at 1% day-weighted benign FPR on training-day validation",
+    "supervised": "t_s = lowest threshold with fused (sup OR anomaly) day-weighted validation FPR <= 5%",
+    "adapted": "same rule re-applied on the calibration benign rows only (unweighted)"
+  },
+  "experiments": {
+    "lodo_2017": "train other 2017 days + all six 2018 days; test held-out 2017 day",
+    "lodo_2018": "train all 2017 days + other five 2018 days; test held-out 2018 day",
+    "external": {
+      "portmap": "data\\external_ddos2019_portmap_v1\\Portmap.csv",
+      "drdos_dns": "data\\external_ddos2019_option1\\DrDoS_DNS.csv",
+      "drdos_ldap": "data\\external_ddos2019_option1\\DrDoS_LDAP.csv",
+      "drdos_ntp": "data\\external_ddos2019_option1\\DrDoS_NTP.csv",
+      "drdos_ssdp": "data\\external_ddos2019_option1\\DrDoS_SSDP.csv"
+    },
+    "external_training": "all 11 days",
+    "external_sampling": "all benign rows + uniform random <= 200000 attack rows per file",
+    "adaptation_repeats": {
+      "internal": 3,
+      "external": 5
+    },
+    "baselines_external": "stored v5 all-days model (v5 convention) and frozen v4 hybrid, read-only",
+    "baselines_internal": "v5/v4 LODO numbers from runs/cicids_lodo_v5_candidate; 2017+2018 (72 features, per-day normalisation, unbalanced) from runs/cse2018_crossyear_v1 B1/B2/B3"
+  },
+  "metrics": [
+    "recall",
+    "FPR with 95% Wilson interval",
+    "precision",
+    "F1",
+    "precision at 1% prevalence",
+    "supervised PR-AUC / ROC-AUC",
+    "per-label recall",
+    "unseen-family recall",
+    "anomaly-only TPs"
+  ],
+  "primary_reporting": "'unseen' (pooled reference) is the headline; 'adapted' is reported separately and never mixed",
+  "code_sha256": {
+    "option1_lib.py": "4096d6c0f6b2bfc2a67e872be5a6c7c22b419a8477779fb209f93eabec8e40eb",
+    "option1_data.py": "db7f1d7a199f07c64eacb37301283eabec868a21604b44a8ab39d6957828b23a",
+    "option1_train_eval.py": "555a2fb1b6aa285c0aa26e8a59a7a6dc7b8f65fda46dc32b4c5d325949114c99"
+  }
+}

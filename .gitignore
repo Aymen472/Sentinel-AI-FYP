@@ -113,3 +113,9 @@ phase-2/sentinel-ai-ml/runs/generalisation_v10/stdout_*
 !.env.example
 !*.example
 users_database.yml
+
+# Policy Compliance Module runtime data (uploaded policies, rule store, audit, host snapshot)
+policy-module/data/
+
+# Phase 6 time-range assessment reports (generated on demand; contain host/account/IP details)
+phase-6/reports/assessments/

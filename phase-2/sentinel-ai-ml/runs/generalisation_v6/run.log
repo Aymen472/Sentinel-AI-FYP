@@ -1,0 +1,45 @@
+2026-12-07 15:46:09,173 INFO protocol frozen: 42 frozen-model files hashed
+2026-12-07 15:46:59,006 INFO UNSW primary_all_features: 440044 rows, 77 features, families {'Normal': 351150, 'Generic': 61878, 'Exploits': 11439, 'Fuzzers': 5390, 'DoS': 4907, 'Reconnaissance': 3530, 'Analysis': 670, 'Backdoor': 666, 'Shellcode': 371, 'Worms': 43}
+2026-12-07 15:47:04,141 INFO [all_families_reference] training rows 203506 (attack 53506), held out None
+2026-12-07 15:51:58,043 INFO [heldout_Generic] training rows 166497 (attack 16497), held out Generic
+2026-12-07 15:55:08,080 INFO [heldout_Exploits] training rows 196532 (attack 46532), held out Exploits
+2026-12-07 15:58:19,326 INFO [heldout_Fuzzers] training rows 200152 (attack 50152), held out Fuzzers
+2026-12-07 16:01:12,601 INFO [heldout_DoS] training rows 200470 (attack 50470), held out DoS
+2026-12-07 16:04:59,053 INFO [heldout_Reconnaissance] training rows 201461 (attack 51461), held out Reconnaissance
+2026-12-07 16:09:07,332 INFO [heldout_Analysis] training rows 203092 (attack 53092), held out Analysis
+2026-12-07 16:12:33,953 INFO [heldout_Backdoor] training rows 203099 (attack 53099), held out Backdoor
+2026-12-07 16:15:31,586 INFO [heldout_Shellcode] training rows 203258 (attack 53258), held out Shellcode
+2026-12-07 16:18:43,240 INFO [heldout_Worms] training rows 203487 (attack 53487), held out Worms
+2026-12-07 16:21:54,044 INFO UNSW ablation_no_ttl: 440044 rows, 74 features, families {'Normal': 351150, 'Generic': 61878, 'Exploits': 11439, 'Fuzzers': 5390, 'DoS': 4907, 'Reconnaissance': 3530, 'Analysis': 670, 'Backdoor': 666, 'Shellcode': 371, 'Worms': 43}
+2026-12-07 16:21:56,033 INFO [all_families_reference] training rows 204904 (attack 54904), held out None
+2026-12-07 16:24:35,345 INFO [heldout_Generic] training rows 166362 (attack 16362), held out Generic
+2026-12-07 16:27:21,796 INFO [heldout_Exploits] training rows 197916 (attack 47916), held out Exploits
+2026-12-07 16:29:45,953 INFO [heldout_Fuzzers] training rows 201690 (attack 51690), held out Fuzzers
+2026-12-07 16:32:25,631 INFO [heldout_DoS] training rows 201883 (attack 51883), held out DoS
+2026-12-07 16:34:38,446 INFO [heldout_Reconnaissance] training rows 202840 (attack 52840), held out Reconnaissance
+2026-12-07 16:37:24,524 INFO [heldout_Analysis] training rows 204491 (attack 54491), held out Analysis
+2026-12-07 16:40:08,742 INFO [heldout_Backdoor] training rows 204495 (attack 54495), held out Backdoor
+2026-12-07 16:42:42,178 INFO [heldout_Shellcode] training rows 204672 (attack 54672), held out Shellcode
+2026-12-07 16:44:57,423 INFO [heldout_Worms] training rows 204883 (attack 54883), held out Worms
+2026-12-07 16:47:22,299 INFO frozen production artefacts unchanged (42 files re-hashed)
+2026-12-07 16:47:46,711 INFO loaded monday: 371621 rows
+2026-12-07 16:47:58,190 INFO loaded tuesday: 322039 rows
+2026-12-07 16:48:19,125 INFO loaded wednesday: 490764 rows
+2026-12-07 16:48:31,187 INFO loaded thursday: 360078 rows
+2026-12-07 16:48:49,927 INFO loaded friday: 543490 rows
+2026-12-07 16:48:53,960 INFO CICIDS: 2087992 rows, families {'Normal': 1582561, 'PortScan': 230833, 'DoS': 171645, 'DDoS': 95144, 'Patator': 6933, 'Botnet': 736, 'WebAttack': 104, 'Infiltration': 36}
+2026-12-07 16:48:59,701 INFO [all_families_reference] training rows 472567 (attack 172567), held out None
+2026-12-07 17:19:54,112 INFO [heldout_PortScan] training rows 392567 (attack 92567), held out PortScan
+2026-12-07 17:29:28,102 INFO [heldout_DoS] training rows 424687 (attack 124687), held out DoS
+2026-12-07 17:38:40,612 INFO [heldout_DDoS] training rows 432567 (attack 132567), held out DDoS
+2026-12-07 17:47:08,608 INFO [heldout_Patator] training rows 468410 (attack 168410), held out Patator
+2026-12-07 17:56:03,646 INFO [heldout_Botnet] training rows 472134 (attack 172134), held out Botnet
+2026-12-07 18:04:16,563 INFO [heldout_WebAttack] training rows 472502 (attack 172502), held out WebAttack
+2026-12-07 18:12:48,499 INFO [heldout_Infiltration] training rows 472535 (attack 172535), held out Infiltration
+2026-12-07 18:22:25,842 INFO frozen production artefacts unchanged (42 files re-hashed)
+2026-12-07 18:22:50,914 INFO loaded monday: 371621 rows
+2026-12-07 18:23:02,033 INFO loaded tuesday: 322039 rows
+2026-12-07 18:23:18,256 INFO loaded wednesday: 490764 rows
+2026-12-07 18:23:29,888 INFO loaded thursday: 360078 rows
+2026-12-07 18:23:48,030 INFO loaded friday: 543490 rows
+2026-12-07 18:30:53,336 INFO frozen production artefacts unchanged (42 files re-hashed)

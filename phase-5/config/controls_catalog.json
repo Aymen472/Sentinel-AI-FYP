@@ -44,26 +44,26 @@
     "remediation": "Maintain a complete hardware/software/data asset register beyond tracked ELK indices and Docker services."
   },
   {
+    "control_id": "ID.RA-05",
+    "framework": "NIST CSF 2.0",
+    "function": "IDENTIFY",
+    "control": "Risk assessed from threats, vulnerabilities, likelihood and impact",
+    "assessment_mode": "manual",
+    "probe_key": null,
+    "severity": "high",
+    "weight": 2,
+    "remediation": "Keep the likelihood x impact risk register current, sign it off periodically, and use it to prioritise remediation."
+  },
+  {
     "control_id": "ID.RA-01",
     "framework": "NIST CSF 2.0",
     "function": "IDENTIFY",
-    "control": "Risk assessment conducted",
+    "control": "Vulnerabilities identified, validated and recorded",
     "assessment_mode": "manual",
     "probe_key": null,
     "severity": "high",
     "weight": 2,
-    "remediation": "Perform and sign off on periodic asset and threat risk assessments."
-  },
-  {
-    "control_id": "ID.RA-03",
-    "framework": "NIST CSF 2.0",
-    "function": "IDENTIFY",
-    "control": "Vulnerability scanning performed",
-    "assessment_mode": "manual",
-    "probe_key": null,
-    "severity": "high",
-    "weight": 2,
-    "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record remediation evidence."
+    "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record findings and remediation evidence."
   },
   {
     "control_id": "PR.AA-03",
@@ -80,7 +80,7 @@
     "control_id": "PR.DS-01",
     "framework": "NIST CSF 2.0",
     "function": "PROTECT",
-    "control": "Data encryption at rest and in transit",
+    "control": "Data at rest protected (TLS in transit checked as PR.DS-02 evidence)",
     "assessment_mode": "automated",
     "probe_key": "encryption_tls_and_rest",
     "severity": "critical",
@@ -113,12 +113,12 @@
     "control_id": "DE.CM-01",
     "framework": "NIST CSF 2.0",
     "function": "DETECT",
-    "control": "Logging enabled",
+    "control": "Networks and network services monitored",
     "assessment_mode": "automated",
-    "probe_key": "logging_pipeline_active",
+    "probe_key": "network_and_log_monitoring",
     "severity": "critical",
     "weight": 3,
-    "remediation": "Keep Logstash auth.log/Winlogbeat pipelines running and verify indexed events in sentinel-auth-* / sentinel-windows-*."
+    "remediation": "Keep the network flow pipeline (CICFlowMeter -> Phase 3 inference -> sentinel-ml-alerts) and host log pipelines running; improve live-capture feature fidelity."
   },
   {
     "control_id": "DE.CM-09",
@@ -154,10 +154,10 @@
     "remediation": "Document and test an incident response playbook covering triage, containment, and escalation."
   },
   {
-    "control_id": "RS.AN-03",
+    "control_id": "DE.AE-06",
     "framework": "NIST CSF 2.0",
-    "function": "RESPOND",
-    "control": "Alerting system configured",
+    "function": "DETECT",
+    "control": "Adverse-event information provided to analysts and tools (alerting)",
     "assessment_mode": "automated",
     "probe_key": "alerting_pipeline_configured",
     "severity": "high",
@@ -168,18 +168,18 @@
     "control_id": "RS.CO-02",
     "framework": "NIST CSF 2.0",
     "function": "RESPOND",
-    "control": "Response team designated",
+    "control": "Internal and external stakeholders notified of incidents",
     "assessment_mode": "manual",
     "probe_key": null,
     "severity": "medium",
     "weight": 1,
-    "remediation": "Assign on-call incident responders and maintain updated escalation contacts."
+    "remediation": "Enable and test real incident notifications (e-mail/chat) to internal and external stakeholders from the SOC; keep the notification log as evidence."
   },
   {
-    "control_id": "RC.RP-01",
+    "control_id": "PR.DS-11",
     "framework": "NIST CSF 2.0",
-    "function": "RECOVER",
-    "control": "Backup system in place",
+    "function": "PROTECT",
+    "control": "Backups created, protected, maintained and tested",
     "assessment_mode": "manual",
     "probe_key": null,
     "severity": "high",
@@ -201,12 +201,12 @@
     "control_id": "RC.RP-03",
     "framework": "NIST CSF 2.0",
     "function": "RECOVER",
-    "control": "Recovery time objective defined",
+    "control": "Backup integrity verified before restoration",
     "assessment_mode": "manual",
     "probe_key": null,
     "severity": "medium",
     "weight": 1,
-    "remediation": "Define explicit RTO and RPO targets for SIEM and AI detection services."
+    "remediation": "Verify checksums of Elasticsearch snapshots/volume copies and model artefacts before every restore and log the result."
   },
   {
     "control_id": "A.5.1",

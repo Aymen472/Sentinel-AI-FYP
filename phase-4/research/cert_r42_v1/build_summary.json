@@ -1,0 +1,33 @@
+{
+ "user_days": 330285,
+ "users": 1000,
+ "days": [
+  "2010-01-02",
+  "2011-05-17"
+ ],
+ "malicious_user_days": 986,
+ "malicious_events_matched_days": 986,
+ "by_split": {
+  "train": {
+   "user_days": 169000,
+   "malicious": 352,
+   "insiders": 27
+  },
+  "validation": {
+   "user_days": 77303,
+   "malicious": 388,
+   "insiders": 40
+  },
+  "test": {
+   "user_days": 83982,
+   "malicious": 246,
+   "insiders": 19
+  }
+ },
+ "insiders_by_scenario_with_malicious_days_in_test": {
+  "1": 7,
+  "2": 10,
+  "3": 1
+ },
+ "seconds": 981.9
+}

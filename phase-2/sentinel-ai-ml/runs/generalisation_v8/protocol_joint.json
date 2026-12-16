@@ -1,0 +1,58 @@
+{
+  "frozen_at_utc": "2026-12-08T03:04:08.508226+00:00",
+  "features": [
+    "log_duration_s",
+    "fwd_pkts",
+    "bwd_pkts",
+    "fwd_bytes_hdr",
+    "bwd_bytes_hdr",
+    "fwd_mean_size_hdr",
+    "bwd_mean_size_hdr",
+    "is_tcp",
+    "is_udp",
+    "pkt_share_fwd",
+    "byte_share_fwd",
+    "no_bwd_pkts",
+    "ct_src",
+    "ct_dst",
+    "ct_src_dport",
+    "ct_dst_sport",
+    "ct_src_dst"
+  ],
+  "weights": {
+    "random_forest": 0.45,
+    "xgboost": 0.35,
+    "dnn": 0.2
+  },
+  "weights_note": "single joint model: mean of the CICIDS (0.5/0.25/0.25) and UNSW (0.4/0.4/0.2) weightings",
+  "caps": {
+    "benign_train_per_ds": 150000,
+    "attack_train_per_label": 40000,
+    "benign_val_per_ds": 60000,
+    "benign_test_per_ds": 80000,
+    "attack_test_per_family": 60000
+  },
+  "normalisation": "per dataset, from its own benign training-bucket rows",
+  "split": "hash(dataset|17-feature vector) % 10 after per-dataset de-duplication",
+  "folds": "joint: reference, each family of each dataset held out, DoS held out of both; single: same features, one dataset only",
+  "operating_points": {
+    "op1": {
+      "total_fpr": 0.01,
+      "anomaly_fpr": 0.005
+    },
+    "op1_a02": {
+      "total_fpr": 0.01,
+      "anomaly_fpr": 0.002
+    },
+    "op5": {
+      "total_fpr": 0.05,
+      "anomaly_fpr": 0.01
+    }
+  },
+  "threshold_rows": "pooled benign validation, equal rows per training dataset",
+  "amendment_2026-12-09_step3": {
+    "recorded_at_utc": "2026-12-09T14:50:08.759719+00:00",
+    "reason": "pooled benign-validation thresholds gave uneven per-dataset FPR (joint reference op1: CIC 0.03%, UNSW 2.04%), so joint vs single comparison at op1 is not like-for-like",
+    "change": "re-run the 18 joint folds (same seed, caps, split) and ALSO report per-site thresholds: each dataset's own benign validation rows set its threshold at the same FPR budget; results in joint_sitethr_results.json; the original pooled-threshold results are kept unchanged"
+  }
+}

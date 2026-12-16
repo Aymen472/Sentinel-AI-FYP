@@ -1,0 +1,32 @@
+{
+  "mirror": "baalajimaestro/CICDDoS2019",
+  "revision": "1b3677ee26ba69caa5a9c1ba91cc75cec7ad976e",
+  "dataset_origin": "https://www.unb.ca/cic/datasets/ddos-2019.html",
+  "downloaded_utc": "2026-12-06T21:12:39.591884+00:00",
+  "files": [
+    {
+      "file": "01-12/DrDoS_DNS.csv",
+      "bytes": 2133307948,
+      "sha256": "eee1a2cf10be29129f00930e250236c237b97d2941e8cea766006db82047df83",
+      "mirror_lfs_sha256_matched": true
+    },
+    {
+      "file": "01-12/DrDoS_LDAP.csv",
+      "bytes": 917302277,
+      "sha256": "fbc836bfb01d9eb5f5a2b4aae3428d7c17f449ede5466273249a9ce6095338b0",
+      "mirror_lfs_sha256_matched": true
+    },
+    {
+      "file": "01-12/DrDoS_NTP.csv",
+      "bytes": 645008606,
+      "sha256": "b4ae33b2a22975f2c4c8b0e2bfc501fee38dae274dca37d4b01010de059c9c2c",
+      "mirror_lfs_sha256_matched": true
+    },
+    {
+      "file": "01-12/DrDoS_SSDP.csv",
+      "bytes": 1252686219,
+      "sha256": "0bc1a2bb6dbef3851b7a2177ef74bd801dcf592b69ef5bbe5044821e695423c1",
+      "mirror_lfs_sha256_matched": true
+    }
+  ]
+}

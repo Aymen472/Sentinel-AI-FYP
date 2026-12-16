@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.log
+
+# derived CERT r4.2 user-day table (rebuild with research/cert_r42_v1/build_userdays.py)
+research/cert_r42_v1/userdays.pkl

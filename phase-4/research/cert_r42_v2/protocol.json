@@ -1,0 +1,38 @@
+{
+  "name": "cert_r42_v2",
+  "frozen_utc": "2026-12-12T14:00:00Z",
+  "frozen_before": "any v2 feature was computed or any v2 model was run",
+  "purpose": "Research follow-up to cert_r42_v1: user-WEEK aggregation + simple sequence features aimed at slow exfiltration (scenario 2). Separate from the frozen Phase 4 model and from v1 (v1 files are not modified).",
+  "input": "phase-4/research/cert_r42_v1/userdays.pkl (built by v1 from the checksum-verified CMU r4.2 data; read-only)",
+  "unit": {
+    "definition": "user-week = one user's activity in one Monday-starting calendar week, restricted to a single split (a week that crosses a split boundary is cut into the part in each split, so no row mixes splits)",
+    "label": "malicious if any day in the user-week is a malicious user-day (v1 labels)"
+  },
+  "split": "identical to v1: train < 2010-09-01, validation 2010-09-01 .. 2010-12-31, test >= 2011-01-01. The test set is used once.",
+  "features": {
+    "weekly_sums": ["logons", "after_hours_logons", "logons_on_other_pcs", "usb_connects", "after_hours_usb_connects",
+                     "file_copies", "after_hours_file_copies", "exe_or_zip_file_copies", "emails_sent",
+                     "emails_to_external_domain", "email_attachments", "after_hours_emails", "http_visits",
+                     "http_visits_job_sites", "http_visits_cloud_storage_or_leak_sites", "after_hours_http"],
+    "weekly_counts_of_days": {"usb_days": "days with usb_connects > 0", "after_hours_file_days": "days with after_hours_file_copies > 0",
+                               "job_site_days": "days with http_visits_job_sites > 0", "cloud_leak_days": "days with http_visits_cloud_storage_or_leak_sites > 0",
+                               "active_days": "days with any activity", "max_distinct_pcs": "max distinct_systems_accessed in the week"},
+    "sequence": {
+      "rolling_delta_2w": "for each weekly feature: this week minus the mean of the same user's previous 2 weeks (0 when no history)",
+      "rolling_delta_4w": "same with the previous 4 weeks",
+      "own_baseline_z": "for each weekly feature: (this week - user's TRAIN normal-week mean) / max(user's TRAIN normal-week std, 0.25)",
+      "role_baseline_z": "same against the user's LDAP role in TRAIN normal weeks"
+    },
+    "note": "'external emails with attachments' as a single count is not available from the v1 table (externals and attachments were counted separately); both are used separately."
+  },
+  "model": "IsolationForest(n_estimators=300, max_samples=256, random_state=42) on standardized features, fitted on NORMAL train user-weeks only. No other model and no hyper-parameter search.",
+  "threshold": {"primary": "score quantile giving 1% FPR on NORMAL validation user-weeks", "secondary_reported": "F1-optimal on validation"},
+  "metrics": {
+    "user_week": ["precision", "recall", "F1", "FPR", "ROC AUC", "PR AUC"],
+    "per_scenario": "insiders with >=1 malicious week in the split, how many have >=1 alerted malicious week, median weeks from first malicious week to first alert",
+    "uncertainty": "per-USER block bootstrap, 2000 resamples, seed 42, 95% percentile CIs",
+    "operational": "alerts per 1,000 users per week",
+    "comparison": "v1 A(ii) user-day results are quoted from v1/results.json for context; the units differ (day vs week)"
+  },
+  "honesty_rules": ["Report as-is even if no better than v1.", "CERT r4.2 is synthetic; no real-world claim."]
+}
