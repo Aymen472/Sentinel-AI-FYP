@@ -46,7 +46,11 @@
   - It removes the unit/naming problem: `79/79` names map, and time is in microseconds.
   - It differs from the 2017 extractor version on some features.
   - On local GeNIS pcaps it disagrees with the team Python extractor on `20/79` features (strict pairs).
-  - Same-flow parity with the CICIDS2017 training rows was **not measured**: that pcap sits behind a registration wall (`HTTP 403` without the browser session), and the browser download failed repeatedly.
+  - **Same-flow parity with the CICIDS2017 training rows was measured on the full Friday pcap (2026-12-16, v4).**
+    - Data: the full `Friday-WorkingHours.pcap` from a public mirror; MD5 matches CIC's official checksum.
+    - `41,224` of `41,956` training rows matched (`98.26%`: PortScan, DDoS, Bot). Frozen v4 verdicts agree on **`100%`**; recall `100%` on both sides.
+    - But only `24/79` features match and the median score difference is `0.82`: the verdicts agree because attack scores stay above the low threshold, not because the features are equal.
+    - Full-day benign FPR: `31.7%` (Java) vs `28.3%` (corrected CSV), a model limitation.
   - **Same-packet parity with CIC's official CSV, including attacks, was measured on CSE-CIC-IDS2018 (2026-12-14, v3).**
     - Data: the attacked web server's pcap, fetched from CIC's public bucket, CRC-32 verified.
     - Result: `2,537` matched flows, of which `1,954` DoS GoldenEye/Slowloris. Frozen v4 verdicts agree on **`99.29%`** of them; DoS recall is `100%` on both sides.

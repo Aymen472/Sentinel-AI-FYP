@@ -1,0 +1,83 @@
+{
+  "session_utc": {
+    "start": "2026-12-16T11:45:22Z",
+    "end": "2026-12-16T11:54:00Z"
+  },
+  "host": "DESKTOP-839O98J",
+  "operator": "IT STOCK (project owner, controlled test)",
+  "events_in_es_window_11_45_11_55": {
+    "total": 531,
+    "4688": 338,
+    "5379": 152,
+    "5058": 16,
+    "5061": 16,
+    "4625": 5,
+    "4624": 1,
+    "4672": 1,
+    "4798": 1,
+    "4799": 1,
+    "windows_powershell_channel": 0
+  },
+  "scoring": {
+    "command": "run_elk_pipeline.py --mode live-windows --hours 1",
+    "run_utc": "2026-12-16T11:5x",
+    "total_scored": 4,
+    "alerts": 1,
+    "severity": {
+      "high": 1,
+      "none": 3
+    },
+    "frozen_bundle_sha256_unchanged": true,
+    "alert_threshold": 57.5
+  },
+  "alert": {
+    "user": "DESKTOP-839O98J\\sentinel_test",
+    "risk_score": 81.33,
+    "ml_score": 99.42,
+    "baseline_score": 45.0,
+    "severity": "high",
+    "reasons": [
+      "isolation_forest_anomaly (score=99.4/100)",
+      "failed_logins_spike (6.81 vs 2.89)",
+      "Repeated Windows logon failures (Event 4625: 5)"
+    ],
+    "mitre": "T1110 Brute Force (Credential Access)",
+    "index": "sentinel-insider-alerts",
+    "event_ts": "2026-12-16T11:49:55.044Z"
+  },
+  "operator_account_score": {
+    "user": "DESKTOP-839O98J\\IT STOCK",
+    "risk_score": 16.38,
+    "ml_score": 54.62,
+    "alert": false,
+    "signals": {
+      "proc_4688": 1218,
+      "priv_4672": 6,
+      "ps_events": 0,
+      "suspicious_ps": 0
+    }
+  },
+  "per_step": [
+    {
+      "step": "5x runas with wrong password",
+      "in_es": "yes: 5x 4688 runas.exe + 5x 4625 (TargetUserName sentinel_test), 11:46-11:50",
+      "caught": "YES: HIGH alert, risk 81.33"
+    },
+    {
+      "step": "powershell -EncodedCommand (prints sentinel_demo_alert)",
+      "in_es": "yes: 4688 with full command line 11:50:11",
+      "caught": "NO: the suspicious_ps rule only reads the Windows PowerShell channel, which has no events in ES (channel not arriving); 4688 command lines are not scored"
+    },
+    {
+      "step": "recon: whoami /priv, whoami /groups, net localgroup administrators, systeminfo, ipconfig /all",
+      "in_es": "yes: 4688 each, 11:50-11:52 (net user not seen)",
+      "caught": "NO: no recon feature/rule on 4688 command lines"
+    },
+    {
+      "step": "Run as administrator + exit",
+      "in_es": "yes: 4688 TokenElevationTypeFull, high integrity, 11:52:41",
+      "caught": "NO: elevation alone is not scored (4672 for the user not emitted; only SYSTEM 4672)"
+    }
+  ],
+  "honest_summary": "1 of 4 steps caught (credential brute force). Encoded PowerShell, recon and elevation were all logged in ES but not scored by the Phase 4 live path."
+}

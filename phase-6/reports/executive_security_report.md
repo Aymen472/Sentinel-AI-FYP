@@ -1,6 +1,6 @@
 # Sentinel-AI Unified Executive Security & Compliance Report
 
-- **Generated (UTC):** `2026-12-15T12:54:17.765766+00:00`
+- **Generated (UTC):** `2026-12-16T12:02:55.548991+00:00`
 - **Runtime Mode:** `docker`
 - **Security Posture Score (As-a-Whole):** **`71.5/100` (Grade `C`, Risk `HIGH` — Moderate — Active Threats / Gaps)**
 - **System Operational Health:** **`100.0/100`** | **Penalty Points:** `-0`
@@ -12,17 +12,17 @@
 
 | Module | Status | Observed Metric | Data Provenance |
 |---|---|---|---|
-| Phase 1: ELK Telemetry Foundation | Operational | 504,959 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
+| Phase 1: ELK Telemetry Foundation | Operational | 543,595 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
 | Phase 2: AI Models & Calibration | Prototype (Limited Generalization) | 79 features | Hybrid dev accuracy 99.26% | OFFLINE_EVAL |
-| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 3,437 flows indexed | 845 ATTACK alerts | LIVE_ELK (1491 tagged replay/test flows) |
-| Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 50 sessions | 21 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
+| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 3,457 flows indexed | 855 ATTACK alerts | LIVE_ELK (1511 tagged replay/test flows) |
+| Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 54 sessions | 22 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
 | Phase 5: Automated Compliance Audit | Full Prototype Evidence | Assessed 79.8% | Conservative 79.8% | Coverage 100.0% | 10 Automated + 20 Manual |
 
 ## 2. Live Telemetry Counts (Phase 1 Elasticsearch)
 
-- `sentinel-windows-*`: **501,446**
-- `sentinel-ml-alerts`: **3,437** (`ATTACK`: **845**, `BENIGN`: **2,592**, Replay `test_run=true`: **1,491**)
-- `sentinel-insider-alerts`: **50** (`active alerts`: **21**)
+- `sentinel-windows-*`: **540,058**
+- `sentinel-ml-alerts`: **3,457** (`ATTACK`: **855**, `BENIGN`: **2,602**, Replay `test_run=true`: **1,511**)
+- `sentinel-insider-alerts`: **54** (`active alerts`: **22**)
 - `sentinel-auth-*`: **26**
 
 ## 3. Compliance Metrics (Phase 5)

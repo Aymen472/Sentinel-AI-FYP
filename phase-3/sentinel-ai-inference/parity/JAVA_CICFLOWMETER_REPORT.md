@@ -101,15 +101,39 @@ and the subflow/active-idle logic changed between CIC releases. So a "drop-in" l
 release** or a flag adapter validated against training rows, not just this build. Data: `java_cicflowmeter_parity_v3_cse2018.json`.
 The frozen models' SHA-256 is unchanged (checked before and after in the script).
 
+## v4, 2026-12-16: full CICIDS2017 Friday pcap, same flows as the training rows
+- **Source.** `Friday-WorkingHours.pcap` (8,839,309,056 bytes) from a public Hugging Face mirror of CICIDS2017
+  (`bencorn/CICIDS2017`). Its MD5 `7366c552425956e610bd69f57feb7e7a` **matches CIC's official checksum**, so the file is byte-identical
+  to the registration-gated original. Download: `download_friday_hf.ps1` (resumable curl loop).
+- **Two Java runs, merged.** Run 1 (whole file, 6 GB heap) stopped when Docker ran out of memory after flows starting ~18:15 UTC.
+  Run 2 used only the tail from 17:50 UTC (`pcap_suffix.py`: 3,044,269 packets, 2 GB heap) -> 453,193 flows.
+  `merge_friday_runs.py` takes run-1 flows that start before **18:00 UTC** and run-2 flows from 18:00 on -> **594,624 flows** for the day.
+  Run 2's first 10 minutes are a warm-up, so no run-2 flow is cut at 18:00. Edge effect: run-1 flows still open when it stopped
+  (long flows started before 18:00) can be shortened or missing; this touches only the end of the PortScan window.
+- **Matching (training contract).** All `41,956` Friday rows of `data/cicids_dev.csv` (Bot 1,956, PortScan 20,000, DDoS 20,000) were
+  searched in the Java output on Flow ID + start minute (+/-1 min, either direction): **41,224 matched (98.26%)** --
+  PortScan 19,999, DDoS 19,997, Bot 1,228.
+- **Per-feature agreement:** **24/79** features match on >=95% of pairs (rule: within 1% or 1e-6); 11 are exact on all pairs; 55 differ.
+  Worst: ACK Flag Count (0.01% agree: flag counts vs 0/1, as in v3), packet-size/length means, Flow Bytes/s, subflow and other flag counts.
+  So the 2017 extractor and today's source are **not feature-equivalent**, confirming v3 on the actual training packets.
+- **Frozen v4 verdicts on the same 41,224 attack flows:** **100% agreement**; recall 100% (training rows) vs **100% (Java rows)**.
+  Honest reading: the median absolute score difference is **0.82**, so the scores themselves move a lot; the verdicts agree because
+  the attack scores stay above the very low threshold 0.0201. Verdict agreement here is not evidence of feature parity.
+- **Benign FPR, full day, same frozen v4 and threshold:** Java flows labelled BENIGN via the corrected re-extraction
+  (Flow ID + start minute): **31.69%** (70,543 / 222,627). Corrected re-extraction CSV itself: **28.29%** (81,642 / 288,544).
+  Both are high, so the FPR is a **model** limitation on unseen-day benign traffic (as in the 22-min prefix: 24.5% vs 28.0%);
+  the Java tool adds ~3.4 points.
+- Data: `java_cicflowmeter_parity_v4_friday_full.json`. Frozen models' SHA-256 unchanged (checked in the harness).
+
 ## Summary and decision
 | Item | Status |
 |---|---|
 | Official tool built and pinned (commit 98a5eba, digest-pinned JDK 8 image, offline, `--network none`) | Done |
 | Units/naming (cause of the 35/79 WARN) | Solved by construction: 79/79 names, microseconds |
 | Version gap vs the 2017 extractor | Visible: Bwd bulk ×3 filled (training always 0); URG never set (training 7.7%); Active-time medians differ |
-| Same-flow parity with the CICIDS2017 training CSV | Not measured: the 2017 pcap is behind a registration wall (403) and the browser download failed repeatedly |
+| Same-flow parity with the CICIDS2017 training CSV (v4, full Friday) | **Measured:** 41,224/41,956 training rows matched (98.26%); 24/79 features match; v4 verdict agreement 100%, recall 100% vs 100%, but median score diff 0.82 |
 | Same-flow parity with CIC's official CSV, incl. attacks (CSE-CIC-IDS2018, v3) | **Measured:** 2,537 pairs, 1,954 DoS; v4 verdict agreement 99.29%; DoS recall 100% vs 100%; 57/78 features match on equal-packet pairs; flag-count rule differs |
-| Benign FPR, Java vs corrected CSV (first 22 min of Friday) | 24.5% vs 28.0%, a model limitation |
+| Benign FPR, Java vs corrected CSV | First 22 min: 24.5% vs 28.0%; full day: 31.7% vs 28.3%, a model limitation |
 
 **Decision:** the Java CICFlowMeter stays an **offline research exporter**. It is **not wired live** (S3 not built). The Phase 3 live
 CICFlowMeter WARN stays as it is.
