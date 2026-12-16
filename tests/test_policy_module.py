@@ -148,6 +148,34 @@ class StoreTests(unittest.TestCase):
             self.assertTrue((Path(d) / "uploads").is_dir())
 
 
+class SampleFlagTests(unittest.TestCase):
+    def test_empty_store_shows_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = PolicyStore(Path(d))
+            act = st.active()
+            self.assertIsNone(act["document"])
+            self.assertEqual(act["rules"], [])
+            self.assertFalse(act["sample"])
+            self.assertIsNone(st.results_for_active())
+
+    @unittest.skipUnless(HAVE_DOCX, "python-docx not installed")
+    def test_sample_flag_and_results_follow_active_document(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = PolicyStore(Path(d))
+            demo = st.ingest("sample.docx", make_docx(["Passwords must be at least 12 characters long."]), "alice", sample=True)
+            self.assertTrue(demo["document"]["sample"])
+            self.assertTrue(st.active()["sample"])
+            st.save_results({"document": {"id": demo["document"]["id"]}, "results": [], "counts": {},
+                             "evaluated_utc": "2026-12-16T00:00:00Z"})
+            self.assertTrue(st.results_for_active()["sample"])
+            real = st.ingest("ours.docx", make_docx(["Accounts must be locked after 5 failed login attempts."]), "alice")
+            self.assertFalse(real["document"]["sample"])
+            self.assertFalse(st.active()["sample"])
+            self.assertIsNone(st.results_for_active())  # demo results are never shown for the real policy
+            audit = [json.loads(l) for l in (Path(d) / "policy_audit.jsonl").read_text().splitlines()]
+            self.assertEqual([a.get("sample") for a in audit if a["event"] == "policy_upload"], [True, False])
+
+
 class EvaluatorTests(unittest.TestCase):
     def ctx(self, d, snap=None, es=None, **files):
         d = Path(d)

@@ -121,7 +121,7 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
 - **Real-time SOC alerting.** SSE stream plus a receiver push (`70` sent / `0` failed). The Phase 7 run shows `120` events sent and `0` dropped.
   - The email notifier is in dry-run (outbox + audit log), with a `300 s` heartbeat; healthchecks.io is not configured.
   - Measured delivery latency (`reports\sse_latency_20261213T145654Z.json`): `n=10` alerts, all by push; alert `@timestamp` → SSE client median `113 ms` (p95 `163 ms`); dashboard detection median `79 ms`. Single host.
-- **Policy Compliance module.** This is separate from Phase 5. The sample policy has `18` rules: Pass `8` / Fail `6` / Manual `4` / Not evidenced `0`. Coverage is `77.8%` (`policy-module\data\policy_results.json`).
+- **Policy Compliance module.** This is separate from Phase 5. The sample policy has `18` rules: Pass `8` / Fail `6` / Manual `4` / Not evidenced `0`. Coverage is `77.8%` (12 Dec demo run of the fictional sample policy; archived 2026-12-16, see the 2026-12-16 additions).
   - The log-retention rule reads the live ILM policy.
   - A daily scheduled evidence task runs at 07:30.
 - **Elasticsearch.** The cluster is green `233/233` after `auto_expand_replicas 0-1` on `5` Kibana system indices. ILM `sentinel-retention` (hot only, no delete) applies to new `sentinel-*` indices. The dashboard role gained `read_ilm`. Least-privilege test: `7/7` PASS (`phase-7\reports\es_green_20261212.json`).
@@ -147,6 +147,18 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
     - The gap is the TCP flag-count rule (0/1 in the official CSVs, counts in today's source) and subflow/active-idle logic, so live use needs a pinned older CIC release or a validated adapter.
   - Benign FPR in the first 22 min of Friday: `24.5%` (Java) vs `28.0%` (corrected CSV), a model limitation.
   - Not wired live (`phase-3\sentinel-ai-inference\parity\JAVA_CICFLOWMETER_REPORT.md`).
+
+### Additions 2026-12-14 to 2026-12-16 (frozen models unchanged; batch dry-run still 30/14)
+- **Insider UEBA on process command lines (Event 4688).** Source: `phase-4\research\live_session_20261216\REPORT.md`.
+  - Signals: decoded malicious PowerShell, recon burst (≥ 3 kinds, T1033/T1082), UAC elevation of a shell (T1548.002); acting-account attribution.
+  - 3-day false-positive check (`71,513` real 4688 events): PowerShell and recon rules fire only on the live test.
+  - Live operator test: first session `1/4` behaviours caught; fresh re-test after the fix **`4/4`** (failed logons T1110, encoded PowerShell T1059.001, recon T1033, elevation T1548.002), both accounts HIGH.
+  - Caveat: the operator account also carries older signals (IF anomaly, 4672 volume), and the recon threshold was met with no margin (3 kinds).
+  - Automatic 10-minute scoring (`phase-4\src\live_insider_job.py`) with aligned hourly windows (idempotent document ids); late-indexed insider alerts now reach the live dashboard feed via `event.ingested`.
+- **Lab test tooling (Phase 3).** pcap → official Java CICFlowMeter → adapter → frozen v4 scorer, per-attack results script, and a pktmon Wi-Fi → Ethernet converter (`41,431` packets: `4` junk flows before, `457` correct flows after). A 1-minute benign Wi-Fi capture alerted on `216/457` flows (known benign-FPR limit).
+- **Exporter adapter v1:** the `subflow` rule lowers held-out benign FPR `30.3%` → `21.4%` at `100%` recall (`cicflowmeter_adapter_eval_friday.json`); opt-in, default off.
+- **Policy tab:** demo evaluation archived; empty state until a real upload; demo policy only via a labelled "Load SAMPLE policy (demo)" button with SAMPLE / DEMO badges.
+- **Scheduled next week:** lab attack test with a second device (`docs\LAB_ATTACK_TEST_RUNBOOK.md`) and email/heartbeat alert delivery.
 
 ---
 

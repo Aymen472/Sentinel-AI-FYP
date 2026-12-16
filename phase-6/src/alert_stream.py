@@ -122,13 +122,24 @@ def _headline(source: str, severity: str, threat: str, entity: str, sen: Dict[st
 
 
 def build_query(since: datetime, severities: List[str], size: int = 200) -> Dict[str, Any]:
+    """New alerts since `since`: by event time (@timestamp) OR by when Sentinel indexed them (event.ingested).
+
+    Insider UEBA documents carry the time of the user's last event as @timestamp, which can be minutes old when a
+    scheduled job indexes them; event.ingested catches those. Duplicates are removed by index/_id in _claim().
+    """
     return {
         "size": size,
-        "query": {"bool": {"filter": [
-            {"term": {"sentinel.alert": True}},
-            {"terms": {"sentinel.severity.keyword": severities}},
-            {"range": {"@timestamp": {"gte": since.isoformat()}}},
-        ]}},
+        "query": {"bool": {
+            "filter": [
+                {"term": {"sentinel.alert": True}},
+                {"terms": {"sentinel.severity.keyword": severities}},
+            ],
+            "should": [
+                {"range": {"@timestamp": {"gte": since.isoformat()}}},
+                {"range": {"event.ingested": {"gte": since.isoformat()}}},
+            ],
+            "minimum_should_match": 1,
+        }},
         "sort": [{"@timestamp": {"order": "asc"}}],
     }
 

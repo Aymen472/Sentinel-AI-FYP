@@ -75,8 +75,11 @@ class PolicyStore:
         return row
 
     # ------------------------------------------------------------------ upload
-    def ingest(self, filename: str, data: bytes, analyst: str) -> Dict[str, Any]:
-        """Validate, parse and extract a policy document; it becomes the active policy."""
+    def ingest(self, filename: str, data: bytes, analyst: str, sample: bool = False) -> Dict[str, Any]:
+        """Validate, parse and extract a policy document; it becomes the active policy.
+
+        sample=True marks the bundled DEMO policy (an invented organisation): the dashboard labels its rules and
+        any evaluation of it as SAMPLE / DEMO, so it is never mistaken for the user's own policy."""
         kind = X.check_upload(filename, data)
         sha = hashlib.sha256(data).hexdigest()
         sentences, meta = X.extract_sentences(kind, data)
@@ -86,9 +89,10 @@ class PolicyStore:
             existing = next((d for d in store["documents"] if d["sha256"] == sha), None)
             if existing:  # same bytes again: keep the reviewed rules, just re-activate
                 store["active_document_id"] = existing["id"]
+                existing["sample"] = bool(sample)
                 self._save(store)
                 self.audit(event="policy_upload", result="duplicate_reactivated", analyst=analyst,
-                           document_id=existing["id"], sha256=sha, filename=Path(filename).name)
+                           document_id=existing["id"], sha256=sha, filename=Path(filename).name, sample=bool(sample))
                 return {"document": existing, "duplicate": True,
                         "rules": [r for r in store["rules"] if r["document_id"] == existing["id"]]}
             doc_id = f"DOC-{sha[:10]}"
@@ -96,7 +100,8 @@ class PolicyStore:
             (self.dir / "uploads").mkdir(parents=True, exist_ok=True)
             (self.dir / "uploads" / f"{sha}.{kind}").write_bytes(data)
             doc = {"id": doc_id, "filename": safe_name, "kind": kind, "sha256": sha, "bytes": len(data),
-                   "uploaded_utc": _now(), "uploaded_by": analyst, **{k: v for k, v in meta.items() if k != "kind"},
+                   "uploaded_utc": _now(), "uploaded_by": analyst, "sample": bool(sample),
+                   **{k: v for k, v in meta.items() if k != "kind"},
                    "rules_proposed": len(proposed),
                    "measurable_rules": sum(1 for r in proposed if r["parameter"] != "manual"),
                    "manual_rules": sum(1 for r in proposed if r["parameter"] == "manual")}
@@ -111,7 +116,7 @@ class PolicyStore:
             store["active_document_id"] = doc_id
             self._save(store)
         self.audit(event="policy_upload", result="success", analyst=analyst, document_id=doc_id, sha256=sha,
-                   filename=safe_name, rules_proposed=len(rules))
+                   filename=safe_name, rules_proposed=len(rules), sample=bool(sample))
         return {"document": doc, "duplicate": False, "rules": rules}
 
     # ------------------------------------------------------------------ read
@@ -121,7 +126,7 @@ class PolicyStore:
         doc = next((d for d in store["documents"] if d["id"] == did), None)
         rules = [r for r in store["rules"] if r["document_id"] == did] if did else []
         counts = {s: sum(1 for r in rules if r["status"] == s) for s in STATUSES}
-        return {"document": doc, "rules": rules, "counts": counts}
+        return {"document": doc, "rules": rules, "counts": counts, "sample": bool(doc and doc.get("sample"))}
 
     # ------------------------------------------------------------------ review
     def review(self, rule_id: str, action: str, analyst: str, changes: Optional[Dict[str, Any]] = None,
@@ -196,3 +201,14 @@ class PolicyStore:
             return json.loads(self.results_path.read_text(encoding="utf-8"))
         except Exception:
             return None
+
+    def results_for_active(self) -> Optional[Dict[str, Any]]:
+        """The saved evaluation, only if it belongs to the active policy (never show results of another document)."""
+        res = self.load_results()
+        act = self.active()
+        if not res or not act["document"]:
+            return None
+        if ((res.get("document") or {}).get("id")) != act["document"]["id"]:
+            return None
+        res["sample"] = act["sample"]
+        return res

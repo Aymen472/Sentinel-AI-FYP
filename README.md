@@ -5,6 +5,22 @@
 
 ---
 
+## Additions 2026-12-14 to 2026-12-16 (frozen models unchanged)
+
+*Numbers are copied from the named files. Phase 2 / Phase 4 model hashes re-checked; `--mode batch --dry-run` is still `30` scored / `14` alerts.*
+
+- **Insider UEBA reads Windows process command lines (Phase 4)** (`phase-4\src\windows_cmdline_signals.py`, report `phase-4\research\live_session_20261216\REPORT.md`).
+  - New Event 4688 signals in `--mode live-windows`: malicious PowerShell (the `-EncodedCommand` payload is decoded and checked for attack signatures), a recon burst (≥ `3` kinds of whoami/net/systeminfo/ipconfig/nltest/quser, MITRE T1033/T1082) and UAC elevation of a shell (T1548.002). Events are attributed to the acting account.
+  - False-positive check on `71,513` real 4688 events (3 days): the PowerShell and recon rules fire only on the live test. Encoding alone is not counted, because this PC's own automation launches ~`570` encoded PowerShell commands in 3 days.
+  - **Live test (operator at the keyboard):** first session caught `1/4` behaviours; after the fix a fresh re-test (12:58–13:03 UTC) caught **`4/4`**: 5 failed logons (`sentinel_test` HIGH, T1110), encoded PowerShell (T1059.001), recon (T1033), UAC elevation (T1548.002); operator account HIGH.
+  - **Automatic scoring:** `phase-4\src\live_insider_job.py` scores aligned clock-hour windows every 10 min (one document per user and hour, so re-runs overwrite instead of duplicating; lock file; log `phase-4\logs\live_insider_job.log`). Register with `scripts\register_live_insider_task.ps1`, remove with `Unregister-ScheduledTask -TaskName "Sentinel-AI Live Insider Scoring" -Confirm:$false`.
+  - **Late alerts reach the live feed:** insider documents carry `event.ingested`; the dashboard watcher matches `@timestamp` OR `event.ingested` and dedupes by index/_id.
+- **Lab tooling for live network tests (Phase 3)**: `score_pcap_java.py` (pcap → official Java CICFlowMeter → adapter → frozen v4), `lab_results.py` (per-attack detection, time to first alert, baseline FPR), `pcap_wifi_to_eth.py` (Windows `pktmon` Wi-Fi captures are raw 802.11 frames: `41,431` packets gave `4` junk flows before conversion, `457` correct flows after). Runbook: `docs\LAB_ATTACK_TEST_RUNBOOK.md`.
+  - Honest result of a 1-minute home Wi-Fi browsing test: `216/457` flows alerted, the known benign-FPR limitation of the frozen model.
+- **Exporter adapter v1** (`phase-3\sentinel-ai-inference\cicflowmeter_adapter.py`, `parity\cicflowmeter_adapter_eval_friday.json`): rules fitted on Friday Bot pairs, evaluated on held-out PortScan/DDoS + afternoon benign. The `subflow` rule lowers held-out benign FPR from `30.3%` to `21.4%` with recall `100%`; the flag 0/1 rule made it worse and was rejected. Opt-in only (`SENTINEL_CFM_ADAPTER`), default off.
+- **Organisation Policy tab cleaned up:** the earlier demo evaluation (fictional "Sentinel Lab" policy) was archived; the tab is empty until a real policy is uploaded. A clearly labelled **Load SAMPLE policy (demo)** button loads the demo, and its rules and results carry a "SAMPLE / DEMO — not your organisation's policy" badge. Results are shown only for the active policy.
+- **Scheduled next week:** lab attack test with a second device (runbook ready) and email/heartbeat alert delivery.
+
 ## Additions 2026-12-11 to 2026-12-13 (research + SOC features; frozen models unchanged)
 
 *Every number below is copied from the named report file. The frozen Phase 2 / Phase 4 models were not modified (hashes re-checked). Phase 5 scores were not changed by this work. Nothing here is an official certification.*
@@ -18,7 +34,7 @@
 - **Real-time SOC alerting (Phase 6).** Server-Sent Events alert stream plus a push path from the Phase 3 receiver (`phase3_live_e2e_report.json`: dashboard push `70` sent, `0` failed). The Phase 7 run shows `120` events sent and `0` dropped.
   - Email notifier runs in **dry-run**: `.eml` files go to `phase-6\reports\outbox\` and are audited in `notifications_audit.jsonl`. A heartbeat runs every `300 s`; healthchecks.io is not configured yet. Setup guide: `docs\ALERTING_SETUP_GUIDE.md`.
   - **Measured delivery latency** (`phase-7\reports\sse_latency_20261213T145654Z.json`, `phase-7\src\measure_sse_latency.py`, 2026-12-13): `n=10` replay alerts, all arrived by **push**. From the alert `@timestamp` (set by the Phase 3 receiver) to an SSE client on loopback `8080`, the median is **`113 ms`** (p95 `163 ms`). Detection inside the dashboard takes median `79 ms` (p95 `119 ms`). Single host; the Docker VM clock can be slightly offset.
-- **Organisation Policy Compliance module** (`policy-module\`). This is separate from the Phase 5 score. The sample policy `sample_policy_sentinel_lab.docx` has `18` rules: **Pass `8` / Fail `6` / Manual `4` / Not evidenced `0`**. Evidence coverage is `77.8%`, and the pass rate of evidenced rules is `57.1%` (`policy-module\data\policy_results.json`).
+- **Organisation Policy Compliance module** (`policy-module\`). This is separate from the Phase 5 score. The sample policy `sample_policy_sentinel_lab.docx` has `18` rules: **Pass `8` / Fail `6` / Manual `4` / Not evidenced `0`**. Evidence coverage is `77.8%`, and the pass rate of evidenced rules is `57.1%` (12 Dec demo run; archived 2026-12-16 to `D:\Sentinel_AI_Project_backups\policy-sample-20261216\`, see above).
   - The log-retention rule reads the **live ILM policy** (Pass / Fail / Not evidenced).
   - A daily Windows scheduled task, "Sentinel-AI Policy Evidence" (07:30, current user, limited rights), refreshes `windows_policy.json`.
 - **Elasticsearch green + retention** (`phase-7\reports\es_green_20261212.json`). Cluster went from `yellow` (`5` unassigned replica shards of Kibana system indices) to **green `233/233`**, by setting `auto_expand_replicas 0-1` on those `5` indices.
