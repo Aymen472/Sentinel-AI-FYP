@@ -21,3 +21,27 @@ MITRE: T1110 Brute Force. The operator account `IT STOCK` scored 16.38 (no alert
   - 4688 command lines are counted (`proc_4688`) but not inspected; elevation type is not a feature.
 - These are gaps in the live feature/rule layer, not in the frozen model. Fix candidates: inspect 4688 command lines for the same markers
   plus a recon-command list, add an elevation signal, and repair the PowerShell channel shipping. They need a code change and a re-test.
+
+## Fix, same day (rule layer only; frozen model untouched)
+`phase-4/src/windows_cmdline_signals.py` (+ `phase-4/tests/test_windows_cmdline_signals.py`, 5/5) adds three 4688 signals to
+`run_elk_pipeline.py --mode live-windows`:
+- **Encoded / malicious PowerShell**: the `-EncodedCommand` payload is decoded and checked for attack signatures
+  (mimikatz, the demo marker, Defender exclusions, download + execute, or encoded + hidden window). Encoding alone and
+  Invoke-Expression alone are NOT counted: this PC launches ~570 encoded PowerShell commands in 3 days from the Claude Code
+  agent, and the project's own daily `collect_windows_policy.ps1` runs hidden. +35 (existing boost).
+- **Recon burst**: >= 3 kinds of discovery commands (whoami /priv|/groups|/all, net user, net (local)group, systeminfo,
+  ipconfig /all, nltest, quser) in the window: +25, MITRE T1033/T1082.
+- **UAC elevation** of an interactive shell (powershell/cmd/pwsh/wt/mmc/regedit, full token, high integrity): +10, MITRE T1548.002.
+- Attribution fixed: logon events use the target account; 4688 and other events use the acting (subject) account, so
+  4798/4799 enumeration no longer creates sessions for Guest/DefaultAccount/Administrator.
+- Query size 2,000 -> 10,000 events (a busy hour has ~2,000 process events).
+
+**False-positive check, 3 days of real data (71,513 Event 4688):** the PowerShell rule fires once (this session's
+encoded command); the recon rule fires in one hour (this session); elevation 4 times, all user-initiated
+(this session, and the admin PowerShell used for the pktmon test).
+
+**Re-scoring this session (dry run, same events):** `IT STOCK` -> HIGH alert with reasons "Suspicious PowerShell execution
+signature (1)", "Burst of discovery commands (5 kinds)", "Process elevated (UAC)", MITRE T1059.001, T1033, T1548.002;
+`sentinel_test` unchanged (HIGH, 81.33, T1110). So **4 of 4 behaviours are now flagged**. Caveat: the operator's risk is
+capped at 100 and also includes pre-existing signals (IF anomaly, 4672 volume), so a fresh re-test is the fair measurement.
+`--mode batch --dry-run` stays 30 scored / 14 alerts; frozen bundle SHA-256 unchanged; verify 20261216T124411Z FAIL=0.
