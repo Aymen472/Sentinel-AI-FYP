@@ -125,6 +125,28 @@ The frozen models' SHA-256 is unchanged (checked before and after in the script)
   the Java tool adds ~3.4 points.
 - Data: `java_cicflowmeter_parity_v4_friday_full.json`. Frozen models' SHA-256 unchanged (checked in the harness).
 
+## Exporter adapter v1, 2026-12-16 (`cicflowmeter_adapter.py`)
+Deterministic, definitional rules only; derived on the Friday **Bot** pairs (and the 2018 v3 findings), evaluated on
+**held-out** PortScan + DDoS pairs and benign Java flows starting >= 16:00 UTC. Frozen v4 unchanged (SHA-256 checked).
+Data: `parity/cicflowmeter_adapter_eval_friday.json`; harness `parity/adapter_eval.py`; tests `tests/test_cicflowmeter_adapter.py`.
+
+| Variant | Held-out features matching | Median score diff (attacks) | Recall PortScan / DDoS / Bot | Benign FPR afternoon | Benign FPR whole day |
+|---|---:|---:|---|---:|---:|
+| Java raw | 24/79 | 0.816 | 100 / 100 / 100% | 30.3% | 31.7% |
+| **+ subflow** (Subflow = flow totals, as in 100% of training rows) | 24/79 | 0.816 | 100 / 100 / 100% | **21.4%** | **21.8%** |
+| + flags 0/1 (cap counts) | 24/79 | 0.816 | 100 / 100 / 100% | 32.0% | 33.3% |
+| + subflow + flags 0/1 | 24/79 | 0.816 | 100 / 100 / 100% | 24.1% | 24.3% |
+| Corrected-CSV extraction (reference) | - | - | - | 28.6% | 28.3% |
+
+- **Adopted: `subflow` only.** It lowers the benign false-positive rate by ~9 points on held-out traffic (below the corrected
+  CSV's 28.6%) with no recall loss. Capping flags at 1 does not reproduce the training flags and makes FPR worse, so it is not used.
+- **Not solved:** the x/79 count does not move, because the remaining gaps are packet-level (flows split/terminated differently,
+  so packet counts differ) and the 2017 flag rule. The training CSV mostly sets exactly one flag per flow (e.g. PSH only, ACK only,
+  SYN+ACK), which looks like flags of a single packet, not counts or presence; ACK alone moves the Bot median score by 0.44.
+  Reproducing it needs the 2017 extractor's exact flag logic, which is not public in this build.
+- **Use:** `score_pcap_java.py` (recorded capture -> Java -> adapter -> v4) for the lab test, and an opt-in hook in
+  `live_flow_receiver.py` (`SENTINEL_CFM_ADAPTER=subflow`, applied only to CICIDS-named Java input; default off).
+
 ## Summary and decision
 | Item | Status |
 |---|---|
