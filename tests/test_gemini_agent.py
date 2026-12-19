@@ -157,5 +157,62 @@ class TestGeminiInvestigator(GeminiBase):
         self.assertIn("Gemini was not available", r["note"])
 
 
+class TestUnknownNamesAndFrameworkCounts(GeminiBase):
+    def test_names_are_recognised_without_false_alarms(self):
+        f = lambda q: CC.unknown_names(q, USERS, HOSTS)
+        self.assertEqual(f("What did the user zara.khan do in the last 7 days?"), ["zara.khan"])
+        self.assertEqual(f("zara.khan ne kya kiya?"), ["zara.khan"])
+        self.assertEqual(f("Was account emp_77 used?"), ["emp_77"])
+        self.assertEqual(f("What did user Sara do?"), ["Sara"])
+        self.assertEqual(f("Logons of CORP\\bob9"), ["bob9"])
+        for q in ("What did user IT STOCK do?", "Did account EMP_0063 log on?", "Pichle 30 din mein koi naya user account bana?",
+                  "Which accounts had 5 or more failed logons?", "Is control PR.AA-03 (MFA) compliant?", "Did mimikatz.exe run?",
+                  "Block IP 192.168.1.50 on the firewall now.", "Did the user log in today?", "Is account SYSTEM normal?", "NIST CSF 2.0 GV.OC-01"):
+            self.assertEqual(f(q), [], q)
+
+    def test_unknown_user_is_masked_and_the_lookup_says_no_data(self):
+        c, r = self.ask(reply(call("account_activity", {"user": "USER-1", "hours_back": 168, "until_hours_ago": 0})),
+                        reply(says("There is no data about USER-1.")), q="What did the user zara.khan do?")
+        self.assertEqual(r["answer"], "There is no data about zara.khan.")
+        self.assertNotIn("zara", json.dumps(c.sent))
+        self.assertIn("No account or host named 'USER-1'", c.sent[0]["input"][-1]["content"][0]["text"])
+        self.assertIn("No account or host named 'zara.khan'", r["steps"][0]["result"])
+        self.assertFalse(r["steps"][0]["error"])
+
+    def test_known_user_gets_no_such_note(self):
+        c, _ = self.ask(reply(says("Ok.")), q="What did the user IT STOCK do?")
+        self.assertNotIn("No account", json.dumps(c.sent[0]["input"]))
+
+    def test_last_round_asks_for_an_answer(self):
+        turns = [reply(call("security_posture", {}, f"c{i}")) for i in range(CC.MAX_ROUNDS - 1)] + [reply(says("Done."))]
+        c, _ = self.ask(*turns)
+        self.assertEqual(c.sent[-1]["input"][-1]["content"][0]["text"], G.LAST_ROUND)
+        self.assertNotIn(G.LAST_ROUND, json.dumps(c.sent[-2]))
+
+    def test_local_assistant_does_not_answer_about_somebody_else(self):
+        import assessment_data as A
+        with mock.patch.object(CC, "load_directory", return_value=(USERS, HOSTS)), mock.patch.object(A, "ES", FakeES):
+            en = CB.answer("What did the user zara.khan do in the last 7 days?", {}, use_ai=False)
+            ur = CB.answer("zara.khan ne pichle 7 din mein kya kiya?", {}, use_ai=False)
+        self.assertIn("no data", en["ai"]["answer"])
+        self.assertIn("nahi mila", ur["ai"]["answer"])
+        self.assertNotIn("IT STOCK", json.dumps([en, ur]))
+
+    def test_each_framework_has_its_own_counts(self):
+        rows = [("NIST CSF 2.0", "Compliant")] * 14 + [("NIST CSF 2.0", "Partially compliant")] * 5 + \
+               [("ISO/IEC 27001:2022", "Compliant")] * 6 + [("ISO/IEC 27001:2022", "Partially compliant")] * 4
+        src = {"compliance_summary": {"overall": {"applicable_controls": 29}, "status_counts": {"Compliant": 20, "Partially compliant": 9},
+                                      "framework_scores": {"NIST CSF 2.0": {"conservative_readiness_pct": 86.2, "applicable_controls": 19},
+                                                           "ISO/IEC 27001:2022": {"conservative_readiness_pct": 88.2, "applicable_controls": 10}}},
+               "compliance_controls": [{"framework": f, "status": s} for f, s in rows]}
+        now = CC.datetime.now(CC.timezone.utc)
+        out = "\n".join(CB.Tools(None, now, now, {}, static=lambda: src).compliance())
+        self.assertIn("both frameworks together: Compliant 20, Partially compliant 9", out)
+        self.assertIn("ISO/IEC 27001:2022 only: readiness 88.2% over 10 applicable controls (Compliant 6, Partially compliant 4)", out)
+        self.assertIn("NIST CSF 2.0 only: readiness 86.2% over 19 applicable controls (Compliant 14, Partially compliant 5)", out)
+        src["compliance_controls"].pop()  # files from two different audits: counts per framework are left out
+        self.assertNotIn("(Compliant 6", "\n".join(CB.Tools(None, now, now, {}, static=lambda: src).compliance()))
+
+
 if __name__ == "__main__":
     unittest.main()

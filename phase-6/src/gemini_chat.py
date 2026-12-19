@@ -26,6 +26,8 @@ TOOLS = [{"type": "function", "name": t["name"], "description": t["description"]
 MAIN_TIMEOUT = 20
 PAUSE_SECONDS = 600
 _PAUSE = {"until": 0.0}
+LAST_ROUND = ("No more lookups are possible. Answer the question now, only from the results above. If they do not hold the answer, "
+              "say that the data was not found.")
 NEW_KEY = "run scripts\\set_gemini_key.ps1 with a new key"
 
 
@@ -99,6 +101,8 @@ class GeminiSession(CC.Session):
         rounds = 0
         try:
             for rounds in range(1, CC.MAX_ROUNDS + 1):
+                if rounds == CC.MAX_ROUNDS:  # seen on 2026-12-19: flash-lite can ask for another lookup although tool_choice is "none"
+                    history.append({"type": "user_input", "content": [{"type": "text", "text": LAST_ROUND}]})
                 cfg = {"thinking_level": effort, "max_output_tokens": 8000, "tool_choice": "none" if rounds == CC.MAX_ROUNDS else "auto"}
                 body: Dict[str, Any] = {"store": False, "system_instruction": system, "tools": TOOLS, "input": history, "generation_config": cfg}
                 if schema:
