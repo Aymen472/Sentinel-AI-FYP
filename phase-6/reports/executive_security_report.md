@@ -1,8 +1,8 @@
 # Sentinel-AI Unified Executive Security & Compliance Report
 
-- **Generated (UTC):** `2026-12-16T16:24:39.152915+00:00`
+- **Generated (UTC):** `2026-12-19T05:24:53.320015+00:00`
 - **Runtime Mode:** `docker`
-- **Security Posture Score (As-a-Whole):** **`71.5/100` (Grade `C`, Risk `HIGH` — Moderate — Active Threats / Gaps)**
+- **Security Posture Score (As-a-Whole):** **`81.8/100` (Grade `B`, Risk `MODERATE` — Good — Targeted Remediation Needed)**
 - **System Operational Health:** **`100.0/100`** | **Penalty Points:** `-0`
 - **Formula:** `(0.20*Platform + 0.25*NetworkAI + 0.25*InsiderUEBA + 0.30*Compliance) / sum(weights of available pillars) - Penalties`
 - **Posture Band:** `MODERATE — Remediation Needed`
@@ -12,17 +12,17 @@
 
 | Module | Status | Observed Metric | Data Provenance |
 |---|---|---|---|
-| Phase 1: ELK Telemetry Foundation | Operational | 550,309 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
+| Phase 1: ELK Telemetry Foundation | Operational | 3,792 events indexed | ES 9.5.2 | HTTPS Verified | LIVE_ELK |
 | Phase 2: AI Models & Calibration | Prototype (Limited Generalization) | 79 features | Hybrid dev accuracy 99.26% | OFFLINE_EVAL |
-| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 3,517 flows indexed | 885 ATTACK alerts | LIVE_ELK (1571 tagged replay/test flows) |
-| Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 57 sessions | 25 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
+| Phase 3: Real-Time Network Inference | Live Verified (Replay) | 3,707 flows indexed | 939 ATTACK alerts | LIVE_ELK (1761 tagged replay/test flows) |
+| Phase 4: Insider Threat UEBA V3 | Operational (SPEDIA + V3) | 59 sessions | 25 active alerts | SPEDIA AUC 0.9206 | LIVE_ELK (30 synthetic + live auth) |
 | Phase 5: Automated Compliance Audit | Full Prototype Evidence | Assessed 79.8% | Conservative 79.8% | Coverage 100.0% | 10 Automated + 20 Manual |
 
 ## 2. Live Telemetry Counts (Phase 1 Elasticsearch)
 
-- `sentinel-windows-*`: **546,709**
-- `sentinel-ml-alerts`: **3,517** (`ATTACK`: **885**, `BENIGN`: **2,632**, Replay `test_run=true`: **1,571**)
-- `sentinel-insider-alerts`: **57** (`active alerts`: **25**)
+- `sentinel-windows-*`: **0**
+- `sentinel-ml-alerts`: **3,707** (`ATTACK`: **939**, `BENIGN`: **2,768**, Replay `test_run=true`: **1,761**)
+- `sentinel-insider-alerts`: **59** (`active alerts`: **25**)
 - `sentinel-auth-*`: **26**
 
 ## 3. Compliance Metrics (Phase 5)
@@ -35,7 +35,7 @@
 
 | User | Sessions | Alerts | Max Risk | Avg Risk |
 |---|---:|---:|---:|---:|
-| `DESKTOP-839O98J\IT STOCK` | 9 | 7 | 100.0 | 62.9 |
+| `DESKTOP-839O98J\IT STOCK` | 11 | 7 | 100.0 | 54.32 |
 | `DESKTOP-839O98J\sentinel_test` | 2 | 2 | 100.0 | 90.67 |
 | `EMP_0008` | 3 | 2 | 100.0 | 53.14 |
 | `EMP_0012` | 1 | 1 | 100.0 | 100.0 |

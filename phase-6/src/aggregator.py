@@ -32,6 +32,7 @@ DEFAULT_POSTURE_PARAMS: Dict[str, float] = {
     "net_attack_rate_cap": 60.0,  # max points lost for live attack rate
     "net_per_open_alert": 3.0,    # points per open/investigating network alert
     "net_open_alert_cap": 25.0,
+    "net_stale_capture": 15.0,    # points lost when the last live capture is older than STALE_CAPTURE_DAYS
     "ins_per_open_high": 5.5,     # points per open high-severity insider alert
     "ins_high_cap": 55.0,
     "ins_per_open_medium": 2.0,
@@ -39,6 +40,38 @@ DEFAULT_POSTURE_PARAMS: Dict[str, float] = {
     "pen_per_noncompliant": 5.0,  # penalty points per Non-compliant control
     "pen_cluster_red": 10.0,
 }
+
+
+# Dataset rows replayed before the sentinel.test_run flag existed (14 Nov 2026). They carry CICIDS2017 labels and lab
+# addresses, not traffic of this network, so they are replay data. Same rule as the assessment report.
+REPLAY_DATASETS = ["cicids2017_replay", "cicids2017_api", "cicids2017_api_batch", "cicids2017_phase3_replay"]
+# Phase 4 demo batch: synthetic V3 employees (EMP_0001 ...), not accounts of this organisation.
+SYNTHETIC_INSIDER_QUERY: Dict[str, Any] = {
+    "bool": {"must": [{"term": {"event.dataset.keyword": "sentinel.insider_threat"}},
+                      {"prefix": {"user.name.keyword": "EMP_"}}]}
+}
+LIVE_NETWORK_QUERY: Dict[str, Any] = {
+    "bool": {"must_not": [{"term": {"sentinel.test_run": True}}, {"terms": {"event.dataset.keyword": REPLAY_DATASETS}}]}
+}
+MAX_POSTURE_ALERTS = 1000
+# "No attacks seen" in an old capture says little about today, so a stale capture cannot score 100.
+STALE_CAPTURE_DAYS = 7
+
+
+def capture_age_days(latest: Any, now: Optional[datetime] = None) -> Optional[float]:
+    try:
+        ts = datetime.fromisoformat(str(latest).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return max(0.0, ((now or datetime.now(timezone.utc)) - ts).total_seconds() / 86400.0)
+
+
+def is_network_replay(test_run: Any, dataset: Any) -> bool:
+    return bool(test_run) or str(dataset or "") in REPLAY_DATASETS
+
+
+def is_synthetic_insider(dataset: Any, user: Any) -> bool:
+    return str(dataset or "") == "sentinel.insider_threat" and str(user or "").startswith("EMP_")
 
 
 def _default_reports_dir() -> Path:
@@ -134,11 +167,13 @@ def compute_posture(inp: Dict[str, Any], params: Optional[Dict[str, float]] = No
         net, net_known = None, False
     elif inp["network_total_docs"] <= 0:
         net, net_known = 0.0, True
+    elif inp["live_flow_count"] <= 0:
+        net, net_known = None, False  # replay data only: nothing is known about this network
     else:
         rate = float(inp["live_attack_count"]) / float(max(inp["live_flow_count"], 1))
         raw = 100.0 - min(P["net_attack_rate_cap"], P["net_attack_rate_cap"] * rate) - min(
             P["net_open_alert_cap"], P["net_per_open_alert"] * inp["open_net_alerts"]
-        )
+        ) - (P["net_stale_capture"] if inp.get("network_capture_stale") else 0.0)
         net, net_known = round(max(10.0, min(100.0, raw)), 1), True
     pillars.append({"key": "network", "name": "Network AI Defense", "score": net, "known": net_known})
 
@@ -146,6 +181,8 @@ def compute_posture(inp: Dict[str, Any], params: Optional[Dict[str, float]] = No
         ins, ins_known = None, False
     elif inp["insider_total_docs"] <= 0:
         ins, ins_known = 0.0, True
+    elif inp.get("insider_live_docs", inp["insider_total_docs"]) <= 0:
+        ins, ins_known = None, False  # synthetic demo sessions only
     else:
         raw = 100.0 - min(P["ins_high_cap"], P["ins_per_open_high"] * inp["effective_high_in"]) - min(
             P["ins_medium_cap"], P["ins_per_open_medium"] * inp["effective_med_in"]
@@ -578,20 +615,9 @@ def collect_unified_snapshot(
                     "test_runs": {"terms": {"field": "sentinel.test_run", "size": 5}},
                     "threat_types": {"terms": {"field": "sentinel.threat_type.keyword", "size": 15}},
                     "live_attacks": {
-                        "filter": {
-                            "bool": {
-                                "must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}],
-                                "must_not": [{"term": {"sentinel.test_run": True}}],
-                            }
-                        }
+                        "filter": {"bool": {"must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}, LIVE_NETWORK_QUERY]}}
                     },
-                    "live_flows": {
-                        "filter": {
-                            "bool": {
-                                "must_not": [{"term": {"sentinel.test_run": True}}],
-                            }
-                        }
-                    },
+                    "live_flows": {"filter": LIVE_NETWORK_QUERY, "aggs": {"latest": {"max": {"field": "@timestamp"}}}},
                 },
             }
             agg_resp = _es_request("POST", es_base, "sentinel-ml-alerts/_search", (user, password), ca_path, payload=agg_query)
@@ -602,14 +628,23 @@ def collect_unified_snapshot(
             network_detection["threat_type_counts"] = _agg_buckets(aggs, "threat_types")
             network_detection["live_attack_count"] = int(aggs.get("live_attacks", {}).get("doc_count", 0))
             network_detection["live_flow_count"] = int(aggs.get("live_flows", {}).get("doc_count", 0))
+            network_detection["latest_live_flow_utc"] = (aggs.get("live_flows", {}).get("latest") or {}).get("value_as_string")
 
+            # Every live ATTACK (posture counts all of them, not only the ones that fit in the feed), then recent replays.
+            live_q = {
+                "size": MAX_POSTURE_ALERTS,
+                "query": {"bool": {"must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}, LIVE_NETWORK_QUERY]}},
+                "sort": [{"@timestamp": {"order": "desc"}}],
+            }
+            live_resp = _es_request("POST", es_base, "sentinel-ml-alerts/_search", (user, password), ca_path, payload=live_q)
+            live_hits = live_resp.get("hits", {}).get("hits", []) if live_resp else []
             recent_q = {
                 "size": 15,
-                "query": {"term": {"sentinel.alert": True}},
+                "query": {"bool": {"must": [{"term": {"sentinel.alert": True}}], "must_not": [LIVE_NETWORK_QUERY]}},
                 "sort": [{"@timestamp": {"order": "desc"}}],
             }
             rec_resp = _es_request("POST", es_base, "sentinel-ml-alerts/_search", (user, password), ca_path, payload=recent_q)
-            hits = rec_resp.get("hits", {}).get("hits", []) if rec_resp else []
+            hits = live_hits + (rec_resp.get("hits", {}).get("hits", []) if rec_resp else [])
             for h in hits:
                 src = h.get("_source", {})
                 s = src.get("sentinel", {})
@@ -622,7 +657,7 @@ def collect_unified_snapshot(
                         "threat_type": s.get("threat_type") or s.get("family_hypothesis"),
                         "severity": s.get("severity"),
                         "risk_score": s.get("risk_score"),
-                        "test_run": bool(s.get("test_run", False)),
+                        "test_run": is_network_replay(s.get("test_run", False), ev.get("dataset")),
                         "dataset": ev.get("dataset"),
                         "why": [
                             {"feature": t.get("feature"), "contribution": t.get("contribution")}
@@ -663,6 +698,7 @@ def collect_unified_snapshot(
                 "aggs": {
                     "alerts": {"terms": {"field": "sentinel.alert", "size": 5}},
                     "severities": {"terms": {"field": "sentinel.severity.keyword", "size": 10}},
+                    "live": {"filter": {"bool": {"must_not": [SYNTHETIC_INSIDER_QUERY]}}},
                     "datasets": {"terms": {"field": "event.dataset.keyword", "size": 10}},
                     "top_users": {
                         "terms": {
@@ -684,6 +720,7 @@ def collect_unified_snapshot(
             insider_ueba["active_alerts_count"] = alert_map.get("true", 0)
             insider_ueba["severity_counts"] = _agg_buckets(in_aggs, "severities")
             insider_ueba["dataset_counts"] = _agg_buckets(in_aggs, "datasets")
+            insider_ueba["live_sessions_count"] = int(in_aggs.get("live", {}).get("doc_count", 0))
             for b in in_aggs.get("top_users", {}).get("buckets", []):
                 insider_ueba["top_risky_users"].append(
                     {
@@ -695,13 +732,17 @@ def collect_unified_snapshot(
                     }
                 )
 
-            rec_in_q = {
-                "size": 15,
-                "query": {"term": {"sentinel.alert": True}},
-                "sort": [{"sentinel.risk_score": {"order": "desc"}}, {"@timestamp": {"order": "desc"}}],
-            }
-            rec_in = _es_request("POST", es_base, "sentinel-insider-alerts/_search", (user, password), ca_path, payload=rec_in_q)
-            for h in (rec_in.get("hits", {}).get("hits", []) if rec_in else []):
+            # Every alert of this organisation's accounts first (posture counts all of them), then the synthetic demo batch.
+            in_hits: List[Dict[str, Any]] = []
+            for size, clause in ((MAX_POSTURE_ALERTS, "must_not"), (15, "must")):
+                rec_in_q = {
+                    "size": size,
+                    "query": {"bool": {"filter": [{"term": {"sentinel.alert": True}}], clause: [SYNTHETIC_INSIDER_QUERY]}},
+                    "sort": [{"sentinel.risk_score": {"order": "desc"}}, {"@timestamp": {"order": "desc"}}],
+                }
+                rec_in = _es_request("POST", es_base, "sentinel-insider-alerts/_search", (user, password), ca_path, payload=rec_in_q)
+                in_hits += rec_in.get("hits", {}).get("hits", []) if rec_in else []
+            for h in in_hits:
                 src = h.get("_source", {})
                 s = src.get("sentinel", {})
                 u = src.get("user", {})
@@ -717,6 +758,7 @@ def collect_unified_snapshot(
                         "severity": s.get("severity"),
                         "reasons": s.get("reasons", []),
                         "dataset": src.get("event", {}).get("dataset"),
+                        "synthetic": is_synthetic_insider(src.get("event", {}).get("dataset"), u.get("name")),
                     }
                 )
         except Exception as exc:
@@ -823,7 +865,7 @@ def collect_unified_snapshot(
     sev_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4, "none": 5}
     triage_state = _load_triage_state()
     unified_feed: List[Dict[str, Any]] = []
-    for a in network_detection.get("recent_attacks", [])[:8]:
+    for a in network_detection.get("recent_attacks", []):
         unified_feed.append(
             {
                 "timestamp": a.get("timestamp") or "",
@@ -837,7 +879,7 @@ def collect_unified_snapshot(
                 "why_method": a.get("why_method"),
             }
         )
-    for ia in insider_ueba.get("recent_alerts", [])[:8]:
+    for ia in insider_ueba.get("recent_alerts", []):
         unified_feed.append(
             {
                 "timestamp": ia.get("timestamp") or "",
@@ -845,7 +887,7 @@ def collect_unified_snapshot(
                 "entity": f"{ia.get('user')} ({ia.get('role')})",
                 "summary": f"Risk {ia.get('risk_score')}/100 — {', '.join((ia.get('reasons') or [])[:2])}",
                 "severity": str(ia.get("severity") or "medium").lower(),
-                "provenance": "LIVE_WINDOWS" if "live_windows" in str(ia.get("dataset", "")) else "UEBA_BATCH",
+                "provenance": "UEBA_BATCH" if ia.get("synthetic") else "LIVE_WINDOWS",
                 "mitre": [t["id"] for t in (tags_for_insider(ia.get("reasons") or []) if tags_for_insider else [])],
             }
         )
@@ -888,6 +930,21 @@ def collect_unified_snapshot(
         item["triage_justified"] = _triage_justified(t_entry) if t_status in CLOSING_TRIAGE_STATUSES else None
         item["triage_updated_utc"] = t_entry.get("updated_utc")
 
+    # Posture uses every live alert; replayed flows and synthetic employees stay visible in the feed but are not threats
+    # to this network. The feed itself is then cut to a readable length (live alerts before demo ones).
+    live_alerts = [i for i in unified_feed if i["provenance"] in {"LIVE_ELK", "LIVE_WINDOWS"}]
+    shown: Dict[Tuple[str, bool], int] = {}
+    trimmed: List[Dict[str, Any]] = []
+    for item in unified_feed:
+        is_demo = item["provenance"] in {"REPLAY_TEST", "UEBA_BATCH"}
+        if item["source"] in {"NETWORK AI", "INSIDER UEBA"}:
+            slot = (item["source"], is_demo)
+            shown[slot] = shown.get(slot, 0) + 1
+            if shown[slot] > (3 if is_demo else 8):
+                continue
+        trimmed.append(item)
+    unified_feed = trimmed
+
     # Sort newest-first within each severity level
     unified_feed.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
     unified_feed.sort(key=lambda item: sev_order.get(item["severity"], 9))
@@ -915,31 +972,26 @@ def collect_unified_snapshot(
     def _closed_justified(item: Dict[str, Any]) -> bool:
         return item.get("triage_status") in CLOSING_TRIAGE_STATUSES and bool(item.get("triage_justified"))
 
-    open_net_alerts = sum(
-        1
-        for item in unified_feed
-        if item.get("source") == "NETWORK AI" and not _closed_justified(item)
-        and item.get("triage_status", "open") in {"open", "investigating", "resolved", "false_positive"}
-    )
-    high_in = int(insider_ueba.get("severity_counts", {}).get("high", 0))
-    med_in = int(insider_ueba.get("severity_counts", {}).get("medium", 0))
-    resolved_high_ueba = sum(
-        1 for item in unified_feed
-        if item.get("source") == "INSIDER UEBA" and item.get("severity") == "high" and _closed_justified(item)
-    )
-    resolved_med_ueba = sum(
-        1 for item in unified_feed
-        if item.get("source") == "INSIDER UEBA" and item.get("severity") == "medium" and _closed_justified(item)
-    )
+    open_net_alerts = sum(1 for i in live_alerts if i["source"] == "NETWORK AI" and not _closed_justified(i))
+
+    def _insider(sev: str, closed: bool) -> int:
+        return sum(1 for i in live_alerts
+                   if i["source"] == "INSIDER UEBA" and i["severity"] == sev and _closed_justified(i) == closed)
+
+    effective_high_in, resolved_high_ueba = _insider("high", False), _insider("high", True)
+    effective_med_in, resolved_med_ueba = _insider("medium", False), _insider("medium", True)
+    synthetic_in = int(insider_ueba.get("total_docs", 0) or 0) - int(insider_ueba.get("live_sessions_count", 0))
+    replay_flows = int(network_detection.get("total_docs", 0) or 0) - live_flow_count
     unjustified_closures = sum(
-        1 for item in unified_feed
+        1 for item in live_alerts
         if item.get("triage_status") in CLOSING_TRIAGE_STATUSES and not item.get("triage_justified")
     )
-    effective_high_in = max(0, high_in - resolved_high_ueba)
-    effective_med_in = max(0, med_in - resolved_med_ueba)
 
     comp_score_raw = comp_overall.get("conservative_readiness_pct")
+    capture_age = capture_age_days(network_detection.get("latest_live_flow_utc"))
+    capture_stale = capture_age is None or capture_age > STALE_CAPTURE_DAYS
     posture_inputs = {
+        "network_capture_stale": capture_stale,
         "es_reachable": bool(es_reachable),
         "ca_ok": bool(ca_path),
         "kibana_reachable": bool(kibana_reachable),
@@ -949,6 +1001,7 @@ def collect_unified_snapshot(
         "live_flow_count": live_flow_count,
         "open_net_alerts": open_net_alerts,
         "insider_total_docs": int(insider_ueba.get("total_docs", 0) or 0),
+        "insider_live_docs": int(insider_ueba.get("live_sessions_count", 0)),
         "effective_high_in": effective_high_in,
         "effective_med_in": effective_med_in,
         "comp_score": float(comp_score_raw) if comp_score_raw is not None else None,
@@ -961,8 +1014,16 @@ def collect_unified_snapshot(
 
     details = {
         "platform": f"ES HTTPS + Kibana + Winlogbeat ({local_cni_entry.get('events', 0) if local_cni_entry else 0:,} local events)",
-        "network": f"{network_detection['total_docs']:,} flows ({live_attack_count} live capture / {attack_count} total ATTACK)",
-        "insider": f"{insider_ueba['total_docs']} sessions | {effective_high_in} open high ({resolved_high_ueba} closed with justification)",
+        "network": (
+            f"{live_flow_count:,} live flows, {live_attack_count} ATTACK, {open_net_alerts} open | last live capture "
+            f"{str(network_detection.get('latest_live_flow_utc') or 'never')[:10]}"
+            + (f" (older than {STALE_CAPTURE_DAYS} days: -{DEFAULT_POSTURE_PARAMS['net_stale_capture']:.0f})" if capture_stale else "")
+            + f" | {replay_flows:,} replay/test flows not scored"
+        ),
+        "insider": (
+            f"{insider_ueba.get('live_sessions_count', 0)} live sessions | {effective_high_in} open high, {effective_med_in} open medium "
+            f"({resolved_high_ueba + resolved_med_ueba} closed with justification) | {synthetic_in} synthetic demo sessions not scored"
+        ),
         "compliance": f"Coverage {comp_overall.get('evidence_coverage_pct', 0)}% | Conservative {comp_score_raw}%",
     }
     pillar_scores = [
@@ -991,7 +1052,7 @@ def collect_unified_snapshot(
     active_threat_risk_level = (
         "HIGH"
         if ((effective_high_in > 0 and overall_score < 72) or non_comp_cnt >= 2)
-        else ("MODERATE" if overall_score < 85 else "LOW")
+        else ("MODERATE" if (overall_score < 85 or effective_high_in > 0) else "LOW")
     )
     unified_posture = {
         "overall_score": overall_score,

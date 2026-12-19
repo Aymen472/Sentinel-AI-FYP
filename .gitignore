@@ -119,3 +119,6 @@ policy-module/data/
 
 # Phase 6 time-range assessment reports (generated on demand; contain host/account/IP details)
 phase-6/reports/assessments/
+
+# Claude token-use log (no text) written by the dashboard
+phase-6/reports/chat_usage.jsonl

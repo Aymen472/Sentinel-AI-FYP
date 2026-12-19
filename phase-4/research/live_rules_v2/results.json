@@ -1,0 +1,38 @@
+{
+ "all hours (30 Nov - 19 Dec)": {
+  "before": {
+   "normal_user_hours": 290,
+   "false_alerts": 154,
+   "false_alerts_high": 35,
+   "false_alert_rate": 0.531,
+   "attack_user_hours": 6,
+   "attack_caught": 6
+  },
+  "after": {
+   "normal_user_hours": 247,
+   "false_alerts": 33,
+   "false_alerts_high": 2,
+   "false_alert_rate": 0.1336,
+   "attack_user_hours": 6,
+   "attack_caught": 6
+  }
+ },
+ "from 9 Dec": {
+  "before": {
+   "normal_user_hours": 163,
+   "false_alerts": 83,
+   "false_alerts_high": 17,
+   "false_alert_rate": 0.5092,
+   "attack_user_hours": 5,
+   "attack_caught": 5
+  },
+  "after": {
+   "normal_user_hours": 148,
+   "false_alerts": 1,
+   "false_alerts_high": 0,
+   "false_alert_rate": 0.0068,
+   "attack_user_hours": 5,
+   "attack_caught": 5
+  }
+ }
+}

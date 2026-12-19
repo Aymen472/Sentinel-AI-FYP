@@ -909,7 +909,7 @@ def section_appendix(d: Dict[str, Any]) -> List[Any]:
     st = d.get("ai_status") or {}
     out += bullets([f"LLM provider: {st.get('provider', 'none')}; model: {st.get('model') or 'none'}; status: {st.get('message') or ('enabled' if st.get('enabled') else 'disabled')}.",
                     "Design: pluggable investigator hook (phase-6/src/ai_investigation.py). Planned local model via Ollama on the SOC host; "
-                    "no cloud LLM API is used. The LLM may only explain evidence; it never sets status, scores or metrics."])
+                    "no cloud LLM API is used for this report. The LLM may only explain evidence; it never sets status, scores or metrics."])
     out.append(PR("G. Investigation references", "h2"))
     cases = d["cases"]
     if cases:

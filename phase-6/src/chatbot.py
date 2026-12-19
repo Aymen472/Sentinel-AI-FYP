@@ -23,7 +23,7 @@ from ai_investigation import Investigator, get_investigator
 
 MAX_QUESTION = 300
 MAX_WINDOW = timedelta(days=90)
-PROMPT_VERSION = "chat-v3"
+PROMPT_VERSION = "chat-v4"
 _BUSY = threading.Lock()
 
 # intent -> keywords (English + Roman Urdu). First intent with the most keyword hits wins.
@@ -243,6 +243,7 @@ class Tools:
 # ------------------------------------------------------------------------------------------------ answer
 def unsupported(text: str, facts: str) -> List[str]:
     """Numbers / IPs in the AI text that do not appear in the facts (ignores 1-digit counts and the window)."""
+    facts = re.sub(r"(?<=\d)[TZ](?=\d|\b)", " ", facts)  # "18T06:34:12Z": the day and the time are facts too
     fact_nums = {n.rstrip(",").replace(",", "") for n in NUM_RE.findall(facts)}
     fact_nums |= {v.rstrip("0").rstrip(".") for v in list(fact_nums) if "." in v}  # 72.0 in the facts allows 72
     bad = [ip for ip in set(IPV4.findall(text)) if ip not in facts]
@@ -265,6 +266,16 @@ def source_support(answer_text: str, facts_text: str) -> Dict[str, float]:
         src = set(tokens(m.group(2)))
         out[f"S{m.group(1)}"] = round(len(words & src) / len(words), 2)
     return out
+
+
+def attribute_sources(text: str, facts_text: str, threshold: float = 0.5) -> str:
+    """Append [S#] to each sentence whose content words are mostly found in one source; other sentences stay unmarked."""
+    out = []
+    for sent in re.split(r"(?<=[.!?])\s+", text.strip()):
+        sup = source_support(sent, facts_text)
+        best = max(sup, key=lambda k: sup[k]) if sup else None
+        out.append(f"{sent} [{best}]" if best and sup[best] >= threshold else sent)
+    return " ".join(out)
 
 
 RAG_RULES = ("The facts are numbered sources [S1], [S2]... Cite the source number after each claim, e.g. [S1]. "
@@ -290,9 +301,11 @@ def _ai_answer(inv: Investigator, question: str, facts_text: str, intent: str = 
     if intent == "compliance_knowledge":
         from compliance_rag import CONTROL_RE
         flags += sorted({c for c in CONTROL_RE.findall(text) if c not in facts_text})
+        if not re.search(r"\[S\d\]", text):
+            text = attribute_sources(text, facts_text)  # the small model rarely cites, so the match is done in code
         cited = set(re.findall(r"\[S(\d)\]", text))
         if text and not cited:
-            flags.append("no source cited by the AI")
+            flags.append("a source (no sentence matches one)")
         flags += [f"[S{n}] (no such source)" for n in sorted(cited) if f"[S{n}]" not in facts_text]
     support = source_support(text, facts_text) if intent == "compliance_knowledge" else {}
     res = {"status": "ok" if text else "empty", "answer": text, "unsupported_details": flags, "source_support": support,
@@ -353,10 +366,24 @@ def answer(question: str, snapshot: Optional[Dict[str, Any]] = None, use_ai: boo
     return res
 
 
-def chat(question: str, snapshot: Optional[Dict[str, Any]], use_ai: bool = True) -> Dict[str, Any]:
+def chat(question: str, snapshot: Optional[Dict[str, Any]], use_ai: bool = True,
+         history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
+    """Claude with tool use when an API key is set (claude_chat.py); otherwise, or on any API failure, the local path above."""
     if not _BUSY.acquire(blocking=False):
         return {"http": 429, "error": "The assistant is answering another question; try again in a few seconds."}
     try:
-        return answer(question, snapshot, use_ai)
+        q = " ".join(str(question or "").split())[:MAX_QUESTION]
+        note = ""
+        if use_ai and len(q) >= 3:
+            import claude_chat as CC
+            if CC.available():
+                try:
+                    return CC.chat_response(q, snapshot, history)
+                except Exception as exc:
+                    note = f"Claude was not available ({CC.describe_error(exc)}); the local assistant answered."
+        res = answer(question, snapshot, use_ai)
+        if note:
+            res["note"] = note
+        return res
     finally:
         _BUSY.release()

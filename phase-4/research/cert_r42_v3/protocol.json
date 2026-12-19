@@ -1,0 +1,31 @@
+{
+  "name": "cert_r42_v3",
+  "frozen_before": "any v3 feature was computed or any v3 model was run",
+  "purpose": "Per-user trailing baselines + supervised model + scenario rules, for insider detection on CERT r4.2. Research only: separate from the frozen Phase 4 bundle, never deployed on the live host path.",
+  "input": "phase-4/research/cert_r42_v1/userdays.pkl (read-only)",
+  "disclosure": "The test period (>= 2011-01-01) was already evaluated once by v1 and once by v2, and their per-scenario test results were known when v3 was designed. v3 is therefore a third look at the same test period, not a fresh holdout. Rules are written from the public CERT r4.2 scenario descriptions.",
+  "unit": "user-day, labels and chronological split identical to v1",
+  "features": {
+    "causality": "every feature uses the same day or earlier days only; no statistic is fitted on later days",
+    "own_baseline": "mean/std of the same user's previous 60 active days (shifted by one day), z-score clipped to [-10, 20], min std 0.25",
+    "weekly": "trailing sums over the last 7 and 28 active days, and 7-day mean minus the previous 60-day mean",
+    "novelty": "number of earlier days with any USB use / any after-hours logon; first-time flags",
+    "peer": "difference from the same-day mean of the same role"
+  },
+  "rules_0_to_3": {
+    "R1": "after-hours USB connect AND at most 3 earlier USB days in the user's history",
+    "R2": "USB connects today >= 3 above own 60-day mean AND job-site visits over the last 28 days at least 1.5 times the own previous level",
+    "R3": "logon on another PC AND USB or exe/zip copy today AND at most 3 earlier USB days"
+  },
+  "models": {
+    "IF": "IsolationForest(300, max_samples=256, seed 42), normal rows only",
+    "SUP": "HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, l2=1.0, class_weight=balanced, seed 42)",
+    "RULES": "number of rules fired",
+    "ENS": "0.5 * percentile rank of SUP + 0.2 * percentile rank of IF + 0.3 * (rules fired / 3, capped at 1)"
+  },
+  "selection": "5-fold GroupKFold by user on train+validation. The candidate with the highest out-of-fold PR AUC is the primary model. Threshold = out-of-fold score giving 1% FPR on normal user-days.",
+  "test": "fit on all train+validation, score the test period once with the fixed threshold. All four candidates are reported, the primary is named by the cross-validation.",
+  "subsets": "all test rows, and rows of users who have no malicious day in train/validation (user-disjoint insiders)",
+  "metrics": ["ROC AUC", "PR AUC", "precision", "recall", "F1", "FPR", "insiders detected per scenario", "alerts per day per 1000 users", "per-user block bootstrap 95% CI"],
+  "honesty_rules": ["Report as is, also if no better than v1.", "CERT r4.2 is synthetic; no real-world claim."]
+}

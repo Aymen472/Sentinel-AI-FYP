@@ -44,6 +44,12 @@ try:
     from alert_explainer import explain_alert  # noqa: E402  (per-alert AI explainer, read-only)
 except Exception:  # pragma: no cover
     explain_alert = None  # type: ignore
+try:
+    import alert_investigator  # noqa: E402  (read-only investigation agent: Claude planner, rule-based fallback)
+    import claude_chat  # noqa: E402
+    import llm_ollama  # noqa: E402
+except Exception:  # pragma: no cover
+    alert_investigator = claude_chat = llm_ollama = None  # type: ignore
 _ASSESS_LOCK = threading.Lock()  # one report at a time (CPU-heavy); a second request gets 429
 
 REPORTS_DIR = Path(os.environ.get("PHASE6_REPORTS_OUT", str(PHASE6_ROOT / "reports")))
@@ -671,6 +677,31 @@ DASHBOARD_HTML = r"""<!doctype html>
   </div>
 
 <script>
+// ---------------- Expired MFA login: behind https://soc.sentinel.lab the proxy answers API calls with a redirect to the
+// login page once the Authelia session ends. fetch() cannot follow that cross-origin redirect and reports only
+// "Failed to fetch", so it is detected here and shown as a clear "log in again" message.
+const LOGIN_EXPIRED = 'Your login has expired. Click "Log in again" at the top of the page, then retry.';
+function showLoginExpired(on) {
+  let b = document.getElementById('loginExpired');
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('div');
+  b.id = 'loginExpired'; b.setAttribute('role', 'alert');
+  b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b45309;color:#fff;padding:10px;text-align:center;font-weight:600;';
+  b.append('Login expired: live data is paused and AI Explain will not work. ');
+  const btn = document.createElement('button');
+  btn.textContent = 'Log in again'; btn.style.cssText = 'margin-left:8px;padding:4px 12px;cursor:pointer;';
+  btn.onclick = () => location.reload();
+  b.append(btn); document.body.append(b);
+}
+const _rawFetch = window.fetch.bind(window);
+window.fetch = async (url, opts) => {
+  const r = await _rawFetch(url, Object.assign({}, opts, {redirect: 'manual'}));  // no dashboard API redirects by itself
+  const expired = r.type === 'opaqueredirect';
+  showLoginExpired(expired);
+  if (expired) throw new Error(LOGIN_EXPIRED);
+  return r;
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (n === null || n === undefined) ? 'N/A' : Number(n).toLocaleString();
 
@@ -770,8 +801,10 @@ function renderAlertsStream() {
         <button class="tr-btn" onclick="triageAlert('${aid}', 'resolved')">Resolve</button>
         <button class="tr-btn" onclick="triageAlert('${aid}', 'false_positive')">FP</button>
         <button class="tr-btn" onclick="triageAlert('${aid}', 'open')">Reopen</button>
-        <button class="tr-btn" onclick="explainAlert('${aid}')" title="Plain-language explanation, impact and suggested fix from the local AI (Ollama). Facts come from the alert; the AI only explains.">🤖 Explain</button>
+        <button class="tr-btn" onclick="explainAlert('${aid}')" title="Plain-language explanation, impact and suggested fix from the local AI (Ollama). Facts come from the alert; the AI only explains." onmouseenter="warmAI()">🤖 Explain</button>
+        <button class="tr-btn" onclick="investigateAlert('${aid}')" title="Read-only agent: checks logons, addresses, hosts, related alerts and cases around this alert, then reports what supports it and what speaks against it.">🔎 Investigate</button>
       </div>
+      <div id="inv-${aid}" class="ai-exp" style="display:${_INV[f.alert_id] ? 'block' : 'none'};">${_INV[f.alert_id] || ''}</div>
       <div id="aiexp-${aid}" class="ai-exp" data-done="${_AIEXP[f.alert_id] ? '1' : '0'}" style="display:${_AIEXP[f.alert_id] ? 'block' : 'none'};">${_AIEXP[f.alert_id] || ''}</div>
     </div>`;
   }).join('');
@@ -1217,13 +1250,64 @@ function connectStream() {
 }
 
 // ---------------- Per-alert AI explainer (local Ollama; read-only, explains only)
+var _INV = {};  // alert_id -> rendered investigation, kept across dashboard auto-refreshes
+const postJson = (url, body) => fetch(url, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+let _warmAt = 0;
+function warmAI() {  // load the local model before it is needed; at most once in 10 minutes
+  if (Date.now() - _warmAt < 600000) return;
+  _warmAt = Date.now(); postJson('/api/ai/warm', {}).catch(() => {});
+}
+const VERDICT = {likely_real: ['Likely real', '#ef4444'], needs_review: ['Needs analyst review', '#f59e0b'], likely_benign: ['Likely harmless', '#22c55e'],
+                 test_data: ['Test / research data, not a real incident', '#94a3b8'], not_enough_data: ['Not enough data', '#94a3b8']};
+const stepText = s => esc(s.tool.replace(/_/g, ' ')) + (Object.values(s.args || {}).some(v => typeof v === 'string') ? ': <code>' + esc(Object.values(s.args).filter(v => typeof v === 'string').join(', ')) + '</code>' : '');
+function setInv(aid, html) {
+  if (html) _INV[aid] = html; else delete _INV[aid];
+  const b = document.getElementById('inv-' + aid);
+  if (b) { b.innerHTML = html || ''; b.style.display = html ? 'block' : 'none'; }
+}
+function renderInv(r) {
+  const p = r.report || {}, v = VERDICT[r.verdict] || VERDICT.needs_review;
+  const list = (t, xs) => xs && xs.length ? `<div><b>${t}</b><ul>${xs.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div>` : '';
+  let h = `<div style="color:${v[1]};font-weight:600;">${esc(v[0])}${r.report && r.verdict !== 'test_data' ? ` <span class="ai-note">(confidence: ${esc(p.confidence)})</span>` : ''}</div>`;
+  if (r.note) h += `<div class="ai-note">${esc(r.note)}</div>`;
+  if (r.report) {
+    h += `<div>${esc(p.summary)}</div>` + list('Supports a real incident', p.supports) + list('Speaks against it', p.against);
+    if (p.timeline && p.timeline.length) h += `<div><b>Timeline (UTC)</b><ul>${p.timeline.map(t => `<li><code>${esc(t.time)}</code> ${esc(t.event)}</li>`).join('')}</ul></div>`;
+    h += list('Suggested next steps', p.next_steps) + list('Could not be checked', p.missing);
+    if (p.unsupported_details && p.unsupported_details.length) h += `<div class="ai-flag">Check: ${esc(p.unsupported_details.join(', '))} is in the report but in no tool result.</div>`;
+  } else h += list('Next steps (fixed rules)', r.fixed_next_steps);
+  h += `<details ${r.report ? '' : 'open'}><summary>Checks done (${r.steps.length})</summary><ul>${r.steps.map(s => `<li>${stepText(s)}<div class="ai-note" style="white-space:pre-wrap;">${esc(s.result)}</div></li>`).join('')}</ul></details>`;
+  return h + `<div class="ai-note">${r.planner === 'claude' ? `${esc(r.model)}, ${esc(r.seconds)} s, names and addresses were masked before sending. ` : `Local fixed checks, ${esc(r.seconds)} s. `}Read-only: it changed no alert, case or score.</div>`;
+}
+async function investigateAlert(aid) {
+  if (_INV[aid]) { setInv(aid, ''); return; }
+  setInv(aid, '<span class="ai-note">🔎 Starting the investigation…</span>');
+  try {
+    let r = await postJson('/api/alerts/investigate', {id: aid}), d = await r.json();
+    while (r.ok && d.state === 'running') {
+      if (!_INV[aid]) return;  // closed by the analyst; the result stays on the server
+      setInv(aid, `<div class="ai-note">🔎 Investigating… ${d.steps.length} checks done</div><ul>${d.steps.map(s => '<li>' + stepText(s) + '</li>').join('')}</ul>`);
+      await new Promise(ok => setTimeout(ok, 1200));
+      r = await fetch('/api/alerts/investigate?id=' + encodeURIComponent(aid), {credentials: 'same-origin'}); d = await r.json();
+    }
+    setInv(aid, r.ok && d.state === 'done' ? renderInv(d.result) : `<span class="ai-flag">${esc(d.error || 'HTTP ' + r.status)}</span>`);
+  } catch (e) { setInv(aid, `<span class="ai-flag">${esc(e.message || String(e))}</span>`); }
+}
 var _AIEXP = {};  // alert_id -> rendered explanation, kept across dashboard auto-refreshes
 async function explainAlert(aid) {
   const box = document.getElementById('aiexp-' + aid);
   if (!box) return;
   if (box.style.display === 'block' && box.dataset.done === '1') { box.style.display = 'none'; delete _AIEXP[aid]; return; }
   box.style.display = 'block'; box.dataset.done = '0';
-  box.innerHTML = '<span class="ai-note">🤖 Asking the local AI… (first time about 20-40 s on this CPU; cached after that)</span>';
+  box.innerHTML = '<span class="ai-note">🤖 Asking the local AI… (first time can take 1-2 minutes on this CPU; cached after that)</span>';
+  const draft = setInterval(async () => {  // show the text while the model is still writing it
+    try {
+      const p = await (await fetch('/api/alerts/explain/partial?id=' + encodeURIComponent(aid), {credentials: 'same-origin'})).json();
+      const b = document.getElementById('aiexp-' + aid);
+      if (b && b.dataset.done === '0' && p.explanation) b.innerHTML = '<div class="ai-note">🤖 Writing… (draft, not checked yet)</div>' +
+        [['What it means (AI)', p.explanation], ['Possible impact (AI)', p.impact], ['Suggested fix (AI)', p.fix]].filter(x => x[1]).map(x => `<div><b>${x[0]}:</b> ${esc(x[1])}</div>`).join('');
+    } catch (e) {}
+  }, 1000);
   try {
     const r = await fetch('/api/alerts/explain?id=' + encodeURIComponent(aid), {credentials: 'same-origin'});
     const d = await r.json();
@@ -1244,15 +1328,24 @@ async function explainAlert(aid) {
     if (f.next_steps && f.next_steps.length) h += `<div><b>Next steps (fixed rules, no AI):</b><ul>${f.next_steps.map(s => '<li>' + esc(s) + '</li>').join('')}</ul></div>`;
     h += `<div class="ai-note">${ai.status === 'ok' ? `Local model ${esc(ai.model || '')}${ai.cached ? ' (cached)' : ` · ${esc(ai.seconds)} s`}. ` : ''}The AI only explains; it does not change severity, triage or compliance. Treat it as a draft for the analyst.</div>`;
     box.innerHTML = h; box.dataset.done = '1'; _AIEXP[aid] = h;
-  } catch (e) { box.innerHTML = '<span class="ai-flag">Request failed: ' + esc(String(e)) + '</span>'; }
+  } catch (e) { box.innerHTML = '<span class="ai-flag">Request failed: ' + esc(e.message || String(e)) + '</span>'; }
+  finally { clearInterval(draft); }
 }
 
 // ---------------- Read-only AI security chatbot
 function toggleChat() {
   const p = document.getElementById('chatPanel');
   p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
-  if (p.style.display === 'flex') document.getElementById('chatQ').focus();
+  if (p.style.display !== 'flex') return;
+  document.getElementById('chatQ').focus();
+  fetch('/api/ai/status', {credentials: 'same-origin'}).then(r => r.json()).then(s => {
+    document.getElementById('chatMode').textContent = s.claude
+      ? `Claude (${s.claude_model}) looks up the data itself, read-only. The question and the results go to the Anthropic API with account names, host names and IP addresses masked.`
+      : 'No Claude API key is set: fixed read-only queries answer, and the local AI only words the facts. Nothing leaves this PC.';
+    if (!s.claude) warmAI();
+  }).catch(() => {});
 }
+var _CHAT = [];  // last turns, so follow-up questions work
 async function sendChat(ev) {
   ev.preventDefault();
   const qi = document.getElementById('chatQ'), log = document.getElementById('chatLog'), btn = document.getElementById('chatSend');
@@ -1260,20 +1353,23 @@ async function sendChat(ev) {
   const ai = document.getElementById('chatAi').checked;
   log.insertAdjacentHTML('beforeend', `<div class="ch-q">${esc(q)}</div>`);
   const pend = document.createElement('div'); pend.className = 'ch-a';
-  pend.innerHTML = `<span class="ch-meta">${ai ? 'Querying data and asking the local AI… (up to ~40 s on this CPU)' : 'Querying data…'}</span>`;
+  pend.innerHTML = `<span class="ch-meta">${ai ? 'Looking up the data…' : 'Querying data…'}</span>`;
   log.appendChild(pend); log.scrollTop = log.scrollHeight; qi.value = ''; btn.disabled = true;
   try {
-    const r = await fetch('/api/chat', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q, ai})});
+    const r = await fetch('/api/chat', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q, ai, history: _CHAT.slice(-4)})});
     const d = await r.json();
     if (!r.ok) { pend.innerHTML = `<span class="ch-flag">${esc(d.error || ('HTTP ' + r.status))}</span>`; return; }
     const a = d.ai || {};
     let h = '';
     if (a.status === 'ok') {
-      h += `<div>${esc(a.answer)}</div>`;
+      h += `<div style="white-space:pre-wrap;">${esc(a.answer)}</div>`;
+      _CHAT.push({q, a: a.answer});
       if (a.unsupported_details && a.unsupported_details.length) h += `<div class="ch-flag">Check: the AI wrote ${esc(a.unsupported_details.join(', '))}, which is not in the facts below.</div>`;
       if (a.source_support && Object.keys(a.source_support).length) h += `<div class="ch-meta">Word overlap with sources: ${Object.entries(a.source_support).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + '%').join(' · ')}</div>`;
     }
-    h += `<div style="margin-top:4px;"><b>Facts</b>${d.source ? ' <span class="ch-meta">(' + esc(d.source) + ', ' + esc(d.window.label) + ')</span>' : ''}:<ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></div>`;
+    if (d.note) h = `<div class="ch-flag">${esc(d.note)}</div>` + h;
+    if (a.provider === 'claude') h += `<details style="margin-top:4px;"><summary>Data it used (${(d.steps || []).length} lookups)</summary><ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></details>`;
+    else h += `<div style="margin-top:4px;"><b>Facts</b>${d.source ? ' <span class="ch-meta">(' + esc(d.source) + ', ' + esc(d.window.label) + ')</span>' : ''}:<ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></div>`;
     h += `<div class="ch-meta">${a.status === 'ok' ? 'AI: ' + esc(a.model || '') + (a.cached ? ' (cached)' : ' · ' + esc(a.seconds) + ' s') + ' · ' : (a.message ? esc(a.message) + ' · ' : '')}${d.routed_by ? 'routed by ' + esc(d.routed_by) : ''}</div>`;
     pend.innerHTML = h;
   } catch (e) { pend.innerHTML = '<span class="ch-flag">Request failed: ' + esc(String(e)) + '</span>'; }
@@ -1440,9 +1536,9 @@ connectStream();
 <button id="chatFab" onclick="toggleChat()" title="Ask questions about your security data (read-only)">💬 Ask Sentinel</button>
 <div id="chatPanel">
   <div class="ch-head"><span>💬 Sentinel AI Assistant <span class="ch-meta">(read-only)</span></span>
-    <span><label class="ch-meta" title="Local LLM wording of the facts. Off = facts only, instant."><input type="checkbox" id="chatAi" checked /> AI</label>
+    <span><label class="ch-meta" title="Off = facts from fixed queries only: instant, and nothing is sent anywhere."><input type="checkbox" id="chatAi" checked /> AI</label>
     <button class="tr-btn" onclick="toggleChat()">✕</button></span></div>
-  <div id="chatLog"><div class="ch-a">Ask about failed logins, network attacks, insider alerts, host events, compliance or posture. Add a time like "last 6 hours" or "7 days" (default: last 24 hours).<div class="ch-meta">Answers come from fixed read-only queries. The AI only words the facts; it cannot change anything.</div></div></div>
+  <div id="chatLog"><div class="ch-a">Ask about failed logins, network attacks, insider alerts, host events, compliance or posture. Add a time like "last 6 hours" or "7 days" (default: last 24 hours).<div class="ch-meta" id="chatMode">Read-only: it cannot change anything.</div></div></div>
   <form onsubmit="sendChat(event)"><input id="chatQ" maxlength="300" placeholder="e.g. How many failed logins in the last 24 hours?" autocomplete="off" /><button class="btn btn-primary" id="chatSend">Ask</button></form>
 </div>
 </body>
@@ -1547,6 +1643,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             aid = str(parse_qs(parsed.query).get("id", [""])[0])[:32]
             res = explain_alert(_REFRESHER.current(), aid)
             self._send_json(int(res.pop("http", 500)), res)
+            return
+
+        if path == "/api/alerts/explain/partial":
+            aid = str(parse_qs(parsed.query).get("id", [""])[0])[:32]
+            self._send_json(200, llm_ollama.partial_fields(aid, ("explanation", "impact", "fix")) if llm_ollama else {})
+            return
+
+        if path == "/api/alerts/investigate":
+            aid = str(parse_qs(parsed.query).get("id", [""])[0])[:32]
+            job = alert_investigator.status(aid) if alert_investigator else None
+            self._send_json(200 if job else 404, job or {"error": "no investigation for this alert"})
+            return
+
+        if path == "/api/ai/status":
+            self._send_json(200, {"claude": bool(claude_chat and claude_chat.available()),
+                                  "claude_model": claude_chat.MODEL if claude_chat else None})
             return
 
         if path == "/api/alerts/live":
@@ -1677,6 +1789,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         _POLICY_STORE.audit(event=event, result=result, http_status=code, analyst="", client_ip=client_ip, **ctx)
         self._send_json(code, {"error": msg})
         return None
+
+    def _json_only(self) -> bool:
+        """AI calls cost CPU or API credit: requiring this header stops another web page from triggering them (CORS preflight)."""
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() == "application/json":
+            return True
+        self._send_json(415, {"error": "Content-Type must be application/json"})
+        return False
 
     def _read_json_body(self, limit: int = 64 * 1024) -> Optional[Dict[str, Any]]:
         length = int(self.headers.get("Content-Length", "0") or 0)
@@ -1849,11 +1968,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if chat_answer is None:
                 self._send_json(503, {"error": "chatbot module unavailable"})
                 return
-            body = self._read_json_body(limit=4096)
+            if not self._json_only():
+                return
+            body = self._read_json_body(limit=32 * 1024)
             if body is None:
                 return
-            res = chat_answer(str(body.get("question") or ""), _REFRESHER.current(), use_ai=body.get("ai", True) is not False)
+            hist = body.get("history")
+            hist = [h for h in hist if isinstance(h, dict)][-4:] if isinstance(hist, list) else []
+            res = chat_answer(str(body.get("question") or ""), _REFRESHER.current(), use_ai=body.get("ai", True) is not False, history=hist)
             self._send_json(int(res.pop("http", 500)), res)
+            return
+        if parsed.path == "/api/alerts/investigate":
+            if alert_investigator is None:
+                self._send_json(503, {"error": "investigation module unavailable"})
+                return
+            if not self._json_only():
+                return
+            body = self._read_json_body(limit=1024)
+            if body is None:
+                return
+            res = alert_investigator.start(_REFRESHER.current(), str(body.get("id") or "")[:32])
+            self._send_json(int(res.pop("http", 500)), res)
+            return
+        if parsed.path == "/api/ai/warm":
+            if not self._json_only():
+                return
+            self._send_json(200, {"loading": bool(llm_ollama and llm_ollama.warm())})
             return
         if parsed.path == "/api/alerts/triage":
             length = int(self.headers.get("Content-Length", "0") or 0)

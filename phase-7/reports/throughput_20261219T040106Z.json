@@ -1,0 +1,114 @@
+{
+  "generated_utc": "2026-12-19T03:57:26.112965+00:00",
+  "seconds_per_stage": 8.0,
+  "machine_before": {
+    "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+    "logical_cpus": 8,
+    "cpu_percent": 22.0,
+    "free_ram_mb": 1193
+  },
+  "stages": {
+    "api_1_clients": {
+      "clients": 1,
+      "flows": 18,
+      "errors": 0,
+      "wall_s": 8.29,
+      "flows_per_s": 2.17,
+      "latency_median_ms": 439.4,
+      "latency_p95_ms": 695.2
+    },
+    "api_4_clients": {
+      "clients": 4,
+      "flows": 20,
+      "errors": 0,
+      "wall_s": 9.51,
+      "flows_per_s": 2.1,
+      "latency_median_ms": 1807.0,
+      "latency_p95_ms": 2182.0
+    },
+    "api_8_clients": {
+      "clients": 8,
+      "flows": 26,
+      "errors": 0,
+      "wall_s": 11.58,
+      "flows_per_s": 2.24,
+      "latency_median_ms": 3397.8,
+      "latency_p95_ms": 3754.2
+    },
+    "api_4_clients_while_explaining": {
+      "clients": 4,
+      "flows": 16,
+      "errors": 0,
+      "wall_s": 9.22,
+      "flows_per_s": 1.74,
+      "latency_median_ms": 2157.6,
+      "latency_p95_ms": 3545.8,
+      "explanations_completed": 2
+    },
+    "receiver_1_clients": {
+      "clients": 1,
+      "flows": 14,
+      "errors": 0,
+      "wall_s": 8.56,
+      "flows_per_s": 1.63,
+      "latency_median_ms": 618.3,
+      "latency_p95_ms": 822.5
+    },
+    "receiver_4_clients": {
+      "clients": 4,
+      "flows": 14,
+      "errors": 0,
+      "wall_s": 10.05,
+      "flows_per_s": 1.39,
+      "latency_median_ms": 2721.5,
+      "latency_p95_ms": 3365.8
+    },
+    "receiver_es_4_clients": {
+      "clients": 4,
+      "flows": 60,
+      "errors": 0,
+      "wall_s": 53.5,
+      "flows_per_s": 1.12,
+      "latency_median_ms": 3397.9,
+      "latency_p95_ms": 4461.5,
+      "test_batch_id": "throughput-20261219T035927Z",
+      "note": "BENIGN flows only, so no alerts are raised"
+    },
+    "vectorised_100_rows": {
+      "flows_per_s": 169.5,
+      "median_s": 0.59,
+      "max_score_diff_vs_live_path": 4.023313515677529e-08
+    },
+    "vectorised_1000_rows": {
+      "flows_per_s": 2074.2,
+      "median_s": 0.482,
+      "max_score_diff_vs_live_path": 4.023313515677529e-08
+    },
+    "vectorised_10000_rows": {
+      "flows_per_s": 14238.7,
+      "median_s": 0.702,
+      "max_score_diff_vs_live_path": 4.023313515677529e-08
+    }
+  },
+  "api_health": {
+    "status": "ready",
+    "service": "sentinel-ai-inference",
+    "feature_count": 79,
+    "threshold": 0.02011871886248357,
+    "weights": {
+      "random_forest": 0.1,
+      "xgboost": 0.1,
+      "dnn": 0.8
+    },
+    "multiclass_loaded": true,
+    "explainer_loaded": true,
+    "explain_error": null,
+    "explain_mode": "async"
+  },
+  "machine_after_live_stages": {
+    "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+    "logical_cpus": 8,
+    "cpu_percent": 71.0,
+    "free_ram_mb": 832
+  }
+}

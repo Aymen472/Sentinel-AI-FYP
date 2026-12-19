@@ -130,6 +130,26 @@ def build_corpus(root: Optional[Path] = None) -> List[Dict[str, Any]]:
     return chunks
 
 
+# Everyday and Roman Urdu words -> the words the standards and policies use (query side only; the corpus is unchanged).
+SYNONYMS = {
+    "mfa": ["multi-factor", "authentication"], "2fa": ["mfa", "multi-factor", "authentication"], "otp": ["mfa", "multi-factor"],
+    "login": ["authentication", "identity", "access"], "parol": ["password"], "lafz": ["password"],
+    "vendor": ["supplier", "third-party"], "vendors": ["suppliers", "supplier", "third-party"],
+    "hack": ["incident", "attack"], "hacked": ["incident"], "hamla": ["attack", "incident"], "waqia": ["incident"],
+    "zimmedar": ["responsible", "roles", "raci"], "zimmedari": ["responsibilities", "roles", "raci"],
+    "wapis": ["recovery", "restore"], "bahal": ["recovery", "restore"], "nuqsan": ["impact"], "khatra": ["risk"], "khatre": ["risks", "risk"],
+    "kamzori": ["vulnerabilities", "vulnerability"], "kamzoriyan": ["vulnerabilities"], "tarbiyat": ["training", "awareness"],
+    "nigrani": ["monitoring", "monitored"], "mehfooz": ["protected", "protection"], "staff": ["personnel"], "employees": ["personnel"],
+    "encrypt": ["encryption", "data-at-rest", "protected"], "logs": ["log", "logging"], "patch": ["vulnerabilities", "software", "maintained"],
+    "asset": ["assets", "inventories"], "inventory": ["inventories", "assets"], "restore": ["recovery", "restoration", "backup"],
+}
+
+
+def expand(q: List[str]) -> List[str]:
+    extra = [s for t in q for w in SYNONYMS.get(t, []) for s in tokens(w)]
+    return q + [t for t in dict.fromkeys(extra) if t not in q]
+
+
 class BM25Index:
     def __init__(self, chunks: List[Dict[str, Any]], k1: float = 1.5, b: float = 0.75) -> None:
         self.chunks, self.k1, self.b = chunks, k1, b
@@ -143,7 +163,7 @@ class BM25Index:
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
 
     def search(self, query: str, k: int = 4) -> List[Dict[str, Any]]:
-        q = tokens(query)
+        q = expand(tokens(query))
         ids = set(CONTROL_RE.findall(query.upper()))
         scored = []
         for i, d in enumerate(self.docs):

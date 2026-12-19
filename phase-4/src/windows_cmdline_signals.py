@@ -17,11 +17,11 @@ ENCODED_PS = re.compile(r"(?:^|\s)[-/]" + _ENC_FLAG + r"\s+['\"]?([A-Za-z0-9+/=]
 # Checked in the command line AND in the decoded -EncodedCommand payload. Encoding alone, and Invoke-Expression alone,
 # are common in legitimate automation (on this PC, 3 days: ~570 encoded PowerShell launches and ~160 Invoke-Expression
 # per 2 h, all from the Claude Code agent), so only attack signatures count: a strong marker, or download + execute.
-PS_STRONG = ("mimikatz", "sentinel_demo_alert", "add-mppreference -exclusion")
+PS_STRONG = ("mimikatz", "sentinel_demo_alert", "add-mppreference -exclusion", "amsiutils", "amsiinitfailed")
 # A hidden window is normal for scheduled jobs (this project's own daily collect_windows_policy.ps1 uses it), so it
 # only counts together with an encoded payload.
-PS_HIDDEN = ("-windowstyle hidden", "-w hidden", "-win hidden")
-PS_DOWNLOAD = ("downloadstring", "downloadfile", "net.webclient", "invoke-webrequest", "iwr ", "start-bitstransfer")
+PS_HIDDEN = ("-windowstyle hidden", "-w hidden", "-win hidden", "-w 1 ")
+PS_DOWNLOAD = ("downloadstring", "downloadfile", "downloaddata", "net.webclient", "invoke-webrequest", "iwr ", "start-bitstransfer")
 PS_EXEC = ("invoke-expression", "iex(", "iex ", "| iex")
 PS_MARKERS = PS_STRONG + PS_DOWNLOAD + PS_EXEC  # kept for reference
 ELEVATED_SHELLS = {"powershell.exe", "pwsh.exe", "cmd.exe", "wt.exe", "mmc.exe", "regedit.exe"}
@@ -41,12 +41,8 @@ def _cmdline(ev: Dict[str, Any]) -> str:
     return str(((ev.get("process") or {}).get("command_line")) or ed.get("CommandLine") or "")
 
 
-def is_encoded_powershell(ev: Dict[str, Any]) -> bool:
-    ed = ((ev.get("winlog") or {}).get("event_data") or {})
-    cl = _cmdline(ev)
-    proc = (str(ed.get("NewProcessName") or "") + " " + cl).lower()
-    if "powershell" not in proc and "pwsh" not in proc:
-        return False
+def has_attack_signature(cl: str) -> bool:
+    """PowerShell text (command line, script block or engine event) with an attack signature, payload decoded."""
     text = cl.lower()
     m = ENCODED_PS.search(cl)
     if m:
@@ -59,6 +55,50 @@ def is_encoded_powershell(ev: Dict[str, Any]) -> bool:
     if m and any(k in cl.lower() for k in PS_HIDDEN):
         return True
     return any(k in text for k in PS_DOWNLOAD) and any(k in text for k in PS_EXEC)
+
+
+def is_encoded_powershell(ev: Dict[str, Any]) -> bool:
+    ed = ((ev.get("winlog") or {}).get("event_data") or {})
+    cl = _cmdline(ev)
+    proc = (str(ed.get("NewProcessName") or "") + " " + cl).lower()
+    if "powershell" not in proc and "pwsh" not in proc:
+        return False
+    return has_attack_signature(cl)
+
+
+# Strong single-event rules. Command text comes from 4688, Sysmon 1, 4698 (task XML) or 7045 (service path).
+_CRED = re.compile(r"comsvcs(?:\.dll)?\W+.{0,40}minidump|procdump.{0,80}lsass|lsass.{0,80}\.dmp"
+                   r"|reg(?:\.exe)?\"?\s+save\s+\"?hk(?:lm|ey_local_machine)\\(?:sam|security|system)\b"
+                   r"|(?:esentutl|copy|ntdsutil).{0,200}(?:config[\\/]sam\b|ntds\.dit)", re.I | re.S)
+_TASK_NEW = re.compile(r"schtasks(?:\.exe)?\"?\s.*?/create", re.I | re.S)
+_REMOTE_SYSTEM = re.compile(r"(?=.*\s/s\s+\S)(?=.*\s/ru\s+\"?(?:nt authority\\)?system\b)", re.I | re.S)  # task on another PC as SYSTEM
+_SCRIPT_PAYLOAD = re.compile(r"(?:powershell|pwsh).{0,400}?(?:\s[-/]e(?:n|nc|ncodedcommand)?\s|frombase64string|iex\b|invoke-expression"
+                             r"|downloadstring|get-itemproperty|\bgp\s+hk)|mshta|regsvr32.{0,80}(?:http|scrobj)", re.I | re.S)
+_SHELL_SERVICE = re.compile(r"%comspec%|cmd(?:\.exe)?\"?\s+/c|powershell|pwsh|mshta|rundll32", re.I)
+
+
+def strong_signals(ev: Dict[str, Any]) -> set:
+    wl = ev.get("winlog") or {}
+    ed = wl.get("event_data") or {}
+    code = str(wl.get("event_id") or (ev.get("event") or {}).get("code") or "")
+    chan = str(wl.get("channel") or "")
+    out = set()
+    if chan == "Security" or not chan:
+        if code == "4720":
+            out.add("account_created")
+        elif code == "1102":
+            out.add("log_cleared")
+        elif code == "4698" and _SCRIPT_PAYLOAD.search(str(ed.get("TaskContent") or ev.get("message") or "")):
+            out.add("suspicious_task")
+    if chan == "System" and code == "7045" and _SHELL_SERVICE.search(str(ed.get("ImagePath") or "")):
+        out.add("suspicious_service")
+    if code == "4688" or (code == "1" and "sysmon" in chan.lower()):
+        cl = _cmdline(ev)
+        if _CRED.search(cl):
+            out.add("credential_dump")
+        if _TASK_NEW.search(cl) and (_SCRIPT_PAYLOAD.search(cl) or _REMOTE_SYSTEM.search(cl)):
+            out.add("suspicious_task")
+    return out
 
 
 def recon_kinds(ev: Dict[str, Any]) -> set:

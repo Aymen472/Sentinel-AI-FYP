@@ -1,9 +1,10 @@
 {
   "module": "phase-4-bootstrap-ci",
-  "generated_utc": "2026-12-06T13:23:00.723858+00:00",
+  "generated_utc": "2026-12-19T03:55:35.129614+00:00",
   "resamples": 2000,
   "bootstrap_seed": 2026,
-  "method": "Percentile bootstrap (2000 resamples, seed 2026) over held-out test rows, re-scored with the frozen engine bundles (no retraining). Assumes rows are independent; hourly windows from the same user are correlated, so true intervals may be somewhat wider.",
+  "method": "Percentile bootstrap (2000 resamples, seed 2026) over held-out test rows, re-scored with the frozen engine bundles (no retraining). Assumes rows are independent.",
+  "method_user_block": "Percentile block bootstrap (2000 resamples, seed 2026): whole users are drawn with replacement, so correlated rows of one user stay together. Point estimates are the same as in 'ci'. With few users (see users / users_with_malicious_rows) these intervals are themselves rough.",
   "tracks": {
     "Track A - SPEDIA 2025 (real logs)": {
       "bundle": "models/spedia_bundle.pkl",
@@ -59,6 +60,45 @@
           "ci95_low": 0.8816,
           "ci95_high": 0.952,
           "bootstrap_std": 0.0187
+        }
+      },
+      "user_block_bootstrap": {
+        "users": 11,
+        "users_with_malicious_rows": 6,
+        "largest_user_share_of_rows": 0.1696,
+        "largest_user_share_of_malicious_rows": 0.4416,
+        "resamples_without_both_classes": 0,
+        "ci": {
+          "accuracy": {
+            "ci95_low": 0.8276,
+            "ci95_high": 0.9813,
+            "bootstrap_std": 0.0432
+          },
+          "precision": {
+            "ci95_low": 0.5332,
+            "ci95_high": 0.9298,
+            "bootstrap_std": 0.1038
+          },
+          "recall": {
+            "ci95_low": 0.4521,
+            "ci95_high": 1.0,
+            "bootstrap_std": 0.1666
+          },
+          "f1": {
+            "ci95_low": 0.5412,
+            "ci95_high": 0.9128,
+            "bootstrap_std": 0.1039
+          },
+          "fpr": {
+            "ci95_low": 0.0098,
+            "ci95_high": 0.0511,
+            "bootstrap_std": 0.0105
+          },
+          "roc_auc": {
+            "ci95_low": 0.848,
+            "ci95_high": 0.9973,
+            "bootstrap_std": 0.0498
+          }
         }
       }
     },
@@ -116,6 +156,45 @@
           "ci95_low": 0.9965,
           "ci95_high": 0.9992,
           "bootstrap_std": 0.0007
+        }
+      },
+      "user_block_bootstrap": {
+        "users": 100,
+        "users_with_malicious_rows": 69,
+        "largest_user_share_of_rows": 0.0163,
+        "largest_user_share_of_malicious_rows": 0.0357,
+        "resamples_without_both_classes": 0,
+        "ci": {
+          "accuracy": {
+            "ci95_low": 0.9715,
+            "ci95_high": 0.988,
+            "bootstrap_std": 0.0042
+          },
+          "precision": {
+            "ci95_low": 0.8909,
+            "ci95_high": 0.9708,
+            "bootstrap_std": 0.0208
+          },
+          "recall": {
+            "ci95_low": 0.8621,
+            "ci95_high": 0.9592,
+            "bootstrap_std": 0.0249
+          },
+          "f1": {
+            "ci95_low": 0.8906,
+            "ci95_high": 0.9545,
+            "bootstrap_std": 0.0165
+          },
+          "fpr": {
+            "ci95_low": 0.0044,
+            "ci95_high": 0.0165,
+            "bootstrap_std": 0.0032
+          },
+          "roc_auc": {
+            "ci95_low": 0.9967,
+            "ci95_high": 0.9992,
+            "bootstrap_std": 0.0006
+          }
         }
       }
     }
