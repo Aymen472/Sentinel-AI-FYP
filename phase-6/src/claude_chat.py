@@ -90,7 +90,7 @@ TOOLS: List[Dict[str, Any]] = [
     _tool("host_activity", "Event channels, notable events, privileged logons and account or policy changes on one host.", {"host": {"type": "string", "description": "Placeholder such as HOST-1"}, **_WIN}),
     _tool("user_risk_history", "Insider-risk sessions, alerts and recurring reasons of one user over the 30 days before the window.", {"user": {"type": "string", "description": "Placeholder such as USER-1"}, **_WIN}),
     _tool("cases", "Response cases (SOAR-lite) that mention one account, IP or host.", {"entity": {"type": "string", "description": "Placeholder such as USER-1, IP-1 or HOST-1"}}),
-    _tool("compliance_status", "Current NIST CSF 2.0 / ISO 27001:2022 audit summary: readiness, status counts and top gaps.", {}),
+    _tool("compliance_status", "Current NIST CSF 2.0 / ISO 27001:2022 audit summary: readiness and status counts for both frameworks together and for each one, and top gaps.", {}),
     _tool("search_compliance", "Search the official NIST CSF 2.0 text, the audit result of each control, the project's policies and the evidence files. Returns numbered sources [S1]...", {"query": {"type": "string", "description": "English search words; include the control ID when known, e.g. PR.AA-03"}}),
     _tool("security_posture", "Security posture score, grade, pillar scores, penalties, operational health and alert triage counts.", {}),
 ]
@@ -108,6 +108,40 @@ PLACEHOLDER = re.compile(r"\b(?:IP|USER|HOST|MAIL|SID)-\d+\b")
 GENERIC = {"", "-", "system", "local service", "network service", "anonymous logon", "administrator", "guest", "defaultaccount",
            "wdagutilityaccount", "admin", "user", "users", "test", "root", "unknown", "none", "n/a", "localhost", "live", "host",
            "attack", "network", "windows", "security", "sentinel", "analyst", "service", "nt authority", "workgroup", "builtin"}
+
+
+# Names written in a question that the logs do not know. A plain word after "user" is ignored ("user accounts"); a name needs a
+# dot, digit, underscore or quotes ("zara.khan", "emp_77", 'bob'), a capital ("user Sara"), or the first.last form on its own.
+_KEYWORD = r"\b(?:[Uu]ser(?:name)?|[Aa]ccount|[Ee]mployee|[Hh]ost|[Cc]omputer|[Mm]achine)\s+(?:named\s+|called\s+)?"
+_NAMED = re.compile(_KEYWORD + r"(?:[\"']([\w.$ -]{2,40})[\"']|([A-Za-z][\w.$-]+))")
+_DOTTED = re.compile(r"(?<![\w.@\\/-])([A-Za-z]{2,}\.[A-Za-z]{2,})(?![\w@\\/(-]|\.\w)")
+_NOT_NAMES = {"account", "accounts", "control", "name", "names", "access", "activity", "logon", "logons", "login", "logins", "risk", "management",
+              "behaviour", "behavior", "event", "events", "data", "did", "was", "has", "the", "and", "logs"}
+_FILE_ENDINGS = {"exe", "dll", "ps", "bat", "cmd", "py", "js", "json", "md", "txt", "log", "pdf", "csv", "yml", "yaml", "com", "org", "net", "edu",
+                 "gov", "pk", "io", "ai", "local", "ko", "se"}
+
+
+def unknown_names(question: str, users: List[str], hosts: List[str]) -> List[str]:
+    """Account or host names in the question that were not seen in the logs of the last 90 days."""
+    mk = Masker(users, hosts)
+    text = mk.mask(question)
+    out = [v for p, v in mk.to_real.items() if p.startswith(("USER-", "HOST-")) and v.lower().rstrip("$") not in mk.known]
+    for m in _NAMED.finditer(text):
+        v = (m.group(1) or m.group(2)).strip().rstrip(".-")
+        shaped = bool(m.group(1)) or bool(re.search(r"[._$\d]", v)) or bool(re.fullmatch(r"[A-Z][a-z]{2,}", v))
+        if shaped and not PLACEHOLDER.search(v):
+            out.append(v)
+    out += [v for v in _DOTTED.findall(text) if not v.isupper() and v.rsplit(".", 1)[1].lower() not in _FILE_ENDINGS]
+    return [v for v in dict.fromkeys(out) if len(v) > 1 and v.lower() not in GENERIC and v.lower() not in _NOT_NAMES and v.lower() not in mk.known]
+
+
+def no_such_name(name: str) -> str:
+    return (f"No account or host named '{name}' appears in the monitored logs of the last 90 days, so there is no data about it. "
+            "Other accounts are different people.")
+
+
+class NoSuchName(Exception):
+    """A lookup for a name the logs do not know: a valid, empty result, not a tool failure."""
 
 
 class Masker:
@@ -219,6 +253,7 @@ class ToolRunner:
     def __init__(self, es: Any, snapshot: Optional[Dict[str, Any]], masker: Masker, now: Optional[datetime] = None) -> None:
         self.es, self.snapshot, self.mk = es, snapshot or {}, masker
         self.now = now or datetime.now(timezone.utc)
+        self.absent: List[str] = []  # names in the question that are in no log
 
     def _window(self, a: Dict[str, Any]) -> Tuple[datetime, datetime]:
         until = min(max(int(a.get("until_hours_ago") or 0), 0), MAX_HOURS - 1)
@@ -239,6 +274,8 @@ class ToolRunner:
 
     def _entity(self, value: Any, *kinds: str) -> str:
         real = self.mk.resolve(value, kinds)
+        if real is not None and real in self.absent:
+            raise NoSuchName(no_such_name(real))
         if real is None:
             raise ValueError(f"'{str(value)[:40]}' is not a placeholder from an earlier tool result or the question. "
                              "List the alerts or logons first and use the placeholder shown there.")
@@ -247,7 +284,10 @@ class ToolRunner:
     def run(self, name: str, a: Dict[str, Any]) -> str:
         if name not in {t["name"] for t in TOOLS}:
             raise ValueError("unknown tool")
-        out = getattr(self, "t_" + name)(a)
+        try:
+            out = getattr(self, "t_" + name)(a)
+        except NoSuchName as exc:
+            out = str(exc)
         text = "\n".join(out) if isinstance(out, list) else str(out)
         if "hours_back" in a:
             s, e = self._window(a)
@@ -474,6 +514,7 @@ class Session:
             es = ES()
         users, hosts = (directory or load_directory)(es)
         self.client, self.kind = client, kind
+        self.directory = (users, hosts)
         self.mk = Masker(users, hosts)
         self.runner = ToolRunner(es, snapshot, self.mk)
         self.steps: List[Dict[str, Any]] = []
@@ -561,12 +602,17 @@ def run_chat(question: str, snapshot: Optional[Dict[str, Any]], history: Optiona
     s = new_session(snapshot, **kw)
     messages: List[Dict[str, Any]] = []
     prior = ""
+    for name in unknown_names(question, list(s.directory[0]), list(s.directory[1])):
+        s.mk.learn("USER", name)  # masked like a known name
+        s.runner.absent.append(name)
+        prior += no_such_name(name) + "\n"
+    note = s.mk.mask(prior)
     for h in (history or [])[-MAX_HISTORY:]:
         q, a = str(h.get("q") or "")[:600], str(h.get("a") or "")[:3000]
         if q and a:
             messages += [{"role": "user", "content": s.mk.mask(q)}, {"role": "assistant", "content": s.mk.mask(a)}]
             prior += q + "\n" + a + "\n"
-    messages.append({"role": "user", "content": f"{s.mk.mask(question)}\n\n{s.stamp()}"})
+    messages.append({"role": "user", "content": f"{s.mk.mask(question)}\n\n{s.stamp()}" + (f"\n(Checked against the logs: {note.strip()})" if note else "")})
     answer = s.mk.unmask(s.run(SYSTEM, messages))
     return {"answer": answer, "steps": s.steps, "unsupported_details": _check(answer, s.evidence(question, prior, SYSTEM)), **s.meta()}
 

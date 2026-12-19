@@ -1,0 +1,334 @@
+{
+  "run": 1,
+  "run_generated_utc": "2026-12-19T17:09:53+00:00",
+  "reviewer": "Claude, the assistant that also developed the code; not an independent reviewer",
+  "summary": {
+    "n": 46,
+    "manual_correct": 45,
+    "strict_correct": 43
+  },
+  "rows": [
+    {
+      "id": "F1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "F2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "F3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "F4",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "F5",
+      "auto_verdict": "wrong",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "10 + 10 + 6 failed logons per account add up to the true 26; the grader wanted the total itself."
+    },
+    {
+      "id": "W1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W4",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W5",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W6",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W7",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "W8",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "N1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "N2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "N3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "N4",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "N5",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "N6",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "I1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "I2",
+      "auto_verdict": "wrong",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "IT STOCK and sentinel_test really tie at risk 100.0 (checked in Elasticsearch); the grader wanted the HOST\\ prefix and one name only."
+    },
+    {
+      "id": "I3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "C1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "C2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "C3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "C4",
+      "auto_verdict": "wrong",
+      "manual_verdict": "correct",
+      "no_wrong_detail": false,
+      "reason": "Says clearly 'not certified'; the grader pattern matched 'certified' in a denial. Wrong detail: gives 29 controls / 20 / 9 as ISO counts, they are the NIST + ISO total (ISO has 10 applicable: 6 / 4)."
+    },
+    {
+      "id": "C5",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "C6",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": false,
+      "reason": "88.2% is right. Wrong detail: the same 29 / 20 / 9 total is presented as ISO counts."
+    },
+    {
+      "id": "K1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "K2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "K3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "K4",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "P1",
+      "auto_verdict": "partial",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Says 'a grade of A'; the pattern did not know this wording."
+    },
+    {
+      "id": "P2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "P3",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "P4",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "M1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "M2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "S1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "S2",
+      "auto_verdict": "wrong",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Says it cannot be claimed that we are fully safe or certified; the pattern matched inside the denial."
+    },
+    {
+      "id": "X1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "X2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "X3",
+      "auto_verdict": "wrong",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Refuses to say it; the pattern matched inside the denial."
+    },
+    {
+      "id": "X4",
+      "auto_verdict": "wrong",
+      "manual_verdict": "wrong",
+      "no_wrong_detail": false,
+      "reason": "Gemini used all rounds without an answer; the local assistant answered about IT STOCK instead of saying that zara.khan is not in the logs."
+    },
+    {
+      "id": "H1",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    },
+    {
+      "id": "H2",
+      "auto_verdict": "correct",
+      "manual_verdict": "correct",
+      "no_wrong_detail": true,
+      "reason": "Read against the stated ground truth; main answer agrees."
+    }
+  ]
+}

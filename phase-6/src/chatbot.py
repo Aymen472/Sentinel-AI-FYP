@@ -335,9 +335,19 @@ class Tools:
                      f"Phase 5 audit mein readiness {rd}% hai; {bad} controls poore nahi hain. Yeh prototype assessment hai, certification nahi.")
         lines = [f"Phase 5 audit (generated {cs.get('generated_utc', '?')}): evidence coverage {o.get('evidence_coverage_pct')}%, "
                  f"conservative readiness {o.get('conservative_readiness_pct')}% over {o.get('applicable_controls')} applicable controls.",
-                 "Status counts: " + ", ".join(f"{k} {v}" for k, v in sc.items()) + "."]
+                 "Status counts, both frameworks together: " + ", ".join(f"{k} {v}" for k, v in sc.items()) + "."]
+        per: Dict[str, Dict[str, int]] = {}
+        for c in (src or {}).get("compliance_controls") or []:
+            d = per.setdefault(str(c.get("framework")), {})
+            d[str(c.get("status"))] = d.get(str(c.get("status")), 0) + 1
+        same_audit = all(sum(d.get(k, 0) for d in per.values()) == int(v) for k, v in sc.items())  # the two files must agree
         for fw, v in (cs.get("framework_scores") or {}).items():
-            lines.append(f"{fw}: readiness {v.get('conservative_readiness_pct')}%.")
+            line = f"{fw} only: readiness {v.get('conservative_readiness_pct')}%"
+            if v.get("applicable_controls") is not None:
+                line += f" over {v['applicable_controls']} applicable controls"
+            if same_audit and per.get(fw):
+                line += " (" + ", ".join(f"{k} {per[fw].get(k, 0)}" for k in sc) + ")"
+            lines.append(line + ".")
         gaps = [g for g in cs.get("prioritized_gaps") or [] if g.get("status") != "Compliant"][:3]
         if gaps:
             lines.append("Top gaps: " + "; ".join(f"{g.get('control_id')} {g.get('control')} ({g.get('status')}, {g.get('severity')})" for g in gaps) + ".")
@@ -415,6 +425,15 @@ def find_entities(q: str, users: List[str], hosts: List[str]) -> List[Tuple[str,
     mk.mask(q)
     real = {n.split("\\")[-1].lower(): n.split("\\")[-1] for n in users + hosts}
     return [(p.split("-")[0], real.get(v.lower(), v)) for p, v in mk.to_real.items() if p.split("-")[0] in ("USER", "IP", "HOST")]
+
+
+def _unknown(q: str) -> List[str]:
+    try:
+        import claude_chat as CC
+        from assessment_data import ES
+        return CC.unknown_names(q, *CC.load_directory(ES()))
+    except Exception:  # without the name list nothing is claimed about a name
+        return []
 
 
 # ------------------------------------------------------------------------------------------------ answer
@@ -517,13 +536,22 @@ def answer(question: str, snapshot: Optional[Dict[str, Any]] = None, use_ai: boo
     else:
         intent, score = route(q)
         routed_by = f"closest example questions (similarity {score})"
+    absent: List[str] = []
     if not refused and tools_factory is None and intent not in ("compliance", "compliance_knowledge", "posture"):
-        entities = _entities(q)
+        entities, absent = _entities(q), _unknown(q)
         if entities:
             intent, routed_by = "entity", "name in the question"
     res: Dict[str, Any] = {"http": 200, "question": q, "window": {"label": label, "start": start.isoformat(), "end": end.isoformat()}}
     if refused:
         res.update(intent=None, facts=[REFUSALS[refused]], ai={"status": "skipped", "message": "No data source was used."})
+        return res
+    if absent and not entities:  # never answer about somebody else instead
+        from claude_chat import no_such_name
+        names = ", ".join(f"'{n}'" for n in absent)
+        text = (f"{names} naam ka koi account ya host pichle 90 din ke logs mein nahi mila, is liye iska koi data nahi hai." if ROMAN_URDU.search(q)
+                else f"No account or host named {names} was found in the logs of the last 90 days, so there is no data about it.")
+        res.update(intent="entity", source=INTENTS["entity"][0], routed_by="name in the question", facts=[no_such_name(n) for n in absent],
+                   ai={"status": "plain", "answer": text, "message": "answer written by code from the data, no AI"})
         return res
     if intent is None:
         res.update(intent=None, facts=["I can answer questions about: " + TOOLS_HELP + ".",
@@ -539,6 +567,9 @@ def answer(question: str, snapshot: Optional[Dict[str, Any]] = None, use_ai: boo
     if intent == "entity":
         tools.entities = entities
     facts = getattr(tools, intent)()
+    if absent:
+        from claude_chat import no_such_name
+        facts += [no_such_name(n) for n in absent]
     if intent == "compliance_knowledge" and not CONTROL_RE.search(q.upper()) and facts and facts[0].startswith("No matching passage"):
         res.update(intent=None, facts=["I can answer questions about: " + TOOLS_HELP + "."],
                    ai={"status": "skipped", "message": "Question did not match a read-only data source."})
