@@ -67,7 +67,11 @@ def is_encoded_powershell(ev: Dict[str, Any]) -> bool:
 
 
 # Strong single-event rules. Command text comes from 4688, Sysmon 1, 4698 (task XML) or 7045 (service path).
-_CRED = re.compile(r"comsvcs(?:\.dll)?\W+.{0,40}minidump|procdump.{0,80}lsass|lsass.{0,80}\.dmp"
+# procdump must be called on lsass ("procdump -ma lsass.exe", or a dump option and lsass in the same command). Until 2026-12-19
+# both words anywhere near each other were enough, so searches and notes about the rule raised HIGH alerts.
+_PROCDUMP = (r"procdump[\w.-]*[\\\"']*\s+(?:(?:[-/]\w+(?:\s+\d+)?\s+)*[\\\"']*lsass\b"
+             r"|(?=[^|;&\n]{0,60}[-/]m[apm]?\b)[^|;&\n]{0,100}\blsass\b)")
+_CRED = re.compile(r"comsvcs(?:\.dll)?\W+.{0,40}minidump|" + _PROCDUMP + r"|lsass.{0,80}\.dmp"
                    r"|reg(?:\.exe)?\"?\s+save\s+\"?hk(?:lm|ey_local_machine)\\(?:sam|security|system)\b"
                    r"|(?:esentutl|copy|ntdsutil).{0,200}(?:config[\\/]sam\b|ntds\.dit)", re.I | re.S)
 _TASK_NEW = re.compile(r"schtasks(?:\.exe)?\"?\s.*?/create", re.I | re.S)
@@ -75,6 +79,22 @@ _REMOTE_SYSTEM = re.compile(r"(?=.*\s/s\s+\S)(?=.*\s/ru\s+\"?(?:nt authority\\)?
 _SCRIPT_PAYLOAD = re.compile(r"(?:powershell|pwsh).{0,400}?(?:\s[-/]e(?:n|nc|ncodedcommand)?\s|frombase64string|iex\b|invoke-expression"
                              r"|downloadstring|get-itemproperty|\bgp\s+hk)|mshta|regsvr32.{0,80}(?:http|scrobj)", re.I | re.S)
 _SHELL_SERVICE = re.compile(r"%comspec%|cmd(?:\.exe)?\"?\s+/c|powershell|pwsh|mshta|rundll32", re.I)
+
+
+# Arguments of a text-search tool (grep, findstr, rg, Select-String): what is searched for is not run. They end at the next
+# command (; & newline, a pipe, or a $( ) / backtick substitution, also inside double quotes), so a command after a search is
+# still judged. A tool only NAMED like a search tool but called with procdump's dump options (-ma, -mp, -mm) is not skipped.
+_SEARCH_ARGS = re.compile(
+    r"(?<![\w-])(?:[efz]?grep|findstr|rg|select-string|sls)(?:\.exe)?[\\\"']*(?=\s)(?!\s+(?:[-/]\w+\s+)*[-/]m[apm]\b)"
+    r"(?:\\\"(?:(?!\\\"|\|\s|\$\()[^&;\n`])*\\\""
+    r"|\"(?:(?!\|\s|\$\()[^\"&;\n`])*\""
+    r"|'(?:(?!\|\s)[^'&;\n])*'"
+    r"|[^;|&\n\"'`(])*", re.I)
+
+
+def is_credential_dump(cl: str) -> bool:
+    """A command that dumps LSASS or copies SAM/NTDS; text that only searches for such commands does not count."""
+    return bool(_CRED.search(cl)) and bool(_CRED.search(_SEARCH_ARGS.sub(" ", cl)))
 
 
 def strong_signals(ev: Dict[str, Any]) -> set:
@@ -94,7 +114,7 @@ def strong_signals(ev: Dict[str, Any]) -> set:
         out.add("suspicious_service")
     if code == "4688" or (code == "1" and "sysmon" in chan.lower()):
         cl = _cmdline(ev)
-        if _CRED.search(cl):
+        if is_credential_dump(cl):
             out.add("credential_dump")
         if _TASK_NEW.search(cl) and (_SCRIPT_PAYLOAD.search(cl) or _REMOTE_SYSTEM.search(cl)):
             out.add("suspicious_task")
