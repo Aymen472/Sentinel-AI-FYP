@@ -1341,7 +1341,7 @@ function toggleChat() {
   fetch('/api/ai/status', {credentials: 'same-origin'}).then(r => r.json()).then(s => {
     document.getElementById('chatMode').textContent = s.claude
       ? `Claude (${s.claude_model}) looks up the data itself, read-only. The question and the results go to the Anthropic API with account names, host names and IP addresses masked.`
-      : 'No Claude API key is set: fixed read-only queries answer, and the local AI only words the facts. Nothing leaves this PC.';
+      : 'No Claude API key is set: fixed read-only queries answer; the local AI is used only for compliance texts. Nothing leaves this PC.';
     if (!s.claude) warmAI();
   }).catch(() => {});
 }
@@ -1367,6 +1367,7 @@ async function sendChat(ev) {
       if (a.unsupported_details && a.unsupported_details.length) h += `<div class="ch-flag">Check: the AI wrote ${esc(a.unsupported_details.join(', '))}, which is not in the facts below.</div>`;
       if (a.source_support && Object.keys(a.source_support).length) h += `<div class="ch-meta">Word overlap with sources: ${Object.entries(a.source_support).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + '%').join(' · ')}</div>`;
     }
+    if (a.status === 'plain') { h += `<div>${esc(a.answer)}</div>`; _CHAT.push({q, a: a.answer}); }
     if (d.note) h = `<div class="ch-flag">${esc(d.note)}</div>` + h;
     if (a.provider === 'claude') h += `<details style="margin-top:4px;"><summary>Data it used (${(d.steps || []).length} lookups)</summary><ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></details>`;
     else h += `<div style="margin-top:4px;"><b>Facts</b>${d.source ? ' <span class="ch-meta">(' + esc(d.source) + ', ' + esc(d.window.label) + ')</span>' : ''}:<ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></div>`;

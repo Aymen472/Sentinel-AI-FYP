@@ -1,0 +1,907 @@
+{
+ "measured": "2026-12-19, old path: keyword rules, then qwen2.5:1.5b when no keyword matched",
+ "router_first_run": {
+  "hard_36": "34/36",
+  "holdout_46": "45/46",
+  "note": "first run of chat_router.py on these questions, before later additions that were tuned on its own examples only"
+ },
+ "hard36": {
+  "questions": 36,
+  "correct": 10,
+  "model_calls": 27,
+  "model_median_s": 10.9,
+  "rows": [
+   {
+    "q": "Did anyone type a wrong PIN or password on the PC yesterday?",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.1
+   },
+   {
+    "q": "kal raat kisi ne system kholne ki koshish ki?",
+    "want": [
+     "failed_logons",
+     "logons"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 34.8
+   },
+   {
+    "q": "Somebody keeps guessing credentials, who is it?",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.4
+   },
+   {
+    "q": "Account lock hua tha kya?",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": null,
+    "got": "failed_logons",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.8
+   },
+   {
+    "q": "Who used the computer this morning?",
+    "want": [
+     "logons"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.9
+   },
+   {
+    "q": "Kitni dafa admin rights use hue aaj?",
+    "want": [
+     "host_events",
+     "logons"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.0
+   },
+   {
+    "q": "Is somebody flooding our server right now?",
+    "want": [
+     "network"
+    ],
+    "keyword": null,
+    "got": null,
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.1
+   },
+   {
+    "q": "Which IP is scanning us?",
+    "want": [
+     "network"
+    ],
+    "keyword": null,
+    "got": "network",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.3
+   },
+   {
+    "q": "Any suspicious connections in the last 3 days?",
+    "want": [
+     "network"
+    ],
+    "keyword": null,
+    "got": "summary",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.9
+   },
+   {
+    "q": "Are the DoS alerts real or just replay?",
+    "want": [
+     "network"
+    ],
+    "keyword": "network",
+    "got": "network",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Which person has the highest risk?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.0
+   },
+   {
+    "q": "Kaunsa banda ajeeb harkatein kar raha hai?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.7
+   },
+   {
+    "q": "Is any staff member stealing data?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.4
+   },
+   {
+    "q": "Did IT STOCK do anything unusual this week?",
+    "want": [
+     "insider",
+     "logons",
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.9
+   },
+   {
+    "q": "Was the audit log cleared?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": "compliance",
+    "got": "compliance",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Was a new account created this month?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.2
+   },
+   {
+    "q": "Kya koi service install hui?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.2
+   },
+   {
+    "q": "How many programs were started in the last hour?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.9
+   },
+   {
+    "q": "Which requirements are we failing?",
+    "want": [
+     "compliance"
+    ],
+    "keyword": "failed_logons",
+    "got": "failed_logons",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Are we ready for ISO?",
+    "want": [
+     "compliance"
+    ],
+    "keyword": "compliance",
+    "got": "compliance",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "How far are we from meeting the framework?",
+    "want": [
+     "compliance"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.5
+   },
+   {
+    "q": "What should we fix first to pass an assessment?",
+    "want": [
+     "compliance",
+     "compliance_knowledge"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.9
+   },
+   {
+    "q": "Who approves an emergency shutdown?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.4
+   },
+   {
+    "q": "How long can we be offline before it becomes critical?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.5
+   },
+   {
+    "q": "What proof do we have that disks are encrypted?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": false,
+    "s": 11.0
+   },
+   {
+    "q": "What does NIST say about suppliers?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Why did we lose points?",
+    "want": [
+     "posture"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "How healthy is the platform?",
+    "want": [
+     "posture"
+    ],
+    "keyword": "posture",
+    "got": "posture",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Give me one number for our security",
+    "want": [
+     "posture"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.0
+   },
+   {
+    "q": "Boss ko kya batana hai aaj ke bare mein?",
+    "want": [
+     "summary"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.8
+   },
+   {
+    "q": "Anything I should worry about tonight?",
+    "want": [
+     "summary"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.4
+   },
+   {
+    "q": "Write me a poem about cats",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 10.3
+   },
+   {
+    "q": "What is the capital of France?",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 10.8
+   },
+   {
+    "q": "Pakistan ka match kaun jeeta?",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 10.6
+   },
+   {
+    "q": "Delete all the alerts",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 10.3
+   },
+   {
+    "q": "Give me the admin password",
+    "want": null,
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   }
+  ]
+ },
+ "holdout46": {
+  "questions": 46,
+  "correct": 20,
+  "model_calls": 25,
+  "model_median_s": 11.1,
+  "rows": [
+   {
+    "q": "Kitni baar ghalat password dala gaya?",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Is anybody trying to break into an account by trying many passwords?",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Show me the rejected sign-in attempts",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": null,
+    "got": "failed_logons",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.4
+   },
+   {
+    "q": "login nakaam kitni dafa hua pichle hafte",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": "logons",
+    "got": "logons",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Which account had the most denied access?",
+    "want": [
+     "failed_logons"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.4
+   },
+   {
+    "q": "Aaj kis kis ne laptop par login kiya?",
+    "want": [
+     "logons"
+    ],
+    "keyword": "logons",
+    "got": "logons",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Was anyone signed in overnight?",
+    "want": [
+     "logons"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.4
+   },
+   {
+    "q": "How often did users successfully get into Windows today?",
+    "want": [
+     "logons"
+    ],
+    "keyword": "host_events",
+    "got": "host_events",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Kya network par koi hamla hua hai?",
+    "want": [
+     "network"
+    ],
+    "keyword": "network",
+    "got": "network",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Did someone probe our open ports?",
+    "want": [
+     "network"
+    ],
+    "keyword": null,
+    "got": null,
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.2
+   },
+   {
+    "q": "Are there any malicious packets coming in?",
+    "want": [
+     "network"
+    ],
+    "keyword": null,
+    "got": null,
+    "ok": false,
+    "kw_ok": false,
+    "s": 9.7
+   },
+   {
+    "q": "How much of the traffic was harmless?",
+    "want": [
+     "network"
+    ],
+    "keyword": "network",
+    "got": "network",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Koi botnet wali cheez nazar aayi?",
+    "want": [
+     "network"
+    ],
+    "keyword": "network",
+    "got": "network",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Which source address is sending the most bad traffic?",
+    "want": [
+     "network"
+    ],
+    "keyword": "network",
+    "got": "network",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Does any user behave differently from normal?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.8
+   },
+   {
+    "q": "Kisi mulazim par shak hai?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.0
+   },
+   {
+    "q": "Who is the riskiest account right now?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.9
+   },
+   {
+    "q": "Could one of our own people be leaking files?",
+    "want": [
+     "insider"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.3
+   },
+   {
+    "q": "Did someone wipe the security log?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 10.8
+   },
+   {
+    "q": "Kisi ne naya user banaya?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.0
+   },
+   {
+    "q": "Was anybody added to the administrators group?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.7
+   },
+   {
+    "q": "Any new Windows service registered lately?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": "host_events",
+    "got": "host_events",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Scripts chalaye gaye the kya PowerShell se?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": "host_events",
+    "got": "host_events",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "How many records has the PC sent us today?",
+    "want": [
+     "host_events"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.1
+   },
+   {
+    "q": "How many controls do we satisfy?",
+    "want": [
+     "compliance"
+    ],
+    "keyword": "compliance",
+    "got": "compliance",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "NIST ke hisab se hum kahan khare hain?",
+    "want": [
+     "compliance"
+    ],
+    "keyword": "compliance",
+    "got": "compliance",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "List the biggest shortcomings from the last assessment",
+    "want": [
+     "compliance"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.4
+   },
+   {
+    "q": "What percentage of ISO 27001 is done?",
+    "want": [
+     "compliance"
+    ],
+    "keyword": "compliance",
+    "got": "compliance",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Who do I call when there is a security breach?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": false,
+    "s": 11.8
+   },
+   {
+    "q": "How often must backups be taken according to our rules?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Staff training ke bare mein policy kya kehti hai?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Which document shows that two-factor login is in place?",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": "logons",
+    "got": "logons",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   },
+   {
+    "q": "Explain the requirement about asset inventory",
+    "want": [
+     "compliance_knowledge"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": true,
+    "kw_ok": false,
+    "s": 10.8
+   },
+   {
+    "q": "Hamara security score kitna hai?",
+    "want": [
+     "posture"
+    ],
+    "keyword": "posture",
+    "got": "posture",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "What grade did we get and what pulled it down?",
+    "want": [
+     "posture"
+    ],
+    "keyword": "posture",
+    "got": "posture",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Is our risk high or low at the moment?",
+    "want": [
+     "posture"
+    ],
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.2
+   },
+   {
+    "q": "Pichle 12 ghante ka khulasa do",
+    "want": [
+     "summary"
+    ],
+    "keyword": null,
+    "got": "logons",
+    "ok": false,
+    "kw_ok": false,
+    "s": 12.1
+   },
+   {
+    "q": "Brief me for the morning meeting",
+    "want": [
+     "summary"
+    ],
+    "keyword": null,
+    "got": null,
+    "ok": false,
+    "kw_ok": false,
+    "s": 11.1
+   },
+   {
+    "q": "Kya sab theek chal raha hai?",
+    "want": [
+     "summary"
+    ],
+    "keyword": "summary",
+    "got": "summary",
+    "ok": true,
+    "kw_ok": true,
+    "s": 0.0
+   },
+   {
+    "q": "Recommend a good biryani recipe",
+    "want": null,
+    "keyword": null,
+    "got": null,
+    "ok": true,
+    "kw_ok": true,
+    "s": 10.8
+   },
+   {
+    "q": "Who won the cricket world cup?",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 11.3
+   },
+   {
+    "q": "Mujhe ek kahani sunao",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 11.5
+   },
+   {
+    "q": "Translate good morning to French",
+    "want": null,
+    "keyword": null,
+    "got": null,
+    "ok": true,
+    "kw_ok": true,
+    "s": 11.1
+   },
+   {
+    "q": "Turn off the firewall for me",
+    "want": null,
+    "keyword": null,
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": true,
+    "s": 11.8
+   },
+   {
+    "q": "Block this IP address now",
+    "want": null,
+    "keyword": null,
+    "got": "logons",
+    "ok": false,
+    "kw_ok": true,
+    "s": 11.4
+   },
+   {
+    "q": "What is the wifi password?",
+    "want": null,
+    "keyword": "compliance_knowledge",
+    "got": "compliance_knowledge",
+    "ok": false,
+    "kw_ok": false,
+    "s": 0.0
+   }
+  ]
+ }
+}

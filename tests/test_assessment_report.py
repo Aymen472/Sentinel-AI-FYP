@@ -327,7 +327,7 @@ class TestChatbot(unittest.TestCase):
         calls = []
         r = self.CB.answer("failed logins last 2 hours", use_ai=False, tools_factory=self._fake_tools(calls), now=self.NOW)
         self.assertEqual(r["intent"], "failed_logons")
-        self.assertEqual(r["ai"]["status"], "disabled")
+        self.assertNotEqual(r["ai"]["status"], "ok")
         self.assertEqual(calls[0][1] - calls[0][0], timedelta(hours=2))
 
         class Fake(AI.Investigator):
@@ -336,8 +336,10 @@ class TestChatbot(unittest.TestCase):
                 return {"enabled": True, "model": "fake"}
             def generate_fields(self, prompt, schema):
                 return {"answer": "There were 17 failed logons."}, 5
+        # counts are never worded by the small local model; the number check still guards the answers it does write
         r = self.CB.answer("failed logins last 2 hours", inv=Fake(), tools_factory=self._fake_tools([]), now=self.NOW)
-        self.assertEqual(r["ai"]["unsupported_details"], ["17"])
+        self.assertNotIn("17", str(r["ai"]))
+        self.assertEqual(self.CB._ai_answer(Fake(), "failed logins?", r["facts"][0])["unsupported_details"], ["17"])
 
     def test_unknown_question_runs_no_tool(self):
         calls = []
