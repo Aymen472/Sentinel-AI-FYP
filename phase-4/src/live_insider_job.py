@@ -4,8 +4,9 @@ Each run scores ALIGNED clock-hour windows with run_elk_pipeline.py --mode live-
   - the current hour so far   [HH:00, now)
   - the previous full hour    [HH-1:00, HH:00)   only during the first 15 minutes of an hour, so events from
                                                    the last minutes of an hour are still scored once complete.
-Document ids are user + hour, so a re-run inside the same hour OVERWRITES that user's document instead of
-creating a new alert (idempotent); the dashboard watcher dedupes by index/_id and posts an alert once.
+Document ids are user + hour, so a re-run inside the same hour updates that user's document instead of creating a
+new alert; the dashboard watcher dedupes by index/_id and posts an alert once. A re-run sees more events, so its result
+normally replaces the earlier one, but a stored alert is never replaced by a lower score (run_elk_pipeline.index_live_docs).
 
 - Frozen model only (read); nothing is trained or changed.
 - A lock file stops overlapping runs; output goes to phase-4/logs/live_insider_job.log (kept under 2 MB).

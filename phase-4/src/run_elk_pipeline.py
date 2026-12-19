@@ -204,6 +204,87 @@ def fetch_auth_events_as_sessions(
     return sessions
 
 
+PAGE = 10000  # Elasticsearch's limit per search
+MAX_PAGES = 50
+
+
+def fetch_all_events(es_url: str, filters: List[Dict[str, Any]], start: str, end: str, auth: Tuple[str, str],
+                     ca_path: Path) -> Tuple[List[Dict[str, Any]], bool]:
+    """Every Windows event in [start, end), newest first, and whether the list is complete.
+
+    One search returns at most PAGE events. Until 2026-12-19 only that first page was scored, so in a busy hour the early
+    events dropped out of later runs and an alert could disappear. Each further page starts at the oldest time of the page
+    before (inclusive, so events of the same millisecond are not lost) and repeated documents are skipped.
+    """
+    hits: List[Dict[str, Any]] = []
+    seen = set()
+    upper = {"lt": end}
+    for _ in range(MAX_PAGES):
+        query = {"size": PAGE, "sort": [{"@timestamp": {"order": "desc"}}],
+                 "query": {"bool": {"filter": [{"range": {"@timestamp": {"gte": start, **upper}}}, *filters]}}}
+        resp = requests.post(f"{es_url.rstrip('/')}/sentinel-windows-*/_search", json=query, auth=auth, verify=str(ca_path), timeout=120)
+        resp.raise_for_status()
+        page = resp.json().get("hits", {}).get("hits", [])
+        new = [h for h in page if (h.get("_index"), h.get("_id") or id(h)) not in seen]
+        seen.update((h.get("_index"), h.get("_id") or id(h)) for h in new)
+        hits += new
+        if len(page) < PAGE:
+            return hits, True
+        oldest = page[-1]["_source"]["@timestamp"]
+        if not new or upper.get("lte") == oldest:  # a whole page inside one millisecond: cannot go further back
+            return hits, False
+        upper = {"lte": oldest}
+    return hits, False
+
+
+def keep_stored(stored: Optional[Dict[str, Any]], new: Dict[str, Any]) -> bool:
+    """True when the stored document of this user and hour is an alert and the new score is lower or no alert."""
+    old_s, new_s = (stored or {}).get("sentinel") or {}, new.get("sentinel") or {}
+    if not old_s.get("alert"):
+        return False
+    return not new_s.get("alert") or float(new_s.get("risk_score") or 0) < float(old_s.get("risk_score") or 0)
+
+
+def index_live_docs(es_url: str, index_name: str, docs: List[Dict[str, Any]], doc_ids: List[str], auth: Tuple[str, str],
+                    ca_path: Path) -> Dict[str, Any]:
+    """Write one document per user and hour without ever losing an alert.
+
+    The hour is scored again every 10 minutes with more events, so a newer result normally replaces the stored one. A stored
+    alert stays when the new score is lower; the new score is then kept beside it as sentinel.last_rescore. The sequence
+    numbers make a write fail, not overwrite, when another run changed the document in between (the next run repeats it).
+    """
+    base, kw = es_url.rstrip("/"), {"auth": auth, "verify": str(ca_path), "timeout": 30}
+    r = requests.post(f"{base}/{index_name}/_mget", json={"ids": doc_ids}, **kw)
+    stored: Dict[str, Dict[str, Any]] = {}
+    if r.status_code != 404:  # 404: the index does not exist yet
+        r.raise_for_status()
+        for d in r.json().get("docs", []):
+            if d.get("error"):
+                raise RuntimeError("the stored insider documents could not be read; nothing was written")
+            if d.get("found"):
+                stored[d["_id"]] = d
+    lines, kept = [], 0
+    for doc, did in zip(docs, doc_ids):
+        old, meta = stored.get(did), {"_index": index_name, "_id": did}
+        if old is None:
+            op = {"create": meta}
+        else:
+            op = {"index": {**meta, "if_seq_no": old["_seq_no"], "if_primary_term": old["_primary_term"]}}
+            if keep_stored(old["_source"], doc):
+                new_s, doc = doc["sentinel"], old["_source"]
+                doc["sentinel"]["last_rescore"] = {"risk_score": new_s["risk_score"], "severity": new_s["severity"], "alert": new_s["alert"],
+                                                   "windows_events_analyzed": new_s.get("windows_events_analyzed"),
+                                                   "at": datetime.now(timezone.utc).isoformat()}
+                kept += 1
+        lines += [json.dumps(op), json.dumps(doc)]
+    resp = requests.post(f"{base}/_bulk", data=("\n".join(lines) + "\n").encode("utf-8"),
+                         headers={"Content-Type": "application/x-ndjson"}, **kw)
+    resp.raise_for_status()
+    body = resp.json()
+    bad = sum(1 for i in body.get("items", []) for v in i.values() if v.get("status", 200) >= 300)
+    return {"indexed": len(docs) - bad, "errors": bool(body.get("errors", False)), "took_ms": body.get("took"), "alerts_kept": kept}
+
+
 def fetch_windows_events_as_sessions(
     es_url: str,
     hours: int,
@@ -216,30 +297,12 @@ def fetch_windows_events_as_sessions(
     """Query live sentinel-windows-* Winlogbeat events and aggregate per-(host, user) sessions.
 
     window=(start, end) scores exactly [start, end) instead of the last `hours`; the scheduled job uses aligned
-    clock-hour windows so a user's document id (user + hour) is stable and re-runs overwrite instead of duplicating.
+    clock-hour windows so a user's document id (user + hour) is stable and re-runs update one document instead of duplicating it.
     """
-    if window:
-        filters: List[Dict[str, Any]] = [{"range": {"@timestamp": {"gte": window[0].isoformat(), "lt": window[1].isoformat()}}}]
-    else:
-        since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
-        filters = [{"range": {"@timestamp": {"gte": since}}}]
-    if host_filter:
-        filters.append({"term": {"host.name.keyword": host_filter}})
-
-    query = {
-        "size": 10000,
-        "sort": [{"@timestamp": {"order": "desc"}}],
-        "query": {"bool": {"filter": filters}},
-    }
-    resp = requests.post(
-        f"{es_url.rstrip('/')}/sentinel-windows-*/_search",
-        json=query,
-        auth=auth,
-        verify=str(ca_path),
-        timeout=120,
-    )
-    resp.raise_for_status()
-    hits = resp.json().get("hits", {}).get("hits", [])
+    now = datetime.now(timezone.utc)
+    start, end = window if window else (now - timedelta(hours=hours), now)
+    filters = [{"term": {"host.name.keyword": host_filter}}] if host_filter else []
+    hits, complete = fetch_all_events(es_url, filters, start.isoformat(), end.isoformat(), auth, ca_path)
     if not hits:
         return [], []
 
@@ -371,6 +434,7 @@ def fetch_windows_events_as_sessions(
             {
                 "host_name": host_name,
                 "windows_events_analyzed": len(events),
+                "events_complete": complete,
                 "channels": sorted(channels),
                 "doc_id": f"live-win-{safe_uid}-{latest_ts.strftime('%Y%m%d%H')}",
                 "windows_signals": {
@@ -516,6 +580,7 @@ def main() -> None:
             ecs_doc["event"]["dataset"] = "sentinel.insider_threat_live_windows"
             ecs_doc["sentinel"]["windows_events_analyzed"] = win_meta["windows_events_analyzed"]
             ecs_doc["sentinel"]["channels"] = win_meta["channels"]
+            ecs_doc["sentinel"]["events_complete"] = win_meta["events_complete"]
             ecs_doc["sentinel"]["windows_signals"] = win_meta["windows_signals"]
             ecs_doc["sentinel"]["model_risk_score"] = score_dict["model_risk_score"]
             ecs_doc["sentinel"]["context"] = score_dict["context"]
@@ -555,7 +620,10 @@ def main() -> None:
         ingested = datetime.now(timezone.utc).isoformat()
         for d in ecs_docs:
             d.setdefault("event", {})["ingested"] = ingested
-    es_res = bulk_index_docs(args.es_url, args.index, ecs_docs, auth, ca_path, doc_ids=doc_ids)
+    if args.mode == "live-windows":
+        es_res = index_live_docs(args.es_url, args.index, ecs_docs, [str(i) for i in doc_ids], auth, ca_path)
+    else:
+        es_res = bulk_index_docs(args.es_url, args.index, ecs_docs, auth, ca_path, doc_ids=doc_ids)
     summary["elasticsearch"] = es_res
     print(json.dumps(summary, indent=2))
 
