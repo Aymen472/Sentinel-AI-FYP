@@ -35,7 +35,7 @@ All 40 earlier hits were text in commands of the developer's AI assistant (Claud
 
 ## Limits
 - **One false hit remains:** text with `comsvcs.dll` and `minidump` that is written to a file, not searched. Loosening that pattern could hide a real dump, so it was left.
-- The same command also triggers the PowerShell rule because it contains the word "mimikatz". That rule was not changed, so the 07:00 hour still scores 85.07.
+- The same command also triggers the PowerShell rule because it contains the word "mimikatz". That rule was not changed here, so the 07:00 hour still scored 85.07. It was fixed afterwards, see `powershell_rule_fp_fix_20261219.md`.
 - The sample is small: three commands on one PC, and no real credential dump was ever run on it. The evidence that real dumps are still caught is two public recordings and hand-written examples.
 - The labels were set by the AI assistant that wrote the fix, after seeing the hits. This is not a blind test.
 - A dump tool that is renamed, and whose command line names neither lsass, a SAM/NTDS file nor comsvcs.dll, is not seen by this rule, before or after. Command-line rules can be evaded.
