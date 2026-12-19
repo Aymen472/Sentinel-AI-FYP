@@ -72,6 +72,49 @@ def test_strong_signals():
     assert strong_signals(ev(code="7045", channel="System", ImagePath=r"C:\Program Files\App\svc.exe")) == set()
 
 
+DUMPS = (
+    r"procdump.exe -accepteula -ma lsass.exe C:\Temp\out.dmp",
+    r'"C:\Tools\procdump64.exe" -ma lsass',
+    r"procdump lsass.exe",
+    r"procdump -ma (Get-Process lsass).Id",
+    r"procdump64.exe -ma 624 C:\Temp\lsass.dmp",
+    r"rundll32.exe C:\Windows\System32\comsvcs.dll, MiniDump 624 C:\Temp\x.bin full",
+    r"rundll32 comsvcs.dll MiniDump (Get-Process lsass).Id C:\Temp\lsass.dmp full",
+    r"reg save HKLM\SAM C:\Temp\sam.hiv",
+    r"esentutl.exe /y /vss C:\windows\system32\config\SAM /d C:\Temp\SAM",
+    # a search in the same line does not hide a dump
+    r"cmd /c findstr foo a.txt & procdump -ma lsass.exe C:\Temp\o.dmp",
+    r'cmd /c "findstr foo a.txt" & procdump -ma lsass.exe "C:\Temp\o.dmp"',
+    r'bash -c "grep -q x f; procdump -ma lsass.exe o.dmp"',
+    "bash -c \"grep 'a|b' f | head\nprocdump -ma lsass.exe\"",
+    r'grep "$(procdump -ma lsass.exe o.dmp)" f',
+    r'cmd /c "tasklist | findstr lsass" | procdump -ma lsass "o.dmp"',
+    # the dump tool renamed to a search tool
+    r"C:\Temp\grep.exe -accepteula -ma lsass.exe C:\Temp\o.dmp",
+)
+SEARCHES = (
+    r'"C:\Program Files\Git\usr\bin\grep.exe" -nE mimikatz|procdump|rubeus|lsass phase-4/src/live_rules.py',
+    r'bash.exe -c "eval \'cd /d/x; grep -nE \"mimikatz|procdump|rubeus|lsass\" a.py | head -60\' && pwd"',
+    r'grep -rn "procdump -ma lsass.exe" docs',
+    r'findstr /s /i "procdump lsass" *.log',
+    r'findstr /c:"procdump -ma lsass.exe out.dmp" C:\logs\a.txt',
+    r"powershell -Command Select-String -Path a.log -Pattern 'procdump.*lsass|comsvcs.dll, MiniDump'",
+    r"rg -n 'lsass.*\.dmp' rules",
+    "cat note.md: words such as `procdump` and `lsass` were searched",
+    r'NewProcessName : ("procdump.exe" or "procdump64.exe") and CommandLine : ("lsass")',
+)
+
+
+def test_credential_dump_commands_are_caught():
+    for cmd in DUMPS:
+        assert strong_signals(ev(cmd)) == {"credential_dump"}, cmd
+
+
+def test_searching_for_dump_words_is_not_a_dump():
+    for cmd in SEARCHES:
+        assert strong_signals(ev(cmd)) == set(), cmd
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
