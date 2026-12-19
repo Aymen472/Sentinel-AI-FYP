@@ -17,13 +17,32 @@ ENCODED_PS = re.compile(r"(?:^|\s)[-/]" + _ENC_FLAG + r"\s+['\"]?([A-Za-z0-9+/=]
 # Checked in the command line AND in the decoded -EncodedCommand payload. Encoding alone, and Invoke-Expression alone,
 # are common in legitimate automation (on this PC, 3 days: ~570 encoded PowerShell launches and ~160 Invoke-Expression
 # per 2 h, all from the Claude Code agent), so only attack signatures count: a strong marker, or download + execute.
-PS_STRONG = ("mimikatz", "sentinel_demo_alert", "add-mppreference -exclusion", "amsiutils", "amsiinitfailed")
+PS_STRONG = ("sentinel_demo_alert", "add-mppreference -exclusion", "amsiutils", "amsiinitfailed")
 # A hidden window is normal for scheduled jobs (this project's own daily collect_windows_policy.ps1 uses it), so it
 # only counts together with an encoded payload.
 PS_HIDDEN = ("-windowstyle hidden", "-w hidden", "-win hidden", "-w 1 ")
 PS_DOWNLOAD = ("downloadstring", "downloadfile", "downloaddata", "net.webclient", "invoke-webrequest", "iwr ", "start-bitstransfer")
 PS_EXEC = ("invoke-expression", "iex(", "iex ", "| iex")
 PS_MARKERS = PS_STRONG + PS_DOWNLOAD + PS_EXEC  # kept for reference
+# Mimikatz counts when it is used, not when its name is mentioned (until 2026-12-19 the bare word was enough, so a search for it
+# raised an alert): its PowerShell function, its module commands, a path or URL to the tool, or the tool called as a command.
+# A function name that is only a quoted word ("invoke-mimikatz" in a rule or a list) does not count unless it is called.
+_MIMIKATZ = re.compile(
+    r"(?<![\"'*])invoke-mimikatz|invoke-mimikatz(?!\\?[\"'*])|(?:\s-c\w*|[&.]|iex|invoke-expression)\s*\\?[\"']invoke-mimikatz"
+    r"|\b(?:sekurlsa|lsadump)::\w|\bprivilege::debug|\btoken::elevate|\bkerberos::(?:golden|ptt|list)|\bvault::cred|\bdpapi::\w"
+    r"|(?<!\*)(?<!\*\\)[\\/]mimikatz[\w-]*\.(?:exe|ps1|psm1|dll|zip|7z)\b"
+    r"|(?:\A|[;&{]|\|\s|\$\(|\bstart(?:-process)?\s(?:\s*-filepath\s)?|\s-(?:file|f|command|c)\s)\s*(?:[&.]\s*)?\\?[\"']?"
+    r"mimikatz(?:\.exe|\.ps1)?(?=[\s\"';)&|]|$)", re.I)
+_MIMI_WORDS = ("mimikatz", "sekurlsa::", "lsadump::", "privilege::debug", "token::elevate", "kerberos::", "vault::cred", "dpapi::")
+# Arguments of a text-search tool (grep, findstr, rg, Select-String): what is searched for is not run. They end at the next
+# command (; & newline, a pipe, or a $( ) / backtick substitution, also inside double quotes), so a command after a search is
+# still judged. A tool only NAMED like a search tool but called with procdump's dump options (-ma, -mp, -mm) is not skipped.
+_SEARCH_ARGS = re.compile(
+    r"(?<![\w-])(?:[efz]?grep|findstr|rg|select-string|sls)(?:\.exe)?[\\\"']*(?=\s)(?!\s+(?:[-/]\w+\s+)*[-/]m[apm]\b)"
+    r"(?:\\\"(?:(?!\\\"|\|\s|\$\()[^&;\n`])*\\\""
+    r"|\"(?:(?!\|\s|\$\()[^\"&;\n`])*\""
+    r"|'(?:(?!\|\s)[^'&;\n])*'"
+    r"|[^;|&\n\"'`(])*", re.I)
 ELEVATED_SHELLS = {"powershell.exe", "pwsh.exe", "cmd.exe", "wt.exe", "mmc.exe", "regedit.exe"}
 RECON = {
     "whoami": re.compile(r"\bwhoami(?:\.exe)?\"?\s+/(?:priv|groups|all)", re.I),
@@ -41,20 +60,27 @@ def _cmdline(ev: Dict[str, Any]) -> str:
     return str(((ev.get("process") or {}).get("command_line")) or ed.get("CommandLine") or "")
 
 
+def _downloads_and_runs(text: str) -> bool:
+    return any(k in text for k in PS_DOWNLOAD) and any(k in text for k in PS_EXEC)
+
+
 def has_attack_signature(cl: str) -> bool:
     """PowerShell text (command line, script block or engine event) with an attack signature, payload decoded."""
-    text = cl.lower()
+    parts = [cl]
     m = ENCODED_PS.search(cl)
     if m:
         try:
-            text += " " + base64.b64decode(m.group(1) + "===").decode("utf-16-le", "ignore").lower()
+            parts.append(base64.b64decode(m.group(1) + "===").decode("utf-16-le", "ignore"))
         except (ValueError, UnicodeDecodeError):
             pass
-    if any(k in text for k in PS_STRONG):
-        return True
-    if m and any(k in cl.lower() for k in PS_HIDDEN):
-        return True
-    return any(k in text for k in PS_DOWNLOAD) and any(k in text for k in PS_EXEC)
+        if any(k in cl.lower() for k in PS_HIDDEN):
+            return True
+    text = "\n".join(parts).lower()
+    if not (any(k in text for k in PS_STRONG + _MIMI_WORDS) or _downloads_and_runs(text)):
+        return False  # cheap check first: almost every event ends here
+    parts = [_SEARCH_ARGS.sub(" ", p).lower() for p in parts]  # what is searched for is not run
+    text = "\n".join(parts)
+    return any(k in text for k in PS_STRONG) or any(_MIMIKATZ.search(p) for p in parts) or _downloads_and_runs(text)
 
 
 def is_encoded_powershell(ev: Dict[str, Any]) -> bool:
@@ -79,17 +105,6 @@ _REMOTE_SYSTEM = re.compile(r"(?=.*\s/s\s+\S)(?=.*\s/ru\s+\"?(?:nt authority\\)?
 _SCRIPT_PAYLOAD = re.compile(r"(?:powershell|pwsh).{0,400}?(?:\s[-/]e(?:n|nc|ncodedcommand)?\s|frombase64string|iex\b|invoke-expression"
                              r"|downloadstring|get-itemproperty|\bgp\s+hk)|mshta|regsvr32.{0,80}(?:http|scrobj)", re.I | re.S)
 _SHELL_SERVICE = re.compile(r"%comspec%|cmd(?:\.exe)?\"?\s+/c|powershell|pwsh|mshta|rundll32", re.I)
-
-
-# Arguments of a text-search tool (grep, findstr, rg, Select-String): what is searched for is not run. They end at the next
-# command (; & newline, a pipe, or a $( ) / backtick substitution, also inside double quotes), so a command after a search is
-# still judged. A tool only NAMED like a search tool but called with procdump's dump options (-ma, -mp, -mm) is not skipped.
-_SEARCH_ARGS = re.compile(
-    r"(?<![\w-])(?:[efz]?grep|findstr|rg|select-string|sls)(?:\.exe)?[\\\"']*(?=\s)(?!\s+(?:[-/]\w+\s+)*[-/]m[apm]\b)"
-    r"(?:\\\"(?:(?!\\\"|\|\s|\$\()[^&;\n`])*\\\""
-    r"|\"(?:(?!\|\s|\$\()[^\"&;\n`])*\""
-    r"|'(?:(?!\|\s)[^'&;\n])*'"
-    r"|[^;|&\n\"'`(])*", re.I)
 
 
 def is_credential_dump(cl: str) -> bool:

