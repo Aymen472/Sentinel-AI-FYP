@@ -5,6 +5,68 @@
 
 ---
 
+## Current verified state (2026-12-19): read this first
+
+*Every number below is copied from the named file. The sections further down are dated history; where a later number replaces an older one, this section wins. The frozen Phase 2 and Phase 4 models are unchanged (SHA-256 `7/7` match the pinned values) and `--mode batch --dry-run` is still `30` scored / `14` alerts. This is an academic prototype assessment, **not** an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification.*
+
+### Headline numbers
+
+| Area | Current value | Source |
+|---|---|---|
+| Phase 7 verification | `VERIFIED (FYP READY)`: **`18 PASS` / `2 WARN` / `0 FAIL`**, `5/5` core containers healthy, ES cluster `green` | `phase-7\reports\phase7_e2e_evaluation.json` |
+| Overall SOC Security Posture | **`89.4/100`, grade `A`**, risk `MODERATE`, `0` penalty points; ±20% sensitivity on every constant: `88.7`–`90.2`, grade `A` throughout | `phase-6\reports\executive_summary.json` |
+| Posture pillars | Platform `100.0`, Network AI Defense `85.0`, Insider UEBA `88.5`, Compliance `86.8` | same |
+| Operational Health | `100.0/100` | same |
+| Phase 5 compliance | **`86.8%`** assessed = conservative (NIST CSF 2.0 `86.2%`, ISO/IEC 27001:2022 `88.2%`), evidence coverage `100%`; `20` Compliant / `9` Partially / `0` Non-compliant / `1` N/A | `phase-5\reports\compliance_summary.json` |
+| Phase 2 frozen v4 (deployed) | dev split accuracy `99.26%`, FPR `4.40%`; unseen-day Friday `0%` / `2.14%` recall; CICDDoS2019 Portmap `0.0113%` recall (**unchanged limits**) | `phase-7\reports\phase7_e2e_evaluation.json` |
+| Phase 2 research v11 (final, not deployed) | unseen attack families **`98.4 ± 0.4%`** detected at `0.99%` benign FPR over 5 row splits; Patator `88.9 ± 9.1%`, Botnet `87.2 ± 12.7%`; same capture only | `phase-2\sentinel-ai-ml\runs\generalisation_v11_multisplit\` |
+| Phase 3 replay E2E (CICIDS contract) | `10/10` benign, `10/10` attack, `20/20` in ES; API median `259.83 ms`, flow → ES median `477.38 ms` (p95 `1,372.9 ms`) in the latest run; `140`–`299 ms` flow → ES median in the 11 earlier runs after batch scoring | `phase-7\reports\phase7_e2e_evaluation.json` |
+| Phase 3 throughput (one laptop, i5-8265U) | API, 1 client: `1.5` → **`12.5` flows/s**, median `668.5` → `78.1 ms` after batch scoring; API, 32 clients `87.1` flows/s; receiver with ES writes, 4 clients `1.17` → `9.79` flows/s; bulk `POST /flows` (100 per request) with ES writes `35.3` flows/s | `phase-7\reports\throughput_20261219T054150Z_before.json`, `…055003Z_after.json` |
+| Phase 4 frozen UEBA V3 | SPEDIA 2025 F1 `0.7606` (row CI `0.676`–`0.833`; **per-user block CI `0.541`–`0.913`**, only `11` users), FPR `2.92%`, AUC `0.9206`; V3 F1 `0.9242` (block CI `0.891`–`0.955`, `100` users), AUC `0.9981` | `phase-4\reports\bootstrap_ci.json` |
+| Phase 4 live Windows rules v2 | false alerts `83/163` → **`1/148`** normal user-hours, `5/5` test-attack hours still caught; OTRF attack datasets `3/9` → `7/9`; live operator re-test `4/4` | `phase-4\research\live_rules_v2\REPORT.md`, `phase-4\research\live_session_20261216\REPORT.md` |
+| Phase 4 research, CERT r4.2 v4 (not deployed) | ROC AUC `0.994` [0.987, 0.999], PR AUC `0.670`, recall `82.1%` at `0.58%` FPR on held-out users and later months; unseen scenario 2: `0/10` | `phase-4\research\cert_r42_v4\REPORT.md` |
+| Real-time alerting | alert → dashboard client median **`113 ms`** (p95 `163 ms`), `n=10` | `phase-7\reports\sse_latency_20261213T145654Z.json` |
+| Kibana detection rules | **`15`** Sentinel-AI rules (5 added 2026-12-19: attack tool, audit log cleared, audit policy changed, new service, off-hours logon) | `phase-1\Sentinel AI\kibana\detection-rules\` |
+| Backup and restore | daily snapshot `159/159` shards, OneDrive copy SHA-256 `3976/3976`; restore drill `159/159` indices, `654,789` documents, integrity gate `3783/3783` files before restore | `phase-5\docs\evidence\backup_status.json`, `restore_drill.json` |
+| Vulnerability scan | Trivy on `7` container images + `12` dependency files; critical findings `69` → `24` after new pinned base images (`0` in the project-built images); `ID.RA-01` stays `Partially compliant` | `phase-5\docs\evidence\vulnerability_scan.json` |
+| AI / LLM layer | see *AI and LLM layer* below | `phase-6\reports\` |
+| CNI / ICS check | frozen v4 on public Modbus/TCP captures: **not usable** (threshold as deployed: `99.0%` false alerts; threshold re-set on attack-free captures: `6/20` attacks at `0.29%` FPR) | `docs\CNI_ICS_SCOPE.md`, `phase-3\sentinel-ai-inference\reports\ics_modbus_zero_shot.json` |
+
+**Why the posture rose from `71.5` (C) to `89.4` (A).** Three things happened, and only some of them are better detection:
+1. **Scoring correction:** replayed CICIDS2017 flows and the 30 synthetic `EMP_` sessions are shown but no longer scored; every live alert counts. This alone moved posture `71.5` → `81.8`. It is a correction of what the score measures, **not** a better detector.
+2. **Real fixes:** live insider rules v2 (false alerts `83/163` → `1/148`), automatic 10-minute live insider scoring, and justified closure of the 16 Dec test alerts moved Insider to `88.5`.
+3. **Real controls:** scheduled verified backups, a restore drill, an integrity gate and an asset register moved compliance `79.8%` → `86.8%`.
+
+Network is `85.0`, not `100`, because the last **live** capture is older than 7 days (`−15`). The lab attack test with a second device (scheduled next week) gives a fresh capture.
+
+### AI and LLM layer (Phase 6)
+
+| Feature | Model | Data path | Measured |
+|---|---|---|---|
+| **Ask Sentinel** chat + **Investigate** agent | Google Gemini (`gemini-3.8-flash`, switches to `gemini-3.5-flash-lite` after `20 s`); local Ollama `qwen2.5:1.5b` when no key or the free quota is used up | fixed **read-only** Elasticsearch tools; user names and IPs masked before any cloud call; counts and numbers are worded by code, not the model | Gemini: `12`-question smoke check with a real key only, **not an accuracy score**. Question routing: `82` questions, `30` → `79` correct on the first run of the new router (development check, same author) |
+| Alert explainer (Explain button) | local Ollama `qwen2.5:1.5b`, CPU only | local only | `50` alerts: `0%` answers with an unsupported IP, event ID or number; median `31.7 s` (`phase-6\reports\ai_evaluation.md`) |
+| Compliance RAG | BM25 over Phase 5 audit results, policies, evidence and the official NIST CSF 2.0 text (ISO 27001 titles only) | local only | `30` questions, top-3 hit `63.3%` → **`96.7%`**, MRR `0.617` → `0.883` (`phase-6\reports\rag_evaluation.json`) |
+| PDF assessment report AI section | local Ollama | local only | not evaluated separately |
+
+- The Gemini key lives only in the git-ignored `phase-6\.env.gemini`; set or replace it with `scripts\set_gemini_key.ps1`. `SENTINEL_CHAT_PROVIDER=local` turns every cloud call off.
+- **Honest caveat:** on Gemini's free tier Google may use submitted prompts to improve its products. Names and IPs are masked, but event text still leaves the PC. Alert explanations and the PDF report never use the cloud.
+
+### Still open (honest limitations)
+
+- **Network generalisation:** frozen v4 still fails on unseen days and other datasets (Friday, Portmap, UNSW-NB15). v11 fixes unseen families **inside** CICIDS2017 only, and is research, not deployed.
+- **Port-number shortcut:** SHAP shows port features as the top reason in `62.7%` of explained alerts.
+- **Live exporter (Phase 3 WARN):** the official Java CICFlowMeter now matches CICIDS2017 verdicts on the full Friday pcap (`100%` of `41,224` matched rows) but only `24/79` features are equal, and a 1-minute benign home Wi-Fi capture alerted on `216/457` flows. The live Wi-Fi path is not presented as production-ready.
+- **Insider rules v2** were designed and tested on this one PC's data; CERT r4.2 is synthetic; slow exfiltration (scenario 2) is not detected.
+- **MFA (`PR.AA-03`)** covers web access to the dashboard and Kibana only; the ES API, Windows logon and loopback access are not behind MFA.
+- **SOAR-lite** recommends containment but never executes it. **ICS/OT** protocols are out of scope.
+
+### Scheduled and future work
+
+- **Scheduled next week:** lab live attack test with group members (port scan, brute force, DoS from a second device; runbook `docs\LAB_ATTACK_TEST_RUNBOOK.md`).
+- **Future work (needs the owner's own action):** BitLocker on the host, a Windows minimum password length policy, and email alerts plus a heartbeat (Gmail App Password and a healthchecks.io URL). The email notifier and heartbeat code already run in dry-run mode.
+
+---
+
 ## Additions 2026-12-19 (frozen models unchanged)
 
 - **Posture counts live data only** (`phase-6\src\aggregator.py`, tests `phase-6\tests\test_posture.py`). Replayed CICIDS2017 flows and the 30 synthetic `EMP_` sessions stay in the feed with their label but no longer cost points; every live alert counts, not only the ones that fit in the feed. A live capture older than 7 days costs 15 points. Result on the same data: Network `73.1` to `85.0`, Insider `37.0` to `66.5`, posture `71.5` (C, HIGH) to `81.8` (B, MODERATE). **This is a scoring correction, not a better detector.**
@@ -83,7 +145,7 @@
   - In the first 22 min of Friday, benign FPR with the frozen v4 is `24.5%` on Java features and `28.0%` on the corrected CSV. That is a model limitation, not the extractor.
   - **Not wired live; the Phase 3 live WARN stays.**
 
-## Latest verified results (2026-12-06)
+## Verified results history (2026-12-06; superseded where the current state above differs)
 
 *(Source: `phase-7\reports\history\phase7_e2e_20261206T171528Z_VERIFIED.json` — latest run, after TLS on all hops, least-privilege service accounts, the L1–L4 hardening (analyst tokens, non-blocking refresh, per-service env files, off-host snapshot copy), L5 web MFA and the L6 research studies, `phase-5\reports\compliance_summary.json`, `phase-6\reports\executive_summary.json`)*
 
@@ -236,8 +298,8 @@ Single Windows 11 workstation, Docker Desktop ELK `9.5.2` (`phase-7\reports\late
 
 ### Unit tests & CI
 
-- `tests\` — 70 offline unit tests (no ES / Docker / network): MITRE mapping (the 3 copies are byte-identical; key mappings; label variants), compliance `verify_evidence_ref` + precedence/capping + scores, `compute_posture` (incl. unknown-pillar renormalisation), `posture_sensitivity`, triage justification and the append-only audit log, analyst tokens incl. an HTTP test of the triage endpoint (`test_analyst_auth.py`), single-flight refresh and `/health` during a slow refresh (`test_snapshot_refresher.py`), the per-service env generator (`test_service_env.py`), the exporter-parity harness (`test_exporter_parity.py`) and the MFA helpers (RFC 6238 TOTP vectors, user file never empty or plaintext, penalty text) (`test_mfa_tools.py`).
-- Run locally without installing anything: `.\phase-6\.venv-phase6\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` (latest: `Ran 70 tests … OK`). With pytest: `python -m pytest tests -v`.
+- `tests\` — 236 offline unit tests on 2026-12-19, up from 70 on 2026-12-06 (no ES / Docker / network). The 2026-12-06 set covers: MITRE mapping (the 3 copies are byte-identical; key mappings; label variants), compliance `verify_evidence_ref` + precedence/capping + scores, `compute_posture` (incl. unknown-pillar renormalisation), `posture_sensitivity`, triage justification and the append-only audit log, analyst tokens incl. an HTTP test of the triage endpoint (`test_analyst_auth.py`), single-flight refresh and `/health` during a slow refresh (`test_snapshot_refresher.py`), the per-service env generator (`test_service_env.py`), the exporter-parity harness (`test_exporter_parity.py`) and the MFA helpers (RFC 6238 TOTP vectors, user file never empty or plaintext, penalty text) (`test_mfa_tools.py`).
+- Run locally without installing anything: `.\phase-6\.venv-phase6\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` (2026-12-06: `Ran 70 tests … OK`; latest, 2026-12-19: `Ran 236 tests … OK (skipped=6)`; the 6 skipped are `tests\test_backup_evidence.py`, because PyYAML is not installed in `phase-6\.venv-phase6`). With pytest: `python -m pytest tests -v`.
 - `.github\workflows\ci.yml` runs the suite with Python 3.11 on every push / pull request.
 
 ### Elasticsearch snapshots (backup)
