@@ -542,9 +542,9 @@ The token is printed **once**. Save it in a password manager. The dashboard asks
 
 ---
 
-## Part 11 – AI features: local LLM (Ollama) and, optionally, Claude
+## Part 11 – AI features: local LLM (Ollama) and, optionally, Google Gemini
 
-The alert explainer and the AI section of the PDF report use a **local** model through Ollama, so their data stays on the PC. **Ask Sentinel** and the **Investigate** button use the Claude API when a key is set (11.2) and the local tools otherwise. Without Ollama and without a key the rest of the system still works.
+The alert explainer and the AI section of the PDF report use a **local** model through Ollama, so their data stays on the PC. **Ask Sentinel** and the **Investigate** button use Google Gemini when a key is set (11.2) and the local tools otherwise. Without Ollama and without a key the rest of the system still works.
 
 ### 11.1 Local model
 
@@ -564,18 +564,21 @@ Invoke-RestMethod http://127.0.0.1:11434/api/tags | Select-Object -ExpandPropert
 
 Expected: `qwen2.5:1.5b`. The dashboard container reaches it through `host.docker.internal:11434`. On a CPU-only laptop one explanation takes roughly 30 to 60 seconds; that is normal.
 
-### 11.2 Claude for Ask Sentinel and Investigate (optional, paid, needs internet)
+### 11.2 Gemini for Ask Sentinel and Investigate (optional, free tier, needs internet)
 
-1. Create an API key at `https://platform.claude.com` (API Keys) and add credit under Billing. This account is separate from claude.ai.
-2. Run the script below in your own PowerShell window and paste the key at the hidden prompt. It saves the key in `phase-6\.env.claude` (git-ignored) and restarts only the dashboard.
+1. Sign in at `https://aistudio.google.com/apikey` with a Google account and choose **Create API key**. Leave billing off to stay on the free tier.
+2. Run the script below in your own PowerShell window and paste the key at the hidden prompt. It checks the key with Google, saves it in `phase-6\.env.gemini` (git-ignored) and restarts only the dashboard.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\Sentinel_AI_Project\scripts\set_claude_key.ps1
+powershell -ExecutionPolicy Bypass -File D:\Sentinel_AI_Project\scripts\set_gemini_key.ps1
 ```
 
-- **What is sent to Anthropic:** the question, the last few chat turns, the alert being investigated and the text results of the read-only lookups. Account names, host names, IP addresses, e-mail addresses and SIDs are replaced by placeholders first. Raw events, command lines and credentials are not sent. This lowers the exposure; it is not a guarantee of anonymity.
-- **Cost control:** at most 6 model calls per question and 150 questions a day (`SENTINEL_CLAUDE_DAILY_QUESTIONS`). Token use and an estimated cost are written to `phase-6\reports\chat_usage.jsonl`, without any text. You can also set a spend limit in the Anthropic console.
-- **Other model:** `SENTINEL_CLAUDE_MODEL` (default `claude-opus-5-5`). **Never use the cloud:** `SENTINEL_CHAT_PROVIDER=local`. **Remove the key:** add `-Remove` to the script.
+- **Key expired or replaced:** create a new one on the same page and run the same script again. It overwrites the old key. With a bad key the dashboard says so and the local assistant answers.
+- **By hand:** the file `phase-6\.env.gemini` holds one line, `GEMINI_API_KEY=your-key`. After editing it, run `docker compose up -d --no-deps sentinel-dashboard` in `phase-6`. Never commit the file or send the key to anyone.
+- **What is sent to Google:** the question, the last few chat turns, the alert being investigated and the text results of the read-only lookups. Account names, host names, IP addresses, e-mail addresses and SIDs are replaced by placeholders first. Raw events, command lines and credentials are not sent. Google's pricing page says that free-tier data may be used to improve its products. Masking lowers the exposure; it is not a guarantee of anonymity.
+- **Limits:** Google sets the free limits per project and model; see yours at `https://aistudio.google.com/rate-limit`. One question uses 2 to 6 calls. When `gemini-3.8-flash` is used up, `gemini-3.5-flash-lite` answers, and after that the local assistant. The dashboard itself stops at 150 questions a day (`SENTINEL_CLAUDE_DAILY_QUESTIONS`).
+- **Other model:** `SENTINEL_GEMINI_MODEL`. **Never use the cloud:** `SENTINEL_CHAT_PROVIDER=local`. **Remove the key:** add `-Remove` to the script.
+- **Claude instead of Gemini (paid):** `scripts\set_claude_key.ps1` with a key from `https://platform.claude.com`, and `SENTINEL_CHAT_PROVIDER=claude` if a Gemini key is also set.
 
 ---
 

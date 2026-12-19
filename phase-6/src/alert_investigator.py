@@ -1,7 +1,7 @@
 """Investigation agent for one dashboard alert ("Investigate" button). Read-only.
 
 Two planners, same read-only data:
-  * Claude (when the API key is set): chooses each next check from what the previous one showed, links related alerts and
+  * Cloud model, Gemini or Claude (when an API key is set): chooses each next check from what the previous one showed, links related alerts and
     returns a structured assessment. Names and addresses are masked before anything is sent (see claude_chat.py).
   * Rule-based fallback (no key, no internet, or an API error): a fixed plan per alert type plus follow-up checks on the
     addresses and hosts that the first checks reveal. It lists findings and does not write a story.
@@ -97,11 +97,11 @@ def build_incident(item: Dict[str, Any], es: Any) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------------------------------------ planners
-def claude_investigation(item: Dict[str, Any], inc: Dict[str, Any], snapshot: Optional[Dict[str, Any]],
+def cloud_investigation(item: Dict[str, Any], inc: Dict[str, Any], snapshot: Optional[Dict[str, Any]],
                          on_step: Optional[Callable[[List[Dict[str, Any]]], None]] = None, **kw: Any) -> Dict[str, Any]:
     from alert_explainer import facts_for
     import claude_chat as CC
-    s = CC.Session(snapshot, kind="investigate", **kw)
+    s = CC.new_session(snapshot, kind="investigate", **kw)
     for kind, key in (("USER", "ueba_users"), ("USER", "users"), ("HOST", "hosts")):
         for v in inc["entities"].get(key, []):
             s.mk.learn(kind, v)
@@ -109,12 +109,14 @@ def claude_investigation(item: Dict[str, Any], inc: Dict[str, Any], snapshot: Op
     raw = s.run(SYSTEM, [{"role": "user", "content": f"Investigate this alert.\n\n{s.mk.mask(alert)}\n\n{s.stamp()}"}],
                 schema=SCHEMA, effort="medium", on_step=on_step)
     rep = json.loads(raw)
+    if not isinstance(rep, dict) or any(k not in rep for k in SCHEMA["required"]):
+        raise RuntimeError("the report was not in the agreed form")
     unmask = lambda v: s.mk.unmask(v) if isinstance(v, str) else [unmask(x) for x in v] if isinstance(v, list) else \
         {k: unmask(x) for k, x in v.items()} if isinstance(v, dict) else v
     rep = unmask(rep)
     text = " ".join([rep["summary"], *rep["supports"], *rep["against"], *(f"{t['time']} {t['event']}" for t in rep["timeline"])])
     rep["unsupported_details"] = CC._check(text, s.evidence(alert, SYSTEM))
-    return {"report": rep, "steps": s.steps, "planner": "claude", **s.meta()}
+    return {"report": rep, "steps": s.steps, "planner": s.provider, **s.meta()}
 
 
 def rule_investigation(item: Dict[str, Any], inc: Dict[str, Any], es: Any, cases: List[Dict[str, Any]],
@@ -156,7 +158,7 @@ def rule_investigation(item: Dict[str, Any], inc: Dict[str, Any], es: Any, cases
     return {"report": None, "steps": steps, "planner": "rules", "provider": "local rules", "model": None, "seconds": round(time.monotonic() - t0, 1)}
 
 
-def investigate_item(item: Dict[str, Any], snapshot: Optional[Dict[str, Any]], es: Any = None, use_claude: Optional[bool] = None,
+def investigate_item(item: Dict[str, Any], snapshot: Optional[Dict[str, Any]], es: Any = None, use_cloud: Optional[bool] = None,
                      on_step: Optional[Callable[[List[Dict[str, Any]]], None]] = None, **kw: Any) -> Dict[str, Any]:
     from alert_explainer import facts_for
     import claude_chat as CC
@@ -166,13 +168,13 @@ def investigate_item(item: Dict[str, Any], snapshot: Optional[Dict[str, Any]], e
     facts = facts_for(item)
     inc = build_incident(item, es)
     res, note = None, ""
-    if CC.available() if use_claude is None else use_claude:
+    if CC.available() if use_cloud is None else use_cloud:
         try:
-            res = claude_investigation(item, inc, snapshot, on_step, es=es, **kw)
+            res = cloud_investigation(item, inc, snapshot, on_step, es=es, **kw)
         except Exception as exc:
-            note = f"Claude was not available ({CC.describe_error(exc)}), so the fixed local checks ran instead."
+            note = f"{CC.label(kw.get('provider'))} was not available ({CC.describe_error(exc)}), so the fixed local checks ran instead."
     else:
-        note = "No Claude API key is set, so the fixed local checks ran."
+        note = "No Gemini API key is set, so the fixed local checks ran."
     if res is None:
         res = rule_investigation(item, inc, es, CC.load_cases(), on_step)
     verdict = (res["report"] or {}).get("verdict") or "needs_review"
@@ -198,7 +200,7 @@ def start(snapshot: Optional[Dict[str, Any]], alert_id: str, runner: Callable[..
         return {"http": 400, "error": "alert id must be 12 hex characters"}
     with _LOCK:
         j = _JOBS.get(alert_id)
-        if j and (j["state"] == "running" or (j["state"] == "done" and j["result"].get("planner") == "claude")):
+        if j and (j["state"] == "running" or (j["state"] == "done" and j["result"].get("planner") != "rules")):
             return {"http": 200, **j}
         if any(x["state"] == "running" for x in _JOBS.values()):
             return {"http": 429, "error": "Another investigation is running; try again when it has finished."}
