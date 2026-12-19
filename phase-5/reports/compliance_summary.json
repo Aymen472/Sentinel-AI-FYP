@@ -1,6 +1,6 @@
 {
   "module": "phase-5-compliance-audit",
-  "generated_utc": "2026-12-19T08:27:59.630277+00:00",
+  "generated_utc": "2026-12-19T08:58:11.494632+00:00",
   "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.",
   "posture_band": "STRONG POSTURE (Prototype Assessment)",
   "overall": {
@@ -155,7 +155,7 @@
       "status": "Partially compliant",
       "severity": "high",
       "source": "manual-auditor",
-      "evidence_summary": "First Trivy 0.77.0 scan of all 7 running container images and 12 dependency files recorded on 2026-12-19: 69 critical and 1120 high findings (counted per image). Still open: the critical findings are not yet validated for real exposure, Windows itself is not scanned and the scan is not scheduled.",
+      "evidence_summary": "Trivy scan of all 7 running container images and 12 dependency files on 2026-12-19. After updating both project-built images the critical findings fell from 69 to 24 (none in the project-built images) and high findings from 1120 to 666. The 24 critical findings were triaged (draft, owner review pending). Still open: high findings not validated one by one, Windows and its installed programs not scanned, scan not scheduled.",
       "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record findings and remediation evidence."
     },
     {
@@ -232,7 +232,7 @@
     "attestation": "Manual rows are self-attested by the FYP team and backed by hashed policy files in phase-5/docs/policies; they are not an independent third-party audit.",
     "evidence_files": {
       "docs/policies/01_Information_Security_Policy_and_RACI.md": "ac8c39d4a7ef2b1a32ee6d7e49e356d7f3ee210170ed39d01fb8d3dec0ce7f80",
-      "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "10e5fd3dd6ed23178f0fe1dcfbd7346df0ca352ee3bcd56a9c148d9b0d70fb45",
+      "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "61800a422a62a548666f87d0061af750de2d459137d2b3bc837a3c0c150069f8",
       "docs/evidence/PR.AA-03_mfa_web_access_test.json": "e840a571a947da3f7ed730bbaec95bc84c2f5c8fa93714488d97c9d7fd120fb5",
       "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "2bd3c13a4d32ea9c183eba3bca6a97af3049da67a9791775d710c6f124384a43",
       "docs/policies/03_Incident_Response_Playbook_and_Roster.md": "ff8063857c329c549b60b068f555b1e5346cc210086e4a1dfe467f456461c57e"
@@ -253,8 +253,8 @@
       "beats_tls_verified": true,
       "indices": {
         "sentinel_auth_count": 26,
-        "sentinel_windows_count": 624528,
-        "sentinel_ml_alerts_count": 4657,
+        "sentinel_windows_count": 626847,
+        "sentinel_ml_alerts_count": 4677,
         "sentinel_ml_live_flows_count": 1835,
         "sentinel_insider_alerts_count": 62,
         "sentinel_insider_active_alerts": 25

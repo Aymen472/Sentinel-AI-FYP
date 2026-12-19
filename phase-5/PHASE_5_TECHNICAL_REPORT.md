@@ -90,7 +90,7 @@ Readiness went from `79.8%` to `86.8%` (NIST `78.8%` to `86.2%`, ISO `82.4%` to 
 | `RC.RP-03` | SHA-256 manifest check and Elasticsearch `_verify_integrity` run before a restore; a failure stops it | Compliant |
 | `RC.RP-05` | Weekly drill: 159 of 159 indices restored under new names, counts matched, copies deleted | Compliant |
 | `ID.AM-01` | Generated register of hardware, software, containers, data and models for the lab host | Compliant |
-| `ID.RA-01` | First Trivy scan of 7 container images and 12 dependency files recorded; critical findings not validated yet | Partially compliant |
+| `ID.RA-01` | Trivy scan of 7 container images and 12 dependency files. New base images for Phase 5 and 6 cut critical findings from 69 to 24 (0 in the project-built images); draft triage of the rest done, high findings and Windows not covered | Partially compliant |
 
 - **Change in how evidence is read:** `PR.DS-11`, `RC.RP-03` and `RC.RP-05` were self-attested rows and are now automated probes. All five Compliant controls above need fresh evidence (backup 3 days, drill 10 days, register 35 days) and registered tasks for the backup and restore controls. Otherwise they fall back to Partially compliant.
 - **Limits:** the drill uses the same cluster, the OneDrive copy has no extra encryption of its own, and the register covers only the lab host.
