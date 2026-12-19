@@ -567,7 +567,7 @@ Expected: `qwen2.5:1.5b`. The dashboard container reaches it through `host.docke
 ### 11.2 Gemini for Ask Sentinel and Investigate (optional, free tier, needs internet)
 
 1. Sign in at `https://aistudio.google.com/apikey` with a Google account and choose **Create API key**. Leave billing off to stay on the free tier.
-2. Run the script below in your own PowerShell window and paste the key at the hidden prompt. It checks the key with Google, saves it in `phase-6\.env.gemini` (git-ignored) and restarts only the dashboard.
+2. Copy the key, run the script below in your own PowerShell window and press Enter: it takes the key from the clipboard (you can also right-click to paste it at the hidden prompt). It checks the key with Google, saves it in `phase-6\.env.gemini` (git-ignored) and restarts only the dashboard.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\Sentinel_AI_Project\scripts\set_gemini_key.ps1
