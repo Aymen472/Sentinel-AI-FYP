@@ -52,6 +52,7 @@ class GeminiBase(Base):
         super().setUp()
         self.env = mock.patch.dict(os.environ, {"GEMINI_API_KEY": KEY, "SENTINEL_CHAT_PROVIDER": "auto"})
         self.env.start()
+        G._PAUSE["until"] = 0.0
 
     def tearDown(self):
         self.env.stop()
@@ -90,7 +91,7 @@ class TestGemini(GeminiBase):
     def test_errors_are_short_and_never_show_the_key(self):
         for turn, words in ((error(400, "INVALID_ARGUMENT", f"API key expired. Please renew the API key {KEY}"), "wrong or expired"),
                             (error(403, "PERMISSION_DENIED"), "refused"), (error(404, "NOT_FOUND"), "not available"),
-                            (requests.Timeout(KEY), "60 seconds"), (requests.ConnectionError(KEY), "no internet")):
+                            (requests.ConnectionError(KEY), "no internet")):
             with self.assertRaises(RuntimeError) as e:
                 self.ask(turn)
             msg = CC.describe_error(e.exception)
@@ -103,12 +104,18 @@ class TestGemini(GeminiBase):
             self.ask(error(429), error(429))
         self.assertIn("free limit", str(e.exception))
 
-    def test_server_error_is_tried_once_more(self):
-        with mock.patch.object(G.time, "sleep"):
-            c, r = self.ask(error(503), reply(says("Hello.")))
-            self.assertEqual(len(c.sent), 2)
-            with self.assertRaises(RuntimeError):
-                self.ask(error(503), error(503))
+    def test_slow_or_overloaded_main_model_is_replaced_and_then_skipped(self):
+        for first in (error(503), requests.ReadTimeout(KEY)):
+            G._PAUSE["until"] = 0.0
+            c, _ = self.ask(first, reply(says("Hello.")))
+            self.assertEqual([b["model"] for b in c.sent], [G.MODEL, G.FALLBACK])
+            c, _ = self.ask(reply(says("Hello.")))
+            self.assertEqual(c.sent[0]["model"], G.FALLBACK)
+        with mock.patch.object(G.time, "sleep"):  # the second model gets one more try after a server error
+            self.assertEqual(self.ask(error(503), reply(says("Hello.")))[1]["answer"], "Hello.")
+        with self.assertRaises(RuntimeError) as e:
+            self.ask(requests.ReadTimeout(KEY))
+        self.assertIn("in time", str(e.exception))
 
     def test_invented_number_is_flagged(self):
         _, r = self.ask(reply(says("There were 4821 failures.")))

@@ -59,8 +59,10 @@ class Toolbox:
         q = {"size": 0, "query": {"bool": {"filter": [
             _range_q(self.hist_start, self.end), {"term": {"winlog.channel.keyword": "Security"}},
             {"terms": {"winlog.event_id.keyword": ["4624", "4625", "4648", "4672"]}}],
+            # A 4624/4625 belongs to the target account; the subject is only the session that asked for the logon.
             "should": [{"term": {"winlog.event_data.TargetUserName.keyword": u}},
-                       {"term": {"winlog.event_data.SubjectUserName.keyword": u}}], "minimum_should_match": 1}},
+                       {"bool": {"filter": [{"term": {"winlog.event_data.SubjectUserName.keyword": u}},
+                                            {"terms": {"winlog.event_id.keyword": ["4648", "4672"]}}]}}], "minimum_should_match": 1}},
             "aggs": {"ids": {"terms": {"field": "winlog.event_id.keyword", "size": 6},
                              "aggs": {"first": {"min": {"field": "@timestamp"}}, "last": {"max": {"field": "@timestamp"}}}},
                      "ips": {"terms": {"field": "winlog.event_data.IpAddress.keyword", "size": 5}},

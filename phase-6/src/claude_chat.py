@@ -68,11 +68,21 @@ def _tool(name: str, desc: str, props: Dict[str, Any]) -> Dict[str, Any]:
             "input_schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}
 
 
+# Fixed text: the figures documented in phase-7/FINAL_FYP_EVALUATION_AND_DEFENSE_REPORT.md for the frozen models.
+MODEL_LIMITS = [
+    "Network IDS, same kind of data as training (CICIDS2017 held-out split): accuracy 99.26%, false-positive rate 4.40%.",
+    "Network IDS, main weakness: it does not recognise attacks from a day it was not trained on. Unseen Friday: recall 0% at the 0.95 "
+    "threshold, 2.14% at the operational one. External CICDDoS2019 Portmap: recall 0.0113%.",
+    "Network IDS on live traffic: the live flow tool's features differ from the training features, so live verdicts are less reliable than replay verdicts.",
+    "Insider-risk model: F1 0.7606 and false-positive rate 2.92% on real SPEDIA 2025 logs; F1 0.9242 on the project's own V3 data.",
+    "Insider-risk on a normal Windows PC: 4 database/file features are not available and are filled with the normal average, so such misuse is not seen.",
+]
 _WIN = {"hours_back": _HOURS, "until_hours_ago": _UNTIL}
 TOOLS: List[Dict[str, Any]] = [
     _tool("failed_logons", "Failed Windows logons (Event 4625) per account, with source addresses, and whether a successful logon followed a burst (brute-force check).", _WIN),
     _tool("windows_events", "Windows event volume from the monitored host: counts of logons, privileged logons, process creation, PowerShell, account changes and other event IDs.", _WIN),
     _tool("network_alerts", "Network AI detections: flows scored, attacks by type, top sources and targets, and the highest-risk alerts. Live traffic and replay/test traffic are reported separately.", _WIN),
+    _tool("model_limits", "Measured accuracy, known weaknesses and limits of the two AI models (network IDS and insider-risk). Use it for any question about how good, weak or reliable the models are.", {}),
     _tool("insider_alerts", "Insider-risk (UEBA) sessions and alerts: users with the highest risk, reasons and dataset (live Windows or research dataset).", _WIN),
     _tool("recent_alerts", "The alert list the analyst sees on the dashboard now, across all sources, with severity, time, origin and triage status.", {}),
     _tool("account_activity", "Logon history of one account (successful, failed, privileged, source addresses).", {"user": {"type": "string", "description": "Placeholder such as USER-1"}, **_WIN}),
@@ -281,6 +291,9 @@ class ToolRunner:
             out.append(f"[{'TEST' if al['test_run'] else 'LIVE'}] {al['timestamp']} {al['threat_type']} {al['src_ip']} -> {al['dst_ip']} port "
                        f"{al['dst_port']}, severity {al['severity']}, risk {al['risk_score']}.")
         return out
+
+    def t_model_limits(self, a: Dict[str, Any]) -> List[str]:
+        return MODEL_LIMITS
 
     def t_insider_alerts(self, a: Dict[str, Any]) -> List[str]:
         import assessment_data as A
