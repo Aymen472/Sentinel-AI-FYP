@@ -1,6 +1,6 @@
 """Read-only AI security chatbot for the SOC dashboard.
 
-This is the path without Claude (no API key, or no internet); with a key, chat() uses claude_chat.py first.
+This is the path without a cloud model (no API key, or no internet); with a key, chat() uses gemini_chat.py / claude_chat.py first.
 Flow:  question -> data source (example-based router, chat_router.py) + time window -> one whitelisted read-only query (Elasticsearch via the dashboard's read-only account, or the Phase 5/6
 report files) -> deterministic facts -> optional AI wording of those facts.
 
@@ -561,7 +561,7 @@ def answer(question: str, snapshot: Optional[Dict[str, Any]] = None, use_ai: boo
 
 def chat(question: str, snapshot: Optional[Dict[str, Any]], use_ai: bool = True,
          history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
-    """Claude with tool use when an API key is set (claude_chat.py); otherwise, or on any API failure, the local path above."""
+    """Gemini or Claude with tool use when an API key is set; otherwise, or on any API failure, the local path above."""
     if not _BUSY.acquire(blocking=False):
         return {"http": 429, "error": "The assistant is answering another question; try again in a few seconds."}
     try:
@@ -573,7 +573,7 @@ def chat(question: str, snapshot: Optional[Dict[str, Any]], use_ai: bool = True,
                 try:
                     return CC.chat_response(q, snapshot, history)
                 except Exception as exc:
-                    note = f"Claude was not available ({CC.describe_error(exc)}); the local assistant answered."
+                    note = f"{CC.label()} was not available ({CC.describe_error(exc)}); the local assistant answered."
         res = answer(question, snapshot, use_ai)
         if note:
             res["note"] = note

@@ -45,7 +45,7 @@ try:
 except Exception:  # pragma: no cover
     explain_alert = None  # type: ignore
 try:
-    import alert_investigator  # noqa: E402  (read-only investigation agent: Claude planner, rule-based fallback)
+    import alert_investigator  # noqa: E402  (read-only investigation agent: Gemini/Claude planner, rule-based fallback)
     import claude_chat  # noqa: E402
     import llm_ollama  # noqa: E402
 except Exception:  # pragma: no cover
@@ -1277,7 +1277,7 @@ function renderInv(r) {
     if (p.unsupported_details && p.unsupported_details.length) h += `<div class="ai-flag">Check: ${esc(p.unsupported_details.join(', '))} is in the report but in no tool result.</div>`;
   } else h += list('Next steps (fixed rules)', r.fixed_next_steps);
   h += `<details ${r.report ? '' : 'open'}><summary>Checks done (${r.steps.length})</summary><ul>${r.steps.map(s => `<li>${stepText(s)}<div class="ai-note" style="white-space:pre-wrap;">${esc(s.result)}</div></li>`).join('')}</ul></details>`;
-  return h + `<div class="ai-note">${r.planner === 'claude' ? `${esc(r.model)}, ${esc(r.seconds)} s, names and addresses were masked before sending. ` : `Local fixed checks, ${esc(r.seconds)} s. `}Read-only: it changed no alert, case or score.</div>`;
+  return h + `<div class="ai-note">${r.planner !== 'rules' ? `${esc(r.model)}, ${esc(r.seconds)} s, names and addresses were masked before sending. ` : `Local fixed checks, ${esc(r.seconds)} s. `}Read-only: it changed no alert, case or score.</div>`;
 }
 async function investigateAlert(aid) {
   if (_INV[aid]) { setInv(aid, ''); return; }
@@ -1339,10 +1339,10 @@ function toggleChat() {
   if (p.style.display !== 'flex') return;
   document.getElementById('chatQ').focus();
   fetch('/api/ai/status', {credentials: 'same-origin'}).then(r => r.json()).then(s => {
-    document.getElementById('chatMode').textContent = s.claude
-      ? `Claude (${s.claude_model}) looks up the data itself, read-only. The question and the results go to the Anthropic API with account names, host names and IP addresses masked.`
-      : 'No Claude API key is set: fixed read-only queries answer; the local AI is used only for compliance texts. Nothing leaves this PC.';
-    if (!s.claude) warmAI();
+    document.getElementById('chatMode').textContent = s.cloud
+      ? `${s.cloud_label} (${s.cloud_model}) looks up the data itself, read-only. The question and the results go to ${s.company} with account names, host names and IP addresses masked.`
+      : 'No Gemini API key is set: fixed read-only queries answer; the local AI is used only for compliance texts. Nothing leaves this PC.';
+    if (!s.cloud) warmAI();
   }).catch(() => {});
 }
 var _CHAT = [];  // last turns, so follow-up questions work
@@ -1369,7 +1369,7 @@ async function sendChat(ev) {
     }
     if (a.status === 'plain') { h += `<div>${esc(a.answer)}</div>`; _CHAT.push({q, a: a.answer}); }
     if (d.note) h = `<div class="ch-flag">${esc(d.note)}</div>` + h;
-    if (a.provider === 'claude') h += `<details style="margin-top:4px;"><summary>Data it used (${(d.steps || []).length} lookups)</summary><ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></details>`;
+    if (a.provider) h += `<details style="margin-top:4px;"><summary>Data it used (${(d.steps || []).length} lookups)</summary><ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></details>`;
     else h += `<div style="margin-top:4px;"><b>Facts</b>${d.source ? ' <span class="ch-meta">(' + esc(d.source) + ', ' + esc(d.window.label) + ')</span>' : ''}:<ul>${(d.facts || []).map(f => '<li>' + esc(f) + '</li>').join('')}</ul></div>`;
     h += `<div class="ch-meta">${a.status === 'ok' ? 'AI: ' + esc(a.model || '') + (a.cached ? ' (cached)' : ' · ' + esc(a.seconds) + ' s') + ' · ' : (a.message ? esc(a.message) + ' · ' : '')}${d.routed_by ? 'routed by ' + esc(d.routed_by) : ''}</div>`;
     pend.innerHTML = h;
@@ -1658,8 +1658,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/ai/status":
-            self._send_json(200, {"claude": bool(claude_chat and claude_chat.available()),
-                                  "claude_model": claude_chat.MODEL if claude_chat else None})
+            self._send_json(200, claude_chat.cloud_status() if claude_chat else {"cloud": None})
             return
 
         if path == "/api/alerts/live":

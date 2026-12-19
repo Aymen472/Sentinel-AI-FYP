@@ -204,7 +204,7 @@ class TestInvestigator(Base):
 
     def investigate(self, prov, client):
         with mock.patch.object(CC, "_DIR", {"at": time.monotonic(), "users": USERS, "hosts": HOSTS}):
-            return INV.investigate_item(self.item(prov), {}, es=FakeES(), use_claude=client is not None,
+            return INV.investigate_item(self.item(prov), {}, es=FakeES(), use_cloud=client is not None,
                                         **({"client": client, "directory": lambda es: (USERS, HOSTS)} if client else {}))
 
     def turns(self):

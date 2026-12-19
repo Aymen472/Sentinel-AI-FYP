@@ -370,14 +370,44 @@ def cost_usd(model: str, u: Dict[str, int]) -> Optional[float]:
     return round((u["input"] * p[0] + u["output"] * p[1] + u["cache_write"] * p[2] + u["cache_read"] * p[3]) / 1e6, 4)
 
 
+def provider() -> Optional[str]:
+    """Cloud model to use: "gemini" or "claude", or None for the local path. auto prefers Gemini when both keys are set."""
+    want = (os.environ.get("SENTINEL_CHAT_PROVIDER") or "auto").lower()
+    if want in ("auto", "gemini") and (os.environ.get("GEMINI_API_KEY") or "").strip():
+        return "gemini"
+    if want in ("auto", "claude") and os.environ.get("ANTHROPIC_API_KEY"):
+        try:
+            import anthropic  # noqa: F401
+            return "claude"
+        except ImportError:
+            pass
+    return None
+
+
 def available() -> bool:
-    if (os.environ.get("SENTINEL_CHAT_PROVIDER") or "auto").lower() not in ("auto", "claude") or not os.environ.get("ANTHROPIC_API_KEY"):
-        return False
-    try:
-        import anthropic  # noqa: F401
-        return True
-    except ImportError:
-        return False
+    return provider() is not None
+
+
+def label(name: Optional[str] = None) -> str:
+    return {"gemini": "Gemini", "claude": "Claude"}.get(name or provider() or "", "The cloud AI")
+
+
+def cloud_status() -> Dict[str, Any]:
+    """For the dashboard: which model answers. Never contains a key."""
+    p = provider()
+    if p == "gemini":
+        import gemini_chat
+        return {"cloud": p, "cloud_label": "Gemini", "company": "Google", "cloud_model": gemini_chat.MODEL}
+    return {"cloud": p, "cloud_label": label(p) if p else None, "company": "Anthropic" if p else None, "cloud_model": MODEL if p else None}
+
+
+def new_session(snapshot: Optional[Dict[str, Any]], **kw: Any) -> "Session":
+    """Session of the active provider; tests pass `provider` or a fake `client` directly."""
+    name = kw.pop("provider", None) or ("claude" if kw.get("client") is not None else provider())
+    if name == "gemini":
+        from gemini_chat import GeminiSession
+        return GeminiSession(snapshot, **kw)
+    return Session(snapshot, **kw)
 
 
 def describe_error(exc: Exception) -> str:
@@ -394,7 +424,7 @@ def describe_error(exc: Exception) -> str:
             return f"API error {exc.status_code}"
     except ImportError:
         pass
-    return str(exc)[:90] if type(exc) is RuntimeError else type(exc).__name__
+    return str(exc)[:160] if type(exc) is RuntimeError else type(exc).__name__
 
 
 # ------------------------------------------------------------------------------------------------ the agent loop
@@ -411,15 +441,21 @@ def _check(answer: str, evidence: str) -> List[str]:
 
 
 class Session:
-    """One Claude tool-use conversation: masking, the tool loop, token accounting. Used by the chat and the investigator."""
+    """One tool-use conversation: masking, the tool loop, token accounting. Used by the chat and the investigator.
+    This class talks to Claude; gemini_chat.GeminiSession replaces only the model call."""
+
+    provider = "claude"
+
+    def _connect(self) -> Any:
+        import anthropic
+        return anthropic.Anthropic(timeout=60.0, max_retries=1)
 
     def __init__(self, snapshot: Optional[Dict[str, Any]], client: Any = None, es: Any = None,
                  directory: Optional[Callable[[Any], Tuple[List[str], List[str]]]] = None, kind: str = "chat") -> None:
         if client is None:
-            import anthropic
-            client = anthropic.Anthropic(timeout=60.0, max_retries=1)
+            client = self._connect()
         if questions_today() >= DAILY_LIMIT:
-            raise RuntimeError(f"daily limit of {DAILY_LIMIT} Claude questions reached")
+            raise RuntimeError(f"daily limit of {DAILY_LIMIT} cloud AI questions reached")
         if es is None:
             from assessment_data import ES
             es = ES()
@@ -438,19 +474,24 @@ class Session:
         return f"(Now: {pkt:%Y-%m-%d %H:%M} Pakistan time, {now:%Y-%m-%d %H:%M} UTC.)"
 
     def _call(self, c: Any, index: int) -> Dict[str, Any]:
-        args = c.input if isinstance(c.input, dict) else {}
+        text, err = self._execute(c.name, c.input, index)
+        return {"type": "tool_result", "tool_use_id": c.id, "content": text, "is_error": err}
+
+    def _execute(self, name: str, args: Any, index: int) -> Tuple[str, bool]:
+        """Run one read-only lookup. Returns the masked text for the model and whether it failed."""
+        args = args if isinstance(args, dict) else {}
         err = False
         try:
             if index >= MAX_CALLS_PER_ROUND:
                 raise ValueError("too many tool calls at once; ask again in the next step")
-            text = self.runner.run(c.name, args)
+            text = self.runner.run(name, args)
         except ValueError as exc:
             text, err = str(exc), True
-        except Exception as exc:  # a broken tool is reported to Claude, never guessed around
+        except Exception as exc:  # a broken tool is reported to the model, never guessed around
             text, err = f"Tool failed ({type(exc).__name__}); the data is not available.", True
         shown = {k: (self.mk.to_real.get(v, v) if isinstance(v, str) else v) for k, v in args.items()}
-        self.steps.append({"tool": c.name, "args": shown, "result": text, "error": err})
-        return {"type": "tool_result", "tool_use_id": c.id, "content": self.mk.mask(text), "is_error": err}
+        self.steps.append({"tool": name, "args": shown, "result": text, "error": err})
+        return self.mk.mask(text), err
 
     def run(self, system: str, messages: List[Dict[str, Any]], schema: Optional[Dict[str, Any]] = None,
             effort: str = EFFORT, on_step: Optional[Callable[[List[Dict[str, Any]]], None]] = None) -> str:
@@ -498,13 +539,13 @@ class Session:
         return "\n".join(list(extra) + [self.stamp()] + [f"{json.dumps(s['args'])}\n{s['result']}" for s in self.steps])
 
     def meta(self) -> Dict[str, Any]:
-        return {"provider": "claude", "model": self.model, "seconds": self.seconds, "masked": len(self.mk.to_real),
-                "usage": self.usage, "usd_estimate": cost_usd(MODEL, self.usage)}
+        return {"provider": self.provider, "model": self.model, "seconds": self.seconds, "masked": len(self.mk.to_real),
+                "usage": self.usage, "usd_estimate": cost_usd(self.model, self.usage)}
 
 
 def run_chat(question: str, snapshot: Optional[Dict[str, Any]], history: Optional[List[Dict[str, str]]] = None, **kw: Any) -> Dict[str, Any]:
-    """Answer one question with Claude. Raises on any failure; the caller falls back to the local assistant."""
-    s = Session(snapshot, **kw)
+    """Answer one question with the cloud model. Raises on any failure; the caller falls back to the local assistant."""
+    s = new_session(snapshot, **kw)
     messages: List[Dict[str, Any]] = []
     prior = ""
     for h in (history or [])[-MAX_HISTORY:]:
@@ -521,7 +562,7 @@ def chat_response(question: str, snapshot: Optional[Dict[str, Any]], history: Op
     """Same response shape as chatbot.answer, so the dashboard panel can show either."""
     r = run_chat(question, snapshot, history, **kw)
     facts = [f"{s['tool'].replace('_', ' ')}: {line}" for s in r["steps"] if not s["error"] for line in s["result"].splitlines()]
-    return {"http": 200, "question": question, "intent": "claude", "routed_by": "Claude (chose the tools itself)",
+    return {"http": 200, "question": question, "intent": r["provider"], "routed_by": f"{label(r['provider'])} (chose the tools itself)",
             "source": ", ".join(dict.fromkeys(s["tool"].replace("_", " ") for s in r["steps"])) or "no data lookup",
             "window": {"label": "period shown in each result"}, "facts": facts,
             "steps": [{"tool": s["tool"], "args": s["args"], "error": s["error"]} for s in r["steps"]],

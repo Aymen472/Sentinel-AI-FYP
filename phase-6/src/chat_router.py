@@ -1,4 +1,4 @@
-"""Chooses the data source for an "Ask Sentinel" question when Claude is not available (no key, no internet).
+"""Chooses the data source for an "Ask Sentinel" question when no cloud model is available (no key, no internet).
 
 The old way counted fixed keywords and asked the small local model when none matched. That model is slow on this CPU and often
 picks a wrong source. This router compares the question with labelled example questions (English and Roman Urdu):

@@ -7,9 +7,9 @@ title: "Sentinel-AI — Agentic AI / LLM Demo Script (Supervisor, 17 Dec 2026)"
 *Live check: 16 Dec 2026, ~21:35 PKT, dashboard `http://127.0.0.1:8080` par. Neeche diye sab sawal aur buttons aaj live chala kar dekhe gaye.*
 
 > **Update 19 Dec 2026:**
-> - **Ask Sentinel ke do raaste hain.** Claude API key lagi ho to Claude khud read-only tools chunta hai (`claude_chat.py`). Key ya internet na ho to local router (`chat_router.py`) sawal ko misaal wale sawalon se mila kar sahi data chunta hai. Panel mein likha aata hai ke kaunsa chal raha hai. Claude wala raasta asli key ke saath abhi test nahi hua.
-> - **Naya button "Investigate"** har alert par: logons, IP, host, related alerts aur cases check karta hai. Planner Claude hai, rule-based backup (`alert_investigator.py`).
-> - **Data kahan jaata hai:** Explain, PDF report aur local router mein sab kuch laptop par rehta hai. Claude wale raaste mein sawal aur lookup results Anthropic ko jaate hain, account, host aur IP ke naam chhupa kar. Yeh exposure kam karta hai, anonymity ki guarantee nahi.
+> - **Ask Sentinel ke do raaste hain.** Google Gemini ki key (free tier) lagi ho to Gemini khud read-only tools chunta hai (`gemini_chat.py`; Claude bhi optional hai). Key ya internet na ho to local router (`chat_router.py`) sawal ko misaal wale sawalon se mila kar sahi data chunta hai. Panel mein likha aata hai ke kaunsa chal raha hai. Gemini wala raasta asli key ke saath abhi test nahi hua.
+> - **Naya button "Investigate"** har alert par: logons, IP, host, related alerts aur cases check karta hai. Planner Gemini hai, rule-based backup (`alert_investigator.py`).
+> - **Data kahan jaata hai:** Explain, PDF report aur local router mein sab kuch laptop par rehta hai. Gemini wale raaste mein sawal aur lookup results Google ko jaate hain, account, host aur IP ke naam chhupa kar. Free tier par Google yeh data apne products behtar karne ke liye use kar sakta hai. Naam chhupana exposure kam karta hai, anonymity ki guarantee nahi.
 
 ## 1. Kaunsa AI feature kahan hai (dashboard + code)
 
@@ -42,7 +42,7 @@ Phir **AI checkbox ON** karke:
 
 6. `Kal raat kis ne login kiya?` aur `Did IT STOCK do anything unusual in the last 7 days?` → waqt aur naam khud samajhta hai. Agar us waqt PC band tha to jawab yehi batata hai, "koi login nahi" nahi kehta.
 
-Kehna (key ke baghair): "Sawal ko misaal wale sawalon se milaya jata hai, phir ek fixed read-only query chalti hai. Ginti wala jawab code likhta hai, Roman Urdu ya English mein, kyun ke 19 Dec ke live test mein chhote local model ne ghalat jumle likhe (maslan 'log clear hua', jab ke ginti 0 thi). Local LLM sirf compliance ke text sawalon par likhta hai, source ke saath." Key ke saath: "Claude khud chunta hai ke kaunse read-only tools chalane hain."
+Kehna (key ke baghair): "Sawal ko misaal wale sawalon se milaya jata hai, phir ek fixed read-only query chalti hai. Ginti wala jawab code likhta hai, Roman Urdu ya English mein, kyun ke 19 Dec ke live test mein chhote local model ne ghalat jumle likhe (maslan 'log clear hua', jab ke ginti 0 thi). Local LLM sirf compliance ke text sawalon par likhta hai, source ke saath." Key ke saath: "Gemini khud chunta hai ke kaunse read-only tools chalane hain."
 
 **Step 2 — Compliance RAG.** Isi chatbot mein:
 
@@ -90,9 +90,9 @@ Backup: aaj ka bana hua report `phase-6/reports/assessments/SAI-AR-20261216-1222
 
 ## 5. Supervisor ke mumkin sawal — chhote jawab
 
-- **"Agentic kahan hai?"** → Investigate button aur Ask Sentinel (Claude tools khud chunta hai, key ke saath). PDF report ka agent: incident lekar khud read-only tools call karta hai (max 4), har step aur result PDF Section 5 mein record hota hai. Default plan rule-based; LLM planning optional switch.
+- **"Agentic kahan hai?"** → Investigate button aur Ask Sentinel (Gemini tools khud chunta hai, key ke saath). PDF report ka agent: incident lekar khud read-only tools call karta hai (max 4), har step aur result PDF Section 5 mein record hota hai. Default plan rule-based; LLM planning optional switch.
 - **"LLM hallucinate kare to?"** → LLM koi decision nahi leta; facts code se; unsupported IP/ID/number check; 50-alert eval mein 0.0%; label "verify against evidence".
-- **"Cloud GPT kyun nahi?"** → Ask Sentinel aur Investigate mein Claude optional hai, naam aur IP chhupa kar. Baqi AI local hai kyun ke CNI logs sensitive hain, aur internet na ho to bhi system chalta hai.
+- **"Cloud GPT kyun nahi?"** → Ask Sentinel aur Investigate mein Gemini optional hai, naam aur IP chhupa kar. Baqi AI local hai kyun ke CNI logs sensitive hain, aur internet na ho to bhi system chalta hai.
 - **"1.5B hi kyun?"** → 16 GB RAM, ELK ke saath ~96% use; no NVIDIA GPU. Bada model RAM mein fit nahi hota.
 - **"RAG mein vector DB kyun nahi?"** → BM25 deterministic + explainable (score + file), corpus chhota (183 chunks), CPU par instant.
 - **"Prompt injection se agent kuch delete kar de?"** → Koi write tool hai hi nahi; arguments sirf incident evidence ke entities; read-only ES account, TLS verified.
