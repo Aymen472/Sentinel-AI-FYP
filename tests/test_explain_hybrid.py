@@ -5,40 +5,25 @@ import numpy as np
 
 from _paths import ROOT, load
 
-E = load("sentinel_explain_hybrid", ROOT / "phase-3" / "sentinel-ai-inference" / "explain_hybrid.py")
+E = load("sentinel_explain_hybrid", ROOT / "phase-3" / "sentinel-ai-inference" / "explain_hybrid.py", add_dir_to_path=True)
 F = [f"f{i}" for i in range(20)]
 COEF = np.linspace(-1, 1, 20) / 10
 
 
-class _Proba:
-    def __init__(self, fn):
-        self.fn = fn
-
-    def predict_proba(self, df):
-        p = self.fn(df.to_numpy())
-        return np.c_[1 - p, p]
+def _toy_scores(engine, x):
+    """Stands in for fast_scoring.model_scores (its equality with the real models is checked in test_batch_scoring.py)."""
+    return {k: engine.fn(x) for k in engine.weights}
 
 
-class _Dnn:
-    def __init__(self, fn):
-        self.fn = fn
-
-    def predict(self, X, verbose=0, batch_size=0):
-        return self.fn(X)[:, None]
-
-
-class _Scaler:
-    def transform(self, df):
-        return df.to_numpy()
+E.model_scores = _toy_scores
 
 
 def _engine(fn):
     class Eng:
         pass
     e = Eng()
-    e.features = F
+    e.features, e.fn = F, fn
     e.weights = {"random_forest": 0.1, "xgboost": 0.1, "dnn": 0.8}
-    e.rf, e.xgb, e.dnn, e.scaler = _Proba(fn), _Proba(fn), _Dnn(fn), _Scaler()
     return e
 
 

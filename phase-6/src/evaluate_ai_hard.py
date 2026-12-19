@@ -151,6 +151,20 @@ def eval_rules() -> Dict[str, Any]:
     return {"questions": len(rows), "correct": sum(r["ok"] for r in rows), "correct_pct": round(100 * sum(r["ok"] for r in rows) / len(rows), 1), "rows": rows}
 
 
+def eval_router() -> Dict[str, Any]:
+    """The example router used without Claude, on the 36 questions above and on config/routing_holdout.json."""
+    import chat_router as R
+    hold = json.loads((REPORTS.parent / "config" / "routing_holdout.json").read_text(encoding="utf-8"))
+    out: Dict[str, Any] = {"note": "Both sets come from the author of the router: a development check, not an independent test."}
+    for name, qs in (("hard_36", ROUTES), ("holdout_46", hold["questions"])):
+        rows = [{"question": q, "expected": want, "got": R.route(q)[0], "similarity": R.route(q)[1]} for q, want in qs]
+        for r in rows:
+            r["ok"] = r["got"] in r["expected"] if r["expected"] else r["got"] is None
+        out[name] = {"questions": len(rows), "correct": sum(r["ok"] for r in rows), "correct_pct": round(100 * sum(r["ok"] for r in rows) / len(rows), 1),
+                     "wrong": [r for r in rows if not r["ok"]]}
+    return out
+
+
 def eval_claude() -> Dict[str, Any]:
     import claude_chat as CC
     from aggregator import collect_unified_snapshot
@@ -187,6 +201,7 @@ def main() -> int:
         rep["claude_chat"] = eval_claude()
     else:
         rep["keyword_rules"] = eval_rules()
+        rep["example_router"] = eval_router()
         if not a.routes_only:
             rep["local_explainer"] = eval_explainer()
     out.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")

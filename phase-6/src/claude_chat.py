@@ -187,6 +187,12 @@ def load_directory(es: Any, max_age: float = 600) -> Tuple[List[str], List[str]]
         return _DIR["users"], _DIR["hosts"]
 
 
+def full_user(name: str) -> str:
+    """HOST\\name as the insider index stores it, when the directory knows it."""
+    hits = [u for u in _DIR["users"] if u.lower().endswith("\\" + name.lower())]
+    return hits[0] if hits else name
+
+
 def load_cases() -> List[Dict[str, Any]]:
     try:
         doc = json.loads((Path(__file__).resolve().parents[1] / "reports" / "cases.json").read_text(encoding="utf-8"))
@@ -315,8 +321,7 @@ class ToolRunner:
 
     def t_user_risk_history(self, a: Dict[str, Any]) -> str:
         real = self._entity(a.get("user"), "USER")
-        full = next((u for u in _DIR["users"] if u.lower() == real.lower() or u.lower().endswith("\\" + real.lower())), real)
-        return self._box(a).user_ueba_history(full)["summary"]
+        return self._box(a).user_ueba_history(full_user(real))["summary"]
 
     def t_cases(self, a: Dict[str, Any]) -> str:
         return self._box({}).case_lookup(self._entity(a.get("entity"), "USER", "IP", "HOST"))["summary"]
