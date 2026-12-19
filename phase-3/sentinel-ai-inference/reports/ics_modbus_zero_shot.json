@@ -1,0 +1,482 @@
+{
+  "site_calibrated_threshold": {
+    "threshold": 0.14363704345345588,
+    "calibrated_on_benign_flows": 20863,
+    "attack_captures": {
+      "flows": 2455,
+      "malicious": 20,
+      "detected": 6,
+      "recall": 0.3,
+      "recall_ci95_wilson": [
+        0.1455,
+        0.519
+      ],
+      "benign": 2435,
+      "false_alerts": 7,
+      "fpr": 0.0029,
+      "fpr_ci95_wilson": [
+        0.0014,
+        0.0059
+      ],
+      "roc_auc": 0.7346
+    },
+    "attack_captures_port_502": {
+      "flows": 2431,
+      "malicious": 7,
+      "detected": 4,
+      "recall": 0.5714,
+      "recall_ci95_wilson": [
+        0.2505,
+        0.8418
+      ],
+      "benign": 2424,
+      "false_alerts": 3,
+      "fpr": 0.0012,
+      "fpr_ci95_wilson": [
+        0.0004,
+        0.0036
+      ],
+      "roc_auc": 0.9003
+    },
+    "per_capture": {
+      "CnC_uploading_exe_modbus_6RTU_with_operate": {
+        "flows": 147,
+        "malicious": 2,
+        "detected": 0,
+        "recall": 0.0,
+        "recall_ci95_wilson": [
+          0.0,
+          0.6576
+        ],
+        "benign": 145,
+        "false_alerts": 0,
+        "fpr": 0.0,
+        "fpr_ci95_wilson": [
+          0.0,
+          0.0258
+        ],
+        "roc_auc": 0.831
+      },
+      "characterization_modbus_6RTU_with_operate": {
+        "flows": 624,
+        "malicious": 6,
+        "detected": 4,
+        "recall": 0.6667,
+        "recall_ci95_wilson": [
+          0.3,
+          0.9032
+        ],
+        "benign": 618,
+        "false_alerts": 3,
+        "fpr": 0.0049,
+        "fpr_ci95_wilson": [
+          0.0017,
+          0.0142
+        ],
+        "roc_auc": 0.8722
+      },
+      "exploit_ms08_netapi_modbus_6RTU_with_operate": {
+        "flows": 84,
+        "malicious": 8,
+        "detected": 2,
+        "recall": 0.25,
+        "recall_ci95_wilson": [
+          0.0715,
+          0.5907
+        ],
+        "benign": 76,
+        "false_alerts": 1,
+        "fpr": 0.0132,
+        "fpr_ci95_wilson": [
+          0.0023,
+          0.0708
+        ],
+        "roc_auc": 0.9762
+      },
+      "moving_two_files_modbus_6RTU": {
+        "flows": 364,
+        "malicious": 3,
+        "detected": 0,
+        "recall": 0.0,
+        "recall_ci95_wilson": [
+          0.0,
+          0.5615
+        ],
+        "benign": 361,
+        "false_alerts": 1,
+        "fpr": 0.0028,
+        "fpr_ci95_wilson": [
+          0.0005,
+          0.0155
+        ],
+        "roc_auc": 0.2779
+      },
+      "send_a_fake_command_modbus_6RTU_with_operate": {
+        "flows": 1236,
+        "malicious": 1,
+        "detected": 0,
+        "recall": 0.0,
+        "recall_ci95_wilson": [
+          0.0,
+          0.7935
+        ],
+        "benign": 1235,
+        "false_alerts": 2,
+        "fpr": 0.0016,
+        "fpr_ci95_wilson": [
+          0.0004,
+          0.0059
+        ],
+        "roc_auc": 0.9984
+      }
+    }
+  },
+  "generated_utc": "2026-12-19T05:48:19+00:00",
+  "dataset": "Lemay & Fernandez, CSET 2016 Modbus dataset (8 of the published captures)",
+  "model": "frozen cicids_hybrid_v4, zero-shot",
+  "threshold": 0.02011871886248357,
+  "adapter_rules": [
+    "subflow"
+  ],
+  "flow_label": "malicious if any packet of the flow is labelled 1",
+  "all_flows": {
+    "flows": 23318,
+    "malicious": 20,
+    "detected": 20,
+    "recall": 1.0,
+    "recall_ci95_wilson": [
+      0.8389,
+      1.0
+    ],
+    "benign": 23298,
+    "false_alerts": 23065,
+    "fpr": 0.99,
+    "fpr_ci95_wilson": [
+      0.9886,
+      0.9912
+    ],
+    "roc_auc": 0.7165
+  },
+  "modbus_port_502_flows": {
+    "flows": 21975,
+    "malicious": 7,
+    "detected": 7,
+    "recall": 1.0,
+    "recall_ci95_wilson": [
+      0.6457,
+      1.0
+    ],
+    "benign": 21968,
+    "false_alerts": 21967,
+    "fpr": 1.0,
+    "fpr_ci95_wilson": [
+      0.9997,
+      1.0
+    ],
+    "roc_auc": 0.8944
+  },
+  "other_flows": {
+    "flows": 1343,
+    "malicious": 13,
+    "detected": 13,
+    "recall": 1.0,
+    "recall_ci95_wilson": [
+      0.7719,
+      1.0
+    ],
+    "benign": 1330,
+    "false_alerts": 1098,
+    "fpr": 0.8256,
+    "fpr_ci95_wilson": [
+      0.8042,
+      0.845
+    ],
+    "roc_auc": 0.8458
+  },
+  "by_destination_port": {
+    "0": {
+      "flows": 48,
+      "malicious": 0,
+      "detected": 0,
+      "recall": null,
+      "recall_ci95_wilson": null,
+      "benign": 48,
+      "false_alerts": 48,
+      "fpr": 1.0,
+      "fpr_ci95_wilson": [
+        0.9259,
+        1.0
+      ],
+      "roc_auc": null
+    },
+    "123": {
+      "flows": 46,
+      "malicious": 0,
+      "detected": 0,
+      "recall": null,
+      "recall_ci95_wilson": null,
+      "benign": 46,
+      "false_alerts": 0,
+      "fpr": 0.0,
+      "fpr_ci95_wilson": [
+        0.0,
+        0.0771
+      ],
+      "roc_auc": null
+    },
+    "135": {
+      "flows": 776,
+      "malicious": 0,
+      "detected": 0,
+      "recall": null,
+      "recall_ci95_wilson": null,
+      "benign": 776,
+      "false_alerts": 776,
+      "fpr": 1.0,
+      "fpr_ci95_wilson": [
+        0.9951,
+        1.0
+      ],
+      "roc_auc": null
+    },
+    "137": {
+      "flows": 22,
+      "malicious": 0,
+      "detected": 0,
+      "recall": null,
+      "recall_ci95_wilson": null,
+      "benign": 22,
+      "false_alerts": 22,
+      "fpr": 1.0,
+      "fpr_ci95_wilson": [
+        0.8513,
+        1.0
+      ],
+      "roc_auc": null
+    },
+    "139": {
+      "flows": 22,
+      "malicious": 2,
+      "detected": 2,
+      "recall": 1.0,
+      "recall_ci95_wilson": [
+        0.3424,
+        1.0
+      ],
+      "benign": 20,
+      "false_alerts": 20,
+      "fpr": 1.0,
+      "fpr_ci95_wilson": [
+        0.8389,
+        1.0
+      ],
+      "roc_auc": 0.4875
+    },
+    "445": {
+      "flows": 1,
+      "malicious": 1,
+      "detected": 1,
+      "recall": 1.0,
+      "recall_ci95_wilson": [
+        0.2065,
+        1.0
+      ],
+      "benign": 0,
+      "false_alerts": 0,
+      "fpr": null,
+      "fpr_ci95_wilson": null,
+      "roc_auc": null
+    },
+    "502": {
+      "flows": 21973,
+      "malicious": 7,
+      "detected": 7,
+      "recall": 1.0,
+      "recall_ci95_wilson": [
+        0.6457,
+        1.0
+      ],
+      "benign": 21966,
+      "false_alerts": 21965,
+      "fpr": 1.0,
+      "fpr_ci95_wilson": [
+        0.9997,
+        1.0
+      ],
+      "roc_auc": 0.8944
+    },
+    "1285": {
+      "flows": 192,
+      "malicious": 0,
+      "detected": 0,
+      "recall": null,
+      "recall_ci95_wilson": null,
+      "benign": 192,
+      "false_alerts": 106,
+      "fpr": 0.5521,
+      "fpr_ci95_wilson": [
+        0.4814,
+        0.6207
+      ],
+      "roc_auc": null
+    },
+    "2250": {
+      "flows": 196,
+      "malicious": 0,
+      "detected": 0,
+      "recall": null,
+      "recall_ci95_wilson": null,
+      "benign": 196,
+      "false_alerts": 105,
+      "fpr": 0.5357,
+      "fpr_ci95_wilson": [
+        0.4659,
+        0.6042
+      ],
+      "roc_auc": null
+    },
+    "4444": {
+      "flows": 11,
+      "malicious": 8,
+      "detected": 8,
+      "recall": 1.0,
+      "recall_ci95_wilson": [
+        0.6756,
+        1.0
+      ],
+      "benign": 3,
+      "false_alerts": 3,
+      "fpr": 1.0,
+      "fpr_ci95_wilson": [
+        0.4385,
+        1.0
+      ],
+      "roc_auc": 0.6458
+    },
+    "7145": {
+      "flows": 1,
+      "malicious": 1,
+      "detected": 1,
+      "recall": 1.0,
+      "recall_ci95_wilson": [
+        0.2065,
+        1.0
+      ],
+      "benign": 0,
+      "false_alerts": 0,
+      "fpr": null,
+      "fpr_ci95_wilson": null,
+      "roc_auc": null
+    },
+    "24295": {
+      "flows": 1,
+      "malicious": 1,
+      "detected": 1,
+      "recall": 1.0,
+      "recall_ci95_wilson": [
+        0.2065,
+        1.0
+      ],
+      "benign": 0,
+      "false_alerts": 0,
+      "fpr": null,
+      "fpr_ci95_wilson": null,
+      "roc_auc": null
+    }
+  },
+  "per_capture": {
+    "characterization_modbus_6RTU_with_operate": {
+      "packets": 12296,
+      "malicious_packets": 6719,
+      "malicious_packets_without_a_flow": 0,
+      "flows": 624,
+      "flows_packet_count_within_1": 0.9936,
+      "malicious_flows": 6,
+      "detected": 6,
+      "benign_flows": 618,
+      "false_alerts": 618
+    },
+    "CnC_uploading_exe_modbus_6RTU_with_operate": {
+      "packets": 1426,
+      "malicious_packets": 121,
+      "malicious_packets_without_a_flow": 2,
+      "flows": 147,
+      "flows_packet_count_within_1": 1.0,
+      "malicious_flows": 2,
+      "detected": 2,
+      "benign_flows": 145,
+      "false_alerts": 145
+    },
+    "exploit_ms08_netapi_modbus_6RTU_with_operate": {
+      "packets": 1856,
+      "malicious_packets": 1199,
+      "malicious_packets_without_a_flow": 0,
+      "flows": 84,
+      "flows_packet_count_within_1": 0.9167,
+      "malicious_flows": 8,
+      "detected": 8,
+      "benign_flows": 76,
+      "false_alerts": 76
+    },
+    "Modbus_polling_only_6RTU": {
+      "packets": 58325,
+      "malicious_packets": 0,
+      "malicious_packets_without_a_flow": 0,
+      "flows": 6465,
+      "flows_packet_count_within_1": 0.9983,
+      "malicious_flows": 0,
+      "detected": 0,
+      "benign_flows": 6465,
+      "false_alerts": 6465
+    },
+    "moving_two_files_modbus_6RTU": {
+      "packets": 3319,
+      "malicious_packets": 75,
+      "malicious_packets_without_a_flow": 3,
+      "flows": 364,
+      "flows_packet_count_within_1": 0.9973,
+      "malicious_flows": 3,
+      "detected": 3,
+      "benign_flows": 361,
+      "false_alerts": 361
+    },
+    "run11": {
+      "packets": 72498,
+      "malicious_packets": 0,
+      "malicious_packets_without_a_flow": 0,
+      "flows": 7238,
+      "flows_packet_count_within_1": 0.9965,
+      "malicious_flows": 0,
+      "detected": 0,
+      "benign_flows": 7238,
+      "false_alerts": 7118
+    },
+    "run8": {
+      "packets": 72186,
+      "malicious_packets": 0,
+      "malicious_packets_without_a_flow": 0,
+      "flows": 7160,
+      "flows_packet_count_within_1": 0.9978,
+      "malicious_flows": 0,
+      "detected": 0,
+      "benign_flows": 7160,
+      "false_alerts": 7047
+    },
+    "send_a_fake_command_modbus_6RTU_with_operate": {
+      "packets": 11166,
+      "malicious_packets": 10,
+      "malicious_packets_without_a_flow": 0,
+      "flows": 1236,
+      "flows_packet_count_within_1": 0.9984,
+      "malicious_flows": 1,
+      "detected": 1,
+      "benign_flows": 1235,
+      "false_alerts": 1235
+    }
+  },
+  "frozen_models_unchanged": true,
+  "limits": [
+    "Small simulated SCADA lab; few attack types; flows of one capture are not independent, so the intervals are rough.",
+    "Flow statistics only: Modbus function codes and register values are not read."
+  ]
+}

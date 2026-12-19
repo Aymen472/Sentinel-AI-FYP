@@ -15,10 +15,20 @@ equipment.
 
 The Phase 2 and Phase 4 models were not trained on any ICS/OT traffic.
 
-## ICS check
-A small test of the frozen Phase 2 model on public Modbus/TCP captures is planned. **It has not been run, so there is
-no ICS detection number to quote.**
+## ICS check (2026-12-19)
+The frozen Phase 2 model was run, without any training, on 8 public Modbus/TCP captures (Lemay & Fernandez, CSET 2016):
+23,318 flows, only 20 of them malicious. Report: `phase-3/sentinel-ai-inference/reports/ics_modbus_zero_shot.json`.
+
+| Setting | Attacks caught | False alerts |
+|---|---|---|
+| Normal threshold | 20 of 20 | 23,065 of 23,298 normal flows (99.0%) |
+| Threshold set from three attack-free captures, tested on the other five | 6 of 20 | 7 of 2,435 normal flows (0.29%) |
+
+- With the normal threshold the model flags almost everything, so "20 of 20" is **not** a detection result.
+- The second row was decided after seeing the first. The lab is simulated and 20 malicious flows is a very small number.
+- Conclusion: the current model is **not usable on Modbus networks**. It would need training data from such a network.
 
 ## Safe sentence for the viva
-"Sentinel-AI protects the IT network and the staff computers of a CNI organisation. Industrial protocols such as Modbus
-are outside the current detection scope and are the next step."
+"Sentinel-AI protects the IT network and the staff computers of a CNI organisation. We tested the model on public
+Modbus traffic: it raised false alerts on 99% of normal flows, so industrial protocols are outside the current scope and
+need their own training data."

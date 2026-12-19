@@ -81,6 +81,7 @@ Starts `app.py` + `live_flow_receiver.py`, replays 20 balanced flows into live `
   - `10 / 10` ATTACK flows (`Bot`, `DDoS`, `DoS GoldenEye`, `DoS Hulk`, `DoS Slowhttptest`, `DoS slowloris`, `FTP-Patator`, `Heartbleed`, `Infiltration`, `PortScan`) detected (`severity: high`, `risk_score: 98.93–100.0`)
   - `20 / 20` documents verified back from live Elasticsearch index `sentinel-ml-alerts`
 - **Measured Latency:** API median `497.64 ms` (`p95: 737.08 ms`); full Receiver→API→ES E2E median `590.36 ms` (`p95: 910.76 ms`).
+- **After batch scoring (2026-12-19, laptop with the full stack running):** API median `78 ms` for one client (before: `669 ms`); with Elasticsearch writes `9.8` flows/s for 4 clients (before: `1.2`). Reports: `phase-7/reports/throughput_20261219T*`.
 
 ---
 

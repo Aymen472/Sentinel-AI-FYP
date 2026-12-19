@@ -72,7 +72,7 @@
       "latency_median_ms": 3397.9,
       "latency_p95_ms": 4461.5,
       "test_batch_id": "throughput-20261219T035927Z",
-      "note": "BENIGN flows only, so no alerts are raised"
+      "note": "rows labelled BENIGN; any the model flags were not counted in this run"
     },
     "vectorised_100_rows": {
       "flows_per_s": 169.5,

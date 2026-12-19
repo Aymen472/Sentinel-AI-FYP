@@ -33,6 +33,8 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+from fast_scoring import model_scores
+
 HERE = Path(__file__).resolve().parent
 REFERENCE_PATH = Path(os.environ.get("SENTINEL_EXPLAIN_REFERENCE", HERE / "explain_reference.json"))
 EXACT_MAX_PLAYERS = int(os.environ.get("SENTINEL_EXPLAIN_EXACT_MAX", "10"))
@@ -84,13 +86,8 @@ class HybridExplainer:
             return self._score(Z)
 
     def _score(self, Z: np.ndarray) -> np.ndarray:
-        df = pd.DataFrame(Z, columns=self.features)
-        w = self.engine.weights
-        p_rf = self.engine.rf.predict_proba(df)[:, 1]
-        p_xgb = self.engine.xgb.predict_proba(df)[:, 1]
-        p_dnn = self.engine.dnn.predict(self.engine.scaler.transform(df).astype("float32"), verbose=0,
-                                        batch_size=4096)[:, 0]
-        return w["random_forest"] * p_rf + w["xgboost"] * p_xgb + w["dnn"] * p_dnn
+        w, p = self.engine.weights, model_scores(self.engine, Z)
+        return sum(w[k] * p[k] for k in ("random_forest", "xgboost", "dnn"))
 
     def clean_row(self, values: Dict[str, Any]) -> np.ndarray:
         row = pd.DataFrame([[values.get(f, 0.0) for f in self.features]], columns=self.features)

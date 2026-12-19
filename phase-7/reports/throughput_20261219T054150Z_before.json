@@ -1,0 +1,113 @@
+{
+  "tag": "before",
+  "generated_utc": "2026-12-19T05:39:05.274647+00:00",
+  "seconds_per_stage": 6.0,
+  "machine_before": {
+    "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+    "logical_cpus": 8,
+    "cpu_percent": 100.0,
+    "free_ram_mb": 968
+  },
+  "stages": {
+    "api_1_clients": {
+      "clients": 1,
+      "flows": 10,
+      "errors": 0,
+      "wall_s": 6.69,
+      "flows_per_s": 1.5,
+      "latency_median_ms": 668.5,
+      "latency_p95_ms": 896.9
+    },
+    "api_4_clients": {
+      "clients": 4,
+      "flows": 12,
+      "errors": 0,
+      "wall_s": 9.19,
+      "flows_per_s": 1.31,
+      "latency_median_ms": 2828.3,
+      "latency_p95_ms": 3496.4
+    },
+    "api_4_clients_while_explaining": {
+      "clients": 4,
+      "flows": 9,
+      "errors": 0,
+      "wall_s": 10.51,
+      "flows_per_s": 0.86,
+      "latency_median_ms": 4580.5,
+      "latency_p95_ms": 5002.6,
+      "explanations_completed": 1
+    },
+    "receiver_1_clients": {
+      "clients": 1,
+      "flows": 7,
+      "errors": 0,
+      "wall_s": 6.4,
+      "flows_per_s": 1.09,
+      "latency_median_ms": 877.2,
+      "latency_p95_ms": 1030.5
+    },
+    "receiver_4_clients": {
+      "clients": 4,
+      "flows": 12,
+      "errors": 0,
+      "wall_s": 9.34,
+      "flows_per_s": 1.28,
+      "latency_median_ms": 2935.1,
+      "latency_p95_ms": 3263.2
+    },
+    "receiver_es_4_clients": {
+      "clients": 4,
+      "flows": 30,
+      "errors": 0,
+      "wall_s": 25.53,
+      "flows_per_s": 1.17,
+      "latency_median_ms": 3355.4,
+      "latency_p95_ms": 3780.3,
+      "test_batch_id": "throughput-20261219T054118Z",
+      "note": "rows labelled BENIGN; the few the model flags anyway are counted in receiver_health_after_es"
+    }
+  },
+  "api_health": {
+    "status": "ready",
+    "service": "sentinel-ai-inference",
+    "feature_count": 79,
+    "threshold": 0.02011871886248357,
+    "weights": {
+      "random_forest": 0.1,
+      "xgboost": 0.1,
+      "dnn": 0.8
+    },
+    "multiclass_loaded": true,
+    "explainer_loaded": true,
+    "explain_error": null,
+    "explain_mode": "async"
+  },
+  "receiver_health_after_es": {
+    "status": "ready",
+    "service": "sentinel-flow-receiver",
+    "api_url": "http://127.0.0.1:18000",
+    "es_url": "https://127.0.0.1:9200",
+    "es_index": "sentinel-ml-alerts",
+    "dry_run": false,
+    "processed_flows": 30,
+    "alerts_indexed": 1,
+    "benign_indexed": 29,
+    "explanations_done": 0,
+    "explanations_failed": 0,
+    "explanations_dropped": 0,
+    "explanations_queued": 0,
+    "dashboard_push": {
+      "enabled": false,
+      "sent": 0,
+      "failed": 0,
+      "dropped": 0,
+      "queued": 0
+    }
+  },
+  "machine_after_live_stages": {
+    "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+    "logical_cpus": 8,
+    "cpu_percent": 100.0,
+    "free_ram_mb": 675
+  }
+}
