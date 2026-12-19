@@ -133,7 +133,8 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
   - Same-capture scope only; the cross-day and cross-dataset limits are unchanged.
 - **Phase 4 external tests (research, dry-run).**
   - OTRF replay: `3/9` attack datasets detected; `20` alerts across `40` sessions, mostly unknown-user/login-hour false positives. There are no rules for LSASS access, 4698, 7045 or 4720.
-  - CERT r4.2 test ROC AUC: frozen V3 transfer `0.400` [0.315, 0.503]; research day-level model `0.819` [0.794, 0.844]; week-level v2 `0.764` [0.736, 0.803], not better. Scenario 2 is `0/10` for all models.
+  - CERT r4.2 test ROC AUC: frozen V3 transfer `0.400` [0.315, 0.503]; research day-level model `0.819` [0.794, 0.844]; week-level v2 `0.764` [0.736, 0.803], not better. Scenario 2 is `0/10` for these three.
+  - CERT r4.2 v4 (2026-12-19, `phase-4/research/cert_r42_v4/REPORT.md`): after removing the generator artefact behind v3's `1.000`, a supervised model tested on held-out users and later months reaches ROC AUC `0.994` [0.987, 0.999], PR AUC `0.670` [0.460, 0.839], recall `82.1%` at `0.58%` FPR. It only finds scenarios it was trained on (scenario 2 left out of training: `0/10`). Like-for-like IsolationForest: `0.852`. Fourth look at the same test period, synthetic data, not deployed.
 - **Java CICFlowMeter (official, Docker, offline).**
   - Units and names are fixed (`79/79`, microseconds).
   - Version-gap features are visible: Bwd bulk ×3, URG, Active times.

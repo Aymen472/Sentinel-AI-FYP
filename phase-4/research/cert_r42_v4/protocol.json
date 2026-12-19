@@ -1,0 +1,18 @@
+{
+  "name": "cert_r42_v4",
+  "date": "2026-12-19",
+  "purpose": "Insider detection on CERT r4.2 without the generator artefact that gave v3 its AUC of 1.000. Research only, separate from the frozen Phase 4 bundle, not deployed.",
+  "input": "phase-4/research/cert_r42_v1/userdays.pkl (read-only)",
+  "disclosure": "Fourth look at the same 2011 test period (after v1, v2, v3), so not a fresh holdout. Features were chosen from a leak audit on the 2010 days only (leak_audit.py), whose grouped cross-validation scores on 2010 were seen before this file was frozen. No v4 score on 2011 was seen before freezing. The CERT scenario descriptions and earlier per-scenario results were known.",
+  "cause_found": "CERT gives each user an exactly constant daily number of web visits and logons and the same first-logon hour. Malicious events are added on top, so any total count marks the injected day.",
+  "features": "features_v4.py. Not used in any form: total web visits, logons, e-mail counts, data volume, session duration, first-logon hour, number of PCs, account age. Used: yes/no flags (night logon/USB/web/copy, other PC, USB, file copy, exe or zip copy), job-site and cloud/leak-site share of the day's visits, USB and file-copy counts, each with the user's own earlier 7/28/60 active-day history.",
+  "split": "Held-out users AND later time. 5 user folds stratified by scenario (StratifiedGroupKFold, seed 0). For each fold: train on the other users' days before 2011-01-01 only, score the held-out users' days from 2011-01-01 on.",
+  "models": {
+    "SUP (primary, fixed now)": "HistGradientBoostingClassifier with the v3 settings, no search",
+    "IF": "IsolationForest with the v1 settings, normal days of other users only, missing values filled with the training median"
+  },
+  "threshold": "per fold, the score exceeded by 1% (and by 0.1%) of the held-out users' own normal 2010 days. No 2011 data is used.",
+  "main_comparison": "ROC AUC on the same 83,982 test user-days as the v1 IsolationForest (0.819), with a paired per-user bootstrap of the difference. v4 counts as better only if the 95% interval of the difference is above 0. v1 is unsupervised and v4 SUP is supervised, which is stated with the result. v4 IF is the like-for-like comparison.",
+  "also_reported": ["PR AUC", "recall, precision and real FPR at both thresholds", "insiders caught per scenario", "user-week results (highest day score of the week)", "SUP trained without any user of scenario k and tested on scenario k", "two more user-fold seeds", "AUC among users who already used USB in 2010, and each insider's malicious days against the same person's normal days (checks that the score is not only 'this person is a USB user')", "95% CI: per-user bootstrap, 1000 resamples"],
+  "honesty_rules": ["Report as is, also if no better than 0.82.", "CERT r4.2 is synthetic: no real-world claim."]
+}

@@ -62,7 +62,10 @@
     - frozen V3 transfer **`0.400`** [0.315, 0.503]
     - day-level research IsolationForest **`0.819`** [0.794, 0.844]
     - week-level v2 with sequence features **`0.764`** [0.736, 0.803], **not better**
-  - Slow-exfiltration insiders (scenario 2) are `0/10` in test for every model. CERT is synthetic.
+    - v4 supervised model, held-out users and later months, generator artefact removed: **`0.994`** [0.987, 0.999], PR AUC `0.670` [0.460, 0.839], recall `82.1%` at `0.58%` FPR (`phase-4\research\cert_r42_v4\REPORT.md`)
+    - v4 IsolationForest (same model type as the `0.819` one): **`0.852`** [0.818, 0.885], recall only `2.4%`
+  - v3's AUC of `1.000` was a dataset artefact (constant daily web-visit counts) and is not used as a result.
+  - v4 supervised learns from labels and finds **known** insider patterns in new people. With slow-exfiltration insiders (scenario 2) left out of training it catches `0/10` of them. Fourth look at the same test period, CERT is synthetic, not deployed.
 - **Official Java CICFlowMeter in Docker** (`phase-3\sentinel-ai-inference\parity\JAVA_CICFLOWMETER_REPORT.md`). Built from the official source at pinned commit `98a5eba`, offline only.
   - It removes the unit/naming problem: `79/79` names map, and time is in microseconds.
   - It differs from the 2017 extractor version on some features.
