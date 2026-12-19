@@ -1,0 +1,2 @@
+# Claude API client for Ask Sentinel and the investigation agent (last 0.x line: the image runs Python 3.9)
+anthropic==0.125.0

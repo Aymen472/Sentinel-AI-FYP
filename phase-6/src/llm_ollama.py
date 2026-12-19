@@ -29,7 +29,8 @@ OLLAMA_URL = os.environ.get("SENTINEL_OLLAMA_URL", "http://host.docker.internal:
 MODEL = os.environ.get("SENTINEL_LLM_MODEL", "qwen2.5:1.5b")
 TIMEOUT = float(os.environ.get("SENTINEL_LLM_TIMEOUT_SECONDS", "150"))
 CACHE_FILE = Path(os.environ.get("SENTINEL_LLM_CACHE", str(Path(__file__).resolve().parents[1] / "reports" / "llm_cache.json")))
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
+KEEP_ALIVE = os.environ.get("SENTINEL_LLM_KEEP_ALIVE", "30m")  # the model stays in RAM (~1.1 GB) this long after use
 _LOCK = threading.Lock()
 
 SYSTEM = (
@@ -76,6 +77,50 @@ def _evidence_text(inc: Dict[str, Any]) -> str:
         lines.append("Read-only investigation agent findings:")
         lines += [f"- {s.get('tool')}({s.get('arg')}): {s.get('summary')}" for s in steps]
     return "\n".join(lines)
+
+
+LOOPBACK = re.compile(r"(?<![\w.:])(?:127\.0\.0\.1|::1)(?![\w:])")
+DOMAIN_SEP = re.compile(r"(?<=[\w-])\\(?=[A-Za-z])")
+
+
+def prepare_prompt(prompt: str) -> str:
+    """HOST\\user is written HOST/user: inside JSON output the small model turns the backslash into an escape and mangles the
+    name. And it called ::1 an outside address, so the meaning of loopback is stated when one appears."""
+    note = ("Note: 127.0.0.1 and ::1 are loopback addresses. The activity came from the same computer, not from outside.\n"
+            if LOOPBACK.search(prompt) else "")
+    return note + DOMAIN_SEP.sub("/", prompt)
+
+
+# Text of the answer being generated, by caller key, so the dashboard can show it while the model is still writing.
+PARTIAL: Dict[str, str] = {}
+_WARMING = threading.Lock()
+
+
+def partial_fields(key: str, names: "tuple[str, ...]") -> Dict[str, str]:
+    raw = PARTIAL.get(key) or ""
+    out = {}
+    for n in names:
+        m = re.search(r'"' + re.escape(n) + r'"\s*:\s*"((?:[^"\\]|\\.)*)', raw)
+        if m:
+            out[n] = re.sub(r"\\(.)", lambda x: {"n": " ", "t": " "}.get(x.group(1), x.group(1)), m.group(1))
+    return out
+
+
+def warm() -> bool:
+    """Load the model in the background (no text is generated). False when a load is already running."""
+    if not _WARMING.acquire(blocking=False):
+        return False
+
+    def work() -> None:
+        try:
+            requests.post(f"{OLLAMA_URL}/api/generate", timeout=TIMEOUT,
+                          json={"model": MODEL, "keep_alive": KEEP_ALIVE, "options": {"num_ctx": 2048}})
+        except requests.RequestException:
+            pass
+        finally:
+            _WARMING.release()
+    threading.Thread(target=work, name="llm-warm", daemon=True).start()
+    return True
 
 
 def _unsupported(text: str, evidence: str) -> List[str]:
@@ -127,7 +172,7 @@ class OllamaInvestigator(Investigator):
             return hit
         r = requests.post(f"{OLLAMA_URL}/api/generate", timeout=TIMEOUT, json={
             "model": self.model, "system": "You plan read-only security investigations. Answer with JSON only.",
-            "prompt": prompt, "format": "json", "stream": False, "keep_alive": "10m",
+            "prompt": prepare_prompt(prompt), "format": "json", "stream": False, "keep_alive": KEEP_ALIVE,
             "options": {"temperature": 0.0, "num_ctx": 2048, "num_predict": 160, "seed": 7}})
         r.raise_for_status()
         self.calls += 1
@@ -138,29 +183,50 @@ class OllamaInvestigator(Investigator):
     def _store(self, key: str, value: Any) -> None:
         cache_put(key, value)
 
-    def generate_fields(self, prompt: str, schema: Dict[str, Any]) -> "tuple[Dict[str, Any], Any]":
+    def generate_fields(self, prompt: str, schema: Dict[str, Any], partial_key: str = "") -> "tuple[Dict[str, Any], Any]":
         """Structured call for other modules (e.g. the dashboard alert explainer): returns (fields, eval_tokens)."""
-        body = self._generate(prompt, schema)
+        body = self._generate(prompt, schema, partial_key)
         try:
             out = json.loads(body.get("response") or "{}")
         except ValueError:
             out = {}
         return (out if isinstance(out, dict) else {}), body.get("eval_count")
 
-    def _generate(self, prompt: str, schema: Any = None) -> Dict[str, Any]:
+    def _generate(self, prompt: str, schema: Any = None, partial_key: str = "") -> Dict[str, Any]:
         """One structured call; on an Ollama 500 (e.g. repeat-limit abort) retry once with another seed."""
         last = None
         for seed, temp in ((7, 0.2), (23, 0.4)):
             r = requests.post(f"{OLLAMA_URL}/api/generate", timeout=TIMEOUT, json={
-                "model": self.model, "system": SYSTEM, "prompt": prompt, "format": schema or SCHEMA, "stream": False,
-                "keep_alive": "10m", "options": {"temperature": temp, "num_ctx": 2048, "num_predict": 380, "seed": seed,
-                                                 "repeat_penalty": 1.1}})
+                "model": self.model, "system": SYSTEM, "prompt": prepare_prompt(prompt), "format": schema or SCHEMA,
+                "stream": bool(partial_key), "keep_alive": KEEP_ALIVE, "options": {"temperature": temp, "num_ctx": 2048, "num_predict": 380, "seed": seed,
+                                                 "repeat_penalty": 1.1}}, stream=bool(partial_key))
             if r.status_code < 500:
                 r.raise_for_status()
-                return r.json()
+                if not partial_key:
+                    return r.json()
+                body = self._read_stream(r, partial_key)
+                if body is not None:
+                    return body
             last = r
         last.raise_for_status()
         return {}
+
+    @staticmethod
+    def _read_stream(r: Any, key: str) -> Any:
+        """Collect a streamed answer, exposing the text so far in PARTIAL. None when Ollama aborted mid-answer."""
+        text = ""
+        try:
+            for line in r.iter_lines():
+                d = json.loads(line) if line else {}
+                if d.get("error"):
+                    return None
+                text += d.get("response") or ""
+                PARTIAL[key] = text
+                if d.get("done"):
+                    return {**d, "response": text}
+            return None
+        finally:
+            PARTIAL.pop(key, None)
 
     def explain(self, inc: Dict[str, Any]) -> Dict[str, Any]:
         evidence = _evidence_text(inc)

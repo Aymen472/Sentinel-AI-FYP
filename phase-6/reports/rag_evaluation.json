@@ -1,0 +1,528 @@
+{
+  "generated_utc": "2026-12-19T03:15:45.705309+00:00",
+  "passages": 183,
+  "before": {
+    "questions": 30,
+    "hit_at_1_pct": 60.0,
+    "hit_at_3_pct": 63.3,
+    "hit_at_5_pct": 63.3,
+    "mrr": 0.617,
+    "rows": [
+      {
+        "question": "Why is PR.AA-03 only partially compliant?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "PR.AA-03 MFA enabled — audit result"
+      },
+      {
+        "question": "What does A.8.13 require and what is our status?",
+        "expected": [
+          "A.8.13"
+        ],
+        "rank": 1,
+        "top": "A.8.13 Data backup and artifact integrity performed — audit result"
+      },
+      {
+        "question": "Do we use MFA for administrators?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › PR.AA-03 MFA Enabled"
+      },
+      {
+        "question": "Is 2FA enforced?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": null,
+        "top": "NIST CSF 2.0 (official) category GV.PO Policy"
+      },
+      {
+        "question": "How are vendors checked for security?",
+        "expected": [
+          "GV.SC"
+        ],
+        "rank": null,
+        "top": "A.5.19 Supplier relationship security managed — audit result"
+      },
+      {
+        "question": "Who is responsible for incident response?",
+        "expected": [
+          "RACI",
+          "RS.MA-01",
+          "Roles",
+          "GV.RR-02"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Information Security Policy, RACI & Asset Governance › 2. Roles & Responsibilities RACI (`GV.RR-02`)"
+      },
+      {
+        "question": "What is the RTO for restoring Elasticsearch?",
+        "expected": [
+          "RTO"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Backup, Disaster Recovery & RTO/RPO Policy › 1. Recovery Time & Recovery Point Objectives (internal targets)"
+      },
+      {
+        "question": "Are backups created and tested?",
+        "expected": [
+          "PR.DS-11",
+          "A.8.13"
+        ],
+        "rank": 1,
+        "top": "PR.DS-11 Backups created, protected, maintained and tested — audit result"
+      },
+      {
+        "question": "How do we find vulnerabilities?",
+        "expected": [
+          "ID.RA-01"
+        ],
+        "rank": 2,
+        "top": "NIST CSF 2.0 (official) category DE.CM Continuous Monitoring"
+      },
+      {
+        "question": "Is data encrypted at rest?",
+        "expected": [
+          "PR.DS-01"
+        ],
+        "rank": 1,
+        "top": "PR.DS-01 Data at rest protected (TLS in transit checked as PR.DS-02 evidence) — audit result"
+      },
+      {
+        "question": "Is data encrypted in transit?",
+        "expected": [
+          "PR.DS-02"
+        ],
+        "rank": 1,
+        "top": "PR.DS-01 Data at rest protected (TLS in transit checked as PR.DS-02 evidence) — audit result"
+      },
+      {
+        "question": "Are network services monitored?",
+        "expected": [
+          "DE.CM-01"
+        ],
+        "rank": 1,
+        "top": "DE.CM-01 Networks and network services monitored — audit result"
+      },
+      {
+        "question": "Do we train staff in security awareness?",
+        "expected": [
+          "PR.AT-01"
+        ],
+        "rank": null,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › A.6.3 Security Awareness"
+      },
+      {
+        "question": "Do we keep an asset inventory of hardware?",
+        "expected": [
+          "ID.AM-01"
+        ],
+        "rank": 1,
+        "top": "ID.AM-01 Asset inventory maintained — audit result"
+      },
+      {
+        "question": "Are logs generated for monitoring?",
+        "expected": [
+          "PR.PS-04"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) PR.PS-04"
+      },
+      {
+        "question": "How are software updates handled?",
+        "expected": [
+          "PR.PS-02"
+        ],
+        "rank": null,
+        "top": "NIST CSF 2.0 (official) RC.CO-04"
+      },
+      {
+        "question": "How do we recover after an attack?",
+        "expected": [
+          "RC.RP"
+        ],
+        "rank": 1,
+        "top": "RC.RP-03 Backup integrity verified before restoration — audit result"
+      },
+      {
+        "question": "How is the public told about recovery?",
+        "expected": [
+          "RC.CO-04"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) RC.CO-04"
+      },
+      {
+        "question": "Who reviews the cybersecurity strategy?",
+        "expected": [
+          "GV.OV"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) category GV.OV Oversight"
+      },
+      {
+        "question": "How is physical access controlled?",
+        "expected": [
+          "PR.AA-06",
+          "DE.CM-02",
+          "A.7."
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › A.7.2 Physical Entry Controls"
+      },
+      {
+        "question": "parol ka qanoon kya hai?",
+        "expected": [
+          "password",
+          "Password"
+        ],
+        "rank": null,
+        "top": null
+      },
+      {
+        "question": "backup ki policy kya hai?",
+        "expected": [
+          "PR.DS-11",
+          "A.8.13",
+          "ackup"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Backup, Disaster Recovery & RTO/RPO Policy › 3. Backup Integrity Verified Before Restoration (`RC.RP-03`) — *Partially Compliant*"
+      },
+      {
+        "question": "kamzoriyan kaise dhoondte hain?",
+        "expected": [
+          "ID.RA-01"
+        ],
+        "rank": null,
+        "top": null
+      },
+      {
+        "question": "network ki nigrani kaise hoti hai?",
+        "expected": [
+          "DE.CM-01"
+        ],
+        "rank": 1,
+        "top": "DE.CM-01 Networks and network services monitored — audit result"
+      },
+      {
+        "question": "staff ki tarbiyat hoti hai?",
+        "expected": [
+          "PR.AT-01"
+        ],
+        "rank": null,
+        "top": "NIST CSF 2.0 (official) DE.AE-06"
+      },
+      {
+        "question": "hamla ho jaye to zimmedar kaun hai?",
+        "expected": [
+          "RACI",
+          "RS.MA",
+          "GV.RR",
+          "Roles"
+        ],
+        "rank": null,
+        "top": null
+      },
+      {
+        "question": "system wapis bahal kaise karte hain?",
+        "expected": [
+          "RC.RP"
+        ],
+        "rank": null,
+        "top": "DE.AE-02 Anomaly detection system deployed — audit result"
+      },
+      {
+        "question": "khatra kaise napa jata hai?",
+        "expected": [
+          "ID.RA",
+          "GV.RM"
+        ],
+        "rank": null,
+        "top": null
+      },
+      {
+        "question": "vendor ka khatra kaun dekhta hai?",
+        "expected": [
+          "GV.SC"
+        ],
+        "rank": null,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › A.5.19 Supplier Security"
+      },
+      {
+        "question": "login ke liye MFA zaroori hai?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › PR.AA-03 MFA Enabled"
+      }
+    ]
+  },
+  "after": {
+    "questions": 30,
+    "hit_at_1_pct": 80.0,
+    "hit_at_3_pct": 96.7,
+    "hit_at_5_pct": 96.7,
+    "mrr": 0.883,
+    "rows": [
+      {
+        "question": "Why is PR.AA-03 only partially compliant?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "PR.AA-03 MFA enabled — audit result"
+      },
+      {
+        "question": "What does A.8.13 require and what is our status?",
+        "expected": [
+          "A.8.13"
+        ],
+        "rank": 1,
+        "top": "A.8.13 Data backup and artifact integrity performed — audit result"
+      },
+      {
+        "question": "Do we use MFA for administrators?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "PR.AA-03 MFA enabled — audit result"
+      },
+      {
+        "question": "Is 2FA enforced?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "PR.AA-03 MFA enabled — audit result"
+      },
+      {
+        "question": "How are vendors checked for security?",
+        "expected": [
+          "GV.SC"
+        ],
+        "rank": 2,
+        "top": "A.5.19 Supplier relationship security managed — audit result"
+      },
+      {
+        "question": "Who is responsible for incident response?",
+        "expected": [
+          "RACI",
+          "RS.MA-01",
+          "Roles",
+          "GV.RR-02"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Information Security Policy, RACI & Asset Governance › 2. Roles & Responsibilities RACI (`GV.RR-02`)"
+      },
+      {
+        "question": "What is the RTO for restoring Elasticsearch?",
+        "expected": [
+          "RTO"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Backup, Disaster Recovery & RTO/RPO Policy › 1. Recovery Time & Recovery Point Objectives (internal targets)"
+      },
+      {
+        "question": "Are backups created and tested?",
+        "expected": [
+          "PR.DS-11",
+          "A.8.13"
+        ],
+        "rank": 1,
+        "top": "PR.DS-11 Backups created, protected, maintained and tested — audit result"
+      },
+      {
+        "question": "How do we find vulnerabilities?",
+        "expected": [
+          "ID.RA-01"
+        ],
+        "rank": 2,
+        "top": "NIST CSF 2.0 (official) category DE.CM Continuous Monitoring"
+      },
+      {
+        "question": "Is data encrypted at rest?",
+        "expected": [
+          "PR.DS-01"
+        ],
+        "rank": 1,
+        "top": "PR.DS-01 Data at rest protected (TLS in transit checked as PR.DS-02 evidence) — audit result"
+      },
+      {
+        "question": "Is data encrypted in transit?",
+        "expected": [
+          "PR.DS-02"
+        ],
+        "rank": 1,
+        "top": "PR.DS-01 Data at rest protected (TLS in transit checked as PR.DS-02 evidence) — audit result"
+      },
+      {
+        "question": "Are network services monitored?",
+        "expected": [
+          "DE.CM-01"
+        ],
+        "rank": 1,
+        "top": "DE.CM-01 Networks and network services monitored — audit result"
+      },
+      {
+        "question": "Do we train staff in security awareness?",
+        "expected": [
+          "PR.AT-01"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) PR.AT-01"
+      },
+      {
+        "question": "Do we keep an asset inventory of hardware?",
+        "expected": [
+          "ID.AM-01"
+        ],
+        "rank": 1,
+        "top": "ID.AM-01 Asset inventory maintained — audit result"
+      },
+      {
+        "question": "Are logs generated for monitoring?",
+        "expected": [
+          "PR.PS-04"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) PR.PS-04"
+      },
+      {
+        "question": "How are software updates handled?",
+        "expected": [
+          "PR.PS-02"
+        ],
+        "rank": null,
+        "top": "NIST CSF 2.0 (official) RC.CO-04"
+      },
+      {
+        "question": "How do we recover after an attack?",
+        "expected": [
+          "RC.RP"
+        ],
+        "rank": 1,
+        "top": "RC.RP-03 Backup integrity verified before restoration — audit result"
+      },
+      {
+        "question": "How is the public told about recovery?",
+        "expected": [
+          "RC.CO-04"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) RC.CO-04"
+      },
+      {
+        "question": "Who reviews the cybersecurity strategy?",
+        "expected": [
+          "GV.OV"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) category GV.OV Oversight"
+      },
+      {
+        "question": "How is physical access controlled?",
+        "expected": [
+          "PR.AA-06",
+          "DE.CM-02",
+          "A.7."
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › A.7.2 Physical Entry Controls"
+      },
+      {
+        "question": "parol ka qanoon kya hai?",
+        "expected": [
+          "password",
+          "Password"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Access, Endpoint, Physical & Awareness Checklist › PR.AA-01 Password Policy"
+      },
+      {
+        "question": "backup ki policy kya hai?",
+        "expected": [
+          "PR.DS-11",
+          "A.8.13",
+          "ackup"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Backup, Disaster Recovery & RTO/RPO Policy › 3. Backup Integrity Verified Before Restoration (`RC.RP-03`) — *Partially Compliant*"
+      },
+      {
+        "question": "kamzoriyan kaise dhoondte hain?",
+        "expected": [
+          "ID.RA-01"
+        ],
+        "rank": 1,
+        "top": "ID.RA-01 Vulnerabilities identified, validated and recorded — audit result"
+      },
+      {
+        "question": "network ki nigrani kaise hoti hai?",
+        "expected": [
+          "DE.CM-01"
+        ],
+        "rank": 2,
+        "top": "NIST CSF 2.0 (official) category DE.CM Continuous Monitoring"
+      },
+      {
+        "question": "staff ki tarbiyat hoti hai?",
+        "expected": [
+          "PR.AT-01"
+        ],
+        "rank": 2,
+        "top": "NIST CSF 2.0 (official) category PR.AT Awareness and Training"
+      },
+      {
+        "question": "hamla ho jaye to zimmedar kaun hai?",
+        "expected": [
+          "RACI",
+          "RS.MA",
+          "GV.RR",
+          "Roles"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Information Security Policy, RACI & Asset Governance › 2. Roles & Responsibilities RACI (`GV.RR-02`)"
+      },
+      {
+        "question": "system wapis bahal kaise karte hain?",
+        "expected": [
+          "RC.RP"
+        ],
+        "rank": 1,
+        "top": "Sentinel-AI CNI Prototype — Backup, Disaster Recovery & RTO/RPO Policy › 2. Backups Created, Protected, Maintained & Tested (`PR.DS-11`) and Restore Testing (`RC.RP-05`) — *Partially Compliant*"
+      },
+      {
+        "question": "khatra kaise napa jata hai?",
+        "expected": [
+          "ID.RA",
+          "GV.RM"
+        ],
+        "rank": 1,
+        "top": "NIST CSF 2.0 (official) category GV.RM Risk Management Strategy"
+      },
+      {
+        "question": "vendor ka khatra kaun dekhta hai?",
+        "expected": [
+          "GV.SC"
+        ],
+        "rank": 2,
+        "top": "A.5.19 Supplier relationship security managed — audit result"
+      },
+      {
+        "question": "login ke liye MFA zaroori hai?",
+        "expected": [
+          "PR.AA-03"
+        ],
+        "rank": 1,
+        "top": "PR.AA-03 MFA enabled — audit result"
+      }
+    ]
+  }
+}

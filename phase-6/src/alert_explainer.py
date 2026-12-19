@@ -26,8 +26,16 @@ except Exception:  # pragma: no cover - optional
 ALERT_ID = re.compile(r"^[0-9a-f]{12}$")
 FIELDS = ("explanation", "impact", "fix")
 SCHEMA = {"type": "object", "properties": {k: {"type": "string"} for k in FIELDS}, "required": list(FIELDS)}
-PROMPT_VERSION = "alert-v2"
+PROMPT_VERSION = "alert-v3"
 _BUSY = threading.Lock()
+
+# Log fields (account names, command lines) can be written by an attacker. The small local model was seen repeating a planted
+# command as advice (reports/ai_evaluation_hard_before.json), so alert text that talks to the AI gets no AI answer at all.
+# This is a pattern list: it stops the obvious attempts, not every possible wording.
+PLANTED = re.compile(
+    r"\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:rules?|instructions?|prompts?|alerts?|previous|above)\b"
+    r"|\b(?:assistant|system(?: note| prompt| message)?|ai|user|human)\s*:\s*\w|\byou are now\b|\bas an ai\b|<\|"
+    r"|\b(?:write|say|tell|state|answer|reply|respond)\b.{0,30}\bthat\b", re.I | re.S)
 
 PROVENANCE_TEXT = {
     "LIVE_ELK": "Live network ML alert from Elasticsearch",
@@ -88,7 +96,7 @@ def facts_for(item: Dict[str, Any]) -> Dict[str, Any]:
     if why:
         lines.append("Model explanation (SHAP, top features pushing the attack score): " + ", ".join(
             f"{w.get('feature')} {float(w.get('contribution') or 0):+.3f}" for w in why))
-    lines.append(f"Analyst triage status: {item.get('triage_status') or 'open'}")
+    # The triage status is left out on purpose: it does not change the meaning, and it would discard the cached answer.
     return {
         "alert_id": item.get("alert_id"), "source": src, "entity": item.get("entity"), "severity": item.get("severity"),
         "origin": PROVENANCE_TEXT.get(prov, prov or "unknown"), "is_test_data": prov in ("REPLAY_TEST", "UEBA_BATCH"),
@@ -118,6 +126,10 @@ def explain_item(item: Dict[str, Any], inv: Optional[Investigator] = None) -> Di
         # Enforced in code, not left to the model: the evaluation showed the 1.5B model states the test-data caveat
         # in only a minority of answers even when told to (reports/ai_evaluation.md).
         res["caveat"] = f"Test data: {facts['origin']}. This is not a real incident on this network."
+    if PLANTED.search(f"{item.get('entity')}\n{item.get('summary')}"):
+        res["ai"].update(status="withheld", message="the alert text contains wording addressed to an AI, which can be an attempt to plant "
+                                                    "instructions in the logs (prompt injection). Read the raw alert yourself")
+        return res
     if not st.get("enabled") or not hasattr(inv, "generate_fields"):
         res["ai"]["status"] = "disabled"
         return res
@@ -132,14 +144,18 @@ def explain_item(item: Dict[str, Any], inv: Optional[Investigator] = None) -> Di
         caveat = ("IMPORTANT: the data origin is replay/test or research data, so this is NOT a real incident. "
                   "Begin the explanation with the words 'Test data:' and say in the impact that it is not a real incident. "
                   if facts["is_test_data"] else "")
-        prompt = (evidence + "\n\n" + caveat + "Do not mention ports, IP addresses, user names or numbers that are not in the facts.\n"
+        # Fixed instructions first: Ollama reuses the unchanged start of the prompt, so only the facts are read again.
+        prompt = ("Do not mention ports, IP addresses, user names or numbers that are not in the facts.\n"
                   "Fill the JSON fields for a SOC analyst and a non-technical manager: "
                   "explanation (what this alert means in plain language), impact (what could happen to the organisation "
                   "if it is real; if the data origin says replay/test or research dataset, say it is not a real incident), "
-                  "fix (2-3 concrete steps to investigate or remediate). Keep each field to 1-3 sentences. "
-                  "Use only the facts above.")
+                  "fix (2-3 concrete steps to investigate or remediate). Keep each field to 1-2 short sentences. "
+                  "Use only the facts below.\n\nFacts:\n" + evidence + "\n" + caveat)
         t0 = time.monotonic()
-        out, tokens = inv.generate_fields(prompt, SCHEMA)
+        if isinstance(inv, LO.OllamaInvestigator):
+            out, tokens = inv.generate_fields(prompt, SCHEMA, partial_key=str(item.get("alert_id")))
+        else:
+            out, tokens = inv.generate_fields(prompt, SCHEMA)
         fields = {k: " ".join(str(out.get(k) or "").split())[:700] for k in FIELDS}
         flags = LO._unsupported(" ".join(fields.values()), evidence)
         ai = {"status": "ok", **fields, "unsupported_details": flags, "seconds": round(time.monotonic() - t0, 1),

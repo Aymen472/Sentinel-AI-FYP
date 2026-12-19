@@ -8,6 +8,9 @@ services:
     # The full phase-1 .env (elastic superuser, Kibana keys) is NOT mounted or passed in.
     env_file:
       - .env.dashboard
+      # Optional: ANTHROPIC_API_KEY for Ask Sentinel / Investigate (gitignored; written by scripts/set_claude_key.ps1)
+      - path: .env.claude
+        required: false
     environment:
       - PORT=8080
       - ELASTICSEARCH_URL=${ELASTICSEARCH_URL:-https://elasticsearch:9200}
@@ -25,6 +28,8 @@ services:
       - POLICY_PHASE7_REPORTS=/app/external/phase-7-reports
       # Assessment report Section 5: local LLM only (Ollama on this host). Falls back to "not enabled" if unreachable.
       - SENTINEL_LLM_PROVIDER=${SENTINEL_LLM_PROVIDER:-ollama}
+      - SENTINEL_CHAT_PROVIDER=${SENTINEL_CHAT_PROVIDER:-auto}  # auto = Claude when a key is set, else local; local = never cloud
+      - SENTINEL_CLAUDE_MODEL=${SENTINEL_CLAUDE_MODEL:-claude-opus-5-5}
       - SENTINEL_LLM_MODEL=${SENTINEL_LLM_MODEL:-qwen2.5:1.5b}
       - SENTINEL_OLLAMA_URL=${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
     extra_hosts:

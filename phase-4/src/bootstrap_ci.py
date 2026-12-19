@@ -7,7 +7,8 @@ Nothing is retrained and no model file is written. The script:
      and re-scores the test split.
   3. Confirms the confusion matrix reproduces the published report exactly; a track that does not
      reproduce is reported as such and gets no CI (we never publish CIs for numbers we can't reproduce).
-  4. Runs a seeded non-parametric bootstrap over test rows and writes reports/bootstrap_ci.json.
+  4. Runs a seeded non-parametric bootstrap over test rows and a per-user block (cluster) bootstrap,
+     and writes both side by side to reports/bootstrap_ci.json.
 
 Usage (Phase 4 venv):
   .\\.venv-phase4\\Scripts\\python.exe .\\src\\bootstrap_ci.py [--resamples 2000]
@@ -113,6 +114,38 @@ def bootstrap(y: np.ndarray, pred: np.ndarray, score: np.ndarray, n: int) -> Dic
     return out
 
 
+def block_bootstrap(y: np.ndarray, pred: np.ndarray, score: np.ndarray, users: np.ndarray, n: int) -> Dict[str, Any]:
+    """Resample whole users with replacement, keeping all rows of a drawn user together."""
+    rng = np.random.default_rng(BOOT_SEED)
+    names, code = np.unique(users.astype(str), return_inverse=True)
+    k = len(names)
+    per_user = np.stack([np.bincount(code, weights=m.astype(float), minlength=k) for m in (
+        (y == 1) & (pred == 1), (y == 0) & (pred == 1), (y == 1) & (pred == 0), (y == 0) & (pred == 0))], axis=1)
+    draws = rng.multinomial(k, np.full(k, 1.0 / k), size=n)  # times each user was drawn
+    tp, fp, fn, tn = (draws @ per_user).T
+    has_pos, has_neg = (tp + fn) > 0, (fp + tn) > 0
+    both = has_pos & has_neg
+    dist = _metrics_from_counts(tp, fp, fn, tn)
+    dist["roc_auc"] = np.array([roc_auc_score(y, score, sample_weight=draws[i][code]) for i in np.flatnonzero(both)])
+    # Recall/F1/precision need at least one malicious row, FPR at least one normal row.
+    for m, ok in (("precision", has_pos), ("recall", has_pos), ("f1", has_pos), ("fpr", has_neg)):
+        dist[m] = dist[m][ok]
+    rows = np.bincount(code)
+    pos_rows = np.bincount(code, weights=(y == 1).astype(float))
+    return {
+        "users": int(k),
+        "users_with_malicious_rows": int((pos_rows > 0).sum()),
+        "largest_user_share_of_rows": round(float(rows.max() / rows.sum()), 4),
+        "largest_user_share_of_malicious_rows": round(float(pos_rows.max() / pos_rows.sum()), 4),
+        "resamples_without_both_classes": int((~both).sum()),
+        "ci": {m: {
+            "ci95_low": round(float(np.percentile(d, 2.5)), 4),
+            "ci95_high": round(float(np.percentile(d, 97.5)), 4),
+            "bootstrap_std": round(float(np.std(d)), 4),
+        } for m, d in dist.items()},
+    }
+
+
 def run_track(name: str, bundle_rel: str, report_rel: str, split_fn, n: int) -> Tuple[str, Dict[str, Any]]:
     bundle = PHASE4_ROOT / bundle_rel
     report = json.loads((PHASE4_ROOT / report_rel).read_text(encoding="utf-8"))
@@ -139,6 +172,7 @@ def run_track(name: str, bundle_rel: str, report_rel: str, split_fn, n: int) -> 
     }
     if matches:
         block["ci"] = bootstrap(y, pred, risk, n)
+        block["user_block_bootstrap"] = block_bootstrap(y, pred, risk, test_df["user_id"].to_numpy(), n)
     else:
         block["ci"] = {}
         block["note"] = "Re-scoring did not reproduce the published confusion matrix; no CI reported for this track."
@@ -168,8 +202,12 @@ def main() -> None:
         "bootstrap_seed": BOOT_SEED,
         "method": (
             f"Percentile bootstrap ({args.resamples} resamples, seed {BOOT_SEED}) over held-out test rows, "
-            "re-scored with the frozen engine bundles (no retraining). Assumes rows are independent; hourly windows "
-            "from the same user are correlated, so true intervals may be somewhat wider."
+            "re-scored with the frozen engine bundles (no retraining). Assumes rows are independent."
+        ),
+        "method_user_block": (
+            f"Percentile block bootstrap ({args.resamples} resamples, seed {BOOT_SEED}): whole users are drawn with "
+            "replacement, so correlated rows of one user stay together. Point estimates are the same as in 'ci'. "
+            "With few users (see users / users_with_malicious_rows) these intervals are themselves rough."
         ),
         "tracks": tracks,
     }

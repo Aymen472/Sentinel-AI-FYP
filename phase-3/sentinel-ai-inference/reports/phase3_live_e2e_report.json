@@ -1,5 +1,5 @@
 {
-  "test_batch_id": "p3-e2e-ae755424c0",
+  "test_batch_id": "p3-e2e-53929bbd48",
   "dry_run": false,
   "api_health": {
     "status": "ready",
@@ -50,237 +50,237 @@
     "benign_predicted_benign": 10,
     "attack_count": 10,
     "attack_detected": 10,
-    "api_inference_median_ms": 849.12,
-    "api_inference_p95_ms": 1998.97,
-    "e2e_median_ms": 956.57,
-    "e2e_p95_ms": 2103.56
+    "api_inference_median_ms": 551.08,
+    "api_inference_p95_ms": 1126.77,
+    "e2e_median_ms": 659.33,
+    "e2e_p95_ms": 1335.79
   },
   "elasticsearch_verification": {
     "checked": true,
     "index": "sentinel-ml-alerts",
-    "test_batch_id": "p3-e2e-ae755424c0",
+    "test_batch_id": "p3-e2e-53929bbd48",
     "retrieved_count": 20
   },
   "sample_predictions": [
     {
-      "flow_id": "p3-e2e-ae755424c0-000",
+      "flow_id": "p3-e2e-53929bbd48-000",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 0.000199,
       "risk_score": 0.02,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 590.844,
-      "e2e_ms": 893.084
+      "inference_ms": 408.554,
+      "e2e_ms": 550.178
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-001",
+      "flow_id": "p3-e2e-53929bbd48-001",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 3e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 877.01,
-      "e2e_ms": 955.028
+      "inference_ms": 551.782,
+      "e2e_ms": 643.883
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-002",
+      "flow_id": "p3-e2e-53929bbd48-002",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 4.2e-05,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 691.936,
-      "e2e_ms": 780.5
+      "inference_ms": 601.972,
+      "e2e_ms": 664.448
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-003",
+      "flow_id": "p3-e2e-53929bbd48-003",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 3e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 775.25,
-      "e2e_ms": 854.134
+      "inference_ms": 555.019,
+      "e2e_ms": 648.913
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-004",
+      "flow_id": "p3-e2e-53929bbd48-004",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 2e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 800.747,
-      "e2e_ms": 958.114
+      "inference_ms": 494.943,
+      "e2e_ms": 560.962
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-005",
+      "flow_id": "p3-e2e-53929bbd48-005",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 5e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 1119.271,
-      "e2e_ms": 1306.092
+      "inference_ms": 539.455,
+      "e2e_ms": 684.134
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-006",
+      "flow_id": "p3-e2e-53929bbd48-006",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 2e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 739.748,
-      "e2e_ms": 901.385
+      "inference_ms": 596.669,
+      "e2e_ms": 746.588
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-007",
+      "flow_id": "p3-e2e-53929bbd48-007",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 2e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 821.24,
-      "e2e_ms": 901.205
+      "inference_ms": 401.928,
+      "e2e_ms": 478.701
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-008",
+      "flow_id": "p3-e2e-53929bbd48-008",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 2e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 671.598,
-      "e2e_ms": 796.197
+      "inference_ms": 396.645,
+      "e2e_ms": 454.717
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-009",
+      "flow_id": "p3-e2e-53929bbd48-009",
       "ground_truth": "BENIGN",
       "prediction": "BENIGN",
       "attack_score": 3e-06,
       "risk_score": 0.0,
       "severity": "none",
       "family_hypothesis": "BENIGN",
-      "inference_ms": 979.167,
-      "e2e_ms": 1094.319
+      "inference_ms": 378.804,
+      "e2e_ms": 452.072
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-010",
+      "flow_id": "p3-e2e-53929bbd48-010",
       "ground_truth": "Bot",
       "prediction": "ATTACK",
       "attack_score": 0.990348,
       "risk_score": 99.03,
       "severity": "high",
       "family_hypothesis": "Bot",
-      "inference_ms": 764.706,
-      "e2e_ms": 829.443
+      "inference_ms": 342.458,
+      "e2e_ms": 414.222
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-011",
+      "flow_id": "p3-e2e-53929bbd48-011",
       "ground_truth": "DDoS",
       "prediction": "ATTACK",
       "attack_score": 0.999607,
       "risk_score": 99.96,
       "severity": "high",
       "family_hypothesis": "DDoS",
-      "inference_ms": 1134.341,
-      "e2e_ms": 1337.777
+      "inference_ms": 532.007,
+      "e2e_ms": 654.208
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-012",
+      "flow_id": "p3-e2e-53929bbd48-012",
       "ground_truth": "DoS GoldenEye",
       "prediction": "ATTACK",
       "attack_score": 0.999997,
       "risk_score": 100.0,
       "severity": "high",
       "family_hypothesis": "DoS GoldenEye",
-      "inference_ms": 1237.578,
-      "e2e_ms": 1317.551
+      "inference_ms": 1122.114,
+      "e2e_ms": 1172.313
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-013",
+      "flow_id": "p3-e2e-53929bbd48-013",
       "ground_truth": "DoS Hulk",
       "prediction": "ATTACK",
       "attack_score": 0.999999,
       "risk_score": 100.0,
       "severity": "high",
       "family_hypothesis": "DoS Hulk",
-      "inference_ms": 2357.242,
-      "e2e_ms": 2454.357
+      "inference_ms": 1215.16,
+      "e2e_ms": 1324.667
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-014",
+      "flow_id": "p3-e2e-53929bbd48-014",
       "ground_truth": "DoS Slowhttptest",
       "prediction": "ATTACK",
       "attack_score": 0.998937,
       "risk_score": 99.89,
       "severity": "high",
       "family_hypothesis": "DoS Slowhttptest",
-      "inference_ms": 1670.04,
-      "e2e_ms": 1722.972
+      "inference_ms": 863.334,
+      "e2e_ms": 943.077
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-015",
+      "flow_id": "p3-e2e-53929bbd48-015",
       "ground_truth": "DoS slowloris",
       "prediction": "ATTACK",
       "attack_score": 0.991864,
       "risk_score": 99.19,
       "severity": "high",
       "family_hypothesis": "DoS slowloris",
-      "inference_ms": 514.342,
-      "e2e_ms": 605.507
+      "inference_ms": 387.727,
+      "e2e_ms": 456.676
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-016",
+      "flow_id": "p3-e2e-53929bbd48-016",
       "ground_truth": "FTP-Patator",
       "prediction": "ATTACK",
       "attack_score": 0.999331,
       "risk_score": 99.93,
       "severity": "high",
       "family_hypothesis": "FTP-Patator",
-      "inference_ms": 967.092,
-      "e2e_ms": 1053.127
+      "inference_ms": 680.001,
+      "e2e_ms": 1547.207
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-017",
+      "flow_id": "p3-e2e-53929bbd48-017",
       "ground_truth": "Heartbleed",
       "prediction": "ATTACK",
       "attack_score": 0.991306,
       "risk_score": 99.13,
       "severity": "high",
       "family_hypothesis": "Heartbleed",
-      "inference_ms": 1980.111,
-      "e2e_ms": 2085.096
+      "inference_ms": 550.382,
+      "e2e_ms": 683.237
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-018",
+      "flow_id": "p3-e2e-53929bbd48-018",
       "ground_truth": "Infiltration",
       "prediction": "ATTACK",
       "attack_score": 0.989306,
       "risk_score": 98.93,
       "severity": "high",
       "family_hypothesis": "Infiltration",
-      "inference_ms": 986.017,
-      "e2e_ms": 1063.15
+      "inference_ms": 1013.213,
+      "e2e_ms": 1089.612
     },
     {
-      "flow_id": "p3-e2e-ae755424c0-019",
+      "flow_id": "p3-e2e-53929bbd48-019",
       "ground_truth": "PortScan",
       "prediction": "ATTACK",
       "attack_score": 0.999924,
       "risk_score": 99.99,
       "severity": "high",
       "family_hypothesis": "PortScan",
-      "inference_ms": 686.599,
-      "e2e_ms": 795.691
+      "inference_ms": 840.342,
+      "e2e_ms": 906.809
     }
   ]
 }
