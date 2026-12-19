@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import sys
 import threading
 import time
@@ -13,12 +14,12 @@ from typing import Any, Dict, List, Optional
 
 import joblib
 import numpy as np
-import pandas as pd
 
 INFERENCE_DIR = Path(__file__).resolve().parent
 if str(INFERENCE_DIR) not in sys.path:
     sys.path.insert(0, str(INFERENCE_DIR))
 
+from fast_scoring import model_scores  # noqa: E402
 from flow_feature_map import map_flow_to_cicids  # noqa: E402
 
 try:  # ATT&CK tagging is metadata only
@@ -72,6 +73,24 @@ def compute_severity(prediction: str, attack_score: float) -> str:
     return "low"
 
 
+MODEL_NAME = "CICIDS2017 RF+XGBoost+DNN weighted soft-voting hybrid"  # same text as hybrid_engine.py
+MAX_BATCH = max(1, int(os.environ.get("SENTINEL_MAX_BATCH", "256")))  # flows scored in one model call
+MAX_REQUEST_FLOWS = 5000  # upper limit for one /predict/batch request
+
+
+class _Pending:
+    """One flow waiting for the scoring thread."""
+
+    __slots__ = ("features", "t0", "event", "result", "error")
+
+    def __init__(self, features: Dict[str, float]) -> None:
+        self.features = features
+        self.t0 = time.perf_counter()
+        self.event = threading.Event()
+        self.result: Optional[Dict[str, Any]] = None
+        self.error: Optional[BaseException] = None
+
+
 class Phase3Predictor:
     """Thread-safe wrapper combining Phase 2 binary hybrid + multiclass family hypothesis."""
 
@@ -116,6 +135,55 @@ class Phase3Predictor:
             except Exception as exc:  # missing reference file etc.: API still serves predictions
                 self.explain_error = str(exc)
 
+        # Micro-batching: request threads queue their flow, one thread scores everything that is waiting in a
+        # single model call. A lone flow is scored at once; there is no artificial waiting time.
+        self.batches = 0
+        self.batched_flows = 0
+        self._queue: "queue.Queue[_Pending]" = queue.Queue()
+        threading.Thread(target=self._score_loop, name="score-batcher", daemon=True).start()
+
+    def _score_loop(self) -> None:
+        while True:
+            items = [self._queue.get()]
+            while len(items) < MAX_BATCH:
+                try:
+                    items.append(self._queue.get_nowait())
+                except queue.Empty:
+                    break
+            try:
+                for item, result in zip(items, self._score_rows([i.features for i in items])):
+                    item.result = result
+            except Exception as exc:
+                for item in items:
+                    item.error = exc
+            for item in items:
+                item.event.set()
+
+    def _score_rows(self, rows: List[Dict[str, float]]) -> List[Dict[str, Any]]:
+        """Frozen hybrid + family model on many flows; same weights and threshold as hybrid_engine.predict_one.
+        Rows come from map_flow_to_cicids, so every value is already a finite float."""
+        h = self.hybrid
+        x = np.array([[r[c] for c in h.features] for r in rows], dtype="float64")
+        with self.lock:
+            p = model_scores(h, x)
+            fam = None
+            if self.multiclass_loaded:
+                mc = np.array([[r.get(c, 0.0) for c in self.mc_features] for r in rows], dtype="float64")
+                fam = self.mc_model.predict_proba(mc)
+            self.batches += 1
+            self.batched_flows += len(rows)
+        out = []
+        for i in range(len(rows)):
+            scores = {k: float(v[i]) for k, v in p.items()}
+            res = {"score": float(sum(h.weights[k] * scores[k] for k in h.weights)), "model_scores": scores,
+                   "family": "UNKNOWN", "family_score": 0.0, "batch_size": len(rows)}
+            if fam is not None:
+                best = int(np.argmax(fam[i]))
+                res["family"] = str(self.mc_encoder.inverse_transform([best])[0])
+                res["family_score"] = float(fam[i][best])
+            out.append(res)
+        return out
+
     def _map(self, raw_payload: Dict[str, Any]):
         raw_features = raw_payload.get("features") if isinstance(raw_payload.get("features"), dict) else raw_payload
         norm_units = bool(raw_payload.get("normalize_live_units", False))
@@ -129,30 +197,29 @@ class Phase3Predictor:
         return explanation_public(self.explainer.explain(mapped_features))
 
     def predict_flow(self, raw_payload: Dict[str, Any]) -> Dict[str, Any]:
-        mapped_features, map_meta = self._map(raw_payload)
+        return self.predict_flows([raw_payload])[0]
 
-        t0 = time.perf_counter()
-        with self.lock:
-            res = self.hybrid.predict_one(mapped_features)
+    def predict_flows(self, raw_payloads: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        mapped = [self._map(p) for p in raw_payloads]
+        pending = [_Pending(features) for features, _ in mapped]
+        for item in pending:
+            self._queue.put(item)
+        out = []
+        for item, (features, meta) in zip(pending, mapped):
+            item.event.wait()
+            if item.error is not None:
+                raise RuntimeError(f"scoring failed: {item.error}")
+            out.append(self._build_response(features, meta, item.result,
+                                            round((time.perf_counter() - item.t0) * 1000.0, 3)))
+        return out
 
-            family_hypothesis = "UNKNOWN"
-            family_score = 0.0
-            if self.multiclass_loaded and self.mc_model is not None and self.mc_encoder is not None:
-                mc_row = pd.DataFrame(
-                    [[mapped_features.get(col, 0.0) for col in self.mc_features]],
-                    columns=self.mc_features,
-                )
-                mc_row = mc_row.apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan).fillna(0.0)
-                probs = self.mc_model.predict_proba(mc_row)[0]
-                best_idx = int(np.argmax(probs))
-                family_hypothesis = str(self.mc_encoder.inverse_transform([best_idx])[0])
-                family_score = float(probs[best_idx])
-
-        inference_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-
-        prediction = str(res["prediction"])
-        attack_score = float(res["attack_score"])
-        threshold = float(res["threshold"])
+    def _build_response(self, mapped_features: Dict[str, float], map_meta: Dict[str, Any], res: Dict[str, Any],
+                        inference_ms: float) -> Dict[str, Any]:
+        """inference_ms = waiting in the queue + scoring of the whole batch."""
+        family_hypothesis, family_score = res["family"], res["family_score"]
+        attack_score = res["score"]
+        threshold = self.hybrid.threshold
+        prediction = "ATTACK" if attack_score >= threshold else "BENIGN"
         is_alert = prediction == "ATTACK"
         confidence = round(attack_score if is_alert else max(0.0, 1.0 - attack_score), 6)
         risk_score = round(min(max(attack_score * 100.0, 0.0), 100.0), 2)
@@ -178,18 +245,19 @@ class Phase3Predictor:
             "prediction": prediction,
             "attack_score": round(attack_score, 6),
             "threshold": threshold,
-            "model_name": res["model"],
+            "model_name": MODEL_NAME,
             "confidence": confidence,
             "risk_score": risk_score,
             "severity": severity,
             "alert": is_alert,
             "threat_type": threat_type,
             "model_scores": res["model_scores"],
-            "model_weights": res["weights"],
+            "model_weights": self.hybrid.weights,
             "family_hypothesis": family_hypothesis,
             "family_hypothesis_score": round(family_score, 6),
             "mitre_attack": (tags_for_network(threat_type) if (is_alert and tags_for_network) else []),
             "inference_ms": inference_ms,
+            "batch_size": res["batch_size"],
             "explanation": explanation,
             "explanation_pending": explanation_pending,
             "unit_normalized_sec_to_us": bool(map_meta.get("unit_normalized_sec_to_us", False)),
@@ -233,6 +301,9 @@ def make_handler(predictor: Phase3Predictor):
                         "explainer_loaded": predictor.explainer is not None,
                         "explain_error": predictor.explain_error,
                         "explain_mode": predictor.explain_mode,
+                        "max_batch": MAX_BATCH,
+                        "batches_scored": predictor.batches,
+                        "flows_scored": predictor.batched_flows,
                         "phase2_dir": str(predictor.phase2_dir),
                     },
                 )
@@ -272,7 +343,10 @@ def make_handler(predictor: Phase3Predictor):
                     if not isinstance(flows, list):
                         self._send_json(400, {"error": "Expected {'flows': [...]}"})
                         return
-                    preds = [predictor.predict_flow(f) for f in flows]
+                    if len(flows) > MAX_REQUEST_FLOWS or not all(isinstance(f, dict) for f in flows):
+                        self._send_json(400, {"error": f"'flows' must hold at most {MAX_REQUEST_FLOWS} JSON objects"})
+                        return
+                    preds = predictor.predict_flows(flows)
                     self._send_json(200, {"count": len(preds), "predictions": preds})
                     return
                 self._send_json(404, {"error": "Not found"})
@@ -288,6 +362,7 @@ def main() -> None:
     predictor = Phase3Predictor(phase2_dir)
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8000"))
+    ThreadingHTTPServer.request_queue_size = 128  # default 5 refuses bursts of clients
     server = ThreadingHTTPServer((host, port), make_handler(predictor))
     print(f"Sentinel-AI Phase 3 Inference API listening on http://{host}:{port} (features={len(predictor.hybrid.features)})")
     try:

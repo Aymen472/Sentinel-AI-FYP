@@ -311,8 +311,8 @@ All ML and ELK modules pin compatible **Python 3.9.13** libraries (`numpy==1.23.
 | **Elasticsearch** | Phase 1 | `9200` | `https://127.0.0.1:9200` | Verified HTTPS via `elasticsearch-ca.pem` (SAN: `127.0.0.1`, `elasticsearch` — **not** `localhost`) |
 | **Logstash** | Phase 1 | `5044` | Beats (TLS) + `/logs/auth.log` | Ships auth & system logs to ES; Winlogbeat connects over CA-verified TLS |
 | **Kibana** | Phase 1 | `5601` (loopback) | `https://localhost:5601` · remote: `https://kibana.sentinel.lab` | HTTPS only; bound to `127.0.0.1`; remote access via the MFA proxy; login user `elastic` + password in `phase-1\Sentinel AI\.env` |
-| **ML Inference API** | Phase 3 | `8000` | `http://127.0.0.1:8000/health` | `POST /predict`, `POST /predict/batch` |
-| **Live Flow Receiver** | Phase 3 | `8001` | `http://127.0.0.1:8001/health` | `POST /flow` → `/predict` → `sentinel-ml-alerts` |
+| **ML Inference API** | Phase 3 | `8000` | `http://127.0.0.1:8000/health` | `POST /predict`, `POST /predict/batch` (flows waiting together are scored in one model call) |
+| **Live Flow Receiver** | Phase 3 | `8001` | `http://127.0.0.1:8001/health` | `POST /flow` (one) or `POST /flows` (up to 1000) → inference API → `sentinel-ml-alerts` |
 | **Compliance Audit API** | Phase 5 | `8002` | `http://127.0.0.1:8002/health` | `/audit/latest`, `POST /audit/run`, `/report` (`sentinel-compliance` container) |
 | **Unified SOC Dashboard** | Phase 6 | `8080` (loopback) | `http://127.0.0.1:8080` · remote: `https://soc.sentinel.lab` | Multi-phase UI, `/api/snapshot`, `/report/pdf`, `/report/html` (`sentinel-dashboard` container) |
 | **MFA proxy + Authelia** | L5 | `443` | `https://auth.sentinel.lab` | Caddy `forward_auth` → Authelia (password + TOTP); `mfa\docker-compose.yml` |

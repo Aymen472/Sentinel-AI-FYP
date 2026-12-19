@@ -181,6 +181,9 @@ def build_es_flow_doc(
     return doc
 
 
+MAX_FLOWS = 1000  # per POST /flows request
+
+
 class ReceiverState:
     def __init__(
         self,
@@ -197,6 +200,9 @@ class ReceiverState:
         self.auth = auth
         self.ca_path = ca_path
         self.dry_run = dry_run
+        # Reuses the TLS connection to Elasticsearch instead of a new handshake per flow.
+        self.http = requests.Session()
+        self.http.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=32))
         self.lock = threading.Lock()
         self.processed_flows = 0
         self.alerts_indexed = 0
@@ -256,7 +262,7 @@ class ReceiverState:
                 self.push_dropped += 1
 
     def _es_update_sentinel(self, index: str, doc_id: str, fields: Dict[str, Any]) -> None:
-        resp = requests.post(
+        resp = self.http.post(
             f"{self.es_url}/{index}/_update/{doc_id}",
             json={"doc": {"sentinel": fields}},
             auth=self.auth,
@@ -295,8 +301,7 @@ class ReceiverState:
             finally:
                 self.explain_queue.task_done()
 
-    def process_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        t0 = time.perf_counter()
+    def _map(self, payload: Dict[str, Any]) -> Tuple[Dict[str, float], Dict[str, Any]]:
         raw_features = payload.get("features") if isinstance(payload.get("features"), dict) else payload
         mapped_features, map_meta = map_flow_to_cicids(raw_features)
         # Opt-in exporter adapter (Java CICFlowMeter 98a5eba -> CICIDS2017 contract). Off unless
@@ -306,48 +311,34 @@ class ReceiverState:
             from cicflowmeter_adapter import adapt_record
             mapped_features = {k: adapt_record(mapped_features, rules).get(k, v) for k, v in mapped_features.items()}
             map_meta = {**map_meta, "exporter_adapter_rules": rules}
+        return mapped_features, map_meta
 
-        api_resp = requests.post(
-            f"{self.api_url}/predict",
-            json={"features": mapped_features},
-            timeout=15,
-        )
-        api_resp.raise_for_status()
-        pred = api_resp.json()
+    def _es_post(self, path: str, **kwargs: Any) -> Dict[str, Any]:
+        if not self.auth or not self.ca_path:
+            raise RuntimeError("Missing ES credentials or elasticsearch-ca.pem for live indexing.")
+        resp = self.http.post(f"{self.es_url}/{path}", auth=self.auth, verify=str(self.ca_path), timeout=20, **kwargs)
+        resp.raise_for_status()
+        return resp.json()
 
-        es_doc = build_es_flow_doc(payload, mapped_features, pred)
-        es_status: Dict[str, Any] = {"indexed": False, "index": self.es_index}
-
-        if not self.dry_run:
-            if not self.auth or not self.ca_path:
-                raise RuntimeError("Missing ES credentials or elasticsearch-ca.pem for live indexing.")
-            es_resp = requests.post(
-                f"{self.es_url}/{self.es_index}/_doc",
-                json=es_doc,
-                auth=self.auth,
-                verify=str(self.ca_path),
-                timeout=20,
-            )
-            es_resp.raise_for_status()
-            es_body = es_resp.json()
-            es_status = {
-                "indexed": True,
-                "index": self.es_index,
-                "id": es_body.get("_id"),
-                "result": es_body.get("result"),
-            }
-            if pred.get("alert") and es_body.get("_id"):
-                self.push_alert(es_body.get("_index") or self.es_index, es_body["_id"], es_doc)
-            if pred.get("alert") and pred.get("explanation_pending") and es_body.get("_id"):
+    def _after_index(self, es_body: Dict[str, Any], es_doc: Dict[str, Any], pred: Dict[str, Any],
+                     mapped_features: Dict[str, float]) -> Dict[str, Any]:
+        """Dashboard push + explanation queue for a document Elasticsearch has accepted."""
+        index, doc_id = es_body.get("_index") or self.es_index, es_body.get("_id")
+        es_status = {"indexed": True, "index": self.es_index, "id": doc_id, "result": es_body.get("result")}
+        if pred.get("alert") and doc_id:
+            self.push_alert(index, doc_id, es_doc)
+            if pred.get("explanation_pending"):
                 try:
-                    self.explain_queue.put_nowait((mapped_features, es_body.get("_index") or self.es_index,
-                                                   es_body["_id"]))
+                    self.explain_queue.put_nowait((mapped_features, index, doc_id))
                     es_status["explanation"] = "queued"
                 except queue.Full:
                     with self.lock:
                         self.explanations_dropped += 1
                     es_status["explanation"] = "dropped"
+        return es_status
 
+    def _result(self, es_doc: Dict[str, Any], pred: Dict[str, Any], map_meta: Dict[str, Any],
+                es_status: Dict[str, Any], t0: float) -> Dict[str, Any]:
         e2e_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         with self.lock:
             self.processed_flows += 1
@@ -355,7 +346,6 @@ class ReceiverState:
                 self.alerts_indexed += 1
             else:
                 self.benign_indexed += 1
-
         return {
             "status": "ok",
             "flow_id": es_doc["sentinel"]["flow_id"],
@@ -372,6 +362,48 @@ class ReceiverState:
             "elasticsearch": es_status,
             "es_doc": es_doc if self.dry_run else None,
         }
+
+    def process_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        t0 = time.perf_counter()
+        mapped_features, map_meta = self._map(payload)
+        api_resp = self.http.post(f"{self.api_url}/predict", json={"features": mapped_features}, timeout=15)
+        api_resp.raise_for_status()
+        pred = api_resp.json()
+        es_doc = build_es_flow_doc(payload, mapped_features, pred)
+        es_status: Dict[str, Any] = {"indexed": False, "index": self.es_index}
+        if not self.dry_run:
+            es_status = self._after_index(self._es_post(f"{self.es_index}/_doc", json=es_doc), es_doc, pred,
+                                          mapped_features)
+        return self._result(es_doc, pred, map_meta, es_status, t0)
+
+    def process_flows(self, payloads: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Many flows with one scoring request and one Elasticsearch _bulk request."""
+        t0 = time.perf_counter()
+        mapped = [self._map(p) for p in payloads]
+        api_resp = self.http.post(f"{self.api_url}/predict/batch",
+                                  json={"flows": [{"features": f} for f, _ in mapped]}, timeout=60)
+        api_resp.raise_for_status()
+        preds = api_resp.json()["predictions"]
+        if len(preds) != len(payloads):
+            raise RuntimeError(f"API returned {len(preds)} predictions for {len(payloads)} flows")
+        docs = [build_es_flow_doc(p, f, pred) for p, (f, _), pred in zip(payloads, mapped, preds)]
+        items: List[Optional[Dict[str, Any]]] = [None] * len(docs)
+        if not self.dry_run:
+            body = "".join('{"index":{}}\n' + json.dumps(d) + "\n" for d in docs)
+            items = [i["index"] for i in self._es_post(f"{self.es_index}/_bulk", data=body.encode("utf-8"),
+                                                       headers={"Content-Type": "application/x-ndjson"})["items"]]
+        out = []
+        for (features, meta), pred, doc, item in zip(mapped, preds, docs, items):
+            if item is not None and item.get("error"):  # this document was refused; the others are stored
+                with self.lock:
+                    self.es_errors += 1
+                out.append({"status": "error", "flow_id": doc["sentinel"]["flow_id"],
+                            "error": str(item["error"].get("reason") or item["error"])[:300]})
+                continue
+            es_status = ({"indexed": False, "index": self.es_index} if item is None
+                         else self._after_index(item, doc, pred, features))
+            out.append(self._result(doc, pred, meta, es_status, t0))
+        return out
 
 
 def make_handler(state: ReceiverState):
@@ -403,6 +435,7 @@ def make_handler(state: ReceiverState):
                         "es_index": state.es_index,
                         "dry_run": state.dry_run,
                         "processed_flows": state.processed_flows,
+                        "es_errors": state.es_errors,
                         "alerts_indexed": state.alerts_indexed,
                         "benign_indexed": state.benign_indexed,
                         "explanations_done": state.explanations_done,
@@ -415,11 +448,11 @@ def make_handler(state: ReceiverState):
                     },
                 )
                 return
-            self._send_json(404, {"error": "Not found", "endpoints": ["GET /health", "POST /flow"]})
+            self._send_json(404, {"error": "Not found", "endpoints": ["GET /health", "POST /flow", "POST /flows"]})
 
         def do_POST(self) -> None:  # noqa: N802
             path = self.path.split("?", 1)[0]
-            if path != "/flow":
+            if path not in ("/flow", "/flows"):
                 self._send_json(404, {"error": "Not found"})
                 return
             length = int(self.headers.get("Content-Length", "0") or 0)
@@ -430,6 +463,16 @@ def make_handler(state: ReceiverState):
                 payload = json.loads(self.rfile.read(length).decode("utf-8"))
                 if not isinstance(payload, dict):
                     self._send_json(400, {"error": "Expected JSON object"})
+                    return
+                if path == "/flows":
+                    flows = payload.get("flows")
+                    if not isinstance(flows, list) or not 0 < len(flows) <= MAX_FLOWS \
+                            or not all(isinstance(f, dict) for f in flows):
+                        self._send_json(400, {"error": f"Expected {{'flows': [1 to {MAX_FLOWS} JSON objects]}}"})
+                        return
+                    results = state.process_flows(flows)
+                    self._send_json(200, {"count": len(results), "results": results,
+                                          "errors": sum(r["status"] != "ok" for r in results)})
                     return
                 res = state.process_flow(payload)
                 self._send_json(200, res)
@@ -468,6 +511,7 @@ def main() -> None:
         ca_path=ca_path,
         dry_run=args.dry_run,
     )
+    ThreadingHTTPServer.request_queue_size = 128
     server = ThreadingHTTPServer((args.host, args.port), make_handler(state))
     print(
         f"Sentinel-AI Phase 3 Flow Receiver listening on http://{args.host}:{args.port} "
