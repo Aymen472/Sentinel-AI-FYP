@@ -1,0 +1,77 @@
+{
+ "rows": 86375,
+ "users": 358,
+ "insiders": 58,
+ "share_of_days_equal_to_own_most_common_value": {
+  "http_visits": {
+   "normal_weekdays": 0.998,
+   "malicious_days": 0.245
+  },
+  "logons": {
+   "normal_weekdays": 0.883,
+   "malicious_days": 0.823
+  },
+  "login_hour": {
+   "normal_weekdays": 0.784,
+   "malicious_days": 0.741
+  },
+  "emails_sent": {
+   "normal_weekdays": 0.885,
+   "malicious_days": 0.661
+  },
+  "usb_connects": {
+   "normal_weekdays": 0.42,
+   "malicious_days": 0.295
+  },
+  "file_copies": {
+   "normal_weekdays": 0.034,
+   "malicious_days": 0.361
+  }
+ },
+ "total_web_visits_only, noise 0.0": {
+  "roc_auc": 0.9967,
+  "pr_auc": 0.8937
+ },
+ "total_web_visits_only, noise 0.1": {
+  "roc_auc": 0.8511,
+  "pr_auc": 0.3115
+ },
+ "total_web_visits_only, noise 0.3": {
+  "roc_auc": 0.7167,
+  "pr_auc": 0.1879
+ },
+ "v4 all": {
+  "n": 60,
+  "roc_auc": 0.9737,
+  "pr_auc": 0.596
+ },
+ "v4 USB+copy only": {
+  "n": 35,
+  "roc_auc": 0.894,
+  "pr_auc": 0.3514
+ },
+ "v4 web share only": {
+  "n": 10,
+  "roc_auc": 0.7745,
+  "pr_auc": 0.1533
+ },
+ "v4 night/other_pc only": {
+  "n": 25,
+  "roc_auc": 0.5691,
+  "pr_auc": 0.0676
+ },
+ "v4 all, web total noise 0.3": {
+  "roc_auc": 0.9731,
+  "pr_auc": 0.5859
+ },
+ "v4_best_single_features_auc": {
+  "usb_n_m7": 0.903,
+  "usb_n_m28": 0.896,
+  "usb_rate7": 0.896,
+  "usb_rate28": 0.89,
+  "usb_rate60prev": 0.889,
+  "usb_n": 0.874,
+  "copy_rate7": 0.868,
+  "usb": 0.866
+ }
+}
