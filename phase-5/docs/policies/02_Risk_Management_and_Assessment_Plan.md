@@ -12,6 +12,15 @@
 
 ## 3. Vulnerabilities Identified, Validated & Recorded (`ID.RA-01`) — *Partially Compliant*
 - **Implemented:** Automated SHA-256 verification of Phase 2/4 model bundles, `.gitignore` secret hygiene, zip leak audits, and HTTP `401` unauthenticated rejection checks in `verify_all_phases.ps1`.
-- **First CVE scan (2026-12-19):** `scripts/vuln_scan.py` (Trivy 0.77.0) scanned all 7 running container images and 12 Python dependency files. Result: 69 critical and 1,120 high findings, counted once per image. Evidence: `docs/evidence/vulnerability_scan.json` (kept on the lab PC, not in the public repository).
-- **What this means:** a finding is a known CVE in an installed package, not proof that it can be exploited here. Most of the critical findings (45 of 69) are in the two project-built images, which still use the old `python:3.9.13-slim` base.
-- **Remaining gap:** (1) update the base images and the Authelia and Caddy versions, then rescan; (2) validate the critical findings that remain; (3) schedule the scan; (4) cover Windows itself.
+- **CVE scan (2026-12-19):** `scripts/vuln_scan.py` (Trivy 0.77.0) scanned all 7 running container images and 12 Python dependency files. A finding is a known CVE in an installed package, not proof that it can be exploited here.
+- **Fix applied the same day:** both project-built images moved from `python:3.9.13-slim` to a pinned `python:3.12-slim` with newer libraries. Findings counted per image:
+
+| | Critical | High |
+|---|---|---|
+| Before | 69 | 1,120 |
+| After | 24 | 666 |
+| Project-built images, before | 45 | 576 |
+| Project-built images, after | 0 | 122 |
+
+- **Triage:** the 24 remaining critical findings (17 different CVEs) are all in the Elastic, Caddy and Authelia images. Draft triage: 3 of the 17 cannot be ruled out, all in Kibana; the others do not apply or are unlikely here. Owner review is pending. The scan and triage files are kept on the lab PC, not in the public repository.
+- **Remaining gap:** (1) update the Elastic, Caddy and Authelia images; (2) high findings are not validated one by one; (3) Windows and its installed programs are not scanned; (4) the scan is not scheduled.

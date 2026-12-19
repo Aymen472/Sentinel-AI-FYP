@@ -1,2 +1,4 @@
 # Assessment report PDF engine (separate layer so the base dependency layer stays cached)
 reportlab==4.2.5
+# requests supports chardet up to 5.x; reportlab would pull a newer one
+chardet==5.2.0

@@ -298,6 +298,8 @@ D:\Sentinel_AI_Project\
 
 All ML and ELK modules pin compatible **Python 3.9.13** libraries (`numpy==1.23.5`, `pandas==2.3.3`, `scikit-learn==1.6.1`, `joblib==1.5.3`) so `.pkl` artifacts load cleanly without `numpy._core` mismatches:
 
+The Phase 5 and Phase 6 **Docker images** use a pinned `python:3.12-slim` base since 2026-12-19 (security updates). They do not load any `.pkl` model, so the local 3.9.13 environments stay as they are.
+
 | Phase(s) | Environment Path | Key Packages |
 |---|---|---|
 | **Phase 2 & Phase 3** | `D:\Sentinel_AI_Project\phase-2\sentinel-ai-ml\.venv-team\Scripts\python.exe` | `tensorflow==2.10.1`, `xgboost==2.1.4`, `scikit-learn==1.6.1`, `numpy==1.23.5` |
