@@ -7,7 +7,7 @@ title: "Sentinel-AI — Agentic AI / LLM Demo Script (Supervisor, 17 Dec 2026)"
 *Live check: 16 Dec 2026, ~21:35 PKT, dashboard `http://127.0.0.1:8080` par. Neeche diye sab sawal aur buttons aaj live chala kar dekhe gaye.*
 
 > **Update 19 Dec 2026:**
-> - **Ask Sentinel ke do raaste hain.** Google Gemini ki key (free tier) lagi ho to Gemini khud read-only tools chunta hai (`gemini_chat.py`; Claude bhi optional hai). Key ya internet na ho to local router (`chat_router.py`) sawal ko misaal wale sawalon se mila kar sahi data chunta hai. Panel mein likha aata hai ke kaunsa chal raha hai. Gemini wala raasta asli key ke saath abhi test nahi hua.
+> - **Ask Sentinel ke do raaste hain.** Google Gemini ki key (free tier) lagi ho to Gemini khud read-only tools chunta hai (`gemini_chat.py`; Claude bhi optional hai). Key ya internet na ho to local router (`chat_router.py`) sawal ko misaal wale sawalon se mila kar sahi data chunta hai. Panel mein likha aata hai ke kaunsa chal raha hai. Gemini wala raasta 19 Dec 2026 ko asli key ke saath 12 sawalon aur Investigate par chala kar dekha gaya; yeh chhota check hai, accuracy score nahi. Us waqt gemini-3.8-flash bohat slow tha, is liye jawab gemini-3.5-flash-lite ne diye.
 > - **Naya button "Investigate"** har alert par: logons, IP, host, related alerts aur cases check karta hai. Planner Gemini hai, rule-based backup (`alert_investigator.py`).
 > - **Data kahan jaata hai:** Explain, PDF report aur local router mein sab kuch laptop par rehta hai. Gemini wale raaste mein sawal aur lookup results Google ko jaate hain, account, host aur IP ke naam chhupa kar. Free tier par Google yeh data apne products behtar karne ke liye use kar sakta hai. Naam chhupana exposure kam karta hai, anonymity ki guarantee nahi.
 

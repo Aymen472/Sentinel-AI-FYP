@@ -19,9 +19,13 @@ import claude_chat as CC
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODEL = os.environ.get("SENTINEL_GEMINI_MODEL") or "gemini-3.8-flash"
-# Free-tier limits are counted per model, so a second model can answer when the first one has used up its quota.
+# Used when the main model is slow, overloaded or out of quota (free-tier limits are counted per model).
 FALLBACK = os.environ.get("SENTINEL_GEMINI_FALLBACK_MODEL") or "gemini-3.5-flash-lite"
 TOOLS = [{"type": "function", "name": t["name"], "description": t["description"], "parameters": t["input_schema"]} for t in CC.TOOLS]
+# On 2026-12-19 gemini-3.8-flash took 39 s or more per call on the free tier, gemini-3.5-flash-lite 1 to 2 s.
+MAIN_TIMEOUT = 20
+PAUSE_SECONDS = 600
+_PAUSE = {"until": 0.0}
 NEW_KEY = "run scripts\\set_gemini_key.ps1 with a new key"
 
 
@@ -59,30 +63,36 @@ class GeminiSession(CC.Session):
         return requests.Session()
 
     def _post(self, body: Dict[str, Any]) -> Dict[str, Any]:
-        """One call. A used-up limit moves to the second model, a server error is tried once more."""
+        """One call. When the main model is slow, overloaded or out of quota, the second model takes over, and the main one is
+        left alone for a while so that the next questions do not wait for it again."""
         retried = False
         while True:
+            main, r = self.model != FALLBACK, None
             try:
-                r = self.client.post(URL, json={"model": self.model, **body}, timeout=60,
+                r = self.client.post(URL, json={"model": self.model, **body}, timeout=MAIN_TIMEOUT if main else 60,
                                      headers={"x-goog-api-key": api_key(), "Content-Type": "application/json"})
+                if r.status_code == 200:
+                    return r.json()
+                switch, reason = r.status_code in (429, 500, 502, 503, 504), _problem(r)
+            except requests.ConnectTimeout:
+                switch, reason = False, "no internet connection to Gemini"
             except requests.Timeout:
-                raise RuntimeError("Gemini did not answer within 60 seconds") from None
+                switch, reason = True, "Gemini did not answer in time"
             except requests.RequestException:
-                raise RuntimeError("no internet connection to Gemini") from None
-            if r.status_code == 200:
-                return r.json()
-            if r.status_code == 429 and self.model != FALLBACK:
-                self.model = FALLBACK
-            elif r.status_code in (500, 502, 503, 504) and not retried:
+                switch, reason = False, "no internet connection to Gemini"
+            if not main and not retried and r is not None and r.status_code in (500, 502, 503, 504):
                 retried = True
-                time.sleep(1.5)
-            else:
-                raise RuntimeError(_problem(r))
+                time.sleep(2)
+                continue
+            if not (main and switch):
+                raise RuntimeError(reason)
+            _PAUSE["until"] = time.monotonic() + PAUSE_SECONDS
+            self.model = FALLBACK
 
     def run(self, system: str, messages: List[Dict[str, Any]], schema: Optional[Dict[str, Any]] = None,
             effort: str = "low", on_step: Optional[Callable[[List[Dict[str, Any]]], None]] = None) -> str:
         t0 = time.monotonic()
-        self.model = MODEL
+        self.model = FALLBACK if time.monotonic() < _PAUSE["until"] else MODEL
         history = [{"type": "user_input" if m["role"] == "user" else "model_output", "content": [{"type": "text", "text": m["content"]}]}
                    for m in messages]
         resp: Dict[str, Any] = {}
