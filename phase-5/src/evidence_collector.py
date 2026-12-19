@@ -16,6 +16,87 @@ import requests
 import yaml
 
 PHASE5_ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE_DIR = PHASE5_ROOT / "docs" / "evidence"
+
+# Evidence files written by the scheduled jobs count only while they are fresh.
+BACKUP_MAX_AGE_DAYS = 3
+DRILL_MAX_AGE_DAYS = 10
+REGISTER_MAX_AGE_DAYS = 35
+
+
+def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], Optional[float]]:
+    """Return (evidence JSON, age in days) or (None, None) when it is missing or unreadable."""
+    try:
+        data = json.loads(((evidence_dir or EVIDENCE_DIR) / name).read_text(encoding="utf-8"))
+        made = datetime.fromisoformat(data["generated_utc"])
+        return data, (datetime.now(timezone.utc) - made).total_seconds() / 86400.0
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, None
+
+
+def evaluate_job_evidence(compose_services: List[str], evidence_dir: Optional[Path] = None) -> Dict[str, Dict[str, str]]:
+    """Statuses for ID.AM-01, A.8.13, PR.DS-11, RC.RP-03 and RC.RP-05 from the scheduled jobs' evidence files.
+
+    Compliant needs fresh, successful evidence; anything stale, failed or missing falls back to Partially compliant,
+    so these controls drop again by themselves when the jobs stop running.
+    """
+    out: Dict[str, Dict[str, str]] = {}
+
+    def put(key: str, ok: bool, good: str, gap: str) -> None:
+        out[key] = {"status": "Compliant" if ok else "Partially compliant", "source": "automated-config",
+                    "evidence": good if ok else gap}
+
+    backup, b_age = load_evidence("backup_status.json", evidence_dir)
+    drill, d_age = load_evidence("restore_drill.json", evidence_dir)
+    reg, r_age = load_evidence("asset_register.json", evidence_dir)
+    tasks = {**((backup or {}).get("scheduled_tasks_registered") or {}), **((drill or {}).get("scheduled_tasks_registered") or {})}
+    scheduled = len(tasks) >= 2 and all(tasks.values())
+    gate = (drill or {}).get("integrity_gate_before_restore") or {}
+
+    b_ok = bool(backup and backup.get("ok") and b_age <= BACKUP_MAX_AGE_DAYS and scheduled)
+    d_ok = bool(drill and drill.get("ok") and d_age <= DRILL_MAX_AGE_DAYS and scheduled)
+    g_ok = bool(gate.get("ok") and d_age is not None and d_age <= DRILL_MAX_AGE_DAYS and scheduled)
+
+    offhost = (backup or {}).get("offhost_copy") or {}
+    models = (offhost.get("frozen_models") or {}).get("copy_check") or {}
+    put("backup_protected_tested", bool(b_ok and d_ok and g_ok and models.get("ok")),
+        f"Created: daily scheduled snapshot of {(backup or {}).get('indices')} Elasticsearch indices plus {models.get('matched')} "
+        "frozen model files. Protected: second copy on OneDrive, every file SHA-256 verified. Maintained: evidence must be at most "
+        f"{BACKUP_MAX_AGE_DAYS} days old. Tested: weekly full restore drill passed. Limit: the OneDrive copy has no extra encryption "
+        "of its own.",
+        "Not all of these have fresh, successful evidence: daily backup, verified off-host copy of data and models, "
+        "pre-restore integrity check, weekly restore drill.")
+    put("artifact_integrity_and_backup", b_ok,
+        f"Daily scheduled Elasticsearch snapshot {(backup or {}).get('snapshot')} ({(backup or {}).get('indices')} indices) copied to "
+        "OneDrive with every file SHA-256 verified; Phase 2/4 model hashes are checked on every Phase 7 run. Limit: the copy has "
+        "no extra encryption of its own.",
+        "Model hashes are verified, but there is no fresh, successful, scheduled off-host Elasticsearch backup "
+        f"(last evidence age: {'none' if b_age is None else f'{b_age:.1f} days'}).")
+    put("restore_drill", d_ok,
+        f"Weekly scheduled restore drill: all {(drill or {}).get('indices_restored')} sentinel-* indices "
+        f"({(drill or {}).get('documents_restored')} documents) restored under new names in {(drill or {}).get('restore_seconds')} s, "
+        "document counts matched. Limit: same cluster, not a rebuild on a second machine.",
+        "No fresh, successful, scheduled restore drill "
+        f"(last evidence age: {'none' if d_age is None else f'{d_age:.1f} days'}).")
+    put("backup_integrity_gate", g_ok,
+        "Before each scheduled restore drill the backup is checked: "
+        f"{(gate.get('sha256_check') or {}).get('matched')} repository files match their SHA-256 manifest and Elasticsearch's "
+        "_verify_integrity reports 0 anomalies; a failed check stops the restore.",
+        "No fresh pre-restore integrity check of the Elasticsearch backup (SHA-256 manifest + _verify_integrity) has passed.")
+
+    reg = reg or {}
+    listed = {s.get("compose_service") for s in reg.get("services") or []}
+    unlisted = sorted(set(compose_services) - listed)
+    software = (reg.get("software") or {}).get("all_installed_count") or 0
+    r_ok = bool(r_age is not None and r_age <= REGISTER_MAX_AGE_DAYS and reg.get("hardware") and reg.get("data")
+                and reg.get("models") and software and compose_services and not unlisted)
+    put("asset_and_index_inventory", r_ok,
+        f"Asset register ({r_age or 0:.0f} days old, refreshed weekly): {len(reg.get('hardware') or [])} host, "
+        f"{len(reg.get('services') or [])} containers, {software} installed programs, {len(reg.get('data') or [])} data stores, "
+        f"{len(reg.get('models') or [])} model files. Scope: the single lab host; other network devices are not listed.",
+        f"Automated scan tracks {len(compose_services)} Docker services ({', '.join(compose_services)}); the asset register is "
+        + (f"missing {', '.join(unlisted)}." if reg and unlisted else "missing, incomplete or out of date."))
+    return out
 
 
 
@@ -504,27 +585,14 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
             "evidence": "Phase 4 ECS alert generator verified via sample_elk_alerts.jsonl; live ES push pending/offline.",
         }
 
-    # 8. Hybrid: Asset inventory (ID.AM-01)
-    if disk["compose_services"]:
-        probes["asset_and_index_inventory"] = {
-            "status": "Partially compliant",
-            "source": "automated-config",
-            "evidence": (
-                f"Automated scan tracks {len(disk['compose_services'])} Docker services "
-                f"({', '.join(disk['compose_services'])}); full hardware/software asset register requires manual review."
-            ),
-        }
-
-    # 9. Hybrid: Backup & artifact integrity (A.8.13)
-    if disk["phase4_manifest"] is not None:
-        probes["artifact_integrity_and_backup"] = {
-            "status": "Partially compliant",
-            "source": "automated-config",
-            "evidence": (
-                "SHA-256 model manifest verified for Phase 4 artifacts; scheduled off-host Elasticsearch snapshot "
-                "backups require manual auditor confirmation."
-            ),
-        }
+    # 8. Asset inventory, backup, pre-restore integrity and restore drill (ID.AM-01, A.8.13, RC.RP-03, RC.RP-05)
+    job = evaluate_job_evidence(disk["compose_services"])
+    if not disk["compose_services"]:
+        job.pop("asset_and_index_inventory")
+    if disk["phase4_manifest"] is None:
+        job.pop("artifact_integrity_and_backup")
+        job.pop("backup_protected_tested")
+    probes.update(job)
 
     return probes
 

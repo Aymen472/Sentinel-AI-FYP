@@ -180,8 +180,8 @@
     "framework": "NIST CSF 2.0",
     "function": "PROTECT",
     "control": "Backups created, protected, maintained and tested",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "automated",
+    "probe_key": "backup_protected_tested",
     "severity": "high",
     "weight": 2,
     "remediation": "Configure automated offline/immutable backups for Elasticsearch snapshots, models, and configs."
@@ -191,8 +191,8 @@
     "framework": "NIST CSF 2.0",
     "function": "RECOVER",
     "control": "Disaster recovery plan tested",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "automated",
+    "probe_key": "restore_drill",
     "severity": "high",
     "weight": 2,
     "remediation": "Conduct periodic restore drills and archive test timestamps and restoration logs."
@@ -202,8 +202,8 @@
     "framework": "NIST CSF 2.0",
     "function": "RECOVER",
     "control": "Backup integrity verified before restoration",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "automated",
+    "probe_key": "backup_integrity_gate",
     "severity": "medium",
     "weight": 1,
     "remediation": "Verify checksums of Elasticsearch snapshots/volume copies and model artefacts before every restore and log the result."

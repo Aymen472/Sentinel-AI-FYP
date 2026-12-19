@@ -80,3 +80,20 @@ Sections A and B above are kept as development-stage tests. The live audit on `2
 
 ## Update 2026-12-14: NIST CSF 2.0 ID alignment
 After the official NIST CSF 2.0 text (NIST CSWP 29) was added to the project (`docs/standards/`), eight NIST rows were checked against the official Subcategory wording. Four were re-mapped to the correct ID (ID.RA-05, ID.RA-01, DE.AE-06, PR.DS-11), two kept their ID but now use the official meaning (RS.CO-02 and RC.RP-03, both now `Partially compliant`), and two were re-titled (PR.DS-01, DE.CM-01). Readiness went from `81.6%` to `79.8%`. Full before/after table: `docs/standards/README.md`.
+
+## Update 2026-12-19: backup, restore drill, asset register and vulnerability scan
+Readiness went from `79.8%` to `86.8%` (NIST `78.8%` to `86.2%`, ISO `82.4%` to `88.2%`). `20` controls are Compliant, `9` Partially compliant, `0` Non-compliant, `1` Not applicable. The formula, weights and controls did not change.
+
+| Control | New evidence | Status |
+|---|---|---|
+| `PR.DS-11`, `A.8.13` | Daily task: snapshot, SHA-256 manifest, verified OneDrive copy of the data and the 7 frozen model files | Compliant |
+| `RC.RP-03` | SHA-256 manifest check and Elasticsearch `_verify_integrity` run before a restore; a failure stops it | Compliant |
+| `RC.RP-05` | Weekly drill: 159 of 159 indices restored under new names, counts matched, copies deleted | Compliant |
+| `ID.AM-01` | Generated register of hardware, software, containers, data and models for the lab host | Compliant |
+| `ID.RA-01` | First Trivy scan of 7 container images and 12 dependency files recorded; critical findings not validated yet | Partially compliant |
+
+- **Change in how evidence is read:** `PR.DS-11`, `RC.RP-03` and `RC.RP-05` were self-attested rows and are now automated probes. All five Compliant controls above need fresh evidence (backup 3 days, drill 10 days, register 35 days) and registered tasks for the backup and restore controls. Otherwise they fall back to Partially compliant.
+- **Limits:** the drill uses the same cluster, the OneDrive copy has no extra encryption of its own, and the register covers only the lab host.
+- **Future work (owner decision):** `PR.DS-01` BitLocker, `PR.AA-01` Windows password length, `RS.CO-02` real alert e-mails. `PR.AA-03`, `A.5.19`, `A.6.3`, `A.7.2` and `A.7.13` also stay Partially compliant.
+- The asset register and the CVE list stay on the lab PC because the repository is public, so a fresh clone scores `ID.AM-01` lower until `scripts/asset_register.py` is run.
+- Scripts: `scripts/es_backup_job.py`, `scripts/register_backup_tasks.ps1`, `scripts/asset_register.py`, `scripts/vuln_scan.py`. Tests: `tests/test_backup_evidence.py`.

@@ -26,7 +26,7 @@ On 2026-12-14 the Phase 5 NIST controls were aligned with the official CSF 2.0 S
 | PR.DS-01 "Data encryption at rest and in transit" | PR.DS-01 "Data at rest protected (TLS in transit checked as PR.DS-02 evidence)" | Official PR.DS-01 is data at rest only. Status unchanged. |
 | DE.CM-01 "Logging enabled" | DE.CM-01 "Networks and network services monitored" | The automated check now needs live (non-test) network flows scored by Phase 3; host logs are supporting evidence. |
 
-Effect on the score (same live audit inputs otherwise): readiness 81.6% -> 79.8% (NIST 81.2% -> 78.8%, ISO unchanged 82.4%); Compliant 17 -> 15, Partially compliant 12 -> 14.
+Effect on the score (same live audit inputs otherwise): readiness 81.6% -> 79.8% (NIST 81.2% -> 78.8%, ISO unchanged 82.4%); Compliant 17 -> 15, Partially compliant 12 -> 14. (State on 2026-12-14; later changes are in `PHASE_5_TECHNICAL_REPORT.md`.)
 
 The table below is generated from `config/controls_catalog.json` and `nist_csf_2_0_core.json`. Project titles are short paraphrases; the official text is what the control is assessed against.
 

@@ -1,0 +1,50 @@
+{
+  "controls": [
+    "RC.RP-05",
+    "RC.RP-03"
+  ],
+  "generated_utc": "2026-12-19T07:32:00.471377+00:00",
+  "ok": true,
+  "integrity_gate_before_restore": {
+    "checked_utc": "2026-12-19T07:32:00.470360+00:00",
+    "ok": true,
+    "manifest_created_utc": "2026-12-19T06:57:15.539823+00:00",
+    "snapshot": "sentinel-20261219t065431z",
+    "sha256_check": {
+      "expected_files": 3783,
+      "matched": 3783,
+      "missing": [],
+      "missing_count": 0,
+      "changed": [],
+      "changed_count": 0,
+      "ok": true
+    },
+    "elasticsearch_verify_integrity": {
+      "result": "pass",
+      "total_anomalies": 0
+    }
+  },
+  "restore_started": true,
+  "snapshot": "sentinel-20261219t065431z",
+  "restore_seconds": 1068.5,
+  "indices_expected": 159,
+  "indices_restored": 159,
+  "documents_restored": 654789,
+  "failed_shards": 0,
+  "indices_with_wrong_count": [],
+  "renamed_copies_deleted": true,
+  "cluster_status_after": "green",
+  "seconds": 1203.1,
+  "scheduled_tasks_registered": {
+    "Sentinel-AI Daily Backup": true,
+    "Sentinel-AI Weekly Restore Drill": true
+  },
+  "scope": "Restores every sentinel-* index from the latest snapshot under new names in the same cluster and compares document counts. It is not a rebuild on a second machine.",
+  "history": [
+    {
+      "utc": "2026-12-19T07:50:49.365683+00:00",
+      "ok": true,
+      "gate_ok": true
+    }
+  ]
+}
