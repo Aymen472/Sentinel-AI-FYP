@@ -12,4 +12,6 @@
 
 ## 3. Vulnerabilities Identified, Validated & Recorded (`ID.RA-01`) — *Partially Compliant*
 - **Implemented:** Automated SHA-256 verification of Phase 2/4 model bundles, `.gitignore` secret hygiene, zip leak audits, and HTTP `401` unauthenticated rejection checks in `verify_all_phases.ps1`.
-- **Remaining Gap:** Scheduled network/container CVE scanner (`Trivy` / `OpenVAS`) is not yet automated on host/Docker images.
+- **First CVE scan (2026-12-19):** `scripts/vuln_scan.py` (Trivy 0.77.0) scanned all 7 running container images and 12 Python dependency files. Result: 69 critical and 1,120 high findings, counted once per image. Evidence: `docs/evidence/vulnerability_scan.json` (kept on the lab PC, not in the public repository).
+- **What this means:** a finding is a known CVE in an installed package, not proof that it can be exploited here. Most of the critical findings (45 of 69) are in the two project-built images, which still use the old `python:3.9.13-slim` base.
+- **Remaining gap:** (1) update the base images and the Authelia and Caddy versions, then rescan; (2) validate the critical findings that remain; (3) schedule the scan; (4) cover Windows itself.

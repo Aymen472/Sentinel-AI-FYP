@@ -122,3 +122,12 @@ phase-6/reports/assessments/
 
 # Claude token-use log (no text) written by the dashboard
 phase-6/reports/chat_usage.jsonl
+
+# 12. Phase 5 evidence jobs: local manifest, logs, scanner binary/database and full software list (kept local)
+phase-1/Sentinel AI/es-snapshots-manifest.json
+phase-5/logs/
+phase-5/data/local/
+tools/
+# The repository is public: the lab's asset list and open CVE list stay on this PC (the audit reads them from disk)
+phase-5/docs/evidence/asset_register.json
+phase-5/docs/evidence/vulnerability_scan.json

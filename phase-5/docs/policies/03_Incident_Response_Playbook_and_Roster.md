@@ -11,4 +11,4 @@
 - **Primary SOC & Platform Lead:** CNI Server Operator (`DESKTOP-839O98J\IT STOCK`) — Docker ELK, Winlogbeat, Compliance & Dashboard oversight.
 - **Secondary Responders (FYP Team):** Phase 1/2/3 AI & Telemetry Maintainers (escalation via team channels during lab demos and testing exercises).
 - **Stakeholder notification (official `RS.CO-02`: internal and external stakeholders are notified of incidents):** the Phase 6 notifier formats High/Critical alert notifications, but it runs in **dry-run mode** (messages are written to `phase-6/reports/outbox/`, nothing is sent). No notification to internal or external stakeholders has been sent or tested yet.
-- **Remaining Gap:** enable a real channel (e-mail/chat) with an approved recipient list and record a test notification as evidence.
+- **Remaining Gap (future work, owner decision 2026-12-19):** enable a real channel (e-mail/chat) with an approved recipient list and record a test notification as evidence.

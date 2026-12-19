@@ -1,0 +1,70 @@
+{
+  "controls": [
+    "PR.DS-11",
+    "A.8.13"
+  ],
+  "generated_utc": "2026-12-19T07:58:48.697745+00:00",
+  "ok": true,
+  "snapshot": "sentinel-20261219t075210z",
+  "snapshot_state": "SUCCESS",
+  "indices": 159,
+  "shards": {
+    "total": 159,
+    "failed": 0,
+    "successful": 159
+  },
+  "documents": 686446,
+  "repository_bytes": 1136157880,
+  "offhost_copy": {
+    "kind": "onedrive",
+    "verified": true,
+    "frozen_models": {
+      "source_matches_pinned_hashes": true,
+      "copy_check": {
+        "expected_files": 7,
+        "matched": 7,
+        "missing": [],
+        "missing_count": 0,
+        "changed": [],
+        "changed_count": 0,
+        "ok": true
+      }
+    },
+    "files_copied_this_run": 358,
+    "sha256_check": {
+      "expected_files": 3976,
+      "matched": 3976,
+      "missing": [],
+      "missing_count": 0,
+      "changed": [],
+      "changed_count": 0,
+      "ok": true
+    },
+    "cloud_state_of_previous_copy": {
+      "top_level_items": 8,
+      "reported_in_sync": 8
+    },
+    "cloud_state_right_after_copy": {
+      "top_level_items": 11,
+      "reported_in_sync": 9
+    }
+  },
+  "scheduled_tasks_registered": {
+    "Sentinel-AI Daily Backup": true,
+    "Sentinel-AI Weekly Restore Drill": true
+  },
+  "seconds": 401.9,
+  "scope": "Elasticsearch sentinel-* indices and the frozen Phase 2/4 models with pinned hashes. Code and configuration are in Git. The off-host copy has no extra encryption of its own (OneDrive account protection only).",
+  "history": [
+    {
+      "utc": "2026-12-19T06:58:20.092588+00:00",
+      "snapshot": "sentinel-20261219t065431z",
+      "ok": true
+    },
+    {
+      "utc": "2026-12-19T07:58:48.697745+00:00",
+      "snapshot": "sentinel-20261219t075210z",
+      "ok": true
+    }
+  ]
+}
