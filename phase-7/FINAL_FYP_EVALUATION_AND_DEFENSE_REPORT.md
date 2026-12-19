@@ -83,6 +83,7 @@ Sentinel-AI integrates seven modular layers into a cohesive, security-hardened c
 - **Disclaimer:** Academic assessment prototype — not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification.
 
 ### Phase 6 — Dual SOC Scoring (Security Posture vs Operational Health)
+- **Update 2026-12-19:** posture now counts live data only (replayed flows and synthetic `EMP_` sessions are shown but not scored; a live capture older than 7 days costs 15 points). On the same data: `81.8/100`, Grade `B`, risk `MODERATE`; Network `85.0`, Insider `66.5`, sensitivity `80.4`–`83.2`. This corrects the scoring, it does not make the detectors better. The values below are from before the correction.
 - **Security Posture:** **`71.5/100`, Grade `C`**, risk `HIGH` (raw weighted `71.5`, no penalties: `0` Non-compliant controls). **Operational Health:** **`100.0/100`**.
 - **Risk label is borderline:** `HIGH` applies when open high-severity insider alerts exist and the score is `< 72`; at `72.0` the label was `MODERATE`; after the NIST alignment (2026-12-14) the score is `71.5`, so it is `HIGH` again. No rule or constant was changed. *History:* `66.2`, Grade `C`, risk `HIGH` (raw `71.2` − `5.0` MFA penalty) before L5.
 - **Pillars:** Platform & Live CNI Telemetry `100.0`, Network AI Defense `73.1`, Insider Threat UEBA `37.0`, Compliance & Governance `79.8`.

@@ -5,6 +5,11 @@
 
 ---
 
+## Additions 2026-12-19 (frozen models unchanged)
+
+- **Posture counts live data only** (`phase-6\src\aggregator.py`, tests `phase-6\tests\test_posture.py`). Replayed CICIDS2017 flows and the 30 synthetic `EMP_` sessions stay in the feed with their label but no longer cost points; every live alert counts, not only the ones that fit in the feed. A live capture older than 7 days costs 15 points. Result on the same data: Network `73.1` to `85.0`, Insider `37.0` to `66.5`, posture `71.5` (C, HIGH) to `81.8` (B, MODERATE). **This is a scoring correction, not a better detector.**
+- **Live insider rules v2** (`phase-4\src\live_rules.py`, report `phase-4\research\live_rules_v2\REPORT.md`): own-user baseline plus attack rules around the frozen model. On this PC's stored hours from 9 Dec, false alerts went from `83/163` to `1/148` normal user-hours with `5/5` test-attack hours still caught; OTRF attack datasets with a specific rule alert went from `3/9` to `7/9`. One PC, and the rules were designed on this data. Refresh the baseline with `phase-4\src\build_live_baseline.py`.
+
 ## Additions 2026-12-14 to 2026-12-16 (frozen models unchanged)
 
 *Numbers are copied from the named files. Phase 2 / Phase 4 model hashes re-checked; `--mode batch --dry-run` is still `30` scored / `14` alerts.*
@@ -84,7 +89,7 @@
   - **`PR.AA-03` (MFA) is `Partially compliant`, not `Compliant`:** web access to the dashboard and Kibana now needs password + TOTP (L5, automated test `14/14` PASS), but the ES API `9200`, Windows logon, the Phase 5 API `8002` and local loopback access are not behind MFA. *History:* before L5 it was the only `Non-compliant` control (overall `78.9%`, NIST `77.5%`).
   - **`A.8.20` is `Compliant`:** all 4 ELK hops are TLS-encrypted (see *Transport security* below). The Beats and Kibana hops count only when a live CA-verified TLS connection succeeds. *History:* earlier the same day the new per-hop probe marked `A.8.20` `Partially compliant` (overall `76.3%`, ISO `73.5%`) because Beats `5044` and Kibana `5601` were still plaintext; enabling TLS on both hops brought it back to `78.9%` (before L5).
   - **Evidence integrity:** `20/20` manual rows have a verified evidence file (SHA-256 recorded), `0` capped by an automated probe. Manual rows are self-attested by the FYP team, not a third-party audit. This is **not** an official NIST or ISO certification.
-- **Phase 6 Security Posture:** **`71.5/100`, Grade `C`**, risk `HIGH` = raw `71.5` − `0` penalties (no `Non-compliant` controls left). **Operational Health: `100.0/100`**. Pillars: Platform `100.0`, Network `73.1`, Insider `37.0`, Compliance `79.8`.
+- **Phase 6 Security Posture (before the 2026-12-19 scoring correction above):** **`71.5/100`, Grade `C`**, risk `HIGH` = raw `71.5` − `0` penalties (no `Non-compliant` controls left). **Operational Health: `100.0/100`**. Pillars: Platform `100.0`, Network `73.1`, Insider `37.0`, Compliance `79.8`.
   - **The risk label is borderline:** the rule is `HIGH` when open high-severity insider alerts exist and the score is `< 72`; at `72.0` the label was `MODERATE`; after the NIST alignment (2026-12-14) the score is `71.5`, so it is `HIGH` again. No rule was changed.
   - **Sensitivity (±20% on every constant):** score range `69.3`–`74.8`, grade `C` throughout; across that range the risk label can be either `HIGH` or `MODERATE`. Most influential constants: `ins_high_cap`, `w_insider`.
   - *History:* `66.2`, Grade `C`, risk `HIGH` (raw `71.2` − `5.0` MFA penalty) before L5; `65.4` while `A.8.20` was partial.

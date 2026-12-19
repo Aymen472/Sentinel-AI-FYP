@@ -1,0 +1,98 @@
+{
+ "http_visits_own_z p10/p50/p90, malicious": [
+  -0.65,
+  1.24,
+  6.45
+ ],
+ "http_visits_own_z p10/p50/p90, normal, same users": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "all": {
+  "roc_auc": 0.9975,
+  "pr_auc": 0.9587
+ },
+ "top_features": [
+  [
+   "http_visits_own_z",
+   0.1112
+  ],
+  [
+   "usb_connects_prior_days",
+   0.0359
+  ],
+  [
+   "http_visits_wk_delta",
+   0.0293
+  ],
+  [
+   "after_hours_usb_connects_wk_delta",
+   0.0084
+  ],
+  [
+   "usb_connects_own_z",
+   0.0065
+  ],
+  [
+   "http_visits_peer",
+   0.0053
+  ],
+  [
+   "emails_sent_own_z",
+   0.0053
+  ],
+  [
+   "usb_connects",
+   0.0034
+  ],
+  [
+   "usb_connects_wk_delta",
+   0.0021
+  ],
+  [
+   "session_duration_min_own_z",
+   0.0019
+  ],
+  [
+   "http_visits_job_sites_s7",
+   0.001
+  ],
+  [
+   "file_copies_s28",
+   0.0008
+  ]
+ ],
+ "raw same-day values only": {
+  "roc_auc": 0.9568,
+  "pr_auc": 0.5794
+ },
+ "no USB features": {
+  "roc_auc": 0.9968,
+  "pr_auc": 0.9171
+ },
+ "no USB, no file": {
+  "roc_auc": 0.9949,
+  "pr_auc": 0.9002
+ },
+ "USB features only": {
+  "roc_auc": 0.919,
+  "pr_auc": 0.3121
+ },
+ "no peer features": {
+  "roc_auc": 0.9985,
+  "pr_auc": 0.9498
+ },
+ "own z only": {
+  "roc_auc": 0.9961,
+  "pr_auc": 0.9208
+ },
+ "no total-volume features": {
+  "roc_auc": 0.9935,
+  "pr_auc": 0.7465
+ },
+ "total web visits only": {
+  "roc_auc": 0.9955,
+  "pr_auc": 0.8735
+ }
+}

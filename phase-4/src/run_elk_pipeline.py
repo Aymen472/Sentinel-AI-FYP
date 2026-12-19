@@ -21,7 +21,8 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from insider_engine import InsiderThreatEngine  # noqa: E402
-from windows_cmdline_signals import summarize_4688  # noqa: E402
+from live_rules import STRONG_REASONS, is_service_identity, load_baseline, score_live  # noqa: E402
+from windows_cmdline_signals import has_attack_signature, strong_signals, summarize_4688  # noqa: E402
 
 LOGON_EVENT_IDS = {"4624", "4625", "4634", "4647", "4648", "4768", "4769", "4771", "4776"}
 
@@ -235,20 +236,26 @@ def fetch_windows_events_as_sessions(
         json=query,
         auth=auth,
         verify=str(ca_path),
-        timeout=30,
+        timeout=120,
     )
     resp.raise_for_status()
     hits = resp.json().get("hits", {}).get("hits", [])
     if not hits:
         return [], []
 
-    ignored_users = {"", "-", "system", "local service", "network service", "anonymous logon"}
     grouped: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
     fallback_operator = os.environ.get("USERNAME", "local-operator")
+    seen_records = set()
 
     for h in hits:
         src = h.get("_source", {})
         host_name = str(src.get("host", {}).get("name") or host_filter or socket.gethostname())
+        rec_id = (src.get("winlog") or {}).get("record_id")
+        if rec_id is not None:  # some Windows events are indexed twice; count each record once
+            rec_key = (host_name, str((src.get("winlog") or {}).get("channel")), str(rec_id))
+            if rec_key in seen_records:
+                continue
+            seen_records.add(rec_key)
         winlog = src.get("winlog", {}) or {}
         ev_data = winlog.get("event_data", {}) or {}
 
@@ -273,14 +280,10 @@ def fetch_windows_events_as_sessions(
             or ""
         )
         uname = str(raw_user).strip()
-        low = uname.lower()
-        if (
-            low in ignored_users
-            or uname.endswith("$")
-            or low.startswith("dwm-")
-            or low.startswith("umfd-")
-        ):
-            uname = fallback_operator
+        if uname in {"", "-"} and str(winlog.get("channel") or "") == "Windows PowerShell":
+            uname = fallback_operator  # this channel carries no account; the interactive user runs it
+        elif is_service_identity(uname):
+            uname = "SYSTEM"  # judged by the attack rules only, never credited to the operator
 
         grouped.setdefault((host_name, uname), []).append(src)
 
@@ -289,6 +292,7 @@ def fetch_windows_events_as_sessions(
     meta_list: List[Dict[str, Any]] = []
 
     for (host_name, uname), events in grouped.items():
+        strong = {k: 0 for k in STRONG_REASONS}
         timestamps: List[datetime] = []
         ips = set()
         channels = set()
@@ -297,7 +301,6 @@ def fetch_windows_events_as_sessions(
         proc_4688 = 0
         ps_events = 0
         suspicious_ps = 0
-        susp_markers = ("-enc", "encodedcommand", "downloadstring", "invoke-expression", "mimikatz", "sentinel_demo_alert")
         ps_event_ids = {"400", "403", "600", "800", "4103", "4104"}
         for ev in events:
             ts_str = ev.get("@timestamp")
@@ -319,15 +322,19 @@ def fetch_windows_events_as_sessions(
                 proc_4688 += 1
             if ch == "Windows PowerShell" or ev_id in ps_event_ids:
                 ps_events += 1
-                blob = f"{ev.get('message') or ''} {json.dumps(winlog.get('event_data') or {})}".lower()
-                if any(marker in blob for marker in susp_markers):
+                blob = " ".join([str(ev.get("message") or ""), *map(str, (winlog.get("event_data") or {}).values())])
+                if has_attack_signature(blob):
                     suspicious_ps += 1
+            for kind in strong_signals(ev):
+                strong[kind] += 1
             ip = (winlog.get("event_data", {}) or {}).get("IpAddress") or (ev.get("source") or {}).get("ip")
             if ip and str(ip).strip() not in {"-", "", "127.0.0.1", "::1"}:
                 ips.add(str(ip).strip())
 
         cmd_sig = summarize_4688(events)
         suspicious_ps += cmd_sig["encoded_ps_4688"]
+        if uname == "SYSTEM" and not (suspicious_ps or any(strong.values())):
+            continue  # nothing to judge: no human behaviour and no attack rule
         latest_ts = max(timestamps) if timestamps else datetime.now(timezone.utc)
         earliest_ts = min(timestamps) if timestamps else latest_ts
         local_ts = latest_ts.astimezone()
@@ -375,6 +382,7 @@ def fetch_windows_events_as_sessions(
                     "encoded_ps_4688": cmd_sig["encoded_ps_4688"],
                     "recon_kinds": cmd_sig["recon_kinds"],
                     "elevation_4688": cmd_sig["elevation_4688"],
+                    **{k: v for k, v in strong.items() if v},
                 },
             }
         )
@@ -476,6 +484,7 @@ def main() -> None:
     sev_counts = Counter()
     alert_count = 0
     now_iso = datetime.now(timezone.utc).isoformat()
+    baselines = load_baseline() if args.mode == "live-windows" else {}
     for idx, (rec, (_, sc)) in enumerate(zip(records, scored_df.iterrows())):
         rec_with_ts = dict(rec)
         rec_with_ts.setdefault("timestamp", now_iso)
@@ -490,46 +499,9 @@ def main() -> None:
         }
         win_meta = meta_list[idx] if (args.mode == "live-windows" and idx < len(meta_list)) else None
         if win_meta:
-            sig = win_meta.get("windows_signals", {})
-            boost = 0.0
-            if sig.get("suspicious_ps", 0) > 0:
-                boost += 35.0
-                score_dict["reasons"].append(
-                    f"Suspicious PowerShell execution signature detected ({sig['suspicious_ps']} event(s))"
-                )
-            elif sig.get("ps_events", 0) >= 25:
-                boost += 15.0
-                score_dict["reasons"].append(
-                    f"Elevated PowerShell activity ({sig['ps_events']} events in window)"
-                )
-            if sig.get("priv_4672", 0) >= 20:
-                boost += 10.0
-                score_dict["reasons"].append(
-                    f"High special-privilege assignment volume (Event 4672: {sig['priv_4672']})"
-                )
-            if sig.get("failed_4625", 0) >= 3:
-                boost += 20.0
-                score_dict["reasons"].append(
-                    f"Repeated Windows logon failures (Event 4625: {sig['failed_4625']})"
-                )
-            recon = sig.get("recon_kinds") or []
-            if len(recon) >= 3:
-                boost += 25.0
-                score_dict["reasons"].append(
-                    f"Burst of discovery commands via Event 4688 ({len(recon)} kinds: {', '.join(recon)})"
-                )
-            if sig.get("elevation_4688", 0) >= 1:
-                boost += 10.0
-                score_dict["reasons"].append(
-                    f"Process elevated (UAC) to full admin token (Event 4688: {sig['elevation_4688']})"
-                )
-            if boost > 0.0:
-                new_risk = round(min(100.0, score_dict["risk_score"] + boost), 2)
-                score_dict["risk_score"] = new_risk
-                score_dict["severity"] = (
-                    "high" if new_risk >= 75.0 else ("medium" if new_risk >= 45.0 else ("low" if new_risk >= 25.0 else "none"))
-                )
-                score_dict["alert"] = bool(new_risk >= 45.0)
+            uid = str(rec_with_ts["user_id"])
+            score_dict = score_live(score_dict, win_meta.get("windows_signals", {}), uid.split("\\")[-1],
+                                    int(rec_with_ts["login_hour"]), baselines.get(uid))
 
         sev_counts[score_dict["severity"]] += 1
         if score_dict["alert"]:
@@ -545,6 +517,9 @@ def main() -> None:
             ecs_doc["sentinel"]["windows_events_analyzed"] = win_meta["windows_events_analyzed"]
             ecs_doc["sentinel"]["channels"] = win_meta["channels"]
             ecs_doc["sentinel"]["windows_signals"] = win_meta["windows_signals"]
+            ecs_doc["sentinel"]["model_risk_score"] = score_dict["model_risk_score"]
+            ecs_doc["sentinel"]["context"] = score_dict["context"]
+            ecs_doc["sentinel"]["rules_version"] = "live-rules-2"
             doc_ids.append(win_meta["doc_id"])
         elif idx < len(meta_list):
             m = meta_list[idx]
