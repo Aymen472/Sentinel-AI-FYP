@@ -1,6 +1,6 @@
 {
   "module": "phase-5-compliance-audit",
-  "generated_utc": "2026-12-19T08:58:11.494632+00:00",
+  "generated_utc": "2026-12-20T08:51:50.577895+00:00",
   "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.",
   "posture_band": "STRONG POSTURE (Prototype Assessment)",
   "overall": {
@@ -8,12 +8,12 @@
     "applicable_controls": 29,
     "assessed_controls": 29,
     "evidence_coverage_pct": 100.0,
-    "assessed_compliance_pct": 86.8,
-    "conservative_readiness_pct": 86.8
+    "assessed_compliance_pct": 89.5,
+    "conservative_readiness_pct": 89.5
   },
   "status_counts": {
-    "Compliant": 20,
-    "Partially compliant": 9,
+    "Compliant": 22,
+    "Partially compliant": 7,
     "Non-compliant": 0,
     "Insufficient evidence": 0,
     "Not applicable": 1
@@ -29,8 +29,8 @@
       "applicable_controls": 19,
       "assessed_controls": 19,
       "evidence_coverage_pct": 100.0,
-      "assessed_compliance_pct": 86.2,
-      "conservative_readiness_pct": 86.2
+      "assessed_compliance_pct": 90.0,
+      "conservative_readiness_pct": 90.0
     },
     "ISO/IEC 27001:2022": {
       "total_controls": 11,
@@ -63,8 +63,8 @@
       "applicable_controls": 5,
       "assessed_controls": 5,
       "evidence_coverage_pct": 100.0,
-      "assessed_compliance_pct": 69.2,
-      "conservative_readiness_pct": 69.2
+      "assessed_compliance_pct": 76.9,
+      "conservative_readiness_pct": 76.9
     },
     "DETECT": {
       "total_controls": 4,
@@ -79,8 +79,8 @@
       "applicable_controls": 2,
       "assessed_controls": 2,
       "evidence_coverage_pct": 100.0,
-      "assessed_compliance_pct": 83.3,
-      "conservative_readiness_pct": 83.3
+      "assessed_compliance_pct": 100.0,
+      "conservative_readiness_pct": 100.0
     },
     "RECOVER": {
       "total_controls": 2,
@@ -123,7 +123,7 @@
       "conservative_readiness_pct": 100.0
     }
   },
-  "gaps_count": 9,
+  "gaps_count": 7,
   "prioritized_gaps": [
     {
       "control_id": "PR.AA-03",
@@ -157,17 +157,6 @@
       "source": "manual-auditor",
       "evidence_summary": "Trivy scan of all 7 running container images and 12 dependency files on 2026-12-19. After updating both project-built images the critical findings fell from 69 to 24 (none in the project-built images) and high findings from 1120 to 666. The 24 critical findings were triaged (draft, owner review pending). Still open: high findings not validated one by one, Windows and its installed programs not scanned, scan not scheduled.",
       "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record findings and remediation evidence."
-    },
-    {
-      "control_id": "PR.AA-01",
-      "framework": "NIST CSF 2.0",
-      "function": "PROTECT",
-      "control": "Password policy enforced",
-      "status": "Partially compliant",
-      "severity": "high",
-      "source": "manual-auditor",
-      "evidence_summary": "Auth 401 enforced and .env protected; Windows minimum password length is still 0 (net accounts). Owner decision 2026-12-19: planned as future work.",
-      "remediation": "Enforce minimum length/complexity, credential rotation, and remove default prototype passwords before production."
     },
     {
       "control_id": "A.5.19",
@@ -212,17 +201,6 @@
       "source": "manual-auditor",
       "evidence_summary": "Host OS lock active on DESKTOP-839O98J; enterprise badge/CCTV logs pending prod.",
       "remediation": "Enforce badge/biometric facility access logs and server-room entry restrictions."
-    },
-    {
-      "control_id": "RS.CO-02",
-      "framework": "NIST CSF 2.0",
-      "function": "RESPOND",
-      "control": "Internal and external stakeholders notified of incidents",
-      "status": "Partially compliant",
-      "severity": "medium",
-      "source": "manual-auditor",
-      "evidence_summary": "IR roster with escalation contacts documented; the Phase 6 notifier runs in dry-run mode only (messages written to an outbox), so no real notification to internal/external stakeholders has been sent or tested. Owner decision 2026-12-19: real e-mail delivery is planned as future work.",
-      "remediation": "Enable and test real incident notifications (e-mail/chat) to internal and external stakeholders from the SOC; keep the notification log as evidence."
     }
   ],
   "evidence_integrity": {
@@ -232,10 +210,10 @@
     "attestation": "Manual rows are self-attested by the FYP team and backed by hashed policy files in phase-5/docs/policies; they are not an independent third-party audit.",
     "evidence_files": {
       "docs/policies/01_Information_Security_Policy_and_RACI.md": "ac8c39d4a7ef2b1a32ee6d7e49e356d7f3ee210170ed39d01fb8d3dec0ce7f80",
-      "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "61800a422a62a548666f87d0061af750de2d459137d2b3bc837a3c0c150069f8",
+      "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "d0366551912251dbbf90db61ba7f4759c8108237f9c1f75680e4e44bdb84875e",
       "docs/evidence/PR.AA-03_mfa_web_access_test.json": "e840a571a947da3f7ed730bbaec95bc84c2f5c8fa93714488d97c9d7fd120fb5",
-      "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "2bd3c13a4d32ea9c183eba3bca6a97af3049da67a9791775d710c6f124384a43",
-      "docs/policies/03_Incident_Response_Playbook_and_Roster.md": "ff8063857c329c549b60b068f555b1e5346cc210086e4a1dfe467f456461c57e"
+      "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "784071b818e40902d359065bedbead442ce66e82c843703b7aa9933323feb9e4",
+      "docs/policies/03_Incident_Response_Playbook_and_Roster.md": "c0401ec4867e93a11cf581a340ce267503e2e4bf00813307ee2dd53a660448bb"
     }
   },
   "telemetry_snapshot": {
@@ -252,12 +230,12 @@
       "kibana_https_verified": true,
       "beats_tls_verified": true,
       "indices": {
-        "sentinel_auth_count": 26,
-        "sentinel_windows_count": 626847,
-        "sentinel_ml_alerts_count": 4677,
+        "sentinel_auth_count": 28,
+        "sentinel_windows_count": 672178,
+        "sentinel_ml_alerts_count": 4897,
         "sentinel_ml_live_flows_count": 1835,
-        "sentinel_insider_alerts_count": 62,
-        "sentinel_insider_active_alerts": 25
+        "sentinel_insider_alerts_count": 76,
+        "sentinel_insider_active_alerts": 26
       },
       "error": null,
       "probe_identity": {

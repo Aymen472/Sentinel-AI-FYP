@@ -14,6 +14,10 @@ services:
       # Optional alternative: ANTHROPIC_API_KEY (gitignored; written by scripts/set_claude_key.ps1)
       - path: .env.claude
         required: false
+      # Optional: Gmail SMTP settings for real e-mail alerts (gitignored; written by scripts/set_gmail_alerts.ps1).
+      # Without it the notifier stays in DRY-RUN and writes .eml files to reports/outbox/.
+      - path: .env.smtp
+        required: false
     environment:
       - PORT=8080
       - ELASTICSEARCH_URL=${ELASTICSEARCH_URL:-https://elasticsearch:9200}
