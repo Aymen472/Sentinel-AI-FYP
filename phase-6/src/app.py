@@ -556,6 +556,7 @@ DASHBOARD_HTML = r"""<!doctype html>
         <div class="card">
           <h2>Network Prediction & Replay Split <span class="prov-tag">LIVE_ELK + REPLAY_TEST</span></h2>
           <div id="p3Bars"></div>
+          <div id="p3V11" style="margin-top:14px;font-size:12px;color:#94a3b8;"></div>
         </div>
         <div class="card">
           <h2>Top Threat Types / Family Hypotheses <span class="prov-tag">sentinel-ml-alerts</span></h2>
@@ -791,6 +792,7 @@ function renderAlertsStream() {
       <div style="font-size:12.5px;color:#e2e8f0;margin-bottom:4px;">${esc(f.summary)}</div>
       ${(f.mitre && f.mitre.length) ? `<div style="font-size:11px;margin-bottom:4px;">ATT&amp;CK: ${f.mitre.map(t => `<a href="https://attack.mitre.org/techniques/${esc(t).replace('.', '/')}/" target="_blank" rel="noopener" class="prov-tag" style="text-decoration:none;">${esc(t)}</a>`).join(' ')}</div>` : ''}
       ${(f.why && f.why.length) ? `<div style="font-size:11px;margin-bottom:4px;color:#cbd5e1;" title="Shapley contribution to the hybrid attack score vs a benign-median reference (${esc(f.why_method || '')}); explains the model, not ground truth">Why (SHAP): ${f.why.map(w => `<code>${esc(w.feature)}</code> ${(Number(w.contribution) >= 0 ? '+' : '')}${Number(w.contribution).toFixed(3)}`).join(' · ')}</div>` : ''}
+      ${f.v11 ? `<div style="font-size:11px;margin-bottom:4px;">${v11Badge(f.v11)}</div>` : ''}
       ${(st==='resolved'||st==='false_positive') ? `<div style="font-size:11px;color:${f.triage_justified ? '#86efac' : '#fca5a5'};margin-bottom:4px;">${f.triage_justified ? `Closed by ${esc(f.triage_analyst)}: ${esc(f.triage_note)}` : 'Closed WITHOUT analyst justification - still counted as open in posture score'}</div>` : ''}
       <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;">
         <span>Source: <code>${esc(f.provenance)}</code></span>
@@ -839,6 +841,11 @@ function showTab(name, btn) {
   document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + name).classList.remove('hidden');
   btn.classList.add('active');
+}
+
+function v11Badge(v) {  // research second opinion; the v4 verdict stays the alert decision
+  if (!v) return '<span style="color:#64748b;">-</span>';
+  return `<span class="prov-tag" title="v11j shadow model (research, not the alert decision)">v11j: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
 }
 
 function sevBadge(sev) {
@@ -985,11 +992,17 @@ function render(data) {
     '<div style="margin:14px 0 8px;font-size:12px;color:#94a3b8;">Replay Tag Separation (test_run)</div>' +
     barRows(nd.test_run_counts, nd.total_docs, k => k === 'true' ? '#38bdf8' : '#64748b');
 
+  const v11 = nd.v11_shadow_24h;
+  document.getElementById('p3V11').innerHTML = !v11 ? '' :
+    '<strong>v11j shadow (research, not the alert decision)</strong>, last 24 h: ' + (v11.scored ?
+      `${fmt(v11.v11_alerts)} of ${fmt(v11.scored)} scored flows flagged by v11j (${fmt(v11.scored_live)} live, ${fmt(v11.scored - v11.scored_live)} replay/test). ` +
+      `Both alert: ${fmt(v11.both_alert)} · only v4: ${fmt(v11.only_v4)} · only v11j: ${fmt(v11.only_v11)}` : 'no flows scored yet');
+
   document.getElementById('p3Threats').innerHTML = barRows(nd.threat_type_counts, null, k => k.toUpperCase() === 'BENIGN' ? '#22c55e' : '#f97316');
 
   document.getElementById('p3AlertsTable').innerHTML =
-    '<thead><tr><th>Timestamp</th><th>Flow ID</th><th>Prediction</th><th>Threat / Family</th><th>Severity</th><th>Risk</th><th>Replay?</th></tr></thead><tbody>' +
-    (nd.recent_attacks || []).map(a => `<tr><td>${esc(a.timestamp)}</td><td><code>${esc(a.flow_id)}</code></td><td>${esc(a.prediction)}</td><td>${esc(a.threat_type)}</td><td>${sevBadge(a.severity)}</td><td>${esc(a.risk_score)}</td><td>${a.test_run ? '<code>test_run</code>' : 'capture'}</td></tr>`).join('') +
+    '<thead><tr><th>Timestamp</th><th>Flow ID</th><th>Prediction</th><th>Threat / Family</th><th>Severity</th><th>Risk</th><th>v11j shadow</th><th>Replay?</th></tr></thead><tbody>' +
+    (nd.recent_attacks || []).map(a => `<tr><td>${esc(a.timestamp)}</td><td><code>${esc(a.flow_id)}</code></td><td>${esc(a.prediction)}</td><td>${esc(a.threat_type)}</td><td>${sevBadge(a.severity)}</td><td>${esc(a.risk_score)}</td><td>${v11Badge(a.v11)}</td><td>${a.test_run ? '<code>test_run</code>' : 'capture'}</td></tr>`).join('') +
     '</tbody>';
 
   // Phase 4

@@ -36,6 +36,15 @@ except Exception as _exc:  # pragma: no cover
 else:
     _EXPLAIN_IMPORT_ERROR = None
 
+try:  # v11 SHADOW score (second opinion next to frozen v4; never changes the v4 verdict)
+    from v11_shadow import V11Shadow, default_bundle_dir  # noqa: E402
+except Exception as _exc:  # pragma: no cover
+    V11Shadow = None
+    default_bundle_dir = None
+    _V11_IMPORT_ERROR = str(_exc)
+else:
+    _V11_IMPORT_ERROR = None
+
 
 def discover_phase2_dir(explicit: Optional[Path] = None) -> Path:
     """Locate phase-2/sentinel-ai-ml directory containing hybrid_engine.py and models."""
@@ -81,10 +90,11 @@ MAX_REQUEST_FLOWS = 5000  # upper limit for one /predict/batch request
 class _Pending:
     """One flow waiting for the scoring thread."""
 
-    __slots__ = ("features", "t0", "event", "result", "error")
+    __slots__ = ("features", "meta", "t0", "event", "result", "error")
 
-    def __init__(self, features: Dict[str, float]) -> None:
+    def __init__(self, features: Dict[str, float], meta: Optional[Dict[str, Any]] = None) -> None:
         self.features = features
+        self.meta = meta
         self.t0 = time.perf_counter()
         self.event = threading.Event()
         self.result: Optional[Dict[str, Any]] = None
@@ -135,6 +145,17 @@ class Phase3Predictor:
             except Exception as exc:  # missing reference file etc.: API still serves predictions
                 self.explain_error = str(exc)
 
+        # v11 shadow model (SENTINEL_V11_SHADOW=0 switches it off). Scored in the same batch as v4, reported as
+        # "v11_shadow" next to the v4 result; the alert decision stays with frozen v4.
+        self.v11 = None
+        self.v11_error: Optional[str] = _V11_IMPORT_ERROR
+        if os.environ.get("SENTINEL_V11_SHADOW", "1") != "0" and V11Shadow is not None:
+            try:
+                self.v11 = V11Shadow(default_bundle_dir(phase2_dir))
+                self.v11_error = None
+            except Exception as exc:  # bundle missing etc.: v4 path keeps working
+                self.v11_error = str(exc)
+
         # Micro-batching: request threads queue their flow, one thread scores everything that is waiting in a
         # single model call. A lone flow is scored at once; there is no artificial waiting time.
         self.batches = 0
@@ -151,7 +172,7 @@ class Phase3Predictor:
                 except queue.Empty:
                     break
             try:
-                for item, result in zip(items, self._score_rows([i.features for i in items])):
+                for item, result in zip(items, self._score_rows([i.features for i in items], [i.meta for i in items])):
                     item.result = result
             except Exception as exc:
                 for item in items:
@@ -159,7 +180,8 @@ class Phase3Predictor:
             for item in items:
                 item.event.set()
 
-    def _score_rows(self, rows: List[Dict[str, float]]) -> List[Dict[str, Any]]:
+    def _score_rows(self, rows: List[Dict[str, float]],
+                    metas: Optional[List[Optional[Dict[str, Any]]]] = None) -> List[Dict[str, Any]]:
         """Frozen hybrid + family model on many flows; same weights and threshold as hybrid_engine.predict_one.
         Rows come from map_flow_to_cicids, so every value is already a finite float."""
         h = self.hybrid
@@ -172,6 +194,12 @@ class Phase3Predictor:
                 fam = self.mc_model.predict_proba(mc)
             self.batches += 1
             self.batched_flows += len(rows)
+            v11 = None
+            if self.v11 is not None:
+                try:
+                    v11 = self.v11.score_flows(rows, metas or [None] * len(rows))
+                except Exception as exc:  # shadow must never break the v4 path
+                    v11 = [{"status": "error", "error": str(exc)[:300]}] * len(rows)
         out = []
         for i in range(len(rows)):
             scores = {k: float(v[i]) for k, v in p.items()}
@@ -181,6 +209,8 @@ class Phase3Predictor:
                 best = int(np.argmax(fam[i]))
                 res["family"] = str(self.mc_encoder.inverse_transform([best])[0])
                 res["family_score"] = float(fam[i][best])
+            if v11 is not None:
+                res["v11"] = v11[i]
             out.append(res)
         return out
 
@@ -201,7 +231,8 @@ class Phase3Predictor:
 
     def predict_flows(self, raw_payloads: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         mapped = [self._map(p) for p in raw_payloads]
-        pending = [_Pending(features) for features, _ in mapped]
+        pending = [_Pending(features, p.get("flow_meta") if isinstance(p.get("flow_meta"), dict) else None)
+                   for (features, _), p in zip(mapped, raw_payloads)]
         for item in pending:
             self._queue.put(item)
         out = []
@@ -260,6 +291,7 @@ class Phase3Predictor:
             "batch_size": res["batch_size"],
             "explanation": explanation,
             "explanation_pending": explanation_pending,
+            "v11_shadow": res.get("v11") if self.v11 is not None else {"status": "off", "error": self.v11_error},
             "unit_normalized_sec_to_us": bool(map_meta.get("unit_normalized_sec_to_us", False)),
             "feature_mapping": map_meta,
             "score_note": "Prototype score-derived values; not calibrated probabilities or validated severity.",
@@ -301,6 +333,8 @@ def make_handler(predictor: Phase3Predictor):
                         "explainer_loaded": predictor.explainer is not None,
                         "explain_error": predictor.explain_error,
                         "explain_mode": predictor.explain_mode,
+                        "v11_shadow": (predictor.v11.info() if predictor.v11 is not None
+                                       else {"loaded": False, "error": predictor.v11_error}),
                         "max_batch": MAX_BATCH,
                         "batches_scored": predictor.batches,
                         "flows_scored": predictor.batched_flows,

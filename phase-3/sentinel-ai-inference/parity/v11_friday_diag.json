@@ -1,0 +1,266 @@
+{
+  "pairs": 30000,
+  "bundle": "bundle_all",
+  "thresholds": {
+    "op1": 0.007961266359598481,
+    "op5": 0.0009761410405175826
+  },
+  "fpr": {
+    "csv_flow+csv_ctx": {
+      "op1": 0.010466666666666668,
+      "op5": 0.0512,
+      "A_only_op1_share_ge_thr": 0.011666666666666667,
+      "B_only_op1_share_ge_thr": 0.009933333333333334
+    },
+    "java_flow+csv_ctx": {
+      "op1": 0.8882333333333333,
+      "op5": 0.989,
+      "A_only_op1_share_ge_thr": 0.8829,
+      "B_only_op1_share_ge_thr": 0.8774333333333333
+    },
+    "csv_flow+java_ctx": {
+      "op1": 0.0184,
+      "op5": 0.0757,
+      "A_only_op1_share_ge_thr": 0.023566666666666666,
+      "B_only_op1_share_ge_thr": 0.0138
+    },
+    "java_flow+java_ctx": {
+      "op1": 0.8901,
+      "op5": 0.9894333333333334,
+      "A_only_op1_share_ge_thr": 0.8854333333333333,
+      "B_only_op1_share_ge_thr": 0.8782333333333333
+    }
+  },
+  "agreement_within_1pct": {
+    "Subflow Fwd Bytes": 0.045766666666666664,
+    "Subflow Bwd Bytes": 0.06266666666666666,
+    "ctx:ctx_src": 0.07473333333333333,
+    "Average Packet Size": 0.1175,
+    "ctx:ctx_src_dport": 0.14063333333333333,
+    "Packet Length Mean": 0.24576666666666666,
+    "Packet Length Variance": 0.2623333333333333,
+    "ctx:ctx_dst": 0.2689666666666667,
+    "ctx:ctx_src_dst": 0.29283333333333333,
+    "Packet Length Std": 0.294,
+    "ctx:ctx_src_dport_ratio": 0.3025,
+    "Bwd Avg Bulk Rate": 0.44616666666666666,
+    "Bwd Avg Packets/Bulk": 0.44693333333333335,
+    "Bwd Avg Bytes/Bulk": 0.44943333333333335,
+    "Down/Up Ratio": 0.5954333333333334,
+    "ctx:dctx_log_span_s": 0.5966666666666667,
+    "Subflow Fwd Packets": 0.6026333333333334,
+    "Fwd PSH Flags": 0.6115666666666667,
+    "Subflow Bwd Packets": 0.6136333333333334,
+    "Bwd PSH Flags": 0.6154666666666667,
+    "Flow Packets/s": 0.6542,
+    "Flow IAT Mean": 0.6547666666666667,
+    "Fwd Packets/s": 0.6564,
+    "ACK Flag Count": 0.6602666666666667,
+    "Total Fwd Packets": 0.6617333333333333,
+    "Fwd IAT Mean": 0.6670333333333334,
+    "Fwd Packet Length Mean": 0.7007333333333333,
+    "Avg Fwd Segment Size": 0.7007333333333333,
+    "Fwd IAT Std": 0.7119,
+    "Flow IAT Std": 0.7169,
+    "Fwd Packet Length Std": 0.7327666666666667,
+    "ctx:dctx_same_dport": 0.7990666666666667,
+    "ctx:dctx_n": 0.8073,
+    "Total Backward Packets": 0.8472,
+    "Bwd Packets/s": 0.8493666666666667,
+    "Bwd IAT Mean": 0.85,
+    "ctx:dctx_srcs": 0.8502,
+    "Avg Bwd Segment Size": 0.8540333333333333,
+    "Bwd Packet Length Mean": 0.8540666666666666,
+    "Fwd IAT Total": 0.8542,
+    "FIN Flag Count": 0.8631333333333333,
+    "Bwd IAT Std": 0.8643666666666666,
+    "Bwd Packet Length Std": 0.8721666666666666,
+    "ctx:dctx_dports": 0.8768333333333334,
+    "Flow IAT Min": 0.9278333333333333,
+    "Fwd IAT Min": 0.9329,
+    "Bwd IAT Total": 0.9355,
+    "Flow Bytes/s": 0.9364,
+    "Flow Duration": 0.9378333333333333,
+    "RST Flag Count": 0.9435666666666667,
+    "Fwd Avg Bytes/Bulk": 0.9491,
+    "Fwd Avg Packets/Bulk": 0.9491,
+    "Fwd Avg Bulk Rate": 0.9491,
+    "Fwd IAT Max": 0.9562333333333334,
+    "Bwd IAT Min": 0.9733,
+    "Bwd IAT Max": 0.9846333333333334,
+    "PSH Flag Count": 0.9855333333333334,
+    "Total Length of Fwd Packets": 0.9905666666666667,
+    "act_data_pkt_fwd": 0.9917,
+    "Flow IAT Max": 0.9929,
+    "Total Length of Bwd Packets": 0.9943333333333333,
+    "ctx:ctx_dst_sport": 0.9961333333333333,
+    "Active Mean": 0.9985333333333334,
+    "Idle Mean": 0.9985666666666667,
+    "Idle Std": 0.9985666666666667,
+    "Active Std": 0.9986,
+    "Fwd Packet Length Max": 0.9988,
+    "Active Min": 0.9988666666666667,
+    "Bwd Packet Length Max": 0.999,
+    "Idle Max": 0.999,
+    "Fwd Packet Length Min": 0.9991333333333333,
+    "Bwd Packet Length Min": 0.9991666666666666,
+    "Idle Min": 0.9994333333333333,
+    "Max Packet Length": 0.9995666666666667,
+    "Active Max": 0.9995666666666667,
+    "Protocol": 1.0,
+    "Fwd URG Flags": 1.0,
+    "Bwd URG Flags": 1.0,
+    "Min Packet Length": 1.0,
+    "SYN Flag Count": 1.0,
+    "URG Flag Count": 1.0,
+    "CWE Flag Count": 1.0,
+    "ECE Flag Count": 1.0
+  },
+  "largest_median_abs_shift_normalised_A": {
+    "Subflow Fwd Bytes": 6.281361015022793,
+    "Subflow Bwd Bytes": 3.2245077554543036,
+    "Bwd Avg Bulk Rate": 1.953263311416456,
+    "Bwd Avg Packets/Bulk": 0.6931471805599456,
+    "Bwd Avg Bytes/Bulk": 0.4175553639622045,
+    "ctx_src_dport": 0.2542011051787507,
+    "ctx_src_dport_ratio": 0.19078468390383607,
+    "ctx_src": 0.176317584165944,
+    "Average Packet Size": 0.1524403520506264,
+    "ctx_src_dst": 0.10109756376983375,
+    "ctx_dst": 0.0937669846427378,
+    "Packet Length Mean": 0.07480476090996291,
+    "Packet Length Variance": 0.022183286413529957,
+    "Packet Length Std": 0.021464456748934546,
+    "Bwd Packet Length Mean": 0.0
+  },
+  "examples_first5": {
+    "Subflow Fwd Bytes": {
+      "java": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4104.0
+      ],
+      "csv": [
+        152.0,
+        34.0,
+        180.0,
+        34.0,
+        157.0
+      ]
+    },
+    "Subflow Bwd Bytes": {
+      "java": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1020.0
+      ],
+      "csv": [
+        210.0,
+        170.0,
+        247.0,
+        170.0,
+        39.0
+      ]
+    },
+    "Bwd Avg Bulk Rate": {
+      "java": [
+        2564115.0,
+        5507462.0,
+        2464813.0,
+        5607902.0,
+        3951372.0
+      ],
+      "csv": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bwd Avg Packets/Bulk": {
+      "java": [
+        11.0,
+        4.0,
+        11.0,
+        4.0,
+        12.0
+      ],
+      "csv": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bwd Avg Bytes/Bulk": {
+      "java": [
+        9818.0,
+        3690.0,
+        9842.0,
+        3690.0,
+        5038.0
+      ],
+      "csv": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ctx_src_dport": {
+      "java": [
+        0.0,
+        1.0,
+        0.0,
+        6.0,
+        3.0
+      ],
+      "csv": [
+        3.0,
+        1.0,
+        3.0,
+        6.0,
+        6.0
+      ]
+    },
+    "ctx_src_dport_ratio": {
+      "java": [
+        0.1666666716337204,
+        1.0,
+        0.1666666716337204,
+        0.875,
+        0.1599999964237213
+      ],
+      "csv": [
+        0.21052631735801697,
+        0.1538461595773697,
+        0.23529411852359772,
+        0.3181818127632141,
+        0.20588235557079315
+      ]
+    },
+    "ctx_src": {
+      "java": [
+        5.0,
+        1.0,
+        5.0,
+        7.0,
+        24.0
+      ],
+      "csv": [
+        18.0,
+        12.0,
+        16.0,
+        21.0,
+        33.0
+      ]
+    }
+  }
+}

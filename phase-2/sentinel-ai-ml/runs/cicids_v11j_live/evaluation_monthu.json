@@ -1,0 +1,117 @@
+{
+  "bundle": "monthu",
+  "thresholds": {
+    "op1": 0.008787316290771565,
+    "op5": 0.0012512398939213151
+  },
+  "train": {
+    "train_rows": 392224,
+    "train_attack_rows": 92224,
+    "benign_validation_rows": 150000,
+    "train_families": [
+      "DoS",
+      "Infiltration",
+      "Patator",
+      "PortScan",
+      "WebAttack"
+    ],
+    "bundle": "monthu",
+    "split_salt": "cicids-v9",
+    "dedup": {
+      "rows_before_dedup": 2087992,
+      "rows_after_dedup": 2054289
+    },
+    "created_utc": "2026-12-20T07:41:54.011243+00:00",
+    "status": "v11 recipe; v4 frozen model untouched"
+  },
+  "evaluation": {
+    "what": "Friday rows of the corrected CICIDS2017 CSV (whole day unseen: no Friday row was used for training or thresholds). Families marked unseen never appear in Mon-Thu training.",
+    "family_seen_in_training": {
+      "Botnet": false,
+      "DDoS": false,
+      "PortScan": true
+    },
+    "result": {
+      "op1": {
+        "threshold": 0.008787316290771565,
+        "benign_rows": 150000,
+        "fp": 2451,
+        "fpr": 0.01634,
+        "fpr_wilson95": [
+          0.01571068314665329,
+          0.01699408992897173
+        ],
+        "pooled_recall": 0.9982441028359396,
+        "families": {
+          "Botnet": {
+            "recall": 0.7119565217391305,
+            "tp": 524,
+            "n": 736,
+            "wilson95": [
+              0.6782054838793293,
+              0.7435064068821527
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 60000,
+            "n": 60000,
+            "wilson95": [
+              0.999935977432485,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 60000,
+            "n": 60000,
+            "wilson95": [
+              0.999935977432485,
+              1.0
+            ]
+          }
+        }
+      },
+      "op5": {
+        "threshold": 0.0012512398939213151,
+        "benign_rows": 150000,
+        "fp": 8201,
+        "fpr": 0.05467333333333333,
+        "fpr_wilson95": [
+          0.05353418960515159,
+          0.05583528670298049
+        ],
+        "pooled_recall": 0.9999585873310363,
+        "families": {
+          "Botnet": {
+            "recall": 0.9932065217391305,
+            "tp": 731,
+            "n": 736,
+            "wilson95": [
+              0.9841962441278072,
+              0.997094886297949
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 60000,
+            "n": 60000,
+            "wilson95": [
+              0.999935977432485,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 60000,
+            "n": 60000,
+            "wilson95": [
+              0.999935977432485,
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

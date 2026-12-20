@@ -617,6 +617,19 @@ def collect_unified_snapshot(
                     "live_attacks": {
                         "filter": {"bool": {"must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}, LIVE_NETWORK_QUERY]}}
                     },
+                    # v11j = research second opinion stored next to the v4 verdict; never used for posture or alerts
+                    "v11_shadow_24h": {
+                        "filter": {"bool": {"must": [{"range": {"@timestamp": {"gte": "now-24h"}}},
+                                                     {"term": {"sentinel.v11_shadow.status.keyword": "scored"}}]}},
+                        "aggs": {"live": {"filter": LIVE_NETWORK_QUERY},
+                                 "pairs": {"filters": {"filters": {
+                                     "both": {"bool": {"must": [{"term": {"sentinel.alert": True}},
+                                                                {"term": {"sentinel.v11_shadow.alert": True}}]}},
+                                     "only_v4": {"bool": {"must": [{"term": {"sentinel.alert": True}},
+                                                                   {"term": {"sentinel.v11_shadow.alert": False}}]}},
+                                     "only_v11": {"bool": {"must": [{"term": {"sentinel.alert": False}},
+                                                                    {"term": {"sentinel.v11_shadow.alert": True}}]}}}}}},
+                    },
                     "live_flows": {"filter": LIVE_NETWORK_QUERY, "aggs": {"latest": {"max": {"field": "@timestamp"}}}},
                 },
             }
@@ -626,6 +639,17 @@ def collect_unified_snapshot(
             network_detection["severity_counts"] = _agg_buckets(aggs, "severities")
             network_detection["test_run_counts"] = _agg_buckets(aggs, "test_runs")
             network_detection["threat_type_counts"] = _agg_buckets(aggs, "threat_types")
+            v11 = aggs.get("v11_shadow_24h") or {}
+            pairs = {k: int(v.get("doc_count", 0)) for k, v in ((v11.get("pairs") or {}).get("buckets") or {}).items()}
+            network_detection["v11_shadow_24h"] = {
+                "role": "research second opinion, not the alert decision",
+                "scored": int(v11.get("doc_count", 0)),
+                "scored_live": int((v11.get("live") or {}).get("doc_count", 0)),
+                "v11_alerts": pairs.get("both", 0) + pairs.get("only_v11", 0),
+                "both_alert": pairs.get("both", 0),
+                "only_v4": pairs.get("only_v4", 0),
+                "only_v11": pairs.get("only_v11", 0),
+            }
             network_detection["live_attack_count"] = int(aggs.get("live_attacks", {}).get("doc_count", 0))
             network_detection["live_flow_count"] = int(aggs.get("live_flows", {}).get("doc_count", 0))
             network_detection["latest_live_flow_utc"] = (aggs.get("live_flows", {}).get("latest") or {}).get("value_as_string")
@@ -664,6 +688,8 @@ def collect_unified_snapshot(
                             for t in ((s.get("explanation") or {}).get("top_features") or [])[:3]
                         ],
                         "why_method": (s.get("explanation") or {}).get("method"),
+                        "v11": ({"alert": bool(s["v11_shadow"].get("alert")), "score": s["v11_shadow"].get("score")}
+                                if (s.get("v11_shadow") or {}).get("status") == "scored" else None),
                     }
                 )
         except Exception as exc:
@@ -877,6 +903,7 @@ def collect_unified_snapshot(
                 "mitre": [t["id"] for t in (tags_for_network(a.get("threat_type")) if tags_for_network else [])],
                 "why": a.get("why") or [],
                 "why_method": a.get("why_method"),
+                "v11": a.get("v11"),
             }
         )
     for ia in insider_ueba.get("recent_alerts", []):
