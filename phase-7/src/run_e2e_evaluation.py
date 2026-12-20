@@ -391,9 +391,10 @@ def evaluate_phase3(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
         "Standalone 20-Flow Live Inference -> ES E2E",
         "PASS" if ok else "FAIL",
         (
-            f"batch={parsed.get('test_batch_id')}, benign=10/10, attack=10/10, "
+            f"batch={parsed.get('test_batch_id')}, benign={s.get('benign_predicted_benign')}/10, attack={s.get('attack_detected')}/10, "
             f"ES retrieved={es_v.get('retrieved_count')}/20, API med={s.get('api_inference_median_ms')}ms, "
             f"E2E med={s.get('e2e_median_ms')}ms"
+            + ("" if proc.returncode == 0 else f", exit={proc.returncode}, error={((proc.stderr or '').strip().splitlines() or ['none'])[-1][:200]}")
         ),
         s.get("e2e_median_ms") or wall_ms,
     )
