@@ -1,0 +1,186 @@
+{
+  "bundle": "all",
+  "thresholds": {
+    "op1": 0.007413688179703664,
+    "op5": 0.0009721040119608023
+  },
+  "train": {
+    "train_rows": 472674,
+    "train_attack_rows": 172674,
+    "benign_validation_rows": 150000,
+    "train_families": [
+      "Botnet",
+      "DDoS",
+      "DoS",
+      "Infiltration",
+      "Patator",
+      "PortScan",
+      "WebAttack"
+    ],
+    "bundle": "all",
+    "split_salt": "cicids-v9",
+    "dedup": {
+      "rows_before_dedup": 2087992,
+      "rows_after_dedup": 2054289
+    },
+    "created_utc": "2026-12-19T18:22:37.871697+00:00",
+    "status": "v11 recipe; v4 frozen model untouched"
+  },
+  "evaluation": {
+    "what": "held-out hash buckets 8-9 of all five days (rows never used for training or thresholds); every family was SEEN in training, so this is NOT a zero-day number",
+    "result": {
+      "op1": {
+        "threshold": 0.007413688179703664,
+        "benign_rows": 150000,
+        "fp": 1446,
+        "fpr": 0.00964,
+        "fpr_wilson95": [
+          0.009157928685470244,
+          0.010147187564299184
+        ],
+        "pooled_recall": 0.9999893936340591,
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 142,
+            "n": 142,
+            "wilson95": [
+              0.9736590931531194,
+              0.9999999999999999
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 19033,
+            "n": 19033,
+            "wilson95": [
+              0.9997982018193605,
+              1.0
+            ]
+          },
+          "DoS": {
+            "recall": 1.0,
+            "tp": 34082,
+            "n": 34082,
+            "wilson95": [
+              0.9998872963136692,
+              0.9999999999999999
+            ]
+          },
+          "Infiltration": {
+            "recall": 0.9,
+            "tp": 9,
+            "n": 10,
+            "wilson95": [
+              0.5958436145024278,
+              0.9821242504842788
+            ]
+          },
+          "Patator": {
+            "recall": 1.0,
+            "tp": 1332,
+            "n": 1332,
+            "wilson95": [
+              0.9971242099362679,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 39663,
+            "n": 39663,
+            "wilson95": [
+              0.9999031533682781,
+              0.9999999999999998
+            ]
+          },
+          "WebAttack": {
+            "recall": 1.0,
+            "tp": 21,
+            "n": 21,
+            "wilson95": [
+              0.8453561767357979,
+              0.9999999999999999
+            ]
+          }
+        }
+      },
+      "op5": {
+        "threshold": 0.0009721040119608023,
+        "benign_rows": 150000,
+        "fp": 7263,
+        "fpr": 0.04842,
+        "fpr_wilson95": [
+          0.04734522805395661,
+          0.04951790188337692
+        ],
+        "pooled_recall": 1.0,
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 142,
+            "n": 142,
+            "wilson95": [
+              0.9736590931531194,
+              0.9999999999999999
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 19033,
+            "n": 19033,
+            "wilson95": [
+              0.9997982018193605,
+              1.0
+            ]
+          },
+          "DoS": {
+            "recall": 1.0,
+            "tp": 34082,
+            "n": 34082,
+            "wilson95": [
+              0.9998872963136692,
+              0.9999999999999999
+            ]
+          },
+          "Infiltration": {
+            "recall": 1.0,
+            "tp": 10,
+            "n": 10,
+            "wilson95": [
+              0.7224598312333834,
+              1.0
+            ]
+          },
+          "Patator": {
+            "recall": 1.0,
+            "tp": 1332,
+            "n": 1332,
+            "wilson95": [
+              0.9971242099362679,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 39663,
+            "n": 39663,
+            "wilson95": [
+              0.9999031533682781,
+              0.9999999999999998
+            ]
+          },
+          "WebAttack": {
+            "recall": 1.0,
+            "tp": 21,
+            "n": 21,
+            "wilson95": [
+              0.8453561767357979,
+              0.9999999999999999
+            ]
+          }
+        }
+      }
+    }
+  }
+}

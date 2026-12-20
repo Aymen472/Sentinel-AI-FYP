@@ -117,6 +117,23 @@ def load_push_secret() -> str:
     return str(vals.get("SENTINEL_STREAM_INGEST_SECRET", "")).strip()
 
 
+def flow_meta(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Addresses and start time for the v11 stream context (top-level fields or Java CICFlowMeter column names)."""
+    feats = payload.get("features") if isinstance(payload.get("features"), dict) else payload
+
+    def pick(*names: str) -> Any:
+        for src in (payload, feats):
+            for n in names:
+                v = src.get(n)
+                if v not in (None, ""):
+                    return v
+        return None
+
+    return {"src_ip": pick("source_ip", "src_ip", "Src IP", "Source IP"),
+            "dst_ip": pick("destination_ip", "dst_ip", "Dst IP", "Destination IP"),
+            "timestamp": pick("flow_start", "Timestamp", "timestamp") or time.time()}
+
+
 def build_es_flow_doc(
     payload: Dict[str, Any],
     mapped_features: Dict[str, float],
@@ -154,6 +171,9 @@ def build_es_flow_doc(
         "inference_ms": pred.get("inference_ms", 0.0),
         "test_run": bool(payload.get("test_run", False)),
     }
+    v11 = pred.get("v11_shadow")
+    if isinstance(v11, dict) and v11.get("status"):
+        sentinel_block["v11_shadow"] = v11  # second opinion only; v4 'alert' above is the decision
     expl = pred.get("explanation")
     if is_alert and isinstance(expl, dict) and expl.get("top_features"):
         sentinel_block["explanation"] = explanation_block(expl)
@@ -366,7 +386,8 @@ class ReceiverState:
     def process_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         t0 = time.perf_counter()
         mapped_features, map_meta = self._map(payload)
-        api_resp = self.http.post(f"{self.api_url}/predict", json={"features": mapped_features}, timeout=15)
+        api_resp = self.http.post(f"{self.api_url}/predict",
+                                  json={"features": mapped_features, "flow_meta": flow_meta(payload)}, timeout=15)
         api_resp.raise_for_status()
         pred = api_resp.json()
         es_doc = build_es_flow_doc(payload, mapped_features, pred)
@@ -381,7 +402,8 @@ class ReceiverState:
         t0 = time.perf_counter()
         mapped = [self._map(p) for p in payloads]
         api_resp = self.http.post(f"{self.api_url}/predict/batch",
-                                  json={"flows": [{"features": f} for f, _ in mapped]}, timeout=60)
+                                  json={"flows": [{"features": f, "flow_meta": flow_meta(p)}
+                                                  for (f, _), p in zip(mapped, payloads)]}, timeout=60)
         api_resp.raise_for_status()
         preds = api_resp.json()["predictions"]
         if len(preds) != len(payloads):

@@ -1,0 +1,459 @@
+{
+  "generated_utc": "2026-12-20T07:44:44+00:00",
+  "pcap": "Friday-WorkingHours.pcap (official CIC download, MD5 verified), full day",
+  "exporter": "official Java CICFlowMeter commit 98a5eba, offline Docker",
+  "java_flows": 594624,
+  "label_counts_all_java_flows": {
+    "Normal": 222625,
+    "DDoS": 161743,
+    "PortScan": 159066,
+    "UNLABELLED": 50452,
+    "Botnet": 736,
+    "DDoS|Normal": 2
+  },
+  "scored_flows": 544088,
+  "non_finite_dropped": 279,
+  "labelling": "Flow ID + start minute against data/cicids2017_improved/friday.csv; mixed or missing keys left out",
+  "fpr_definition": "FPR = alerts on BENIGN-labelled Java flows / BENIGN-labelled Java flows",
+  "models": {
+    "v4_raw": {
+      "op_frozen": {
+        "threshold": 0.02011871886248357,
+        "benign_flows": 222546,
+        "benign_alerts": 70462,
+        "fpr": 0.3166176880285424,
+        "fpr_wilson95": [
+          0.3146882513590154,
+          0.31855345569776455
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 736,
+            "n": 736,
+            "wilson95": [
+              0.9948075371809318,
+              1.0
+            ]
+          },
+          "DDoS": {
+            "recall": 0.9999072591365208,
+            "tp": 161726,
+            "n": 161741,
+            "wilson95": [
+              0.9998469765682051,
+              0.9999437951209246
+            ]
+          },
+          "PortScan": {
+            "recall": 0.999993713261874,
+            "tp": 159064,
+            "n": 159065,
+            "wilson95": [
+              0.9999643860134487,
+              0.9999988902640341
+            ]
+          }
+        },
+        "pooled_recall": 0.9999502397820502
+      }
+    },
+    "v4_subflow_adapter": {
+      "op_frozen": {
+        "threshold": 0.02011871886248357,
+        "benign_flows": 222546,
+        "benign_alerts": 48419,
+        "fpr": 0.21756850269157837,
+        "fpr_wilson95": [
+          0.21585916269363822,
+          0.21928759321400568
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 736,
+            "n": 736,
+            "wilson95": [
+              0.9948075371809318,
+              1.0
+            ]
+          },
+          "DDoS": {
+            "recall": 0.9998948936880568,
+            "tp": 161724,
+            "n": 161741,
+            "wilson95": [
+              0.999831668137845,
+              0.9999343732417401
+            ]
+          },
+          "PortScan": {
+            "recall": 0.999993713261874,
+            "tp": 159064,
+            "n": 159065,
+            "wilson95": [
+              0.9999643860134487,
+              0.9999988902640341
+            ]
+          }
+        },
+        "pooled_recall": 0.9999440197548065
+      }
+    },
+    "cicids_v11_live/bundle_all": {
+      "op1": {
+        "threshold": 0.007961266359598481,
+        "benign_flows": 222546,
+        "benign_alerts": 43489,
+        "fpr": 0.19541577920969147,
+        "fpr_wilson95": [
+          0.19377359458430143,
+          0.19706847914917186
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 736,
+            "n": 736,
+            "wilson95": [
+              0.9948075371809318,
+              1.0
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 1.0
+      },
+      "op5": {
+        "threshold": 0.0009761410405175826,
+        "benign_flows": 222546,
+        "benign_alerts": 107596,
+        "fpr": 0.48347757317588275,
+        "fpr_wilson95": [
+          0.48140162968761124,
+          0.48555408707619707
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 736,
+            "n": 736,
+            "wilson95": [
+              0.9948075371809318,
+              1.0
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 1.0
+      },
+      "friday_in_training": true,
+      "zeroed_features": []
+    },
+    "cicids_v11_live/bundle_monthu": {
+      "op1": {
+        "threshold": 0.006602866318490187,
+        "benign_flows": 222546,
+        "benign_alerts": 50442,
+        "fpr": 0.22665875818931816,
+        "fpr_wilson95": [
+          0.22492401086533015,
+          0.2284029422103354
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 0.47282608695652173,
+            "tp": 348,
+            "n": 736,
+            "wilson95": [
+              0.4369907860665705,
+              0.5089435869127268
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 0.9987933147147184
+      },
+      "op5": {
+        "threshold": 0.0009620898836811846,
+        "benign_flows": 222546,
+        "benign_alerts": 122124,
+        "fpr": 0.5487584589253458,
+        "fpr_wilson95": [
+          0.5466901549004374,
+          0.5508250796374784
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 0.9891304347826086,
+            "tp": 728,
+            "n": 736,
+            "wilson95": [
+              0.9786990731034896,
+              0.994482213269161
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 0.9999751198910252
+      },
+      "friday_in_training": false,
+      "zeroed_features": []
+    },
+    "cicids_v11j_live/bundle_all": {
+      "op1": {
+        "threshold": 0.007413688179703664,
+        "benign_flows": 222546,
+        "benign_alerts": 23122,
+        "fpr": 0.1038976211659612,
+        "fpr_wilson95": [
+          0.10263671809954958,
+          0.10517219907381589
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 736,
+            "n": 736,
+            "wilson95": [
+              0.9948075371809318,
+              1.0
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 1.0
+      },
+      "op5": {
+        "threshold": 0.0009721040119608023,
+        "benign_flows": 222546,
+        "benign_alerts": 78465,
+        "fpr": 0.3525787926990375,
+        "fpr_wilson95": [
+          0.35059631995907165,
+          0.3545663549354137
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 1.0,
+            "tp": 736,
+            "n": 736,
+            "wilson95": [
+              0.9948075371809318,
+              1.0
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 1.0
+      },
+      "friday_in_training": true,
+      "zeroed_features": [
+        "Fwd PSH Flags",
+        "Bwd PSH Flags",
+        "Fwd Avg Bytes/Bulk",
+        "Fwd Avg Packets/Bulk",
+        "Fwd Avg Bulk Rate",
+        "Bwd Avg Bytes/Bulk",
+        "Bwd Avg Packets/Bulk",
+        "Bwd Avg Bulk Rate"
+      ]
+    },
+    "cicids_v11j_live/bundle_monthu": {
+      "op1": {
+        "threshold": 0.008787316290771565,
+        "benign_flows": 222546,
+        "benign_alerts": 20222,
+        "fpr": 0.09086660735308655,
+        "fpr_wilson95": [
+          0.08967950018885092,
+          0.09206783923500246
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 0.8220108695652174,
+            "tp": 605,
+            "n": 736,
+            "wilson95": [
+              0.7927254425428186,
+              0.8479522376525098
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 0.9995925882155364
+      },
+      "op5": {
+        "threshold": 0.0012512398939213151,
+        "benign_flows": 222546,
+        "benign_alerts": 65097,
+        "fpr": 0.2925103124747243,
+        "fpr_wilson95": [
+          0.2906238416689504,
+          0.29440394655123225
+        ],
+        "families": {
+          "Botnet": {
+            "recall": 0.9932065217391305,
+            "tp": 731,
+            "n": 736,
+            "wilson95": [
+              0.9841962441278072,
+              0.997094886297949
+            ]
+          },
+          "DDoS": {
+            "recall": 1.0,
+            "tp": 161741,
+            "n": 161741,
+            "wilson95": [
+              0.9999762490107135,
+              1.0
+            ]
+          },
+          "PortScan": {
+            "recall": 1.0,
+            "tp": 159065,
+            "n": 159065,
+            "wilson95": [
+              0.9999758494500784,
+              0.9999999999999999
+            ]
+          }
+        },
+        "pooled_recall": 0.9999844499318907
+      },
+      "friday_in_training": false,
+      "zeroed_features": [
+        "Fwd PSH Flags",
+        "Bwd PSH Flags",
+        "Fwd Avg Bytes/Bulk",
+        "Fwd Avg Packets/Bulk",
+        "Fwd Avg Bulk Rate",
+        "Bwd Avg Bytes/Bulk",
+        "Bwd Avg Packets/Bulk",
+        "Bwd Avg Bulk Rate"
+      ]
+    }
+  },
+  "frozen_v4_unchanged": true
+}
