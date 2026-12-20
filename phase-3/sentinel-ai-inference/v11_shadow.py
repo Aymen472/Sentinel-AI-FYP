@@ -158,14 +158,33 @@ def default_bundle_dir(phase2_dir: Path) -> Path:
     return Path(os.environ.get("SENTINEL_V11_BUNDLE", phase2_dir / "runs" / "cicids_v11j_live" / "bundle_all"))
 
 
+def choose_threshold(bundle_dir: Path, cfg: Dict[str, Any], operating_point: Optional[str] = None):
+    """(operating point, threshold, calibration note). Optional java_calibration.json next to the bundle adds thresholds
+    measured on benign Java CICFlowMeter flows and its default wins over the CSV one. Order: argument,
+    SENTINEL_V11_OP, calibration default, bundle default. An unreadable calibration file is ignored."""
+    thresholds, default, note = dict(cfg["thresholds"]), cfg.get("default_operating_point", "op1"), None
+    f = Path(bundle_dir) / "java_calibration.json"
+    if f.exists():
+        try:
+            cal = json.loads(f.read_text(encoding="utf-8"))
+            extra = {k: float(v) for k, v in cal["thresholds"].items()}
+            if cal["default_operating_point"] not in extra:
+                raise KeyError("default_operating_point")
+            thresholds.update(extra)
+            default, note = cal["default_operating_point"], cal.get("source")
+        except (ValueError, KeyError, TypeError, AttributeError):
+            note = "java_calibration.json unreadable, CSV thresholds used"
+    op = operating_point or os.environ.get("SENTINEL_V11_OP", default)
+    return op, float(thresholds[op]), note
+
+
 class V11Shadow:
     """Loads a v11-live bundle and scores flows (features dict in v4 column names + flow metadata)."""
 
     def __init__(self, bundle_dir: Path, operating_point: Optional[str] = None) -> None:
         self.dir = Path(bundle_dir)
         self.cfg = json.loads((self.dir / "v11_config.json").read_text(encoding="utf-8"))
-        self.op = operating_point or os.environ.get("SENTINEL_V11_OP", self.cfg.get("default_operating_point", "op1"))
-        self.threshold = float(self.cfg["thresholds"][self.op])
+        self.op, self.threshold, self.calibration = choose_threshold(self.dir, self.cfg, operating_point)
         self.parts = {k: _Part(self.dir, spec, self.cfg["weights"]) for k, spec in self.cfg["models"].items()}
         a = self.parts["A"].features
         self.flow_features = a[:72]
@@ -178,7 +197,7 @@ class V11Shadow:
 
     def info(self) -> Dict[str, Any]:
         return {"loaded": True, "bundle": self.cfg.get("bundle"), "operating_point": self.op,
-                "threshold": self.threshold, "recipe": self.cfg.get("recipe"),
+                "threshold": self.threshold, "calibration": self.calibration, "recipe": self.cfg.get("recipe"),
                 "zeroed_features": self.cfg.get("zeroed_features", []),
                 "exporter_adapter": "subflow_downup", "flows_scored": self.flows_scored, "flows_without_context": self.flows_without_context}
 
