@@ -1,0 +1,15 @@
+{
+  "thresholds": {
+    "java1": 0.8216332944832277,
+    "java2": 0.7386466081270064,
+    "java5": 0.36381001397132684
+  },
+  "default_operating_point": "java5",
+  "source": "Monday 2017-07-03 benign flows from official Java CICFlowMeter; threshold = benign quantile on a seeded half (228253 flows), FPR checked on the other half (224669 flows, java5 4.903%); Friday never used to choose it. See phase-3/sentinel-ai-inference/parity/v11_calibrate_java.json",
+  "monday_check_fpr": {
+    "java1": 0.010357459195527642,
+    "java2": 0.01990483778358385,
+    "java5": 0.04902768072141684
+  },
+  "generated_from": "parity/v11_calibrate_java.json generated_utc 2026-12-20T20:09:43+00:00"
+}

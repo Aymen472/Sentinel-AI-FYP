@@ -15,7 +15,7 @@ for p in (str(P3), str(ML)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from v11_shadow import StreamContext, _ts_seconds, adapt_exporter  # noqa: E402
+from v11_shadow import StreamContext, _ts_seconds, adapt_exporter, choose_threshold  # noqa: E402
 
 
 def _stream(n=2500, seed=0):
@@ -59,6 +59,30 @@ def test_exporter_adapter():
     assert (out["Subflow Fwd Bytes"], out["Subflow Bwd Bytes"], out["Down/Up Ratio"]) == (100.0, 10.0, 0.5)
     assert out["Flow Duration"] == 9 and r["Subflow Fwd Bytes"] == 0  # others untouched, input not modified
     assert adapt_exporter({})["Down/Up Ratio"] == 0.0
+
+
+def test_calibrated_threshold_choice():
+    import json
+    import os
+    import tempfile
+    saved = os.environ.pop("SENTINEL_V11_OP", None)
+    cfg = {"thresholds": {"op1": 0.01, "op5": 0.001}, "default_operating_point": "op1"}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            assert choose_threshold(Path(d), cfg) == ("op1", 0.01, None)
+            f = Path(d) / "java_calibration.json"
+            f.write_text(json.dumps({"thresholds": {"java5": 0.04}, "default_operating_point": "java5", "source": "x"}))
+            assert choose_threshold(Path(d), cfg) == ("java5", 0.04, "x")
+            assert choose_threshold(Path(d), cfg, "op5")[:2] == ("op5", 0.001)
+            os.environ["SENTINEL_V11_OP"] = "op1"
+            assert choose_threshold(Path(d), cfg)[:2] == ("op1", 0.01)
+            del os.environ["SENTINEL_V11_OP"]
+            f.write_text("{broken")
+            assert choose_threshold(Path(d), cfg)[:2] == ("op1", 0.01)
+    finally:
+        os.environ.pop("SENTINEL_V11_OP", None)
+        if saved is not None:
+            os.environ["SENTINEL_V11_OP"] = saved
 
 
 if __name__ == "__main__":
