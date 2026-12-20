@@ -13,7 +13,7 @@ Usool: sirf wahi number likhein jo kisi report file mein mojood ho. Jo test fail
 
 | Phase | Kya check karna hai | Kaunsa test mojood hai | Kya baqi hai |
 |---|---|---|---|
-| 1. ELK / SIEM | Containers healthy, Elasticsearch green, Windows logs live, 15 Kibana rules | `verify_all_phases.ps1`; backup aur weekly restore drill | Har rule ka live trigger test. 20 Dec ko 2 rules band mile (section 5) |
+| 1. ELK / SIEM | Containers healthy, Elasticsearch green, Windows logs live, 15 Kibana rules | `verify_all_phases.ps1`; backup aur weekly restore drill | Har rule ka live trigger test. 20 Dec ko 2 band rules theek kiye (section 5) |
 | 2. Network AI model | Frozen model badla nahi (SHA-256), accuracy, unseen attacks | `verify_all_phases.ps1`; saved evaluation reports | Lab ka naya traffic |
 | 3. Live scoring | Flow se alert tak ka rasta, speed, batch = single score | Verify ke 20 flows; `phase-3\sentinel-ai-inference\tests` (12 tests) | Asli Wi-Fi attack traffic (record kar ke baad mein score hota hai) |
 | 4. Insider threat | Ghalat password, PowerShell, recon, admin logon | `phase-4\tests` (25 tests); verify ka dry-run (30 scored, 14 alerts) | Doosre laptop se ghalat password |
@@ -93,7 +93,7 @@ Ab tak zyada tar tests team ne khud likhe aur khud chalaye. Is liye ye 4 cheezei
 
 | Masla | Asar |
 |---|---|
-| Kibana ke 2 rules ("New service installed", "Audit policy changed") ki andruni API key invalid hai | Ye 2 rules chal nahi rahe. 19 Dec ka aik service install event (7045) inhon ne nahi pakda. Baqi 13 rules theek hain |
+| Kibana ke 2 rules ("New service installed", "Audit policy changed") ki andruni API key invalid hai | **20 Dec ko theek ho gaya:** nayi key bani, ab 15/15 rules chal rahe hain. 14 din ke purane logs par dono apne events dhoond lete hain (8 service install, 1 audit policy change). Kharabi ke dauran 19 Dec ka aik event (7045) chhoot gaya tha |
 | Chatbot ne "24 ghante mein kitne high/critical alerts" ka jawab 6 diya | **20 Dec ko theek ho gaya:** ab Elasticsearch se ginta hai aur live aur test alag batata hai. AI ke baghair wala (local) jawab abhi bhi sirf insider alerts batata hai |
 | `verify_all_phases.ps1` aik dafa fail hua (12:31 UTC, Phase 3 replay), phir 12:34 UTC par dobara chalaya to 0 FAIL | Pehli dafa ki wajah record nahi hui, PC par us waqt aur kaam bhi chal raha tha. Script ab error likhti hai. Verify ke waqt baqi bhari kaam band rakhein |
 | 324 cases mein se 323 open | Dekhe gaye 100 naye cases sab test replay ke hain. Asli case in mein chup sakta hai |
@@ -137,7 +137,7 @@ Compliance aur posture score roz badal sakte hain. Final freeze wale din aik hi 
 
 **Test se pehle**
 - [ ] `verify_all_phases.ps1`: FAIL=0
-- [ ] Section 5 ke 2 Kibana rules theek ho gaye
+- [x] Section 5 ke 2 Kibana rules theek ho gaye (20 Dec)
 - [ ] Dono device owners ki likhit ijazat
 - [ ] Sab laptops aik hi private Wi-Fi par, clock sync (`w32tm /resync`)
 - [ ] Pass/fail ki shartein likh li (section 3)
