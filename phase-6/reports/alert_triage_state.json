@@ -9,5 +9,41 @@
     "note": "L1 auth verification on a test-only id, not a real alert",
     "analyst": "L1 Verification Test",
     "updated_utc": "2026-12-06T15:44:27.550341+00:00"
+  },
+  "3c0dbe22037f": {
+    "status": "resolved",
+    "note": "Authorized insider re-test by owner, 16 Dec 2026, 12:58-13:03 UTC (recon commands, run as admin)",
+    "analyst": "Aymen",
+    "updated_utc": "2026-12-19T06:42:26.896538+00:00"
+  },
+  "09a8b8d73578": {
+    "status": "resolved",
+    "note": "Authorized insider re-test by owner, 16 Dec 2026, 12:58-13:03 UTC (encoded PowerShell demo)",
+    "analyst": "Aymen",
+    "updated_utc": "2026-12-19T06:44:28.824295+00:00"
+  },
+  "d92394c7c3e7": {
+    "status": "resolved",
+    "note": "Authorized insider re-test by owner, 16 Dec 2026, 12:58-13:03 UTC (5 wrong passwords)",
+    "analyst": "Aymen",
+    "updated_utc": "2026-12-19T06:45:00.201404+00:00"
+  },
+  "9614b5c48b3c": {
+    "status": "resolved",
+    "note": "Authorized insider test by owner, 16 Dec 2026, 11:45-11:54 UTC (5 wrong passwords)",
+    "analyst": "Aymen",
+    "updated_utc": "2026-12-19T06:45:32.483485+00:00"
+  },
+  "793f99f0a66f": {
+    "status": "investigating",
+    "note": "",
+    "analyst": "Aymen",
+    "updated_utc": "2026-12-19T15:55:04.123977+00:00"
+  },
+  "8b30430cb0fc": {
+    "status": "resolved",
+    "note": "Authorized insider re-test by owner, 16 Dec 2026, 12:58-13:03 UTC (encoded PowerShell demo)",
+    "analyst": "Aymen",
+    "updated_utc": "2026-12-19T15:57:18.810056+00:00"
   }
 }

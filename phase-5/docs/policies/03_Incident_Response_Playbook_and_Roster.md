@@ -7,8 +7,8 @@
 3. **Contain:** Isolate offending host/user account, review `sentinel.reasons`, export executive PDF report (`/report/pdf`).
 4. **Eradicate & Recover:** Follow `04_Backup_DR_and_RTO_Policy.md`, verify cluster health, and re-run `verify_all_phases.ps1`.
 
-## 2. SOC & IR Roster and Stakeholder Notification (`RS.CO-02`) — *Partially Compliant*
+## 2. SOC & IR Roster and Stakeholder Notification (`RS.CO-02`) — *Compliant (updated 2026-12-20)*
 - **Primary SOC & Platform Lead:** CNI Server Operator (`DESKTOP-839O98J\IT STOCK`) — Docker ELK, Winlogbeat, Compliance & Dashboard oversight.
 - **Secondary Responders (FYP Team):** Phase 1/2/3 AI & Telemetry Maintainers (escalation via team channels during lab demos and testing exercises).
-- **Stakeholder notification (official `RS.CO-02`: internal and external stakeholders are notified of incidents):** the Phase 6 notifier formats High/Critical alert notifications, but it runs in **dry-run mode** (messages are written to `phase-6/reports/outbox/`, nothing is sent). No notification to internal or external stakeholders has been sent or tested yet.
-- **Remaining Gap (future work, owner decision 2026-12-19):** enable a real channel (e-mail/chat) with an approved recipient list and record a test notification as evidence.
+- **Stakeholder notification (official `RS.CO-02`: internal and external stakeholders are notified of incidents):** the Phase 6 notifier formats High/Critical alert notifications, and since 2026-12-20 it sends them by **real e-mail** (Gmail SMTP). A test e-mail was sent on 2026-12-20 (`phase-6/reports/notifications_audit.jsonl`, kind=test, result=sent) and its receipt was confirmed by the owner.
+- **Known limit:** the delivery test used a test message to the owner, not a real incident sent to an external party.
