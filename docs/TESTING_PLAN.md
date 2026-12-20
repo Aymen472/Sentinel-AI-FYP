@@ -18,7 +18,7 @@ Usool: sirf wahi number likhein jo kisi report file mein mojood ho. Jo test fail
 | 3. Live scoring | Flow se alert tak ka rasta, speed, batch = single score | Verify ke 20 flows; `phase-3\sentinel-ai-inference\tests` (12 tests) | Asli Wi-Fi attack traffic (record kar ke baad mein score hota hai) |
 | 4. Insider threat | Ghalat password, PowerShell, recon, admin logon | `phase-4\tests` (25 tests); verify ka dry-run (30 scored, 14 alerts) | Doosre laptop se ghalat password |
 | 5. Compliance | 30 controls, evidence file, score | `tests\test_compliance_engine.py`, `tests\test_backup_evidence.py` | Koi doosra banda 5 controls ka evidence khud check kare |
-| 6. Dashboard | 9 tabs, live alerts, chatbot, PDF, cases, token ke baghair write band | `tests\` (245 tests), `phase-6\tests` (5 tests); Gemini chat evaluation | 3-5 logon se usability test |
+| 6. Dashboard | 9 tabs, live alerts, chatbot, PDF, cases, token ke baghair write band | `tests\` (247 tests), `phase-6\tests` (5 tests); Gemini chat evaluation | 3-5 logon se usability test |
 | 7. End-to-end | Sab phases ek saath | `verify_all_phases.ps1` (20 checks) | Final freeze wale din 3 dafa chalana |
 
 ## 2. Automatic tests kaise chalayein
@@ -47,7 +47,7 @@ Phase 3 batch test (model load hota hai, 1-2 minute):
 cd D:\Sentinel_AI_Project\phase-3\sentinel-ai-inference; ..\..\phase-2\sentinel-ai-ml\.venv-team\Scripts\python.exe tests\test_batch_scoring.py
 ```
 
-**20 Dec ka natija:** 287 unit tests, 278 pass, 9 skip (is environment mein kuch optional Python packages nahi), 0 fail.
+**20 Dec ka natija:** 289 unit tests, 280 pass, 9 skip (is environment mein kuch optional Python packages nahi), 0 fail.
 
 ## 3. Lab live attack test (21 Dec, 2-3 laptops)
 
@@ -94,7 +94,7 @@ Ab tak zyada tar tests team ne khud likhe aur khud chalaye. Is liye ye 4 cheezei
 | Masla | Asar |
 |---|---|
 | Kibana ke 2 rules ("New service installed", "Audit policy changed") ki andruni API key invalid hai | Ye 2 rules chal nahi rahe. 19 Dec ka aik service install event (7045) inhon ne nahi pakda. Baqi 13 rules theek hain |
-| Chatbot ne "24 ghante mein kitne high/critical alerts" ka jawab 6 diya | Us ne dashboard ki chhoti list gini. Elasticsearch mein 130 high network alerts thay (sab test data) |
+| Chatbot ne "24 ghante mein kitne high/critical alerts" ka jawab 6 diya | **20 Dec ko theek ho gaya:** ab Elasticsearch se ginta hai aur live aur test alag batata hai. AI ke baghair wala (local) jawab abhi bhi sirf insider alerts batata hai |
 | `verify_all_phases.ps1` aik dafa fail hua (12:31 UTC, Phase 3 replay), phir 12:34 UTC par dobara chalaya to 0 FAIL | Pehli dafa ki wajah record nahi hui, PC par us waqt aur kaam bhi chal raha tha. Script ab error likhti hai. Verify ke waqt baqi bhari kaam band rakhein |
 | 324 cases mein se 323 open | Dekhe gaye 100 naye cases sab test replay ke hain. Asli case in mein chup sakta hai |
 
@@ -105,7 +105,7 @@ Ab tak zyada tar tests team ne khud likhe aur khud chalaye. Is liye ye 4 cheezei
 | Number | Ab ki value | File |
 |---|---|---|
 | Phase 7 checks | 18 PASS, 2 WARN, 0 FAIL | `phase-7\reports\phase7_e2e_evaluation.json` |
-| Unit tests | 287 total: 278 pass, 9 skip, 0 fail | section 2 ke commands |
+| Unit tests | 289 total: 280 pass, 9 skip, 0 fail | section 2 ke commands |
 | Replay flows | 10/10 benign, 10/10 attack, 20/20 Elasticsearch mein | Phase 7 report |
 | Live alert dashboard tak | median 113 ms, p95 163 ms, n=10 | `phase-7\reports\sse_latency_20261213T145654Z.json` |
 | Speed (API, 1 client) | 1.5 se 12.5 flows/sec | `phase-7\reports\throughput_20261219T*.json` |

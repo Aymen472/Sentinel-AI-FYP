@@ -84,7 +84,8 @@ TOOLS: List[Dict[str, Any]] = [
     _tool("network_alerts", "Network AI detections: flows scored, attacks by type, top sources and targets, and the highest-risk alerts. Live traffic and replay/test traffic are reported separately.", _WIN),
     _tool("model_limits", "Measured accuracy, known weaknesses and limits of the two AI models (network IDS and insider-risk). Use it for any question about how good, weak or reliable the models are.", {}),
     _tool("insider_alerts", "Insider-risk (UEBA) sessions and alerts: users with the highest risk, reasons and dataset (live Windows or research dataset).", _WIN),
-    _tool("recent_alerts", "The alert list the analyst sees on the dashboard now, across all sources, with severity, time, origin and triage status.", {}),
+    _tool("alert_counts", "Exact number of alerts in a time window by severity (critical, high, medium, low), from the network AI and the insider-risk model, with live and replay/test/research alerts counted apart. Use it for every question that asks how many alerts there were, with or without a severity.", _WIN),
+    _tool("recent_alerts", "A short selection of the newest items the analyst sees on the dashboard now, with severity, time, origin and triage status. It is not a full list: never count alerts of a period from it, use alert_counts.", {}),
     _tool("account_activity", "Logon history of one account (successful, failed, privileged, source addresses).", {"user": {"type": "string", "description": "Placeholder such as USER-1"}, **_WIN}),
     _tool("ip_activity", "Network detections and Windows logons that involve one IP address.", {"ip": {"type": "string", "description": "Placeholder such as IP-1"}, **_WIN}),
     _tool("host_activity", "Event channels, notable events, privileged logons and account or policy changes on one host.", {"host": {"type": "string", "description": "Placeholder such as HOST-1"}, **_WIN}),
@@ -332,6 +333,33 @@ class ToolRunner:
                        f"{al['dst_port']}, severity {al['severity']}, risk {al['risk_score']}.")
         return out
 
+    def t_alert_counts(self, a: Dict[str, Any]) -> List[str]:
+        import assessment_data as A
+        s, e = self._window(a)
+        net = A.collect_network(self.es, s, e, light=True)
+        sev = {"sev": {"terms": {"field": "sentinel.severity.keyword", "size": 6}}}
+        live = {"wildcard": {"event.dataset.keyword": "*live*"}}
+        ins = self.es.search("sentinel-insider-alerts", {
+            "size": 0, "query": {"bool": {"filter": [A._range_q(s, e), {"term": {"sentinel.alert": True}}]}},
+            "aggs": {"live": {"filter": live, "aggs": sev}, "test": {"filter": {"bool": {"must_not": [live]}}, "aggs": sev}}}, "insider alert counts")
+        if not net.get("available") or ins is None:
+            return ["Not available: Elasticsearch did not answer."]
+        groups = {"LIVE": {}, "TEST": {}}
+        rows = []
+        for kind, key in (("LIVE", "live"), ("TEST", "test")):
+            parts = {"network AI": net[key]["severity"], "insider-risk model": dict(A._buckets((ins.get("aggregations") or {}).get(key, {}), "sev"))}
+            for src, counts in parts.items():
+                rows.append(f"{kind} {src}: " + (", ".join(f"{k} {v}" for k, v in counts.items()) or "0 alerts") + ".")
+                for k, v in counts.items():
+                    groups[kind][k] = groups[kind].get(k, 0) + int(v)
+        hi = {k: g.get("high", 0) + g.get("critical", 0) for k, g in groups.items()}
+        total, both = sum(sum(g.values()) for g in groups.values()), sum(hi.values())
+        out = [f"High and critical alerts: {both} in total, of which {hi['LIVE']} live and {hi['TEST']} replay/test or research data (not real attacks on this network).",
+               f"Alerts of every severity: {total} in total, of which {sum(groups['LIVE'].values())} live and {sum(groups['TEST'].values())} replay/test or research data."]
+        if hi["TEST"] > hi["LIVE"]:
+            out.append("Most of the high and critical alerts are test data: say this in the answer.")
+        return out + rows + ["Compliance audit findings are not alerts of a time window and are not counted here."]
+
     def t_model_limits(self, a: Dict[str, Any]) -> List[str]:
         return MODEL_LIMITS
 
@@ -353,7 +381,7 @@ class ToolRunner:
     def t_recent_alerts(self, a: Dict[str, Any]) -> List[str]:
         from alert_explainer import PROVENANCE_TEXT
         feed = ((self.snapshot.get("executive_summary") or {}).get("unified_threat_feed")) or []
-        out = [f"{len(feed)} items on the dashboard alert list."]
+        out = [f"{len(feed)} items on the short dashboard list (a selection, not the number of alerts in any period)."]
         for f in feed:
             ent = str(f.get("entity") or "")
             if f.get("source") == "INSIDER UEBA":
