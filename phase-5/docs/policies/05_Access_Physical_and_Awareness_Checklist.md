@@ -18,6 +18,6 @@ These stay `Partially compliant` until they are done and evidenced:
 
 | Control | Gap today | Planned action |
 |---|---|---|
-| `PR.DS-01` | Windows reports BitLocker off on `C:` and `D:` | Turn on BitLocker on both drives and keep the recovery keys off the PC |
+| `PR.DS-01` | Since 2026-12-20 BitLocker is on for `C:`; Windows still reports it off on `D:`, which holds the Elasticsearch data | Turn on BitLocker on `D:` and keep the recovery keys off the PC |
 | `PR.AA-01` | Done 2026-12-20: Windows minimum password length is `12` | None for this action |
 | `RS.CO-02` | Done 2026-12-20: real e-mail channel enabled, test e-mail received | None for this action |

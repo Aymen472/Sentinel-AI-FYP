@@ -1,6 +1,6 @@
 {
   "module": "phase-5-compliance-audit",
-  "generated_utc": "2026-12-20T08:51:50.577895+00:00",
+  "generated_utc": "2026-12-20T12:03:45.420447+00:00",
   "disclaimer": "Automated academic security assessment prototype. Not an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification. Organizational, people, and physical controls require human auditor verification.",
   "posture_band": "STRONG POSTURE (Prototype Assessment)",
   "overall": {
@@ -144,7 +144,7 @@
       "status": "Partially compliant",
       "severity": "critical",
       "source": "automated-live",
-      "evidence_summary": "Encryption in transit (live HTTPS verified via http.p12 + elasticsearch-ca.pem) verified; host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone.",
+      "evidence_summary": "Encryption in transit (live HTTPS verified via http.p12 + elasticsearch-ca.pem) verified; host BitLocker protection read from Windows: C: on, D: off. Every drive with Sentinel data must be on; D: holds the Elasticsearch data.",
       "remediation": "Keep Elasticsearch TLS/HTTPS enabled and verify host/volume encryption at rest (e.g., BitLocker/LUKS)."
     },
     {
@@ -212,7 +212,7 @@
       "docs/policies/01_Information_Security_Policy_and_RACI.md": "ac8c39d4a7ef2b1a32ee6d7e49e356d7f3ee210170ed39d01fb8d3dec0ce7f80",
       "docs/policies/02_Risk_Management_and_Assessment_Plan.md": "d0366551912251dbbf90db61ba7f4759c8108237f9c1f75680e4e44bdb84875e",
       "docs/evidence/PR.AA-03_mfa_web_access_test.json": "e840a571a947da3f7ed730bbaec95bc84c2f5c8fa93714488d97c9d7fd120fb5",
-      "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "784071b818e40902d359065bedbead442ce66e82c843703b7aa9933323feb9e4",
+      "docs/policies/05_Access_Physical_and_Awareness_Checklist.md": "c1e9c575edd7de7b272c0c5f3a289f57c54f01e8062b6348ee0fa23278b8567c",
       "docs/policies/03_Incident_Response_Playbook_and_Roster.md": "c0401ec4867e93a11cf581a340ce267503e2e4bf00813307ee2dd53a660448bb"
     }
   },
@@ -231,10 +231,10 @@
       "beats_tls_verified": true,
       "indices": {
         "sentinel_auth_count": 28,
-        "sentinel_windows_count": 672178,
-        "sentinel_ml_alerts_count": 4897,
+        "sentinel_windows_count": 684926,
+        "sentinel_ml_alerts_count": 4997,
         "sentinel_ml_live_flows_count": 1835,
-        "sentinel_insider_alerts_count": 76,
+        "sentinel_insider_alerts_count": 79,
         "sentinel_insider_active_alerts": 26
       },
       "error": null,

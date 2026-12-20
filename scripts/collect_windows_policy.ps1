@@ -1,5 +1,7 @@
 # Sentinel-AI Policy Compliance Module: READ-ONLY snapshot of this Windows host's security settings.
-# Writes policy-module\data\windows_policy.json, which the policy evaluator uses as evidence.
+# Writes policy-module\data\windows_policy.json, which the policy evaluator uses as evidence, and
+# phase-5\docs\evidence\disk_encryption.json, which the Phase 5 audit reads for PR.DS-01.
+# Recovery passwords and key protectors are never queried or stored.
 # Changes nothing on the system: it only reads `net accounts`, Defender status, the USBSTOR driver
 # start value, installed hot-fixes and the screen-saver lock settings. Runs without admin rights.
 #
@@ -150,6 +152,23 @@ try {
     })
 } catch { $bk.error = $_.Exception.Message }
 
+# BitLocker per fixed drive. The Windows shell property needs no admin rights; method and percentage need admin.
+$diskEnc = [ordered]@{ source = "Windows shell property System.Volume.BitLockerProtection (read-only, no key material)"; volumes = @() }
+try {
+    $shell = New-Object -ComObject Shell.Application
+    $states = @{ 0 = "not encryptable"; 1 = "on"; 2 = "off"; 3 = "encrypting"; 4 = "decrypting"; 5 = "suspended"; 6 = "on (locked)" }
+    $diskEnc.volumes = @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" -ErrorAction Stop | Sort-Object DeviceID | ForEach-Object {
+        $code = $shell.NameSpace($_.DeviceID + "\").Self.ExtendedProperty("System.Volume.BitLockerProtection")
+        $v = [ordered]@{ drive = $_.DeviceID; protection_code = $code; protection_on = ($null -ne $code -and [int]$code -eq 1)
+                         state = if ($null -ne $code -and $states.ContainsKey([int]$code)) { $states[[int]$code] } else { "unknown" } }
+        try {
+            $b = Get-BitLockerVolume -MountPoint $_.DeviceID -ErrorAction Stop | Select-Object VolumeStatus, EncryptionPercentage, EncryptionMethod
+            $v.conversion_status = "$($b.VolumeStatus)"; $v.percent_encrypted = $b.EncryptionPercentage; $v.method = "$($b.EncryptionMethod)"
+        } catch { }
+        $v
+    })
+} catch { $diskEnc.error = $_.Exception.Message }
+
 $out = [ordered]@{
     schema        = "sentinel-windows-policy-v1"
     collected_utc = (Get-Date).ToUniversalTime().ToString("o")
@@ -161,7 +180,15 @@ $out = [ordered]@{
     patching      = $patch
     screen_lock   = $lock
     backups       = $bk
+    disk_encryption = $diskEnc
 }
 $json = $out | ConvertTo-Json -Depth 6
 [System.IO.File]::WriteAllText($OutFile, $json, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "Wrote $OutFile"
+
+# Same facts for the Phase 5 audit (its container mounts phase-5\docs read-only).
+$encFile = Join-Path $Root "phase-5\docs\evidence\disk_encryption.json"
+$enc = [ordered]@{ generated_utc = $out.collected_utc; collector = $out.collector; source = $diskEnc.source; volumes = @($diskEnc.volumes) }
+if ($diskEnc.error) { $enc.error = $diskEnc.error }
+[System.IO.File]::WriteAllText($encFile, ($enc | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "Wrote $encFile"

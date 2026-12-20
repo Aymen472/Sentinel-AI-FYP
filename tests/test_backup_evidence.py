@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -89,6 +90,38 @@ class TestJobEvidence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             r = collector().evaluate_job_evidence(["kibana"], Path(t))
         self.assertTrue(all(v["status"] == "Partially compliant" for v in r.values()))
+
+
+@unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML not installed in this environment")
+class TestDiskEncryption(unittest.TestCase):
+    def status(self, c=True, d=True, age_days=0.0, es="green", drives=("C:", "D:"), write=True):
+        on = {"C:": c, "D:": d}
+        utc = (datetime.now(timezone.utc) - timedelta(days=age_days)).isoformat()
+        vols = [{"drive": x, "protection_on": on[x], "state": "on" if on[x] else "off"} for x in drives]
+        disk = dict.fromkeys(("es_security_enabled", "gitignore_secret_hygiene", "logstash_es_output_tls", "logstash_beats_tls",
+                              "kibana_https", "logstash_auth_input", "logstash_beats_input", "logstash_ssl_enabled",
+                              "phase4_bundle_exists", "phase4_sample_alerts_exists", "phase3_app_exists"), False)
+        disk.update(phase1_found=True, es_http_ssl_enabled=True, es_http_p12_exists=True, es_ca_exists=True,
+                    compose_services=[], compose_healthchecks=0, phase4_manifest=None)
+        live = {"es_reachable": bool(es), "cluster_status": es, "unauth_rejected_401": False, "indices": defaultdict(int)}
+        m = collector()
+        with tempfile.TemporaryDirectory() as t:
+            if write:
+                (Path(t) / "disk_encryption.json").write_text(json.dumps({"generated_utc": utc, "volumes": vols}), encoding="utf-8")
+            live = defaultdict(lambda: None, live)
+            return m.evaluate_technical_probes(defaultdict(lambda: None, disk), live, Path(t))["encryption_tls_and_rest"]
+
+    def test_both_drives_on_and_live_tls_is_compliant(self):
+        self.assertEqual(self.status()["status"], "Compliant")
+
+    def test_one_drive_off_is_partial_and_named(self):
+        r = self.status(d=False)
+        self.assertEqual(r["status"], "Partially compliant")
+        self.assertIn("C: on, D: off", r["evidence"])
+
+    def test_stale_missing_or_incomplete_evidence_is_partial(self):
+        for r in (self.status(age_days=4), self.status(write=False), self.status(drives=("C:",)), self.status(es=None)):
+            self.assertEqual(r["status"], "Partially compliant")
 
 
 if __name__ == "__main__":

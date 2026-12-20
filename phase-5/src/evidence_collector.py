@@ -22,6 +22,9 @@ EVIDENCE_DIR = PHASE5_ROOT / "docs" / "evidence"
 BACKUP_MAX_AGE_DAYS = 3
 DRILL_MAX_AGE_DAYS = 10
 REGISTER_MAX_AGE_DAYS = 35
+DISK_ENCRYPTION_MAX_AGE_DAYS = 3
+# C: holds Windows, D: holds the project and the Elasticsearch data.
+SENTINEL_DATA_DRIVES = ("C:", "D:")
 
 
 def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], Optional[float]]:
@@ -32,6 +35,22 @@ def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optio
         return data, (datetime.now(timezone.utc) - made).total_seconds() / 86400.0
     except (OSError, ValueError, KeyError, TypeError):
         return None, None
+
+
+def evaluate_disk_encryption(evidence_dir: Optional[Path] = None) -> Tuple[bool, str]:
+    """(every Sentinel drive is BitLocker-protected, evidence text) from the host's daily disk_encryption.json."""
+    data, age = load_evidence("disk_encryption.json", evidence_dir)
+    if data is None or age is None:
+        return False, "no host BitLocker evidence (run scripts/collect_windows_policy.ps1)."
+    if age > DISK_ENCRYPTION_MAX_AGE_DAYS:
+        return False, f"host BitLocker evidence is {age:.1f} days old (limit {DISK_ENCRYPTION_MAX_AGE_DAYS}), so it is not counted."
+    vols = {str(v.get("drive", "")).upper(): v for v in data.get("volumes") or [] if isinstance(v, dict)}
+    ok = all(vols.get(d, {}).get("protection_on") is True for d in SENTINEL_DATA_DRIVES)
+    states = ", ".join(f"{d} {vols.get(d, {}).get('state') or 'not reported'}" for d in SENTINEL_DATA_DRIVES)
+    text = f"host BitLocker protection read from Windows: {states}."
+    if not ok:
+        text += " Every drive with Sentinel data must be on; D: holds the Elasticsearch data."
+    return ok, text
 
 
 def evaluate_job_evidence(compose_services: List[str], evidence_dir: Optional[Path] = None) -> Dict[str, Dict[str, str]]:
@@ -414,7 +433,9 @@ def inspect_live_elk(
     return live
 
 
-def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
+def evaluate_technical_probes(
+    disk: Dict[str, Any], live: Dict[str, Any], evidence_dir: Optional[Path] = None
+) -> Dict[str, Dict[str, str]]:
     """Map real disk + live telemetry observations to control statuses without hardcoding True."""
     probes: Dict[str, Dict[str, str]] = {}
     idx = live["indices"]
@@ -450,12 +471,13 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
     # 2. Data at rest protected (PR.DS-01) + data in transit (PR.DS-02 evidence) — honest distinction!
     if disk["es_http_ssl_enabled"] and disk["es_http_p12_exists"] and disk["es_ca_exists"]:
         transit_note = "live HTTPS verified" if es_live_ok else "HTTPS certificates configured on disk"
+        rest_ok, rest_note = evaluate_disk_encryption(evidence_dir)
         probes["encryption_tls_and_rest"] = {
-            "status": "Partially compliant",
+            "status": "Compliant" if rest_ok and es_live_ok else "Partially compliant",
             "source": "automated-live" if es_live_ok else "automated-config",
             "evidence": (
                 f"Encryption in transit ({transit_note} via http.p12 + elasticsearch-ca.pem) verified; "
-                "host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone."
+                f"{rest_note}"
             ),
         }
     elif disk["phase1_found"]:
