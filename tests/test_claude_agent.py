@@ -291,5 +291,32 @@ class TestLocalModelFixes(unittest.TestCase):
         self.assertEqual(R.expand(["backup"]), ["backup"])
 
 
+class AlertCounts(unittest.TestCase):
+    """2026-12-20: "how many high/critical alerts" was answered from the short dashboard list (6) instead of the index (130)."""
+
+    def run_tool(self, net_live, net_test, ins_live, ins_test, down=False):
+        b = lambda d: {"buckets": [{"key": k, "doc_count": v} for k, v in d.items()]}
+
+        class ES:
+            def search(self, index, body, label):
+                if down:
+                    return None
+                if index == "sentinel-ml-alerts":
+                    g = lambda d: {"doc_count": 300, "pred": b({"ATTACK": sum(d.values())}), "sev": {"s": b(d)}, "types": {"t": b({})}}
+                    return {"hits": {"total": {"value": 600}}, "aggregations": {"live": g(net_live), "test": g(net_test)}}
+                return {"hits": {"total": {"value": 9}}, "aggregations": {"live": {"sev": b(ins_live)}, "test": {"sev": b(ins_test)}}}
+        return CC.ToolRunner(ES(), {}, CC.Masker([], [])).run("alert_counts", {"hours_back": 24, "until_hours_ago": 0})
+
+    def test_counts_split_live_and_test(self):
+        out = self.run_tool({"high": 1, "low": 4}, {"high": 130}, {"critical": 2, "medium": 3}, {"high": 5})
+        self.assertIn("High and critical alerts: 138 in total, of which 3 live and 135 replay/test", out)
+        self.assertIn("every severity: 145 in total, of which 10 live and 135", out)
+        self.assertIn("Most of the high and critical alerts are test data", out)
+
+    def test_no_test_note_when_live_dominates_and_no_fake_zero(self):
+        self.assertNotIn("Most of the high", self.run_tool({"high": 3}, {"high": 1}, {}, {}))
+        self.assertIn("Not available", self.run_tool({}, {}, {}, {}, down=True))
+
+
 if __name__ == "__main__":
     unittest.main()
