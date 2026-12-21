@@ -1,0 +1,9 @@
+{
+  "control": "A.6.3",
+  "generated_utc": "2026-12-21T18:40:00+00:00",
+  "module": "phase-5/docs/training/Security_Awareness_Module.md",
+  "pass_mark": "8/10",
+  "how_to_record": "After each member takes the quiz, add one record: {\"member\": \"<roster name>\", \"completed_utc\": \"YYYY-MM-DDTHH:MM:SSZ\", \"score\": \"9/10\", \"passed\": true, \"checked_by\": \"<name>\"}. List every team member in roster (initials are enough).",
+  "roster": [],
+  "records": []
+}

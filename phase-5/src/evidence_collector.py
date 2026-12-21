@@ -22,6 +22,15 @@ EVIDENCE_DIR = PHASE5_ROOT / "docs" / "evidence"
 BACKUP_MAX_AGE_DAYS = 3
 DRILL_MAX_AGE_DAYS = 10
 REGISTER_MAX_AGE_DAYS = 35
+DISK_ENCRYPTION_MAX_AGE_DAYS = 3
+HOST_MAINT_MAX_AGE_DAYS = 3
+VULN_SCAN_MAX_AGE_DAYS = 8
+OS_PATCH_MAX_AGE_DAYS = 45
+AV_SIGNATURE_MAX_AGE_DAYS = 7
+MAINT_LOG_MAX_AGE_DAYS = 90
+TRAINING_MAX_AGE_DAYS = 365
+# C: holds Windows, D: holds the project and the Elasticsearch data.
+SENTINEL_DATA_DRIVES = ("C:", "D:")
 
 
 def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], Optional[float]]:
@@ -32,6 +41,22 @@ def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optio
         return data, (datetime.now(timezone.utc) - made).total_seconds() / 86400.0
     except (OSError, ValueError, KeyError, TypeError):
         return None, None
+
+
+def evaluate_disk_encryption(evidence_dir: Optional[Path] = None) -> Tuple[bool, str]:
+    """(every Sentinel drive is BitLocker-protected, evidence text) from the host's daily disk_encryption.json."""
+    data, age = load_evidence("disk_encryption.json", evidence_dir)
+    if data is None or age is None:
+        return False, "no host BitLocker evidence (run scripts/collect_windows_policy.ps1)."
+    if age > DISK_ENCRYPTION_MAX_AGE_DAYS:
+        return False, f"host BitLocker evidence is {age:.1f} days old (limit {DISK_ENCRYPTION_MAX_AGE_DAYS}), so it is not counted."
+    vols = {str(v.get("drive", "")).upper(): v for v in data.get("volumes") or [] if isinstance(v, dict)}
+    ok = all(vols.get(d, {}).get("protection_on") is True for d in SENTINEL_DATA_DRIVES)
+    states = ", ".join(f"{d} {vols.get(d, {}).get('state') or 'not reported'}" for d in SENTINEL_DATA_DRIVES)
+    text = f"host BitLocker protection read from Windows: {states}."
+    if not ok:
+        text += " Every drive with Sentinel data must be on; D: holds the Elasticsearch data."
+    return ok, text
 
 
 def evaluate_job_evidence(compose_services: List[str], evidence_dir: Optional[Path] = None) -> Dict[str, Dict[str, str]]:
@@ -98,6 +123,162 @@ def evaluate_job_evidence(compose_services: List[str], evidence_dir: Optional[Pa
         + (f"missing {', '.join(unlisted)}." if reg and unlisted else "missing, incomplete or out of date."))
     return out
 
+
+
+def _days_since(iso: Any) -> Optional[float]:
+    try:
+        # PowerShell writes 7 fraction digits; fromisoformat takes at most 6.
+        t = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", str(iso)).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - t).total_seconds() / 86400.0
+    except (TypeError, ValueError):
+        return None
+
+
+def _host_os_findings(maint: Optional[Dict[str, Any]], age: Optional[float]) -> List[str]:
+    """Gaps in the host OS's patch state (empty list = OS in servicing and patched)."""
+    if maint is None or age is None:
+        return ["no host maintenance evidence (run scripts/collect_windows_policy.ps1)"]
+    if age > HOST_MAINT_MAX_AGE_DAYS:
+        return [f"host maintenance evidence is {age:.1f} days old (limit {HOST_MAINT_MAX_AGE_DAYS})"]
+    gaps = []
+    os_ = maint.get("os") or {}
+    pat = maint.get("patching") or {}
+    if os_.get("in_servicing") is not True:
+        gaps.append(f"Windows {os_.get('display_version') or '?'} build {os_.get('build') or '?'} is out of Microsoft servicing "
+                    f"(end {os_.get('end_of_servicing') or 'unknown'}), so it gets no security updates")
+    d = pat.get("days_since_os_security_update")
+    if d is None or float(d) > OS_PATCH_MAX_AGE_DAYS:
+        gaps.append("no Windows security/cumulative update installed in the last "
+                    f"{OS_PATCH_MAX_AGE_DAYS} days (newest hot-fix {pat.get('latest_hotfix_id') or '?'}, "
+                    f"{pat.get('days_since_latest_hotfix') or '?'} days ago)")
+    crit = int(pat.get("pending_critical_count") or 0) + int(pat.get("pending_important_count") or 0)
+    if crit:
+        gaps.append(f"{crit} Critical/Important Windows updates pending")
+    return gaps
+
+
+def _triage_ids(evidence_dir: Path) -> set:
+    try:
+        return set(re.findall(r"CVE-\d{4}-\d+", (evidence_dir / "vulnerability_triage.md").read_text(encoding="utf-8")))
+    except OSError:
+        return set()
+
+
+def evaluate_governance_evidence(evidence_dir: Optional[Path] = None) -> Dict[str, Dict[str, str]]:
+    """Statuses for ID.RA-01, A.5.19, A.6.3 and A.7.13 from evidence files that scheduled jobs refresh.
+
+    Each control is Compliant only while every listed condition holds on fresh evidence; otherwise it is
+    Partially compliant and the evidence text names what is missing. Nothing here is self-declared.
+    """
+    ed = evidence_dir or EVIDENCE_DIR
+    out: Dict[str, Dict[str, str]] = {}
+
+    def put(key: str, gaps: List[str], good: str, base: str) -> None:
+        out[key] = {"status": "Partially compliant" if gaps else "Compliant", "source": "automated-config",
+                    "evidence": good if not gaps else f"{base} Missing: " + "; ".join(gaps) + "."}
+
+    maint, m_age = load_evidence("host_maintenance.json", ed)
+    os_gaps = _host_os_findings(maint, m_age)
+
+    # ID.RA-01: identified (scheduled scan of images, dependency files and the host OS), validated (every critical
+    # finding triaged), recorded (evidence files).
+    scan, s_age = load_evidence("vulnerability_scan.json", ed)
+    gaps: List[str] = []
+    crit_ids: set = set()
+    if scan is None or s_age is None:
+        gaps.append("no container/dependency vulnerability scan (scripts/vuln_scan.py)")
+        base = "No Trivy scan evidence."
+    else:
+        tot = scan.get("severity_totals") or {}
+        crit_ids = {v.get("id") for r in scan.get("results") or [] for v in r.get("critical") or [] if v.get("id")}
+        own = sum(len(r.get("critical") or []) for r in scan.get("results") or []
+                  if str(r.get("target", "")).startswith(("phase-5-", "phase-6-", "sentinel-")))
+        base = (f"Trivy scan of {scan.get('targets')} targets ({s_age:.1f} days old): {tot.get('CRITICAL', 0)} critical "
+                f"({own} in project-built images), {tot.get('HIGH', 0)} high findings.")
+        if s_age > VULN_SCAN_MAX_AGE_DAYS or not scan.get("ok"):
+            gaps.append(f"a successful scan from the last {VULN_SCAN_MAX_AGE_DAYS} days")
+        if scan.get("scheduled_task_registered") is not True:
+            gaps.append("a registered weekly scan task (scripts/register_vuln_scan_task.ps1)")
+        untriaged = sorted(crit_ids - _triage_ids(ed))
+        if untriaged:
+            gaps.append(f"triage of {len(untriaged)} critical CVEs ({', '.join(untriaged[:4])}{'...' if len(untriaged) > 4 else ''})")
+    gaps += [f"host: {g}" for g in os_gaps]
+    put("vulnerability_management", gaps,
+        f"{base} Weekly scheduled scan; all {len(crit_ids)} distinct critical CVEs triaged in vulnerability_triage.md; host "
+        "Windows in servicing with current security updates and no pending Critical/Important update (daily check). Limit: "
+        "high findings in third-party images are tracked for vendor fixes, not validated one by one; no exploit testing.",
+        base)
+
+    # A.5.19: supplier register built from the repository and Docker.
+    reg, r_age = load_evidence("supplier_register.json", ed)
+    gaps = []
+    if reg is None or r_age is None:
+        gaps.append("supplier register (scripts/supplier_register.py)")
+        base = "No supplier register."
+    else:
+        failed = [k for k, v in (reg.get("checks") or {}).items() if not v]
+        base = f"Supplier register lists {len(reg.get('suppliers') or [])} suppliers ({r_age:.0f} days old)."
+        if r_age > REGISTER_MAX_AGE_DAYS:
+            gaps.append(f"a register refreshed in the last {REGISTER_MAX_AGE_DAYS} days")
+        if failed or not reg.get("checks"):
+            gaps.append("passing checks: " + (", ".join(failed) or "none recorded"))
+        if (_days_since(reg.get("reviewed")) or 9999) > 365:
+            gaps.append("a supplier review in the last 12 months")
+    put("supplier_register", gaps,
+        f"{base} Each supplier has what it supplies, what data reaches it, its published security terms, controls, exit plan "
+        f"and risk; every container image names an explicit version (base images by digest), every running image comes from a "
+        f"listed supplier and container Python requirements are pinned with ==. Limit: open-source/free-tier suppliers have no "
+        f"negotiated contract or SLA; the team accepts that risk in the register.",
+        base)
+
+    # A.6.3: training material + completed, scored attendance records.
+    tr, _ = load_evidence("awareness_training_records.json", ed)
+    gaps = []
+    roster = (tr or {}).get("roster") or []
+    recent = [r for r in (tr or {}).get("records") or []
+              if (_days_since(r.get("completed_utc")) or 9999) <= TRAINING_MAX_AGE_DAYS and r.get("passed") is True]
+    done = {r.get("member") for r in recent}
+    base = "Security awareness module and quiz are in phase-5/docs/training/."
+    if not tr:
+        gaps.append("an attendance record file")
+    elif not roster:
+        gaps.append("a team roster in awareness_training_records.json")
+    else:
+        missing = [m for m in roster if m not in done]
+        if missing:
+            gaps.append(f"a passed quiz in the last 12 months for {len(missing)} of {len(roster)} team members")
+    put("awareness_training", gaps,
+        f"{base} All {len(roster)} team members passed the quiz in the last 12 months (records with date and score).", base)
+
+    # A.7.13: equipment maintained (OS servicing and patches, disk health, AV signatures, maintenance log).
+    gaps = list(os_gaps)
+    base = "Daily read-only host check (collect_windows_policy.ps1)."
+    if maint is not None and m_age is not None and m_age <= HOST_MAINT_MAX_AGE_DAYS:
+        disks = (maint.get("hardware_health") or {}).get("disks") or []
+        bad = [d.get("model") for d in disks if str(d.get("health")) != "Healthy"]
+        if not disks or bad:
+            gaps.append("healthy disk status for " + (", ".join(map(str, bad)) if bad else "the host disks (not reported)"))
+        sig = _days_since((maint.get("antivirus") or {}).get("signature_last_updated"))
+        if sig is None or sig > AV_SIGNATURE_MAX_AGE_DAYS:
+            gaps.append(f"Defender signatures updated in the last {AV_SIGNATURE_MAX_AGE_DAYS} days")
+        fw = ((maint.get("patching") or {}).get("pending_driver_or_firmware") or [])
+        if fw:
+            base += f" {len(fw)} optional driver/firmware offers pending in Windows Update."
+    try:
+        log_text = (ed / "maintenance_log.md").read_text(encoding="utf-8")
+        dates = re.findall(r"^\|\s*(\d{4}-\d{2}-\d{2})\s*\|", log_text, re.M)
+        newest = min((_days_since(d) or 9999) for d in dates) if dates else 9999
+        if "A.7.13" not in log_text or newest > MAINT_LOG_MAX_AGE_DAYS:
+            gaps.append(f"a maintenance log entry in the last {MAINT_LOG_MAX_AGE_DAYS} days")
+    except OSError:
+        gaps.append("a maintenance log (docs/evidence/maintenance_log.md)")
+    put("equipment_maintenance", gaps,
+        f"{base} Windows in Microsoft servicing with a security update in the last {OS_PATCH_MAX_AGE_DAYS} days, all disks "
+        "Healthy, Defender signatures current, maintenance log kept. Limit: single lab laptop; no vendor service contract.",
+        base)
+    return out
 
 
 def _logstash_block(text: str, name: str) -> str:
@@ -414,7 +595,9 @@ def inspect_live_elk(
     return live
 
 
-def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
+def evaluate_technical_probes(
+    disk: Dict[str, Any], live: Dict[str, Any], evidence_dir: Optional[Path] = None
+) -> Dict[str, Dict[str, str]]:
     """Map real disk + live telemetry observations to control statuses without hardcoding True."""
     probes: Dict[str, Dict[str, str]] = {}
     idx = live["indices"]
@@ -450,12 +633,13 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
     # 2. Data at rest protected (PR.DS-01) + data in transit (PR.DS-02 evidence) — honest distinction!
     if disk["es_http_ssl_enabled"] and disk["es_http_p12_exists"] and disk["es_ca_exists"]:
         transit_note = "live HTTPS verified" if es_live_ok else "HTTPS certificates configured on disk"
+        rest_ok, rest_note = evaluate_disk_encryption(evidence_dir)
         probes["encryption_tls_and_rest"] = {
-            "status": "Partially compliant",
+            "status": "Compliant" if rest_ok and es_live_ok else "Partially compliant",
             "source": "automated-live" if es_live_ok else "automated-config",
             "evidence": (
                 f"Encryption in transit ({transit_note} via http.p12 + elasticsearch-ca.pem) verified; "
-                "host disk encryption at rest (BitLocker/LUKS) cannot be verified by ELK alone."
+                f"{rest_note}"
             ),
         }
     elif disk["phase1_found"]:
@@ -593,6 +777,9 @@ def evaluate_technical_probes(disk: Dict[str, Any], live: Dict[str, Any]) -> Dic
         job.pop("artifact_integrity_and_backup")
         job.pop("backup_protected_tested")
     probes.update(job)
+
+    # 9. Vulnerability management, suppliers, awareness training, equipment maintenance (ID.RA-01, A.5.19, A.6.3, A.7.13)
+    probes.update(evaluate_governance_evidence(evidence_dir))
 
     return probes
 

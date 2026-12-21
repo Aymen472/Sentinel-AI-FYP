@@ -22,6 +22,14 @@ OUT = ROOT / "phase-5" / "docs" / "evidence" / "vulnerability_scan.json"
 ENV = {**os.environ, "TRIVY_CACHE_DIR": str(T / "cache"), "TMP": str(T / "tmp"), "TEMP": str(T / "tmp")}
 HIDE = {"creationflags": 0x08000000} if os.name == "nt" else {}
 SEV = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
+TASK = "Sentinel-AI Weekly Vulnerability Scan"  # registered by scripts/register_vuln_scan_task.ps1
+
+
+def task_registered() -> bool:
+    if os.name != "nt":
+        return False
+    p = subprocess.run(["schtasks", "/Query", "/TN", TASK], capture_output=True, text=True, **HIDE)
+    return p.returncode == 0
 
 
 def summarize(report: dict) -> dict:
@@ -76,9 +84,11 @@ def main() -> int:
     OUT.write_text(json.dumps({
         "control": "ID.RA-01", "generated_utc": datetime.now(timezone.utc).isoformat(), "ok": ok,
         "scanner": f"Trivy {ver.get('Version')}", "vulnerability_db_updated": (ver.get("VulnerabilityDB") or {}).get("UpdatedAt"),
+        "scheduled_task": TASK, "scheduled_task_registered": task_registered(),
         "targets": len(results), "severity_totals": {s: total.get(s, 0) for s in SEV},
         "note": "Totals count a package once per target. Findings are known CVEs in installed packages; exploitability was not tested. "
-                "Windows itself, firmware and network devices are not covered by this scan.",
+                "Windows itself is checked separately every day (host_maintenance.json: servicing, patch age); firmware and "
+                "network devices are not covered.",
         "critical_high_details": {"file": "phase-5/data/local/trivy/critical_high_all_targets.json (kept local)",
                                    "sha256": hashlib.sha256(details.read_bytes()).hexdigest()},
         "results": results}, indent=2), encoding="utf-8")

@@ -59,8 +59,8 @@
     "framework": "NIST CSF 2.0",
     "function": "IDENTIFY",
     "control": "Vulnerabilities identified, validated and recorded",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "hybrid",
+    "probe_key": "vulnerability_management",
     "severity": "high",
     "weight": 2,
     "remediation": "Schedule authenticated vulnerability scans (e.g., OpenVAS/Trivy) and record findings and remediation evidence."
@@ -235,8 +235,8 @@
     "framework": "ISO/IEC 27001:2022",
     "function": "Organizational Controls",
     "control": "Supplier relationship security managed",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "hybrid",
+    "probe_key": "supplier_register",
     "severity": "medium",
     "weight": 1,
     "remediation": "Review third-party/cloud dependencies and enforce security clauses for external vendors."
@@ -246,8 +246,8 @@
     "framework": "ISO/IEC 27001:2022",
     "function": "People Controls",
     "control": "Security awareness training conducted",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "hybrid",
+    "probe_key": "awareness_training",
     "severity": "medium",
     "weight": 1,
     "remediation": "Conduct annual phishing and insider-threat awareness training with attendance records."
@@ -279,11 +279,11 @@
     "framework": "ISO/IEC 27001:2022",
     "function": "Physical Controls",
     "control": "Equipment maintenance secured",
-    "assessment_mode": "manual",
-    "probe_key": null,
+    "assessment_mode": "hybrid",
+    "probe_key": "equipment_maintenance",
     "severity": "medium",
     "weight": 1,
-    "remediation": "Log authorized hardware maintenance and sanitize storage media before disposal."
+    "remediation": "Keep the equipment maintained as its suppliers require: OS in Microsoft servicing with current security updates, disk health and antivirus signatures checked, and every maintenance action logged."
   },
   {
     "control_id": "A.8.5",
