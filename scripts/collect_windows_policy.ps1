@@ -1,6 +1,7 @@
 # Sentinel-AI Policy Compliance Module: READ-ONLY snapshot of this Windows host's security settings.
 # Writes policy-module\data\windows_policy.json, which the policy evaluator uses as evidence, and
-# phase-5\docs\evidence\disk_encryption.json, which the Phase 5 audit reads for PR.DS-01.
+# phase-5\docs\evidence\disk_encryption.json, which the Phase 5 audit reads for PR.DS-01, and
+# phase-5\docs\evidence\host_maintenance.json (OS servicing, patch age, disk health, screen lock) for ID.RA-01 / A.7.13.
 # Recovery passwords and key protectors are never queried or stored.
 # Changes nothing on the system: it only reads `net accounts`, Defender status, the USBSTOR driver
 # start value, installed hot-fixes and the screen-saver lock settings. Runs without admin rights.
@@ -76,7 +77,7 @@ try {
     $searcher = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()
     $n = $searcher.GetTotalHistoryCount()
     if ($n -gt 0) {
-        $hist = $searcher.QueryHistory(0, [math]::Min($n, 200)) | Where-Object { $_.ResultCode -eq 2 -and $_.Operation -eq 1 }
+        $hist = $searcher.QueryHistory(0, [math]::Min($n, 3000)) | Where-Object { $_.ResultCode -eq 2 -and $_.Operation -eq 1 }
         $sec = $hist | Where-Object { $_.Title -match 'Cumulative Update for Windows|Security Update for' -and $_.Title -notmatch 'Security platform' } | Sort-Object Date -Descending | Select-Object -First 1
         $any = $hist | Sort-Object Date -Descending | Select-Object -First 1
         if ($any) {
@@ -169,6 +170,14 @@ try {
     })
 } catch { $diskEnc.error = $_.Exception.Message }
 
+# Physical disk health (Storage module; read-only, works without admin rights).
+$hw = [ordered]@{ source = "Get-PhysicalDisk (HealthStatus / OperationalStatus) - read-only"; disks = @() }
+try {
+    $hw.disks = @(Get-PhysicalDisk -ErrorAction Stop | ForEach-Object {
+        [ordered]@{ model = "$($_.FriendlyName)"; media = "$($_.MediaType)"; health = "$($_.HealthStatus)"; operational = "$($_.OperationalStatus -join ',')" }
+    })
+} catch { $hw.error = $_.Exception.Message }
+
 $out = [ordered]@{
     schema        = "sentinel-windows-policy-v1"
     collected_utc = (Get-Date).ToUniversalTime().ToString("o")
@@ -181,6 +190,7 @@ $out = [ordered]@{
     screen_lock   = $lock
     backups       = $bk
     disk_encryption = $diskEnc
+    hardware_health = $hw
 }
 $json = $out | ConvertTo-Json -Depth 6
 [System.IO.File]::WriteAllText($OutFile, $json, (New-Object System.Text.UTF8Encoding($false)))
@@ -192,3 +202,34 @@ $enc = [ordered]@{ generated_utc = $out.collected_utc; collector = $out.collecto
 if ($diskEnc.error) { $enc.error = $diskEnc.error }
 [System.IO.File]::WriteAllText($encFile, ($enc | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "Wrote $encFile"
+
+# Host maintenance facts for the Phase 5 audit (ISO A.7.13 equipment maintenance, NIST ID.RA-01 host coverage).
+# Windows 11 Home/Pro end-of-servicing dates: https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+$eos = @{ "21H2" = "2023-10-10"; "22H2" = "2024-10-08"; "23H2" = "2025-11-11"; "24H2" = "2026-10-13"; "25H2" = "2027-10-12" }
+$osInfo = [ordered]@{ display_version = $patch.os_display_version; build = $patch.os_build }
+try { $osInfo.edition = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -ErrorAction Stop).EditionID } catch {}
+if ($eos.ContainsKey("$($patch.os_display_version)")) {
+    $osInfo.end_of_servicing = $eos["$($patch.os_display_version)"]
+    $osInfo.in_servicing = ((Get-Date).ToUniversalTime() -lt [datetime]::ParseExact($osInfo.end_of_servicing, "yyyy-MM-dd", $null))
+} else { $osInfo.end_of_servicing = $null; $osInfo.in_servicing = $null }
+$osInfo.servicing_source = "Microsoft lifecycle, Windows 11 Home and Pro (dates for Home/Pro editions)"
+$pend = @($patch.pending_updates)
+$maint = [ordered]@{
+    generated_utc = $out.collected_utc; collector = $out.collector; host = $env:COMPUTERNAME
+    os = $osInfo
+    patching = [ordered]@{
+        latest_os_security_update_utc = $patch.wu_latest_security_utc; latest_os_security_update_title = $patch.wu_latest_security_title
+        days_since_os_security_update = $patch.wu_days_since_security
+        latest_hotfix_id = $patch.latest_hotfix_id; latest_hotfix_utc = $patch.latest_installed_utc; days_since_latest_hotfix = $patch.days_since_latest
+        last_install_success_utc = $patch.wu_last_install_success_utc; last_search_success_utc = $patch.wu_last_search_success_utc
+        pending_count = $patch.pending_count; pending_critical_count = $patch.pending_critical_count; pending_important_count = $patch.pending_important_count
+        pending_driver_or_firmware = @($pend | Where-Object { $_.title -match 'Driver|Firmware|System -' } | ForEach-Object { $_.title })
+        error = $patch.wu_error
+    }
+    antivirus = [ordered]@{ realtime = $av.realtime_protection_enabled; signature_last_updated = $av.signature_last_updated }
+    hardware_health = $hw
+    screen_lock = $lock
+}
+$maintFile = Join-Path $Root "phase-5\docs\evidence\host_maintenance.json"
+[System.IO.File]::WriteAllText($maintFile, ($maint | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "Wrote $maintFile"

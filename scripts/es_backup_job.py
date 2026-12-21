@@ -304,8 +304,9 @@ def main() -> int:
             log("verify " + json.dumps(g))
             return 0 if g["ok"] else 1
         ok = backup() if job == "backup" else drill()
-        if job == "drill":  # keep the asset register fresh with the same weekly run
-            subprocess.run([sys.executable, str(ROOT / "scripts" / "asset_register.py")], creationflags=0x08000000)
+        if job == "drill":  # keep the asset and supplier registers fresh with the same weekly run
+            for reg in ("asset_register.py", "supplier_register.py"):
+                subprocess.run([sys.executable, str(ROOT / "scripts" / reg)], creationflags=0x08000000)
         return 0 if ok else 1
     except Exception as exc:
         log(f"{job} FAILED {type(exc).__name__}: {exc}")
