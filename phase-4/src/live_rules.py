@@ -8,6 +8,8 @@ What changes (the model bundle itself is only read):
   1. Frozen-model risk is capped at CONTEXT_CAP when the hour is usual for THIS user in their own earlier history.
      An unusual hour, or a user without enough history, keeps the full model risk.
   2. Volume rules (4672, PowerShell events) compare with the user's own 99th percentile, never below the old limits.
+     Since 2026-12-21 an identical PowerShell command counts at most PS_REPEAT_CAP events per window (ps_volume), because
+     polling loops of unchanged commands alerted every hour. The limit is the percentile of the same measure.
   3. PowerShell text counts only with an attack signature (see windows_cmdline_signals).
   4. Strong attack rules put the risk at STRONG_FLOOR or more, so a quiet attack is not hidden by a low model score.
   5. SYSTEM, service and virtual accounts are judged by rules only and are not credited to the operator.
@@ -63,13 +65,16 @@ def make_baseline(history: List[Dict[str, Any]]) -> Dict[str, Any]:
     days: Dict[str, set] = {}
     for h in history:
         days.setdefault(str(int(h["hour"])), set()).add(h["date"])
-    return {
+    out = {
         "active_hours": len(history),
         "active_days": len({h["date"] for h in history}),
         "days_per_hour": {k: sorted(v) for k, v in sorted(days.items(), key=lambda kv: int(kv[0]))},
         "p99_priv_4672": p99([h["priv_4672"] for h in history]),
         "p99_ps_events": p99([h["ps_events"] for h in history]),
     }
+    if history and all(h.get("ps_volume") is not None for h in history):  # never compare two different measures
+        out["p99_ps_volume"] = p99([h["ps_volume"] for h in history])
+    return out
 
 
 def trusted(b: Optional[Dict[str, Any]]) -> bool:
@@ -86,14 +91,16 @@ def hour_is_usual(b: Dict[str, Any], hour: int) -> bool:
 def rule_hits(sig: Dict[str, Any], b: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     own = b if trusted(b) else {}
     boost, reasons = 0.0, []
-    ps_limit = max(MIN_PS, float(own.get("p99_ps_events", 0)))
+    by_volume = sig.get("ps_volume") is not None and (not own or "p99_ps_volume" in own)
+    ps_count = sig["ps_volume"] if by_volume else sig.get("ps_events", 0)
+    ps_limit = max(MIN_PS, float(own.get("p99_ps_volume" if by_volume else "p99_ps_events", 0)))
     priv_limit = max(MIN_4672, float(own.get("p99_priv_4672", 0)))
     if sig.get("suspicious_ps", 0) > 0:
         boost += 35.0
         reasons.append(f"Suspicious PowerShell execution signature detected ({sig['suspicious_ps']} event(s))")
-    elif sig.get("ps_events", 0) > ps_limit:
+    elif ps_count > ps_limit:
         boost += 15.0
-        reasons.append(f"Elevated PowerShell activity ({sig['ps_events']} events in window, usual limit {ps_limit:.0f})")
+        reasons.append(f"Elevated PowerShell activity ({ps_count} events in window, usual limit {ps_limit:.0f})")
     if sig.get("priv_4672", 0) > priv_limit:
         boost += 10.0
         reasons.append(f"High special-privilege assignment volume (Event 4672: {sig['priv_4672']}, usual limit {priv_limit:.0f})")

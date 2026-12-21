@@ -22,7 +22,7 @@ if str(SRC_DIR) not in sys.path:
 
 from insider_engine import InsiderThreatEngine  # noqa: E402
 from live_rules import STRONG_REASONS, is_service_identity, load_baseline, score_live  # noqa: E402
-from windows_cmdline_signals import has_attack_signature, strong_signals, summarize_4688  # noqa: E402
+from windows_cmdline_signals import has_attack_signature, ps_volume, strong_signals, summarize_4688  # noqa: E402
 
 LOGON_EVENT_IDS = {"4624", "4625", "4634", "4647", "4648", "4768", "4769", "4771", "4776"}
 
@@ -285,6 +285,9 @@ def index_live_docs(es_url: str, index_name: str, docs: List[Dict[str, Any]], do
     return {"indexed": len(docs) - bad, "errors": bool(body.get("errors", False)), "took_ms": body.get("took"), "alerts_kept": kept}
 
 
+PS_EVENT_IDS = {"400", "403", "600", "800", "4103", "4104"}
+
+
 def fetch_windows_events_as_sessions(
     es_url: str,
     hours: int,
@@ -293,6 +296,7 @@ def fetch_windows_events_as_sessions(
     ca_path: Path,
     engine: InsiderThreatEngine,
     window: Optional[Tuple[datetime, datetime]] = None,
+    extra_filters: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Query live sentinel-windows-* Winlogbeat events and aggregate per-(host, user) sessions.
 
@@ -301,7 +305,7 @@ def fetch_windows_events_as_sessions(
     """
     now = datetime.now(timezone.utc)
     start, end = window if window else (now - timedelta(hours=hours), now)
-    filters = [{"term": {"host.name.keyword": host_filter}}] if host_filter else []
+    filters = ([{"term": {"host.name.keyword": host_filter}}] if host_filter else []) + (extra_filters or [])
     hits, complete = fetch_all_events(es_url, filters, start.isoformat(), end.isoformat(), auth, ca_path)
     if not hits:
         return [], []
@@ -364,7 +368,7 @@ def fetch_windows_events_as_sessions(
         proc_4688 = 0
         ps_events = 0
         suspicious_ps = 0
-        ps_event_ids = {"400", "403", "600", "800", "4103", "4104"}
+        ps_messages: List[str] = []
         for ev in events:
             ts_str = ev.get("@timestamp")
             if ts_str:
@@ -383,8 +387,9 @@ def fetch_windows_events_as_sessions(
                 priv_4672 += 1
             elif ev_id == "4688":
                 proc_4688 += 1
-            if ch == "Windows PowerShell" or ev_id in ps_event_ids:
+            if ch == "Windows PowerShell" or ev_id in PS_EVENT_IDS:
                 ps_events += 1
+                ps_messages.append(str(ev.get("message") or ""))
                 blob = " ".join([str(ev.get("message") or ""), *map(str, (winlog.get("event_data") or {}).values())])
                 if has_attack_signature(blob):
                     suspicious_ps += 1
@@ -442,6 +447,7 @@ def fetch_windows_events_as_sessions(
                     "priv_4672": priv_4672,
                     "proc_4688": proc_4688,
                     "ps_events": ps_events,
+                    "ps_volume": ps_volume(ps_messages),
                     "suspicious_ps": suspicious_ps,
                     "encoded_ps_4688": cmd_sig["encoded_ps_4688"],
                     "recon_kinds": cmd_sig["recon_kinds"],
@@ -584,7 +590,7 @@ def main() -> None:
             ecs_doc["sentinel"]["windows_signals"] = win_meta["windows_signals"]
             ecs_doc["sentinel"]["model_risk_score"] = score_dict["model_risk_score"]
             ecs_doc["sentinel"]["context"] = score_dict["context"]
-            ecs_doc["sentinel"]["rules_version"] = "live-rules-2"
+            ecs_doc["sentinel"]["rules_version"] = "live-rules-2.1"
             doc_ids.append(win_meta["doc_id"])
         elif idx < len(meta_list):
             m = meta_list[idx]

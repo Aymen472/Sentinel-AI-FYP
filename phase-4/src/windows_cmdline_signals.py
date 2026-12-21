@@ -153,6 +153,30 @@ def is_user_elevation(ev: Dict[str, Any]) -> bool:
     return full and high and shell and bool(actor) and not actor.endswith("$") and actor.lower() != "system"
 
 
+_HOST_APP = re.compile(r"HostApplication=(.*?)(?:\r?\n\s*EngineVersion=|\Z)", re.S)
+PS_REPEAT_CAP = 24  # events counted per identical PowerShell command in one window (one start writes about 8)
+
+
+def ps_volume(messages: Iterable[str]) -> int:
+    """PowerShell events in a window, counting an IDENTICAL host command at most PS_REPEAT_CAP times.
+
+    A script that polls every minute with one unchanged command is not a burst of activity; many different commands are.
+    Any difference in the text makes it another command, and a message without a host command always counts. Only the
+    volume rule uses this: every single event is still checked for attack signatures.
+    """
+    seen: Dict[str, int] = {}
+    total = 0
+    for msg in messages:
+        m = _HOST_APP.search(msg)
+        if not m or not m.group(1).strip():
+            total += 1
+            continue
+        cmd = m.group(1).strip()
+        seen[cmd] = seen.get(cmd, 0) + 1
+        total += seen[cmd] <= PS_REPEAT_CAP
+    return total
+
+
 def summarize_4688(events: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
     enc, kinds, elev = 0, set(), 0
     for ev in events:
