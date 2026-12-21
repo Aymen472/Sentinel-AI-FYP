@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from aggregator import (STALE_CAPTURE_DAYS, capture_age_days, compute_posture, is_network_replay,  # noqa: E402
-                        is_synthetic_insider)
+                        is_synthetic_insider, trim_feed)
 
 BASE = dict(es_reachable=True, ca_ok=True, kibana_reachable=True, local_live_win=True, network_total_docs=100,
             live_attack_count=0, live_flow_count=50, open_net_alerts=0, insider_total_docs=40, insider_live_docs=10,
@@ -46,6 +46,21 @@ def test_no_live_data_is_unknown_not_perfect():
 
 def test_live_insider_alerts_still_cost_points():
     assert pillar("insider", effective_high_in=5, effective_med_in=3)["score"] == 66.5
+
+
+def feed_item(n, prov="LIVE_WINDOWS", status="open", justified=None):
+    return {"alert_id": n, "source": "INSIDER UEBA", "provenance": prov, "triage_status": status, "triage_justified": justified}
+
+
+def test_open_live_alerts_are_never_hidden_by_closed_ones():
+    closed = [feed_item(f"c{i}", status="resolved", justified=True) for i in range(9)]
+    opened = [feed_item(f"o{i}") for i in range(12)]
+    demo = [feed_item(f"d{i}", prov="UEBA_BATCH") for i in range(6)]
+    ids = [i["alert_id"] for i in trim_feed(closed + opened + demo)]
+    assert [i for i in ids if i[0] == "o"] == [f"o{i}" for i in range(12)]
+    assert len([i for i in ids if i[0] == "c"]) == 8 and len([i for i in ids if i[0] == "d"]) == 3
+    unjustified = [feed_item("u", status="resolved", justified=False)]
+    assert trim_feed(closed + unjustified)[-1]["alert_id"] == "u"  # still costs points, so still listed
 
 
 if __name__ == "__main__":

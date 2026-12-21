@@ -83,6 +83,45 @@ def update_history(host: str, workers: int) -> List[Dict[str, Any]]:
     return rows
 
 
+def backfill_ps_volume(rows: List[Dict[str, Any]], host: str, workers: int) -> int:
+    """Add ps_volume to stored hours read before 2026-12-21. Only their PowerShell events are read again."""
+    need = [r for r in rows if r["user"] and "ps_volume" not in r["signals"]]
+    if not need:
+        return 0
+    for r in need:
+        if not r["signals"].get("ps_events"):
+            r["signals"]["ps_volume"] = 0
+    todo = sorted({r["window"] for r in need if "ps_volume" not in r["signals"]})
+    auth, ca = pipe.resolve_es_auth_and_ca(pipe.find_phase1_dir(None))
+    engine = pipe.InsiderThreatEngine.load(pipe.PHASE4_ROOT / "models" / "insider_model_bundle.pkl")
+    only_ps = [{"bool": {"should": [{"term": {"winlog.channel.keyword": "Windows PowerShell"}},
+                                    {"terms": {"winlog.event_id": sorted(pipe.PS_EVENT_IDS)}}]}}]
+
+    def one(w: str):
+        start = datetime.fromisoformat(w)
+        ses, metas = pipe.fetch_windows_events_as_sessions(ES, 1, host, auth, ca, engine, extra_filters=only_ps,
+                                                           window=(start, start + timedelta(hours=1)))
+        return w, {s["user_id"]: m["windows_signals"] for s, m in zip(ses, metas)}
+
+    missing = 0
+    with ThreadPoolExecutor(workers) as ex:
+        found = dict(ex.map(one, todo))
+    for r in need:
+        if "ps_volume" in r["signals"]:
+            continue
+        new = found.get(r["window"], {}).get(r["user"], {})
+        if new.get("ps_events") == r["signals"]["ps_events"]:
+            r["signals"]["ps_volume"] = new["ps_volume"]
+        else:  # the stored events changed since: keep the raw count rather than guess
+            r["signals"]["ps_volume"] = r["signals"]["ps_events"]
+            missing += 1
+    tmp = HISTORY.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    tmp.replace(HISTORY)
+    print(f"ps_volume added for {len(need)} user-hours ({len(todo)} hours read, {missing} kept at the raw count)")
+    return len(need)
+
+
 def normal_hours(rows: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     out: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for r in rows:
@@ -91,7 +130,7 @@ def normal_hours(rows: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
         if lr.rule_hits(r["signals"], None)["strong"]:
             continue
         out[r["user"]].append({"date": r["date"], "hour": r["hour"], "priv_4672": r["signals"].get("priv_4672", 0),
-                               "ps_events": r["signals"].get("ps_events", 0)})
+                               "ps_events": r["signals"].get("ps_events", 0), "ps_volume": r["signals"].get("ps_volume")})
     return out
 
 
@@ -117,10 +156,11 @@ def main() -> None:
     ap.add_argument("--evaluate", type=Path, nargs="?", const=DIR / "walk_forward.jsonl", default=None)
     args = ap.parse_args()
     rows = sorted(update_history(args.host, args.workers), key=lambda r: r["window"])
+    backfill_ps_volume(rows, args.host, args.workers)
     users = {u: lr.make_baseline(h) for u, h in normal_hours(rows).items()}
     lr.BASELINE_PATH.write_text(json.dumps({"built_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                             "host": args.host, "users": users}, indent=1), encoding="utf-8")
-    print(json.dumps({u: {k: b[k] for k in ("active_hours", "active_days", "p99_priv_4672", "p99_ps_events")}
+    print(json.dumps({u: {k: b[k] for k in ("active_hours", "active_days", "p99_priv_4672", "p99_ps_events", "p99_ps_volume") if k in b}
                       for u, b in users.items()}, indent=1))
     if args.evaluate:
         res = walk_forward(rows)

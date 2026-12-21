@@ -42,3 +42,24 @@ Task Manager over RDP, and Covenant PowerShell remoting (it alerts, but only thr
   new for the user. That learning period applies to every new account.
 - An attacker who works in the user's usual hours without triggering a rule is not caught by the model part.
 - Four model inputs (database and file activity) are still imputed on standard Windows hosts.
+
+## Update 2026-12-21: rules 2.1, repeated PowerShell commands
+In the night of 20-21 December the volume rule raised 6 medium alerts. They were our own scripts: a download watcher ran
+the same two or three commands every minute, and one unchanged command writes about 8 events per start.
+
+An identical PowerShell command now counts at most 24 events per window (`ps_volume`), and the user's limit is the 99th
+percentile of the same measure (165 on this PC, instead of 538 raw events on 19 December or 1,368 after a rebuild).
+Different commands still add up, and every event is still checked for attack signatures.
+
+Walk-forward on this PC up to 2026-12-21 04 UTC (`compare_ps_volume.py`, `results_ps_volume.json`):
+
+| Period | Rules | Normal user-hours | False alerts | Attack user-hours caught |
+|---|---|---|---|---|
+| from 30 Nov | 2 | 288 | 41 (2 high) | 6/6 |
+| from 30 Nov | 2.1 | 288 | 30 (2 high) | 6/6 |
+| from 9 Dec | 2 | 189 | 9 | 5/5 |
+| from 9 Dec | 2.1 | 189 | 3 | 5/5 |
+
+The change was designed after looking at these alerts, so this is not an independent test. An attacker who repeats one
+unchanged command without an attack signature is no longer flagged by volume. Stored alerts are not rewritten: an analyst
+must close them with a reason.

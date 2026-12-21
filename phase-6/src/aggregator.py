@@ -54,6 +54,7 @@ LIVE_NETWORK_QUERY: Dict[str, Any] = {
     "bool": {"must_not": [{"term": {"sentinel.test_run": True}}, {"terms": {"event.dataset.keyword": REPLAY_DATASETS}}]}
 }
 MAX_POSTURE_ALERTS = 1000
+MAX_OPEN_SHOWN, MAX_CLOSED_SHOWN, MAX_DEMO_SHOWN, MAX_FEED = 40, 8, 3, 70
 # "No attacks seen" in an old capture says little about today, so a stale capture cannot score 100.
 STALE_CAPTURE_DAYS = 7
 
@@ -139,6 +140,31 @@ def save_triage_entry(
     with (reports_dir / "alert_triage_audit.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(audit) + "\n")
     return {"alert_id": clean_id, **entry}
+
+
+def trim_feed(feed: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Cut the model alerts of the feed to a readable length.
+
+    An open live alert lowers the posture score, so the analyst must be able to see and triage it: open and
+    closed ones have separate limits per source. Before 2026-12-21 closed
+    alerts with a higher risk could push open ones out of the list while they still cost points.
+    """
+    def is_open(i: Dict[str, Any]) -> bool:
+        closed = i.get("triage_status") in CLOSING_TRIAGE_STATUSES and bool(i.get("triage_justified"))
+        return not closed
+
+    keep, shown = set(), {}
+    for idx, item in enumerate(feed):
+        if item["source"] in {"NETWORK AI", "INSIDER UEBA"}:
+            demo = item["provenance"] in {"REPLAY_TEST", "UEBA_BATCH"}
+            state = "demo" if demo else ("open" if is_open(item) else "closed")
+            limit = {"demo": MAX_DEMO_SHOWN, "open": MAX_OPEN_SHOWN, "closed": MAX_CLOSED_SHOWN}[state]
+            slot = (item["source"], state)
+            if shown.get(slot, 0) >= limit:
+                continue
+            shown[slot] = shown.get(slot, 0) + 1
+        keep.add(idx)
+    return [item for idx, item in enumerate(feed) if idx in keep]
 
 
 def _grade(score: Optional[float]) -> str:
@@ -960,22 +986,12 @@ def collect_unified_snapshot(
     # Posture uses every live alert; replayed flows and synthetic employees stay visible in the feed but are not threats
     # to this network. The feed itself is then cut to a readable length (live alerts before demo ones).
     live_alerts = [i for i in unified_feed if i["provenance"] in {"LIVE_ELK", "LIVE_WINDOWS"}]
-    shown: Dict[Tuple[str, bool], int] = {}
-    trimmed: List[Dict[str, Any]] = []
-    for item in unified_feed:
-        is_demo = item["provenance"] in {"REPLAY_TEST", "UEBA_BATCH"}
-        if item["source"] in {"NETWORK AI", "INSIDER UEBA"}:
-            slot = (item["source"], is_demo)
-            shown[slot] = shown.get(slot, 0) + 1
-            if shown[slot] > (3 if is_demo else 8):
-                continue
-        trimmed.append(item)
-    unified_feed = trimmed
+    unified_feed = trim_feed(unified_feed)
 
     # Sort newest-first within each severity level
     unified_feed.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
     unified_feed.sort(key=lambda item: sev_order.get(item["severity"], 9))
-    unified_feed = unified_feed[:30]
+    unified_feed = unified_feed[:MAX_FEED]
 
     triage_counts: Dict[str, int] = {"open": 0, "investigating": 0, "resolved": 0, "false_positive": 0}
     for item in unified_feed:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import live_rules as lr  # noqa: E402
-from windows_cmdline_signals import has_attack_signature, strong_signals  # noqa: E402
+from windows_cmdline_signals import PS_REPEAT_CAP, has_attack_signature, ps_volume, strong_signals  # noqa: E402
 
 EVENING_WORKER = lr.make_baseline([{"date": f"2026-12-{d:02d}", "hour": h, "priv_4672": 30, "ps_events": 60}
                                    for d in range(1, 11) for h in (18, 19, 20, 21, 22)])
@@ -163,6 +163,26 @@ def test_powershell_attacks_are_caught():
 def test_naming_an_attack_tool_is_not_an_attack():
     for cmd in PS_TEXT:
         assert not has_attack_signature(cmd), cmd
+
+
+def host_msg(cmd):
+    return f"Engine state is changed.\n\tHostApplication={cmd}\n\tEngineVersion=5.1\n\tRunspaceId=x"
+
+
+def test_ps_volume_counts_an_identical_command_once_per_cap():
+    assert ps_volume([host_msg("powershell -c (Get-Process curl).Count")] * 1368) == PS_REPEAT_CAP
+    assert ps_volume([host_msg(f"powershell -c Get-Item f{i}") for i in range(600)]) == 600
+    assert ps_volume(["no host command"] * 50) == 50
+
+
+def test_polling_is_quiet_but_varied_activity_and_attacks_still_alert():
+    base = lr.make_baseline([{"date": f"2026-12-{d:02d}", "hour": h, "priv_4672": 0, "ps_events": 500, "ps_volume": 200}
+                             for d in range(1, 11) for h in (18, 19, 20, 21, 22)])
+    assert not lr.score_live(model(), {"ps_events": 1368, "ps_volume": 72}, "ali", 20, base)["alert"]
+    assert lr.score_live(model(), {"ps_events": 600, "ps_volume": 600}, "ali", 20, base)["alert"]
+    assert lr.score_live(model(5.0), {"ps_events": 1368, "ps_volume": 72, "suspicious_ps": 1}, "ali", 20, base)["alert"]
+    # an older baseline without the new measure is compared with the raw count
+    assert lr.score_live(model(), {"ps_events": 61, "ps_volume": 8}, "ali", 20, EVENING_WORKER)["alert"]
 
 
 if __name__ == "__main__":
