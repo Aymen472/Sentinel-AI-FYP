@@ -192,6 +192,8 @@ class V11Shadow:
                                      self.cfg.get("dst_window_flows", DST_WINDOW))
         self.ctx_names = a[72:78] + [f for f in self.parts["B"].features[72:] if f.startswith("dctx_")]
         self.zeroed = [self.flow_features.index(c) for c in self.cfg.get("zeroed_features", [])]
+        # v11n bundles are trained on Java CICFlowMeter flows themselves: no exporter adapter for them.
+        self.native = self.cfg.get("source") == "cicids2017_java"
         self.flows_scored = 0
         self.flows_without_context = 0
 
@@ -199,10 +201,13 @@ class V11Shadow:
         return {"loaded": True, "bundle": self.cfg.get("bundle"), "operating_point": self.op,
                 "threshold": self.threshold, "calibration": self.calibration, "recipe": self.cfg.get("recipe"),
                 "zeroed_features": self.cfg.get("zeroed_features", []),
-                "exporter_adapter": "subflow_downup", "flows_scored": self.flows_scored, "flows_without_context": self.flows_without_context}
+                "exporter_adapter": "none (exporter-native training)" if self.native else "subflow_downup", "flows_scored": self.flows_scored, "flows_without_context": self.flows_without_context}
+
+    def adapt(self, r: Dict[str, float]) -> Dict[str, float]:
+        return dict(r) if self.native else adapt_exporter(r)
 
     def matrix(self, rows: Sequence[Dict[str, float]], ctx: np.ndarray) -> np.ndarray:
-        flow = np.array([[float(a.get(c, 0.0)) for c in self.flow_features] for a in map(adapt_exporter, rows)],
+        flow = np.array([[float(a.get(c, 0.0)) for c in self.flow_features] for a in map(self.adapt, rows)],
                         dtype="float64")
         return np.hstack([flow, ctx])
 

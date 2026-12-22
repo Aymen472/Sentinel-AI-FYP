@@ -40,6 +40,10 @@ RUN = Path(os.environ.get("V11_LIVE_RUN", ROOT / "runs" / "cicids_v11_live"))
 # Columns the live exporter (official Java CICFlowMeter 98a5eba) cannot reproduce by definition: set to 0 in every
 # row (train, validation, test) so the models cannot use them; v11_shadow zeroes them at inference too.
 ZERO_FEATURES = [c.strip() for c in os.environ.get("V11_ZERO_FEATURES", "").split(",") if c.strip()]
+# Training rows: "csv" = corrected CICIDS2017 CSV (v11, v11j); "java" = the same captures re-exported by the official
+# Java CICFlowMeter and labelled by build_cicids_java_days.py (v11n, exporter-native).
+SOURCE = os.environ.get("V11_SOURCE", "csv")
+SOURCE_DIR = {"csv": "cicids2017_improved", "java": "cicids2017_java"}[SOURCE]
 G.RUN = RUN
 V7.RUN = RUN
 V9.RUN = RUN
@@ -57,7 +61,7 @@ def load_all():
     cols = G.cicids_features()
     Xs, labs, days = [], [], []
     for day in G.CICIDS_DAYS:
-        raw = pd.read_csv(G.DATA / "cicids2017_improved" / f"{day}.csv", low_memory=False)
+        raw = pd.read_csv(G.DATA / SOURCE_DIR / f"{day}.csv", low_memory=False)
         raw.columns = raw.columns.str.strip()
         src = raw["Src IP"].astype(str).to_numpy()
         dst = raw["Dst IP"].astype(str).to_numpy()
@@ -66,7 +70,7 @@ def load_all():
         raw = raw.rename(columns=V5.IMPROVED_TO_V4)
         label = raw["Label"].astype(str).str.strip()
         X = raw[cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype="float64")
-        keep = np.isfinite(X).all(axis=1) & ~label.str.contains("Attempted", case=False).to_numpy()
+        keep = np.isfinite(X).all(axis=1) & ~label.str.contains("Attempted", case=False).to_numpy() & (label != "DROP").to_numpy()
         Xs.append(np.hstack([X[keep].astype("float32"), ctx[keep]]))
         labs.append(label.to_numpy()[keep])
         days.append(np.full(int(keep.sum()), day, dtype=object))
@@ -101,8 +105,9 @@ def save_bundle(out_dir: Path, models, thr, names, meta):
                       "dnn": f"dnn_{key}.keras", "fit_seconds": hyb.fit_seconds}
     cfg = {"recipe": "v11 (= v10 mean fusion of Hybrid A and Hybrid B)", "weights": G.WEIGHTS["cicids"],
            "fusion": "mean", "thresholds": thr, "default_operating_point": "op1",
-           "zeroed_features": ZERO_FEATURES,
-           "exporter_adapter": "subflow_downup (recompute Subflow Fwd/Bwd Bytes and Down/Up Ratio from totals)",
+           "zeroed_features": ZERO_FEATURES, "source": SOURCE_DIR,
+           "exporter_adapter": "none (trained on Java CICFlowMeter flows)" if SOURCE == "java" else
+           "subflow_downup (recompute Subflow Fwd/Bwd Bytes and Down/Up Ratio from totals)",
            "context_window_flows": V7.CONTEXT_WINDOW, "dst_window_flows": V9.W, "models": parts, **meta}
     G.dump(out_dir / "v11_config.json", cfg)
     hashes = {p.name: G.sha256(p) for p in sorted(out_dir.iterdir()) if p.is_file() and p.name != "SHA256SUMS.json"}
@@ -210,7 +215,7 @@ def cmd_protocol():
                "recipe": "generalisation_v10 mean fusion (A = v7 ctx, B = v9 d), split_0 salt cicids-v9",
                "bundles": {"all": "all days, all families; test = buckets 8-9",
                            "monthu": "Mon-Thu only; test = whole Friday (unseen day; DDoS/Botnet unseen families, PortScan seen on Thursday)"},
-               "zeroed_features": ZERO_FEATURES, "fpr_budgets": FPRS, "seed": G.SEED, "caps": G.CAPS["cicids"], "hybrid_weights": G.WEIGHTS["cicids"],
+               "zeroed_features": ZERO_FEATURES, "source": SOURCE_DIR, "fpr_budgets": FPRS, "seed": G.SEED, "caps": G.CAPS["cicids"], "hybrid_weights": G.WEIGHTS["cicids"],
                "frozen_model_sha256": G.frozen_hashes()})
     log.info("protocol frozen")
 

@@ -1,0 +1,10 @@
+{
+ "rule": "one single value in all labelled Mon-Thu Java rows",
+ "zeroed": [
+  "Bwd PSH Flags",
+  "Bwd URG Flags",
+  "Fwd Avg Bytes/Bulk",
+  "Fwd Avg Packets/Bulk",
+  "Fwd Avg Bulk Rate"
+ ]
+}

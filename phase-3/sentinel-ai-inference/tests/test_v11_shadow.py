@@ -85,6 +85,17 @@ def test_calibrated_threshold_choice():
             os.environ["SENTINEL_V11_OP"] = saved
 
 
+def test_native_bundle_skips_adapter():
+    from v11_shadow import V11Shadow
+    r = {"Total Fwd Packets": 4, "Total Backward Packets": 2, "Total Length of Fwd Packets": 600,
+         "Total Length of Bwd Packets": 60, "Subflow Fwd Bytes": 7, "Down/Up Ratio": 3}
+    sh = V11Shadow.__new__(V11Shadow)
+    sh.native = True
+    assert sh.adapt(r) == r
+    sh.native = False
+    assert sh.adapt(r)["Subflow Fwd Bytes"] == 100.0 and sh.adapt(r)["Down/Up Ratio"] == 0.5
+
+
 if __name__ == "__main__":
     for _name, _fn in list(globals().items()):
         if _name.startswith("test_"):
