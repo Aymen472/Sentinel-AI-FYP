@@ -845,7 +845,7 @@ function showTab(name, btn) {
 
 function v11Badge(v) {  // research second opinion; the v4 verdict stays the alert decision
   if (!v) return '<span style="color:#64748b;">-</span>';
-  return `<span class="prov-tag" title="v11j shadow model (research, not the alert decision)">v11j: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
+  return `<span class="prov-tag" title="v11n shadow model (Java-native, op1; research, not the alert decision)">v11n: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
 }
 
 function sevBadge(sev) {
@@ -994,14 +994,14 @@ function render(data) {
 
   const v11 = nd.v11_shadow_24h;
   document.getElementById('p3V11').innerHTML = !v11 ? '' :
-    '<strong>v11j shadow (research, not the alert decision)</strong>, last 24 h: ' + (v11.scored ?
-      `${fmt(v11.v11_alerts)} of ${fmt(v11.scored)} scored flows flagged by v11j (${fmt(v11.scored_live)} live, ${fmt(v11.scored - v11.scored_live)} replay/test). ` +
-      `Both alert: ${fmt(v11.both_alert)} · only v4: ${fmt(v11.only_v4)} · only v11j: ${fmt(v11.only_v11)}` : 'no flows scored yet');
+    '<strong>v11n shadow (research, not the alert decision)</strong>, last 24 h: ' + (v11.scored ?
+      `${fmt(v11.v11_alerts)} of ${fmt(v11.scored)} scored flows flagged by v11n (${fmt(v11.scored_live)} live, ${fmt(v11.scored - v11.scored_live)} replay/test). ` +
+      `Both alert: ${fmt(v11.both_alert)} · only v4: ${fmt(v11.only_v4)} · only v11n: ${fmt(v11.only_v11)}` : 'no flows scored yet');
 
   document.getElementById('p3Threats').innerHTML = barRows(nd.threat_type_counts, null, k => k.toUpperCase() === 'BENIGN' ? '#22c55e' : '#f97316');
 
   document.getElementById('p3AlertsTable').innerHTML =
-    '<thead><tr><th>Timestamp</th><th>Flow ID</th><th>Prediction</th><th>Threat / Family</th><th>Severity</th><th>Risk</th><th>v11j shadow</th><th>Replay?</th></tr></thead><tbody>' +
+    '<thead><tr><th>Timestamp</th><th>Flow ID</th><th>Prediction</th><th>Threat / Family</th><th>Severity</th><th>Risk</th><th>v11n shadow</th><th>Replay?</th></tr></thead><tbody>' +
     (nd.recent_attacks || []).map(a => `<tr><td>${esc(a.timestamp)}</td><td><code>${esc(a.flow_id)}</code></td><td>${esc(a.prediction)}</td><td>${esc(a.threat_type)}</td><td>${sevBadge(a.severity)}</td><td>${esc(a.risk_score)}</td><td>${v11Badge(a.v11)}</td><td>${a.test_run ? '<code>test_run</code>' : 'capture'}</td></tr>`).join('') +
     '</tbody>';
 
