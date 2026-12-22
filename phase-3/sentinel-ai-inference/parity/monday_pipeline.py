@@ -97,8 +97,8 @@ def ensure_download():
                           str(HERE / "download_monday_hf.ps1")], creationflags=0x08000000)
 
 
-def convert(i, ix, b0, b1, last):
-    name = f"monday_part{i}"
+def convert(i, ix, b0, b1, last, prefix="monday", copy=True):
+    name = f"{prefix}_part{i}"
     pc = DATA / f"{name}.pcap"
     a, z = ix.offset_at(b0 - WARM), (ix.pos if last else ix.offset_at(b1 + TAIL))
     with open(SRC, "rb") as f, open(pc, "wb") as o:
@@ -115,11 +115,12 @@ def convert(i, ix, b0, b1, last):
     log(f"part {i}: window {utc(b0)} .. {utc(b1)}, {pc.stat().st_size} B, java start")
     # Java reads the pcap in small pieces, which is slow over Docker's Windows file sharing (about 1.5 capture minutes per
     # minute). The part is first copied in bulk into a container volume, and the CSV is written there and copied out.
+    # copy=False only links it (slow, but Docker's disk on C: does not grow), used when C: is nearly full.
     subprocess.run(["docker", "rm", "-f", "-v", f"cfm-{name}"], capture_output=True)
     r = subprocess.run(["docker", "run", "--name", f"cfm-{name}", "--network", "none", "--memory", "2600m",
                         "--oom-score-adj", "1000", "-e", "JAVA_TOOL_OPTIONS=-Xmx2g", "-v", f"{pc}:/in/{name}.pcap:ro",
                         "-v", "/fout", "--entrypoint", "sh", IMAGE, "-c",
-                        f"cp /in/{name}.pcap /fout/in.pcap && java -Djava.library.path=/opt/cfm/lib/native "
+                        f"{'cp' if copy else 'ln -s'} /in/{name}.pcap /fout/in.pcap && java -Djava.library.path=/opt/cfm/lib/native "
                         f"-cp '/opt/cfm/lib/*' cic.cs.unb.ca.ifm.Cmd /fout/in.pcap /fout; s=$?; rm -f /fout/in.pcap; exit $s"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     tail = [x for x in r.stdout.replace("\r", "\n").split("\n") if "is done" in x or "Packet stats" in x or "rror" in x]

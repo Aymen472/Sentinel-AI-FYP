@@ -113,10 +113,12 @@ def main():
     java_v11["Subflow Bwd Bytes"] = (num("Total Length of Bwd Packets") / tot).fillna(0.0)
     java_v11["Down/Up Ratio"] = (bwd / fwd.replace(0, np.nan)).fillna(0.0)
     Xf = java_v11[flow_cols].apply(pd.to_numeric, errors="coerce").to_numpy("float64")
-    finite = np.isfinite(Xf).all(axis=1)
+    Xraw = java[flow_cols].apply(pd.to_numeric, errors="coerce").to_numpy("float64")  # exporter-native (v11n) bundles
+    finite = np.isfinite(Xf).all(axis=1) & np.isfinite(Xraw).all(axis=1)
     keep &= finite
     java_k, fam_k = java[keep].reset_index(drop=True), fam[keep]
     M = np.hstack([Xf[keep], ctx[keep]])
+    M_native = np.hstack([Xraw[keep], ctx[keep]])
 
     report = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "pcap": "Friday-WorkingHours.pcap (official CIC download, MD5 verified), full day",
@@ -139,8 +141,9 @@ def main():
                 report["models"][key] = {"missing": str(d)}
                 continue
             sh = V11Shadow(d)
-            s = sh.score_matrix(M)["score"]
+            s = sh.score_matrix(M_native if sh.native else M)["score"]
             report["models"][key] = {op: rates(s, t, fam_k) for op, t in sh.cfg["thresholds"].items()}
+            report["models"][key]["exporter_adapter"] = not sh.native
             report["models"][key]["friday_in_training"] = bundle == "bundle_all"
             report["models"][key]["zeroed_features"] = sh.cfg.get("zeroed_features", [])
             for op in sh.cfg["thresholds"]:

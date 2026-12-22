@@ -61,7 +61,7 @@ def add_v11_shadow(flows):
     import numpy as np
     import generalisation_v7 as V7
     import generalisation_v9 as V9
-    from v11_shadow import V11Shadow, adapt_exporter, default_bundle_dir
+    from v11_shadow import V11Shadow, default_bundle_dir
     sh = V11Shadow(default_bundle_dir(HERE.parents[1] / "phase-2" / "sentinel-ai-ml"))
     ts = pd.to_datetime(flows["Timestamp"], format="%d/%m/%Y %I:%M:%S %p", errors="coerce")
     if ts.isna().all():
@@ -75,7 +75,7 @@ def add_v11_shadow(flows):
                                                   "Total Length of Fwd Packets", "Total Length of Bwd Packets"]))
     num = flows[cols].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan)
     ok = num.notna().all(axis=1).to_numpy()
-    recs = [adapt_exporter(r) for r in num.fillna(0.0).to_dict("records")]
+    recs = [sh.adapt(r) for r in num.fillna(0.0).to_dict("records")]
     M = np.hstack([np.array([[r[c] for c in sh.flow_features] for r in recs], dtype="float64"), ctx])
     score = np.where(ok, sh.score_matrix(M)["score"], np.nan)  # no v11 verdict for flows with non-finite features
     flows["v11_score"] = score
