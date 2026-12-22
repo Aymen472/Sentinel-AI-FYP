@@ -13,11 +13,12 @@ export order (CICFlowMeter writes a flow when it ends), so live context is an ap
 Flows without source and destination IP (e.g. CICIDS-contract replay rows that carry no addresses) get
 v11 status "no_context" and no v11 verdict, because the context features would be meaningless.
 
-Default bundle = v11j: the v11 recipe retrained with 8 columns the Java exporter cannot reproduce set to 0 (2 PSH flag
-columns + 6 bulk columns). On the real Friday-WorkingHours.pcap via Java CICFlowMeter the v11j Mon-Thu bundle at the 1%
-setting gave FPR 9.09% (v4 + subflow adapter: 21.76%), DDoS recall 100%, Botnet 82.2% (605/736). The bundle loaded here
-is the all-days one (FPR 10.39% there, but Friday was in its training data). Thresholds were set on CSV rows, so FPR on
-exporter flows was about 9-10x the 1% target: SHADOW ONLY. The live Python Wi-Fi exporter was not measured.
+Default bundle = v11n (since 23 Dec 2026): the v11 recipe trained on flows made by the Java CICFlowMeter itself
+(CICIDS2017 Monday-Thursday pcaps, labelled against the corrected CSV), Mon-Thu bundle, op1 threshold set on Mon-Thu
+Java benign validation rows, no exporter adapter. On the real Friday capture (unseen day; DDoS and Botnet unseen
+families) it gave FPR 1.84% [1.79, 1.90], DDoS 100%, PortScan 100%, Botnet 8.8% (65/736); see
+phase-2/sentinel-ai-ml/runs/cicids_v11n_live/REPORT.md. Rollback: SENTINEL_V11_BUNDLE=<...>/cicids_v11j_live/bundle_all
+(v11j, java5 threshold). The live Python Wi-Fi exporter was not measured for either bundle: SHADOW ONLY.
 """
 from __future__ import annotations
 
@@ -155,7 +156,7 @@ class _Part:
 
 
 def default_bundle_dir(phase2_dir: Path) -> Path:
-    return Path(os.environ.get("SENTINEL_V11_BUNDLE", phase2_dir / "runs" / "cicids_v11j_live" / "bundle_all"))
+    return Path(os.environ.get("SENTINEL_V11_BUNDLE", phase2_dir / "runs" / "cicids_v11n_live" / "bundle_monthu"))
 
 
 def choose_threshold(bundle_dir: Path, cfg: Dict[str, Any], operating_point: Optional[str] = None):
@@ -201,7 +202,7 @@ class V11Shadow:
         return {"loaded": True, "bundle": self.cfg.get("bundle"), "operating_point": self.op,
                 "threshold": self.threshold, "calibration": self.calibration, "recipe": self.cfg.get("recipe"),
                 "zeroed_features": self.cfg.get("zeroed_features", []),
-                "exporter_adapter": "none (exporter-native training)" if self.native else "subflow_downup", "flows_scored": self.flows_scored, "flows_without_context": self.flows_without_context}
+                "source": self.cfg.get("source", "cicids2017_improved"), "exporter_adapter": "none (exporter-native training)" if self.native else "subflow_downup", "flows_scored": self.flows_scored, "flows_without_context": self.flows_without_context}
 
     def adapt(self, r: Dict[str, float]) -> Dict[str, float]:
         return dict(r) if self.native else adapt_exporter(r)

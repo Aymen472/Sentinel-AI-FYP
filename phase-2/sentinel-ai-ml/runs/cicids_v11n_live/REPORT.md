@@ -1,7 +1,9 @@
 # v11n: v11 recipe trained on Java CICFlowMeter flows (23 Dec 2026)
 
-**Status: research result, not deployed.** The live shadow stays on v11j (`bundle_all`, `java5`); frozen v4 stays
-the alert decision. v11n is a trade-off against v11j, not a clear improvement (see *Reading the result*).
+**Status: live SHADOW model since 23 Dec 2026** (`bundle_monthu`, op1, threshold 0.0220); frozen v4 stays the alert
+decision. On the fair Mon-Thu comparison v11n op1 trades a little FPR (1.84% vs 0.44%) for full unseen-DDoS recall
+(100% vs 89.9%) and some Botnet (8.8% vs 0%); see *Reading the result*. Rollback to v11j: set
+`SENTINEL_V11_BUNDLE` to `runs/cicids_v11j_live/bundle_all` (its java5 threshold loads from `java_calibration.json`).
 
 ## What changed against v11j
 
@@ -56,8 +58,9 @@ Full numbers: `phase-3/sentinel-ai-inference/parity/v11n_friday_java_eval.json` 
 - **The FPR target (< 5%) is met at op1 but missed at op5.** op1 is the honest operating point for the target.
 - **Unseen Botnet is still the weak point.** At op1 only 65 of 736 Botnet flows are caught; op5 catches 95.7% but at
   6.4% FPR. No threshold chosen without Friday gives both.
-- **So v11n is not clearly better than v11j:** lower DDoS misses, slightly higher FPR, Botnet still mostly missed at
-  the target FPR. The live shadow is not switched.
+- **Trade-off, chosen for the shadow:** fewer DDoS misses, slightly higher FPR, Botnet still mostly missed at the
+  target FPR. v11n op1 became the live shadow on 23 Dec because it stays well under the 5% FPR target with a threshold
+  set on same-exporter traffic, and it misses no unseen DDoS flow.
 
 ## Limits
 
@@ -66,3 +69,10 @@ Full numbers: `phase-3/sentinel-ai-inference/parity/v11n_friday_java_eval.json` 
    untouched test set for the project as a whole; nothing in v11n was chosen on it.
 3. Only the Mon-Thu bundle exists. An all-days bundle would put Friday into training and could not be judged on it.
 4. Context features use the Java start time, which has one-second resolution.
+
+## Switch check (23 Dec 2026)
+
+- `/health` on port 8000: bundle `monthu`, source `cicids2017_java`, op1, threshold 0.0220, exporter adapter none.
+- 3,000 consecutive Friday Java flows (13:38-13:47, renamed to v4 column names) sent through `/predict/batch`: all
+  3,000 scored; largest difference from offline scoring of the same rows 3.6e-06; benign alert rate 0.48% (2,721 benign).
+- The live Python Wi-Fi exporter was not measured with v11n (nor with v11j).
