@@ -67,6 +67,24 @@ Network is `85.0`, not `100`, because the last **live** capture is older than 7 
 
 ---
 
+## Change 2026-12-23: v11j java5 decides live network alerts (user decision; frozen v4 unchanged)
+
+- **Who decides:** `SENTINEL_NETWORK_DECIDER` in `phase-3\sentinel-ai-inference\app.py` (default `v11j`). Live flows: the
+  v11j all-days bundle at the java5 threshold (0.331, set on Monday Java CICFlowMeter flows) decides; frozen v4 is stored
+  next to it as `sentinel.v4_second_opinion`; every document has `sentinel.decided_by` (`v11j`, `v4_fallback` for flows
+  v11 cannot score such as 0.0.0.0/DHCP, `v4_replay` for CICIDS replay/test rows, which still test the v4 contract path).
+  **Rollback:** `SENTINEL_NETWORK_DECIDER=v4` and restart Phase 3.
+- **Why (measured):** 21 Dec lab Wi-Fi test (`D:\lab_20261221`, re-scored by `parity\lab_rescore.py`): benign-baseline
+  alert rate v4 **88.2%** vs v11j **4.0%** (n = 17,343). v11j caught 4 of the 5 attack steps that had attacker traffic
+  (A1, A2c, A3, A5; A5 with the +299 s capture clock offset) and missed A4 (SMB wrong passwords), which the live insider
+  rules caught. v4 also "caught" A4, but only because it flags nearly every flow.
+- **Check:** `parity\decider_api_check.py`: 3,000 Friday Java flows through the API give the same decision as offline
+  v11j on 3,000/3,000 (benign alert rate 0.15% vs v4 27.2% on the same rows); 3,000 lab flows 2,992/3,000 (the 9 DHCP
+  flows fall back to v4).
+- **Limits:** the java5 threshold comes from CICIDS2017 Monday, not this network: per-network calibration on a separate
+  benign capture is advised. The v11 stream context expects flows in start order; a live exporter that writes flows when
+  they end gives an approximate context. The live Python Wi-Fi exporter path was not measured with v11j.
+
 ## Additions 2026-12-19 (frozen models unchanged)
 
 - **Posture counts live data only** (`phase-6\src\aggregator.py`, tests `phase-6\tests\test_posture.py`). Replayed CICIDS2017 flows and the 30 synthetic `EMP_` sessions stay in the feed with their label but no longer cost points; every live alert counts, not only the ones that fit in the feed. A live capture older than 7 days costs 15 points. Result on the same data: Network `73.1` to `85.0`, Insider `37.0` to `66.5`, posture `71.5` (C, HIGH) to `81.8` (B, MODERATE). **This is a scoring correction, not a better detector.**

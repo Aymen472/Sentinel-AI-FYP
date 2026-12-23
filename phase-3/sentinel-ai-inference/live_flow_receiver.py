@@ -131,7 +131,8 @@ def flow_meta(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     return {"src_ip": pick("source_ip", "src_ip", "Src IP", "Source IP"),
             "dst_ip": pick("destination_ip", "dst_ip", "Dst IP", "Destination IP"),
-            "timestamp": pick("flow_start", "Timestamp", "timestamp") or time.time()}
+            "timestamp": pick("flow_start", "Timestamp", "timestamp") or time.time(),
+            "test_run": bool(payload.get("test_run", False))}  # replay/test rows are decided by v4 (app.py)
 
 
 def build_es_flow_doc(
@@ -171,12 +172,16 @@ def build_es_flow_doc(
         "inference_ms": pred.get("inference_ms", 0.0),
         "test_run": bool(payload.get("test_run", False)),
     }
+    sentinel_block["decided_by"] = str(pred.get("decided_by", "v4"))  # v11j | v4 | v4_fallback | v4_replay
+    if isinstance(pred.get("v4_second_opinion"), dict):
+        sentinel_block["v4_second_opinion"] = pred["v4_second_opinion"]
     v11 = pred.get("v11_shadow")
     if isinstance(v11, dict) and v11.get("status"):
-        sentinel_block["v11_shadow"] = v11  # second opinion only; v4 'alert' above is the decision
+        sentinel_block["v11_shadow"] = v11  # the v11 score; it is the decision when decided_by == "v11j"
     expl = pred.get("explanation")
     if is_alert and isinstance(expl, dict) and expl.get("top_features"):
         sentinel_block["explanation"] = explanation_block(expl)
+        sentinel_block["explanation_model"] = str(pred.get("explanation_model", "v4 hybrid (SHAP)"))
         sentinel_block["explanation_status"] = "done"
     elif is_alert and pred.get("explanation_pending"):
         sentinel_block["explanation_status"] = "pending"

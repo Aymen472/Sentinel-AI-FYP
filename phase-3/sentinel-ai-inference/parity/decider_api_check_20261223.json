@@ -1,0 +1,42 @@
+{
+  "network_decider": {
+    "decider": "v11j",
+    "note": null,
+    "fallback": "v4 for flows the v11 model cannot score (no IPs, error)",
+    "rollback": "SENTINEL_NETWORK_DECIDER=v4 and restart"
+  },
+  "bundle": "all",
+  "threshold": 0.33075264363207346,
+  "operating_point": "java5",
+  "friday_3000": {
+    "flows": 3000,
+    "decided_by": {
+      "v11j": 3000
+    },
+    "max_abs_score_diff_vs_offline_v11j": 0.0007594341474744803,
+    "decisions_equal_offline": 3000,
+    "api_alerts": 228,
+    "v4_second_opinion_alerts": 982,
+    "benign_n": 2721,
+    "benign_alert_rate_pct": {
+      "decision (v11j)": 0.147,
+      "v4 second opinion": 27.233
+    }
+  },
+  "lab_20261221_from_A1_3000": {
+    "flows": 3000,
+    "decided_by": {
+      "v11j": 2991,
+      "v4_fallback": 9
+    },
+    "max_abs_score_diff_vs_offline_v11j": 0.8655107227558083,
+    "decisions_equal_offline": 2992,
+    "api_alerts": 274,
+    "v4_second_opinion_alerts": 2800,
+    "benign_n": 0,
+    "benign_alert_rate_pct": {
+      "decision (v11j)": NaN,
+      "v4 second opinion": NaN
+    }
+  }
+}

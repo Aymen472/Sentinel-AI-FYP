@@ -50,6 +50,12 @@ SYNTHETIC_INSIDER_QUERY: Dict[str, Any] = {
     "bool": {"must": [{"term": {"event.dataset.keyword": "sentinel.insider_threat"}},
                       {"prefix": {"user.name.keyword": "EMP_"}}]}
 }
+# v4's own verdict on a flow: sentinel.v4_second_opinion.alert where stored (v11j decided), else sentinel.alert (v4 decided).
+V4_ALERT_QUERY: Dict[str, Any] = {"bool": {"should": [
+    {"term": {"sentinel.v4_second_opinion.alert": True}},
+    {"bool": {"must": [{"term": {"sentinel.alert": True}}],
+              "must_not": [{"exists": {"field": "sentinel.v4_second_opinion"}}]}}], "minimum_should_match": 1}}
+
 LIVE_NETWORK_QUERY: Dict[str, Any] = {
     "bool": {"must_not": [{"term": {"sentinel.test_run": True}}, {"terms": {"event.dataset.keyword": REPLAY_DATASETS}}]}
 }
@@ -643,19 +649,22 @@ def collect_unified_snapshot(
                     "live_attacks": {
                         "filter": {"bool": {"must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}, LIVE_NETWORK_QUERY]}}
                     },
-                    # v11 shadow (v11j java5) = research second opinion stored next to the v4 verdict; never used for posture or alerts
+                    # v11j vs v4 on the same flows. Since 2026-12-23 (user decision) v11j java5 decides live network alerts and v4 is
+                    # the second opinion (sentinel.v4_second_opinion); older docs: v4 decided (sentinel.alert)
                     "v11_shadow_24h": {
                         "filter": {"bool": {"must": [{"range": {"@timestamp": {"gte": "now-24h"}}},
                                                      {"term": {"sentinel.v11_shadow.status.keyword": "scored"}}]}},
                         "aggs": {"live": {"filter": LIVE_NETWORK_QUERY},
                                  "pairs": {"filters": {"filters": {
-                                     "both": {"bool": {"must": [{"term": {"sentinel.alert": True}},
+                                     "both": {"bool": {"must": [V4_ALERT_QUERY,
                                                                 {"term": {"sentinel.v11_shadow.alert": True}}]}},
-                                     "only_v4": {"bool": {"must": [{"term": {"sentinel.alert": True}},
+                                     "only_v4": {"bool": {"must": [V4_ALERT_QUERY,
                                                                    {"term": {"sentinel.v11_shadow.alert": False}}]}},
-                                     "only_v11": {"bool": {"must": [{"term": {"sentinel.alert": False}},
-                                                                    {"term": {"sentinel.v11_shadow.alert": True}}]}}}}}},
-                    },
+                                     "only_v11": {"bool": {"must": [{"term": {"sentinel.v11_shadow.alert": True}}],
+                                                           "must_not": [V4_ALERT_QUERY]}}}}}}},
+                    "decided_by_24h": {"filter": {"range": {"@timestamp": {"gte": "now-24h"}}},
+                                       "aggs": {"by": {"terms": {"field": "sentinel.decided_by.keyword", "size": 5,
+                                                                 "missing": "v4"}}}},
                     "live_flows": {"filter": LIVE_NETWORK_QUERY, "aggs": {"latest": {"max": {"field": "@timestamp"}}}},
                 },
             }
@@ -668,7 +677,7 @@ def collect_unified_snapshot(
             v11 = aggs.get("v11_shadow_24h") or {}
             pairs = {k: int(v.get("doc_count", 0)) for k, v in ((v11.get("pairs") or {}).get("buckets") or {}).items()}
             network_detection["v11_shadow_24h"] = {
-                "role": "research second opinion, not the alert decision",
+                "role": "v11j java5 decides live network alerts since 2026-12-23; v4 = second opinion",
                 "scored": int(v11.get("doc_count", 0)),
                 "scored_live": int((v11.get("live") or {}).get("doc_count", 0)),
                 "v11_alerts": pairs.get("both", 0) + pairs.get("only_v11", 0),
@@ -676,6 +685,8 @@ def collect_unified_snapshot(
                 "only_v4": pairs.get("only_v4", 0),
                 "only_v11": pairs.get("only_v11", 0),
             }
+            network_detection["decided_by_24h"] = {str(b["key"]): int(b["doc_count"]) for b in
+                                                   ((aggs.get("decided_by_24h") or {}).get("by") or {}).get("buckets", [])}
             network_detection["live_attack_count"] = int(aggs.get("live_attacks", {}).get("doc_count", 0))
             network_detection["live_flow_count"] = int(aggs.get("live_flows", {}).get("doc_count", 0))
             network_detection["latest_live_flow_utc"] = (aggs.get("live_flows", {}).get("latest") or {}).get("value_as_string")
@@ -716,6 +727,10 @@ def collect_unified_snapshot(
                         "why_method": (s.get("explanation") or {}).get("method"),
                         "v11": ({"alert": bool(s["v11_shadow"].get("alert")), "score": s["v11_shadow"].get("score")}
                                 if (s.get("v11_shadow") or {}).get("status") == "scored" else None),
+                        "decided_by": s.get("decided_by") or "v4",
+                        "v4": ({"alert": bool(s["v4_second_opinion"].get("alert")),
+                                "score": s["v4_second_opinion"].get("attack_score")}
+                               if isinstance(s.get("v4_second_opinion"), dict) else None),
                     }
                 )
         except Exception as exc:
@@ -930,6 +945,8 @@ def collect_unified_snapshot(
                 "why": a.get("why") or [],
                 "why_method": a.get("why_method"),
                 "v11": a.get("v11"),
+                "decided_by": a.get("decided_by"),
+                "v4": a.get("v4"),
             }
         )
     for ia in insider_ueba.get("recent_alerts", []):

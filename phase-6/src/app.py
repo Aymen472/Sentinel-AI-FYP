@@ -792,7 +792,7 @@ function renderAlertsStream() {
       <div style="font-size:12.5px;color:#e2e8f0;margin-bottom:4px;">${esc(f.summary)}</div>
       ${(f.mitre && f.mitre.length) ? `<div style="font-size:11px;margin-bottom:4px;">ATT&amp;CK: ${f.mitre.map(t => `<a href="https://attack.mitre.org/techniques/${esc(t).replace('.', '/')}/" target="_blank" rel="noopener" class="prov-tag" style="text-decoration:none;">${esc(t)}</a>`).join(' ')}</div>` : ''}
       ${(f.why && f.why.length) ? `<div style="font-size:11px;margin-bottom:4px;color:#cbd5e1;" title="Shapley contribution to the hybrid attack score vs a benign-median reference (${esc(f.why_method || '')}); explains the model, not ground truth">Why (SHAP): ${f.why.map(w => `<code>${esc(w.feature)}</code> ${(Number(w.contribution) >= 0 ? '+' : '')}${Number(w.contribution).toFixed(3)}`).join(' · ')}</div>` : ''}
-      ${f.v11 ? `<div style="font-size:11px;margin-bottom:4px;">${v11Badge(f.v11)}</div>` : ''}
+      ${f.source === 'NETWORK AI' ? `<div style="font-size:11px;margin-bottom:4px;">${deciderBadge(f)}${f.v11 && f.decided_by !== 'v11j' ? ' ' + v11Badge(f.v11) : ''}</div>` : ''}
       ${(st==='resolved'||st==='false_positive') ? `<div style="font-size:11px;color:${f.triage_justified ? '#86efac' : '#fca5a5'};margin-bottom:4px;">${f.triage_justified ? `Closed by ${esc(f.triage_analyst)}: ${esc(f.triage_note)}` : 'Closed WITHOUT analyst justification - still counted as open in posture score'}</div>` : ''}
       <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;">
         <span>Source: <code>${esc(f.provenance)}</code></span>
@@ -843,9 +843,18 @@ function showTab(name, btn) {
   btn.classList.add('active');
 }
 
-function v11Badge(v) {  // research second opinion; the v4 verdict stays the alert decision
+function v11Badge(v) {  // v11j score of the flow (since 2026-12-23 v11j java5 decides live network alerts)
   if (!v) return '<span style="color:#64748b;">-</span>';
-  return `<span class="prov-tag" title="v11j shadow model (research, not the alert decision)">v11j: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
+  return `<span class="prov-tag" title="v11j java5 (decides live network alerts since 2026-12-23)">v11j: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
+}
+
+function deciderBadge(a) {  // who made the alert decision for this flow, and the other model's view
+  if (!a || !a.decided_by) return '';
+  const d = a.decided_by;
+  const v4 = a && a.v4 ? ` · v4 second opinion: ${a.v4.alert ? 'alert' : 'no alert'} (${Number(a.v4.score || 0).toFixed(3)})` : '';
+  const label = d === 'v11j' ? 'decided by v11j' : (d === 'v4_fallback' ? 'decided by v4 (fallback: no v11 score)'
+    : (d === 'v4_replay' ? 'decided by v4 (replay/test row)' : 'decided by v4'));
+  return `<span class="prov-tag" title="SENTINEL_NETWORK_DECIDER; rollback = v4">${label}${v4}</span>`;
 }
 
 function sevBadge(sev) {
@@ -993,16 +1002,19 @@ function render(data) {
     barRows(nd.test_run_counts, nd.total_docs, k => k === 'true' ? '#38bdf8' : '#64748b');
 
   const v11 = nd.v11_shadow_24h;
-  document.getElementById('p3V11').innerHTML = !v11 ? '' :
-    '<strong>v11j shadow (research, not the alert decision)</strong>, last 24 h: ' + (v11.scored ?
-      `${fmt(v11.v11_alerts)} of ${fmt(v11.scored)} scored flows flagged by v11j (${fmt(v11.scored_live)} live, ${fmt(v11.scored - v11.scored_live)} replay/test). ` +
-      `Both alert: ${fmt(v11.both_alert)} · only v4: ${fmt(v11.only_v4)} · only v11j: ${fmt(v11.only_v11)}` : 'no flows scored yet');
+  const dec = nd.decided_by_24h || {};
+  document.getElementById('p3V11').innerHTML = (!v11 ? '' :
+    '<strong>Decision: v11j java5 decides live network alerts (since 2026-12-23, user decision); frozen v4 = second opinion.</strong> ' +
+    `Last 24 h decisions: v11j ${fmt(dec.v11j || 0)} · v4 fallback (no v11 score) ${fmt(dec.v4_fallback || 0)} · v4 replay/test rows ${fmt(dec.v4_replay || 0)} · v4 (older docs) ${fmt(dec.v4 || 0)}. ` +
+    (v11.scored ?
+      `${fmt(v11.v11_alerts)} of ${fmt(v11.scored)} v11j-scored flows flagged by v11j (${fmt(v11.scored_live)} live, ${fmt(v11.scored - v11.scored_live)} replay/test). ` +
+      `Both alert: ${fmt(v11.both_alert)} · only v4: ${fmt(v11.only_v4)} · only v11j: ${fmt(v11.only_v11)}` : 'no flows scored by v11j yet'));
 
   document.getElementById('p3Threats').innerHTML = barRows(nd.threat_type_counts, null, k => k.toUpperCase() === 'BENIGN' ? '#22c55e' : '#f97316');
 
   document.getElementById('p3AlertsTable').innerHTML =
-    '<thead><tr><th>Timestamp</th><th>Flow ID</th><th>Prediction</th><th>Threat / Family</th><th>Severity</th><th>Risk</th><th>v11j shadow</th><th>Replay?</th></tr></thead><tbody>' +
-    (nd.recent_attacks || []).map(a => `<tr><td>${esc(a.timestamp)}</td><td><code>${esc(a.flow_id)}</code></td><td>${esc(a.prediction)}</td><td>${esc(a.threat_type)}</td><td>${sevBadge(a.severity)}</td><td>${esc(a.risk_score)}</td><td>${v11Badge(a.v11)}</td><td>${a.test_run ? '<code>test_run</code>' : 'capture'}</td></tr>`).join('') +
+    '<thead><tr><th>Timestamp</th><th>Flow ID</th><th>Prediction</th><th>Threat / Family</th><th>Severity</th><th>Risk</th><th>Decision</th><th>Replay?</th></tr></thead><tbody>' +
+    (nd.recent_attacks || []).map(a => `<tr><td>${esc(a.timestamp)}</td><td><code>${esc(a.flow_id)}</code></td><td>${esc(a.prediction)}</td><td>${esc(a.threat_type)}</td><td>${sevBadge(a.severity)}</td><td>${esc(a.risk_score)}</td><td>${deciderBadge(a)}</td><td>${a.test_run ? '<code>test_run</code>' : 'capture'}</td></tr>`).join('') +
     '</tbody>';
 
   // Phase 4
