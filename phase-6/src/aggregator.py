@@ -643,7 +643,7 @@ def collect_unified_snapshot(
                     "live_attacks": {
                         "filter": {"bool": {"must": [{"term": {"sentinel.prediction.keyword": "ATTACK"}}, LIVE_NETWORK_QUERY]}}
                     },
-                    # v11 shadow (v11n since 23 Dec) = research second opinion stored next to the v4 verdict; never used for posture or alerts
+                    # v11 shadow (v11j java5) = research second opinion stored next to the v4 verdict; never used for posture or alerts
                     "v11_shadow_24h": {
                         "filter": {"bool": {"must": [{"range": {"@timestamp": {"gte": "now-24h"}}},
                                                      {"term": {"sentinel.v11_shadow.status.keyword": "scored"}}]}},

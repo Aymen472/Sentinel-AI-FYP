@@ -13,12 +13,11 @@ export order (CICFlowMeter writes a flow when it ends), so live context is an ap
 Flows without source and destination IP (e.g. CICIDS-contract replay rows that carry no addresses) get
 v11 status "no_context" and no v11 verdict, because the context features would be meaningless.
 
-Default bundle = v11n (since 23 Dec 2026): the v11 recipe trained on flows made by the Java CICFlowMeter itself
-(CICIDS2017 Monday-Thursday pcaps, labelled against the corrected CSV), Mon-Thu bundle, op1 threshold set on Mon-Thu
-Java benign validation rows, no exporter adapter. On the real Friday capture (unseen day; DDoS and Botnet unseen
-families) it gave FPR 1.84% [1.79, 1.90], DDoS 100%, PortScan 100%, Botnet 8.8% (65/736); see
-phase-2/sentinel-ai-ml/runs/cicids_v11n_live/REPORT.md. Rollback: SENTINEL_V11_BUNDLE=<...>/cicids_v11j_live/bundle_all
-(v11j, java5 threshold). The live Python Wi-Fi exporter was not measured for either bundle: SHADOW ONLY.
+Default bundle = v11j all-days at the java5 threshold (java_calibration.json, set on Monday Java flows).
+v11n (trained on Java CICFlowMeter flows, runs/cicids_v11n_live) was the default for a few hours on 23 Dec 2026: on the
+honest Friday test it gave FPR 1.84%, DDoS 100%, Botnet 8.8%, but on the real lab Wi-Fi capture of 21 Dec it flagged
+85.3% of the benign baseline flows (v11j java5: 4.0%), so it was taken back out of the live path. Use it with
+SENTINEL_V11_BUNDLE=<...>/cicids_v11n_live/bundle_monthu. The live Python Wi-Fi exporter was not measured: SHADOW ONLY.
 """
 from __future__ import annotations
 
@@ -156,7 +155,7 @@ class _Part:
 
 
 def default_bundle_dir(phase2_dir: Path) -> Path:
-    return Path(os.environ.get("SENTINEL_V11_BUNDLE", phase2_dir / "runs" / "cicids_v11n_live" / "bundle_monthu"))
+    return Path(os.environ.get("SENTINEL_V11_BUNDLE", phase2_dir / "runs" / "cicids_v11j_live" / "bundle_all"))
 
 
 def choose_threshold(bundle_dir: Path, cfg: Dict[str, Any], operating_point: Optional[str] = None):
