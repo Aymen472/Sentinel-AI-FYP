@@ -1,0 +1,38 @@
+{
+  "capture": "live_20261223_25min",
+  "capture_utc": [
+    "2026-12-23T15:53:17",
+    "2026-12-23T16:18:25"
+  ],
+  "note": "25 min of normal use by the owner (no attacks), home Wi-Fi, pktmon -> pcap_wifi_to_eth -> Java CICFlowMeter -> live path (post_java_flows_live.py). Every flow is treated as benign; alerts are false positives unless triage shows otherwise.",
+  "flows": 1767,
+  "decider": "v11j bundle_all java5 (threshold 0.331)",
+  "v11j_alerts": 23,
+  "v11j_alert_rate_pct": 1.302,
+  "v11j_wilson95_pct": [
+    0.869,
+    1.946
+  ],
+  "v4_second_opinion_alerts": 1183,
+  "v4_alert_rate_pct": 66.95,
+  "v4_wilson95_pct": [
+    64.722,
+    69.104
+  ],
+  "v11j_alerts_by_kind": {
+    "tcp_dns_to_home_router": 10,
+    "https_server_to_this_pc_reverse_flows": 10,
+    "other": 3
+  },
+  "dashboard_after": {
+    "network_ai_defense": 74.6,
+    "network_detail": "3,602 live flows, 23 ATTACK, 23 open | last live capture 2026-12-23",
+    "overall_posture": 87.4,
+    "grade": "A",
+    "risk": "MODERATE",
+    "network_before": 85.0,
+    "overall_before": 89.0,
+    "why": "stale-capture -15 removed; 23 open alerts x 3 = -25 (cap); attack rate 23/3,602 = -0.4"
+  },
+  "frozen_models_unchanged": true
+}
