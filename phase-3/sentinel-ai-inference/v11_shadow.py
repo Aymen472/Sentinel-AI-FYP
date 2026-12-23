@@ -17,7 +17,9 @@ Default bundle = v11j all-days at the java5 threshold (java_calibration.json, se
 v11n (trained on Java CICFlowMeter flows, runs/cicids_v11n_live) was the default for a few hours on 23 Dec 2026: on the
 honest Friday test it gave FPR 1.84%, DDoS 100%, Botnet 8.8%, but on the real lab Wi-Fi capture of 21 Dec it flagged
 85.3% of the benign baseline flows (v11j java5: 4.0%), so it was taken back out of the live path. Use it with
-SENTINEL_V11_BUNDLE=<...>/cicids_v11n_live/bundle_monthu. The live Python Wi-Fi exporter was not measured: SHADOW ONLY.
+SENTINEL_V11_BUNDLE=<...>/cicids_v11n_live/bundle_monthu. The live Python Wi-Fi exporter was not measured.
+Since 2026-12-23 (user decision) this v11j score DECIDES live network alerts in app.py (SENTINEL_NETWORK_DECIDER=v11j;
+frozen v4 = second opinion; rollback SENTINEL_NETWORK_DECIDER=v4). Lab Wi-Fi benign alert rate: v4 88.2%, v11j 4.0%.
 """
 from __future__ import annotations
 

@@ -83,6 +83,8 @@ def compute_severity(prediction: str, attack_score: float) -> str:
 
 
 MODEL_NAME = "CICIDS2017 RF+XGBoost+DNN weighted soft-voting hybrid"  # same text as hybrid_engine.py
+V11_MODEL_NAME = "v11 hybrid pair with flow context (bundle {bundle}, {op})"
+NETWORK_DECIDERS = ("v11j", "v4")
 MAX_BATCH = max(1, int(os.environ.get("SENTINEL_MAX_BATCH", "256")))  # flows scored in one model call
 MAX_REQUEST_FLOWS = 5000  # upper limit for one /predict/batch request
 
@@ -145,8 +147,8 @@ class Phase3Predictor:
             except Exception as exc:  # missing reference file etc.: API still serves predictions
                 self.explain_error = str(exc)
 
-        # v11 shadow model (SENTINEL_V11_SHADOW=0 switches it off). Scored in the same batch as v4, reported as
-        # "v11_shadow" next to the v4 result; the alert decision stays with frozen v4.
+        # v11 model (SENTINEL_V11_SHADOW=0 switches it off). Scored in the same batch as v4 and reported as "v11_shadow".
+        # Since 2026-12-23 it decides live network alerts (SENTINEL_NETWORK_DECIDER=v11j, see _build_response).
         self.v11 = None
         self.v11_error: Optional[str] = _V11_IMPORT_ERROR
         if os.environ.get("SENTINEL_V11_SHADOW", "1") != "0" and V11Shadow is not None:
@@ -155,6 +157,14 @@ class Phase3Predictor:
                 self.v11_error = None
             except Exception as exc:  # bundle missing etc.: v4 path keeps working
                 self.v11_error = str(exc)
+
+        self.decider = os.environ.get("SENTINEL_NETWORK_DECIDER", "v11j").strip().lower()
+        if self.decider not in NETWORK_DECIDERS:
+            raise ValueError(f"SENTINEL_NETWORK_DECIDER must be one of {NETWORK_DECIDERS}, not {self.decider!r}")
+        if self.decider == "v11j" and self.v11 is None:
+            self.decider_note = f"v11 bundle not loaded ({self.v11_error}); every flow falls back to v4"
+        else:
+            self.decider_note = None
 
         # Micro-batching: request threads queue their flow, one thread scores everything that is waiting in a
         # single model call. A lone flow is scored at once; there is no artificial waiting time.
@@ -241,15 +251,30 @@ class Phase3Predictor:
             if item.error is not None:
                 raise RuntimeError(f"scoring failed: {item.error}")
             out.append(self._build_response(features, meta, item.result,
-                                            round((time.perf_counter() - item.t0) * 1000.0, 3)))
+                                            round((time.perf_counter() - item.t0) * 1000.0, 3), item.meta))
         return out
 
     def _build_response(self, mapped_features: Dict[str, float], map_meta: Dict[str, Any], res: Dict[str, Any],
-                        inference_ms: float) -> Dict[str, Any]:
+                        inference_ms: float, flow_meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """inference_ms = waiting in the queue + scoring of the whole batch."""
         family_hypothesis, family_score = res["family"], res["family_score"]
-        attack_score = res["score"]
-        threshold = self.hybrid.threshold
+        v4_score, v4_threshold = res["score"], self.hybrid.threshold
+        v4_prediction = "ATTACK" if v4_score >= v4_threshold else "BENIGN"
+        # Who decides the alert (SENTINEL_NETWORK_DECIDER, user decision 2026-12-23): "v11j" = the v11 shadow bundle
+        # decides and frozen v4 is kept as a second opinion; a flow v11 cannot score (no IPs, error) falls back to v4.
+        # "v4" = the earlier behaviour (v4 decides, v11 is the shadow).
+        # Replay/test rows (flow_meta test_run=True: single CICIDS CSV rows sampled out of their flow stream) are
+        # decided by v4: they test the frozen v4 contract path, and v11's stream context means nothing for them.
+        v11 = res.get("v11") if self.v11 is not None else None
+        replay = bool((flow_meta or {}).get("test_run"))
+        if self.decider == "v11j" and replay:
+            decided_by, attack_score, threshold, model_name = "v4_replay", v4_score, v4_threshold, MODEL_NAME
+        elif self.decider == "v11j" and isinstance(v11, dict) and v11.get("status") == "scored":
+            decided_by, attack_score, threshold = "v11j", float(v11["score"]), float(v11["threshold"])
+            model_name = V11_MODEL_NAME.format(bundle=self.v11.dir.parent.name + "/" + self.v11.dir.name, op=self.v11.op)
+        else:
+            decided_by = "v4_fallback" if self.decider == "v11j" else "v4"
+            attack_score, threshold, model_name = v4_score, v4_threshold, MODEL_NAME
         prediction = "ATTACK" if attack_score >= threshold else "BENIGN"
         is_alert = prediction == "ATTACK"
         confidence = round(attack_score if is_alert else max(0.0, 1.0 - attack_score), 6)
@@ -276,7 +301,11 @@ class Phase3Predictor:
             "prediction": prediction,
             "attack_score": round(attack_score, 6),
             "threshold": threshold,
-            "model_name": MODEL_NAME,
+            "model_name": model_name,
+            "decided_by": decided_by,
+            "v4_second_opinion": {"prediction": v4_prediction, "attack_score": round(v4_score, 6),
+                                  "threshold": v4_threshold, "alert": v4_prediction == "ATTACK",
+                                  "role": "second opinion" if decided_by == "v11j" else "decision"},
             "confidence": confidence,
             "risk_score": risk_score,
             "severity": severity,
@@ -290,6 +319,7 @@ class Phase3Predictor:
             "inference_ms": inference_ms,
             "batch_size": res["batch_size"],
             "explanation": explanation,
+            "explanation_model": "v4 hybrid (SHAP)",
             "explanation_pending": explanation_pending,
             "v11_shadow": res.get("v11") if self.v11 is not None else {"status": "off", "error": self.v11_error},
             "unit_normalized_sec_to_us": bool(map_meta.get("unit_normalized_sec_to_us", False)),
@@ -333,6 +363,9 @@ def make_handler(predictor: Phase3Predictor):
                         "explainer_loaded": predictor.explainer is not None,
                         "explain_error": predictor.explain_error,
                         "explain_mode": predictor.explain_mode,
+                        "network_decider": {"decider": predictor.decider, "note": predictor.decider_note,
+                                            "fallback": "v4 for flows the v11 model cannot score (no IPs, error) and for replay/test rows (test_run)",
+                                            "rollback": "SENTINEL_NETWORK_DECIDER=v4 and restart"},
                         "v11_shadow": (predictor.v11.info() if predictor.v11 is not None
                                        else {"loaded": False, "error": predictor.v11_error}),
                         "max_batch": MAX_BATCH,
