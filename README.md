@@ -84,6 +84,13 @@ Network is `85.0`, not `100`, because the last **live** capture is older than 7 
 - **Limits:** the java5 threshold comes from CICIDS2017 Monday, not this network: per-network calibration on a separate
   benign capture is advised. The v11 stream context expects flows in start order; a live exporter that writes flows when
   they end gives an approximate context. The live Python Wi-Fi exporter path was not measured with v11j.
+- **First live capture with v11j deciding (2026-12-23, 25 min of the owner's normal use, home Wi-Fi, no attacks;
+  `reports\live_capture_20261223.json`):** 1,767 Java flows through the live path. v11j alerted on **23 (1.30%, Wilson
+  95% [0.87, 1.95])**; v4 would have alerted on 1,183 (66.95%). The 23: 10 DNS-over-TCP to the home router, 10 HTTPS
+  server-to-PC reverse flows, 3 other; all are presumed false positives until triaged. Dashboard after: Network AI
+  Defense **74.6** (was 85.0: the -15 stale-capture penalty is gone, the 23 open alerts cost -25 at the cap), overall
+  **87.4** (was 89.0). Steps: `scripts\live_capture_25min.ps1` (admin) -> `pcap_wifi_to_eth.py` -> `score_pcap_java.py`
+  -> `post_java_flows_live.py`.
 
 ## Additions 2026-12-19 (frozen models unchanged)
 
