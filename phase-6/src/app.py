@@ -16,7 +16,7 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from aggregator import PHASE6_ROOT, collect_unified_snapshot, save_triage_entry  # noqa: E402
+from aggregator import PHASE6_ROOT, collect_unified_snapshot, evidence_for, save_triage_entry  # noqa: E402
 from analyst_auth import TOKEN_HEADER, active_analysts, audit_attempt, authenticate  # noqa: E402
 from report_generator import generate_all_reports  # noqa: E402
 from snapshot_refresher import SnapshotRefresher  # noqa: E402
@@ -777,6 +777,11 @@ function renderAlertsStream() {
     box.innerHTML = '<div style="color:#94a3b8;padding:12px;">No matching alerts for this filter.</div>';
     return;
   }
+  for (const f of _ALERT_FEED) {  // an insider alert keeps its id when it is re-scored: drop AI texts about the older evidence
+    const ev = JSON.stringify([f.summary, f.evidence || null]);
+    if (f.alert_id in _EVID && _EVID[f.alert_id] !== ev) { delete _INV[f.alert_id]; delete _AIEXP[f.alert_id]; }
+    _EVID[f.alert_id] = ev;
+  }
   box.innerHTML = items.map(f => {
     const st = f.triage_status || 'open';
     const aid = esc(f.alert_id || '');
@@ -794,6 +799,7 @@ function renderAlertsStream() {
       ${(f.why && f.why.length) ? `<div style="font-size:11px;margin-bottom:4px;color:#cbd5e1;" title="Shapley contribution to the hybrid attack score vs a benign-median reference (${esc(f.why_method || '')}); explains the model, not ground truth">Why (SHAP): ${f.why.map(w => `<code>${esc(w.feature)}</code> ${(Number(w.contribution) >= 0 ? '+' : '')}${Number(w.contribution).toFixed(3)}`).join(' · ')}</div>` : ''}
       ${f.source === 'NETWORK AI' ? `<div style="font-size:11px;margin-bottom:4px;">${deciderBadge(f)}${f.v11 && f.decided_by !== 'v11j' ? ' ' + v11Badge(f.v11) : ''}</div>` : ''}
       ${(st==='resolved'||st==='false_positive') ? `<div style="font-size:11px;color:${f.triage_justified ? '#86efac' : '#fca5a5'};margin-bottom:4px;">${f.triage_justified ? `Closed by ${esc(f.triage_analyst)}: ${esc(f.triage_note)}` : 'Closed WITHOUT analyst justification - still counted as open in posture score'}</div>` : ''}
+      ${f.triage_reopened ? `<div style="font-size:11px;color:#fbbf24;margin-bottom:4px;">${esc(f.triage_reopened)}. Earlier closure by ${esc(f.triage_analyst)}: ${esc(f.triage_note)}</div>` : ''}
       <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;">
         <span>Source: <code>${esc(f.provenance)}</code></span>
         <span>${esc(f.timestamp)}</span>
@@ -1275,6 +1281,7 @@ function connectStream() {
 }
 
 // ---------------- Per-alert AI explainer (local Ollama; read-only, explains only)
+var _EVID = {};  // alert_id -> evidence the cached AI texts are about
 var _INV = {};  // alert_id -> rendered investigation, kept across dashboard auto-refreshes
 const postJson = (url, body) => fetch(url, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
 let _warmAt = 0;
@@ -2066,6 +2073,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     client=client_ip,
                     audit_extra={"event": "triage_change", "result": "success", "http_status": 200,
                                  "client_ip": client_ip, "auth": "analyst_token"},
+                    evidence=evidence_for(_REFRESHER.current(), req_alert),
                 )
             except ValueError as exc:
                 _reject(400, "rejected_validation", str(exc), analyst=analyst_name)

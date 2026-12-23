@@ -1,5 +1,6 @@
 # Registers two Sentinel-AI tasks for the current user (no admin rights, only while logged on, low priority):
 #   "Sentinel-AI Daily Backup"          every day 13:00    snapshot + SHA-256 manifest + OneDrive copy
+#                                      tried again every hour until that day's backup has succeeded (Docker may be down)
 #   "Sentinel-AI Weekly Restore Drill"  every Sunday 15:00 integrity gate + full restore test + asset register refresh
 # A run missed because the PC was off starts as soon as possible afterwards.
 #
@@ -15,8 +16,11 @@ $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" 
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 1) -MultipleInstances IgnoreNew `
     -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 7 `
     -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 15)
+# "Restart on failure" does not react to exit code 1, so the hourly repetition is the retry; --if-due makes the rest no-ops.
+$daily = New-ScheduledTaskTrigger -Daily -At "13:00"
+$daily.Repetition = (New-ScheduledTaskTrigger -Once -At "13:00" -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Hours 23)).Repetition
 $jobs = @(
-    @{ Name = "Sentinel-AI Daily Backup"; Arg = "backup"; Trigger = New-ScheduledTaskTrigger -Daily -At "13:00"
+    @{ Name = "Sentinel-AI Daily Backup"; Arg = "backup --if-due"; Trigger = $daily
        Desc = "Sentinel-AI: Elasticsearch snapshot, SHA-256 manifest and verified OneDrive copy." },
     @{ Name = "Sentinel-AI Weekly Restore Drill"; Arg = "drill"; Trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At "15:00"
        Desc = "Sentinel-AI: backup integrity gate, full restore test under new names, asset register refresh." }
