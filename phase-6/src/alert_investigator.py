@@ -198,16 +198,19 @@ def start(snapshot: Optional[Dict[str, Any]], alert_id: str, runner: Callable[..
     from alert_explainer import ALERT_ID, find_item
     if not ALERT_ID.match(alert_id or ""):
         return {"http": 400, "error": "alert id must be 12 hex characters"}
+    item = find_item(snapshot, alert_id)
+    # An insider alert keeps its id when it is re-scored, so a finished result only holds for the same evidence.
+    about = [item.get("summary"), item.get("evidence")] if item else None
     with _LOCK:
         j = _JOBS.get(alert_id)
-        if j and (j["state"] == "running" or (j["state"] == "done" and j["result"].get("planner") != "rules")):
+        if j and (j["state"] == "running" or (j["state"] == "done" and j["result"].get("planner") != "rules"
+                                              and (item is None or j.get("about") == about))):
             return {"http": 200, **j}
         if any(x["state"] == "running" for x in _JOBS.values()):
             return {"http": 429, "error": "Another investigation is running; try again when it has finished."}
-        item = find_item(snapshot, alert_id)
         if item is None:
             return {"http": 404, "error": "alert not found in the current dashboard snapshot"}
-        _JOBS[alert_id] = {"state": "running", "steps": [], "result": None, "error": ""}
+        _JOBS[alert_id] = {"state": "running", "steps": [], "result": None, "error": "", "about": about}
         for k in [k for k, v in _JOBS.items() if v["state"] != "running"][:-50]:
             _JOBS.pop(k, None)
 

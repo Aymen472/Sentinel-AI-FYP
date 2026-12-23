@@ -44,6 +44,37 @@ class TestIntegrityHelpers(unittest.TestCase):
         self.assertFalse(j.count_ok(10, 10, -1))
 
 
+class TestDailyRetry(unittest.TestCase):
+    """23 Dec 2026: Docker was down at 13:00 and the only attempt of the day failed."""
+
+    def test_due_until_a_verified_backup_exists_since_13_00(self):
+        due, tz = job().backup_due, timezone(timedelta(hours=5))
+        at = datetime(2026, 12, 23, 16, 0, tzinfo=tz)
+        row = lambda utc, ok=True: {"utc": utc, "ok": ok}  # noqa: E731
+        self.assertTrue(due([], at))
+        self.assertTrue(due([row("2026-12-23T07:59:00+00:00")], at))         # 12:59 local, before the slot
+        self.assertTrue(due([row("2026-12-23T08:05:00+00:00", False)], at))  # failed run
+        self.assertFalse(due([row("2026-12-23T08:05:00+00:00")], at))
+        self.assertFalse(due([row("2026-12-23T08:05:00+00:00")], at.replace(day=24, hour=12)))
+        self.assertTrue(due([row("2026-12-23T08:05:00+00:00")], at.replace(day=24, hour=13)))
+
+    def test_wait_ready_waits_for_recovery_and_gives_up(self):
+        j = job()
+        answers = [j.requests.ConnectionError(), {"status": "red"}, {"status": "yellow"}]
+
+        def call(*_a, **_k):
+            r = answers.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        j.call = call
+        j.wait_ready(5, 0)
+        self.assertEqual(answers, [])
+        answers.append({"status": "red"})
+        with self.assertRaises(RuntimeError):
+            j.wait_ready(0, 0)
+
+
 @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML not installed in this environment")
 class TestJobEvidence(unittest.TestCase):
     def status(self, age_days=0.0, services=("kibana",), **change):

@@ -1,6 +1,7 @@
 """Scheduled Elasticsearch backup, pre-restore integrity gate and restore drill for Sentinel-AI.
 
   python scripts/es_backup_job.py backup   # daily: snapshot -> SHA-256 manifest -> off-host copy -> verify copy
+  python scripts/es_backup_job.py backup --if-due  # scheduled hourly: does nothing if today's backup already succeeded
   python scripts/es_backup_job.py drill    # weekly: integrity gate -> restore ALL sentinel-* under new names -> compare -> clean up
   python scripts/es_backup_job.py verify   # integrity gate only (run this before any real restore)
 
@@ -19,7 +20,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -39,6 +40,8 @@ LOG = ROOT / "phase-5" / "logs" / "es_backup_job.log"
 DRILL_PREFIX = "drillcopy-"
 DRILL_BATCH = 20
 SLOW = "master_timeout=10m"
+READY_WAIT_S = 600  # after a Docker start the shards need a few minutes to recover
+BACKUP_HOUR = 13  # local time of the daily backup, as in register_backup_tasks.ps1
 MIN_FREE_GB = 3.0  # never fill the system drive with the OneDrive copy
 # Frozen models pinned in phase-7/config/expected_hashes.json are copied too (read-only; originals are never changed).
 PINNED = ROOT / "phase-7" / "config" / "expected_hashes.json"
@@ -89,6 +92,14 @@ def count_ok(before: int, after: int, restored: int) -> bool:
     return min(before, after) <= restored <= max(before, after)
 
 
+def backup_due(history: List[Dict[str, Any]], at: datetime) -> bool:
+    """True unless a verified backup was made since the latest 13:00 (local time of `at`)."""
+    slot = at.replace(hour=BACKUP_HOUR, minute=0, second=0, microsecond=0)
+    if slot > at:
+        slot -= timedelta(days=1)
+    return not any(h.get("ok") is True and datetime.fromisoformat(h["utc"]) >= slot for h in history)
+
+
 def write_json(path: Path, data: Dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
@@ -127,6 +138,21 @@ def call(method: str, path: str, timeout: int = 60, **kw: Any) -> Any:
     if r.status_code >= 400:
         raise RuntimeError(f"{method} {path.split('?')[0]} -> HTTP {r.status_code}: {r.text[:300]}")
     return r.json() if r.content else {}
+
+
+def wait_ready(limit_s: float = READY_WAIT_S, pause_s: float = 15) -> None:
+    """Wait for Elasticsearch to answer with all primary shards assigned; a snapshot before that would be partial."""
+    end = time.monotonic() + limit_s
+    while True:
+        try:
+            state = "cluster status " + call("GET", "_cluster/health", timeout=20)["status"]
+            if not state.endswith("red"):
+                return
+        except (requests.RequestException, RuntimeError) as exc:
+            state = type(exc).__name__
+        if time.monotonic() >= end:
+            raise RuntimeError(f"Elasticsearch not ready after {limit_s:.0f} s ({state}); is Docker Desktop running?")
+        time.sleep(pause_s)
 
 
 def counts(pattern: str) -> Dict[str, int]:
@@ -297,8 +323,14 @@ def drill() -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("job", choices=["backup", "drill", "verify"])
-    job = ap.parse_args().job
+    ap.add_argument("--if-due", action="store_true", help="backup only: skip if one succeeded since the latest 13:00")
+    args = ap.parse_args()
+    job = args.job
     try:
+        if job == "backup" and args.if_due and BACKUP_EVIDENCE.is_file():
+            if not backup_due(json.loads(BACKUP_EVIDENCE.read_text(encoding="utf-8")).get("history") or [], datetime.now().astimezone()):
+                return 0
+        wait_ready()
         if job == "verify":
             g = integrity_gate()
             log("verify " + json.dumps(g))

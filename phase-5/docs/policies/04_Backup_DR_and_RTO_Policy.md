@@ -7,7 +7,7 @@
 
 ## 2. Backups Created, Protected, Maintained & Tested (`PR.DS-11`, ISO `A.8.13`)
 - **Daily (13:00, task `Sentinel-AI Daily Backup`):** `scripts/es_backup_job.py backup` snapshots all `sentinel-*` indices, writes a SHA-256 manifest, copies the repository and the 7 frozen model files with pinned hashes to OneDrive, and hashes every copied file. Code and configuration are in Git. Evidence: `docs/evidence/backup_status.json`.
-- Both tasks run only while the PC is on and the user is logged on; a missed run starts later. The audit counts backup evidence only while it is at most 3 days old.
+- Both tasks run only while the PC is on and the user is logged on; a missed run starts later. The daily job waits up to 10 minutes for Elasticsearch and is tried again every hour until that day's backup has succeeded. The audit counts backup evidence only while it is at most 3 days old.
 - **Known limit:** the OneDrive copy has no extra encryption of its own (OneDrive account protection only). The additive copy is never pruned automatically; the job refuses to leave less than 3 GB free on the OneDrive drive.
 
 ## 3. Backup Integrity Verified Before Restoration (`RC.RP-03`)

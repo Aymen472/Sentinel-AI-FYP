@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -150,6 +151,95 @@ class TestTriage(unittest.TestCase):
         self.assertEqual((last["from"], last["to"]), ("investigating", "resolved"))
         state = json.loads((self.dir / "alert_triage_state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["alert-3"]["status"], "resolved")
+
+
+class TestStableInsiderIds(unittest.TestCase):
+    """The insider job re-scores the same document every 10 minutes; a decision must survive that, new evidence must not hide."""
+    NOTE = "own announced lab test"
+
+    def setUp(self):
+        self.agg = aggregator()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def item(self, risk=45.0, count=197, time="2026-12-22T13:49:00Z", extra=(), source="INSIDER UEBA"):
+        reasons = ["isolation_forest_anomaly (score=68.9/100)", f"Elevated PowerShell activity ({count} events, usual 165)", *extra]
+        i = {"source": source, "entity": "PC\\user (analyst)", "timestamp": time, "summary": f"Risk {risk}/100 - {', '.join(reasons[:2])}"}
+        if source == "INSIDER UEBA":
+            i.update(evidence=self.agg.insider_evidence(risk, reasons), _doc=("sentinel-insider-alerts", "live-win-PC-user-2026122213"))
+        return i
+
+    def show(self, item):
+        self.agg.apply_triage(item, self.agg._load_triage_state(self.dir))
+        return item
+
+    def save(self, item, status="false_positive", evidence=True):
+        ev = item["evidence"] if evidence else None
+        self.agg.save_triage_entry(self.dir, item["alert_id"], status, note=self.NOTE, analyst="A", evidence=ev)
+
+    def old_key(self, item):
+        raw = f"{item['source']}|{item['entity']}|{item['timestamp']}|{item['summary']}"
+        return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+
+    def test_id_is_stable_and_12_hex(self):
+        a, b = self.show(self.item()), self.show(self.item(count=300, time="2026-12-22T13:59:00Z"))
+        self.assertEqual(a["alert_id"], b["alert_id"])
+        self.assertRegex(a["alert_id"], r"^[0-9a-f]{12}$")
+        self.assertEqual(a["alert_id"], hashlib.sha1(
+            b"INSIDER UEBA|sentinel-insider-alerts|live-win-PC-user-2026122213").hexdigest()[:12])
+        self.assertNotIn("_doc", a)
+
+    def test_rescored_document_keeps_its_closure(self):
+        self.save(self.show(self.item()))
+        for risk in (45.0, 40.0):
+            i = self.show(self.item(risk=risk, count=300, time="2026-12-22T13:59:00Z"))
+            self.assertEqual((i["triage_status"], i["triage_justified"], i["triage_reopened"]), ("false_positive", True, ""))
+
+    def test_higher_risk_reopens(self):
+        self.save(self.show(self.item()))
+        i = self.show(self.item(risk=60.0))
+        self.assertEqual((i["triage_status"], i["triage_justified"]), ("open", None))
+        self.assertIn("Reopened: new evidence after closure (risk 45 -> 60)", i["triage_reopened"])
+
+    def test_new_reason_kind_reopens_and_can_be_closed_again(self):
+        self.save(self.show(self.item()))
+        more = ("Mass read of protected files (Event 4663: 30 different files)",)
+        i = self.show(self.item(extra=more))
+        self.assertEqual(i["triage_status"], "open")
+        self.assertIn("Mass read of protected files", i["triage_reopened"])
+        self.save(i, "resolved")
+        self.assertEqual(self.show(self.item(extra=more))["triage_status"], "resolved")
+
+    def test_closure_without_recorded_evidence_does_not_hide_the_alert(self):
+        self.save(self.show(self.item()), evidence=False)
+        i = self.show(self.item())
+        self.assertEqual(i["triage_status"], "open")
+        self.assertIn("not recorded", i["triage_reopened"])
+
+    def test_old_key_closure_is_honoured_and_can_be_reopened(self):
+        i = self.item()
+        self.agg.save_triage_entry(self.dir, self.old_key(i), "resolved", note=self.NOTE, analyst="A")
+        i = self.show(i)
+        self.assertEqual((i["triage_status"], i["triage_justified"], i["triage_reopened"]), ("resolved", True, ""))
+        self.save(i, "open")
+        self.assertEqual(self.show(self.item())["triage_status"], "open")
+
+    def test_other_sources_keep_the_text_based_id(self):
+        i = self.show(self.item(source="NETWORK AI"))
+        self.assertEqual(i["alert_id"], self.old_key(i))
+        self.save(i, "resolved", evidence=False)
+        self.assertEqual(self.show(self.item(source="NETWORK AI"))["triage_status"], "resolved")
+
+    def test_evidence_comes_from_the_server_snapshot(self):
+        i = self.show(self.item())
+        snap = {"insider_ueba": {"recent_alerts": [{"doc_index": "sentinel-insider-alerts", "doc_id": "live-win-PC-user-2026122213",
+                                                     "risk_score": 72.5, "reasons": ["Process elevated (UAC) to full admin token"]}]}}
+        self.assertEqual(self.agg.evidence_for(snap, i["alert_id"]), {"risk_score": 72.5, "reason_kinds": ["Process elevated"]})
+        self.assertIsNone(self.agg.evidence_for(snap, "0" * 12))
+        self.assertIsNone(self.agg.evidence_for(None, i["alert_id"]))
 
 
 if __name__ == "__main__":

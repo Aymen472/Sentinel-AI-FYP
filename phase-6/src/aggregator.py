@@ -105,6 +105,76 @@ def _triage_justified(entry: Dict[str, Any]) -> bool:
     )
 
 
+REOPENED_TEXT = "Reopened: new evidence after closure"
+
+
+def insider_alert_id(index: Any, doc_id: Any) -> str:
+    """Stable id of an insider alert. The 10-minute job re-scores the same document, so its time and text change."""
+    return hashlib.sha1(f"INSIDER UEBA|{index}|{doc_id}".encode("utf-8")).hexdigest()[:12]
+
+
+def insider_evidence(risk_score: Any, reasons: Any) -> Dict[str, Any]:
+    """What a triage decision is based on: the risk and the kinds of reasons (text before the first bracket)."""
+    try:
+        risk = round(float(risk_score), 2)
+    except (TypeError, ValueError):
+        risk = 0.0
+    return {"risk_score": risk, "reason_kinds": sorted({str(r).split("(")[0].strip() for r in (reasons or [])} - {""})}
+
+
+def evidence_for(snapshot: Optional[Dict[str, Any]], alert_id: str) -> Optional[Dict[str, Any]]:
+    """Current evidence of an insider alert, from the server's own snapshot (never from the request)."""
+    for a in ((snapshot or {}).get("insider_ueba") or {}).get("recent_alerts") or []:
+        if a.get("doc_id") and insider_alert_id(a.get("doc_index"), a["doc_id"]) == alert_id:
+            return insider_evidence(a.get("risk_score"), a.get("reasons"))
+    return None
+
+
+def new_evidence(closed_on: Any, current: Dict[str, Any]) -> str:
+    """Why a closed insider alert must be looked at again; empty if nothing was added since the closure."""
+    if not isinstance(closed_on, dict):
+        return "the evidence at closure was not recorded"
+    parts = []
+    old_risk = float(closed_on.get("risk_score") or 0.0)
+    if current["risk_score"] > old_risk:
+        parts.append(f"risk {old_risk:g} -> {current['risk_score']:g}")
+    added = [k for k in current["reason_kinds"] if k not in (closed_on.get("reason_kinds") or [])]
+    if added:
+        parts.append("new: " + ", ".join(added))
+    return "; ".join(parts)
+
+
+def apply_triage(item: Dict[str, Any], triage_state: Dict[str, Dict[str, Any]]) -> None:
+    """Set alert_id and the triage fields of one feed item.
+
+    Insider items with a document id use the stable id. Decisions stored earlier under the old text-based key still
+    count until there is one under the stable id. A stable id must not hide new evidence, so a closure under it only
+    holds while the document has no higher risk and no new kind of reason.
+    """
+    raw_key = f"{item['source']}|{item['entity']}|{item['timestamp']}|{item['summary']}"
+    aid = old_id = hashlib.sha1(raw_key.encode("utf-8")).hexdigest()[:12]
+    doc = item.pop("_doc", None)
+    if doc and doc[1]:
+        aid = insider_alert_id(*doc)
+    stable = aid != old_id and aid in triage_state
+    entry = triage_state.get(aid) or triage_state.get(old_id) or {}
+    status = entry.get("status", "open")
+    if status not in VALID_TRIAGE_STATUSES:
+        status = "open"
+    reopened = ""
+    if stable and status in CLOSING_TRIAGE_STATUSES:
+        why = new_evidence(entry.get("evidence"), item["evidence"])
+        if why:
+            status, reopened = "open", f"{REOPENED_TEXT} ({why})"
+    item["alert_id"] = aid
+    item["triage_status"] = status
+    item["triage_reopened"] = reopened
+    item["triage_note"] = entry.get("note", "")
+    item["triage_analyst"] = entry.get("analyst", "")
+    item["triage_justified"] = _triage_justified(entry) if status in CLOSING_TRIAGE_STATUSES else None
+    item["triage_updated_utc"] = entry.get("updated_utc")
+
+
 def save_triage_entry(
     reports_dir: Path,
     alert_id: str,
@@ -113,6 +183,7 @@ def save_triage_entry(
     analyst: str = "",
     client: str = "",
     audit_extra: Optional[Dict[str, Any]] = None,
+    evidence: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     clean_status = str(status or "").strip().lower()
     if clean_status not in VALID_TRIAGE_STATUSES:
@@ -137,6 +208,8 @@ def save_triage_entry(
         "analyst": clean_analyst,
         "updated_utc": datetime.now(timezone.utc).isoformat(),
     }
+    if evidence:
+        entry["evidence"] = evidence
     state[clean_id] = entry
     (reports_dir / "alert_triage_state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
     # Append-only audit trail: every triage change is kept, never rewritten.
@@ -816,6 +889,8 @@ def collect_unified_snapshot(
                 roles = u.get("roles") or []
                 insider_ueba["recent_alerts"].append(
                     {
+                        "doc_index": h.get("_index"),
+                        "doc_id": h.get("_id"),
                         "timestamp": src.get("@timestamp"),
                         "user": u.get("name"),
                         "role": roles[0] if isinstance(roles, list) and roles else str(roles),
@@ -959,6 +1034,8 @@ def collect_unified_snapshot(
                 "severity": str(ia.get("severity") or "medium").lower(),
                 "provenance": "UEBA_BATCH" if ia.get("synthetic") else "LIVE_WINDOWS",
                 "mitre": [t["id"] for t in (tags_for_insider(ia.get("reasons") or []) if tags_for_insider else [])],
+                "evidence": insider_evidence(ia.get("risk_score"), ia.get("reasons")),
+                "_doc": (ia.get("doc_index"), ia.get("doc_id")),
             }
         )
     for g in compliance_posture.get("prioritized_gaps", [])[:5]:
@@ -987,18 +1064,7 @@ def collect_unified_snapshot(
         )
 
     for item in unified_feed:
-        raw_key = f"{item['source']}|{item['entity']}|{item['timestamp']}|{item['summary']}"
-        aid = hashlib.sha1(raw_key.encode("utf-8")).hexdigest()[:12]
-        t_entry = triage_state.get(aid, {})
-        t_status = t_entry.get("status", "open")
-        if t_status not in VALID_TRIAGE_STATUSES:
-            t_status = "open"
-        item["alert_id"] = aid
-        item["triage_status"] = t_status
-        item["triage_note"] = t_entry.get("note", "")
-        item["triage_analyst"] = t_entry.get("analyst", "")
-        item["triage_justified"] = _triage_justified(t_entry) if t_status in CLOSING_TRIAGE_STATUSES else None
-        item["triage_updated_utc"] = t_entry.get("updated_utc")
+        apply_triage(item, triage_state)
 
     # Posture uses every live alert; replayed flows and synthetic employees stay visible in the feed but are not threats
     # to this network. The feed itself is then cut to a readable length (live alerts before demo ones).
