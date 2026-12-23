@@ -21,6 +21,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from insider_engine import InsiderThreatEngine  # noqa: E402
+from data_theft_signals import is_usb_connect, summarize_data_theft, watched_folders  # noqa: E402
 from live_rules import STRONG_REASONS, is_service_identity, load_baseline, score_live  # noqa: E402
 from windows_cmdline_signals import has_attack_signature, ps_volume, strong_signals, summarize_4688  # noqa: E402
 
@@ -349,6 +350,8 @@ def fetch_windows_events_as_sessions(
         uname = str(raw_user).strip()
         if uname in {"", "-"} and str(winlog.get("channel") or "") == "Windows PowerShell":
             uname = fallback_operator  # this channel carries no account; the interactive user runs it
+        elif is_usb_connect(src):
+            uname = fallback_operator  # logged by the machine account, but a person at the PC plugged it in
         elif is_service_identity(uname):
             uname = "SYSTEM"  # judged by the attack rules only, never credited to the operator
 
@@ -358,6 +361,7 @@ def fetch_windows_events_as_sessions(
     sessions: List[Dict[str, Any]] = []
     meta_list: List[Dict[str, Any]] = []
 
+    folders = watched_folders()
     for (host_name, uname), events in grouped.items():
         strong = {k: 0 for k in STRONG_REASONS}
         timestamps: List[datetime] = []
@@ -401,7 +405,10 @@ def fetch_windows_events_as_sessions(
 
         cmd_sig = summarize_4688(events)
         suspicious_ps += cmd_sig["encoded_ps_4688"]
-        if uname == "SYSTEM" and not (suspicious_ps or any(strong.values())):
+        theft = summarize_data_theft(events, folders)
+        if uname == "SYSTEM":
+            theft["protected_files_read"] = 0  # antivirus, search indexing and backup read every file
+        if uname == "SYSTEM" and not (suspicious_ps or any(strong.values()) or theft["usb_files_written"] or theft["exfil_commands"]):
             continue  # nothing to judge: no human behaviour and no attack rule
         latest_ts = max(timestamps) if timestamps else datetime.now(timezone.utc)
         earliest_ts = min(timestamps) if timestamps else latest_ts
@@ -452,6 +459,7 @@ def fetch_windows_events_as_sessions(
                     "encoded_ps_4688": cmd_sig["encoded_ps_4688"],
                     "recon_kinds": cmd_sig["recon_kinds"],
                     "elevation_4688": cmd_sig["elevation_4688"],
+                    **{k: v for k, v in theft.items() if v},
                     **{k: v for k, v in strong.items() if v},
                 },
             }
@@ -590,7 +598,7 @@ def main() -> None:
             ecs_doc["sentinel"]["windows_signals"] = win_meta["windows_signals"]
             ecs_doc["sentinel"]["model_risk_score"] = score_dict["model_risk_score"]
             ecs_doc["sentinel"]["context"] = score_dict["context"]
-            ecs_doc["sentinel"]["rules_version"] = "live-rules-2.1"
+            ecs_doc["sentinel"]["rules_version"] = "live-rules-2.2"
             doc_ids.append(win_meta["doc_id"])
         elif idx < len(meta_list):
             m = meta_list[idx]

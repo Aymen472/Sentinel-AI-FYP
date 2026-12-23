@@ -1,0 +1,4 @@
+{
+  "_comment": "Folders with confidential data. scripts/enable_data_theft_audit.ps1 switches on Windows file auditing for them; live scoring counts files read from them.",
+  "folders": ["D:\\Sentinel_Confidential"]
+}
