@@ -1,9 +1,9 @@
 # v11n: v11 recipe trained on Java CICFlowMeter flows (23 Dec 2026)
 
-**Status: live SHADOW model since 23 Dec 2026** (`bundle_monthu`, op1, threshold 0.0220); frozen v4 stays the alert
-decision. On the fair Mon-Thu comparison v11n op1 trades a little FPR (1.84% vs 0.44%) for full unseen-DDoS recall
-(100% vs 89.9%) and some Botnet (8.8% vs 0%); see *Reading the result*. Rollback to v11j: set
-`SENTINEL_V11_BUNDLE` to `runs/cicids_v11j_live/bundle_all` (its java5 threshold loads from `java_calibration.json`).
+**Status: research result, NOT the live shadow.** It was the live shadow for a few hours on 23 Dec 2026 and was
+taken back out after the lab-capture check below: on the real lab Wi-Fi it flags 85% of benign flows. The live shadow is
+v11j (`bundle_all`, `java5`) again; frozen v4 stays the alert decision. Use v11n with
+`SENTINEL_V11_BUNDLE=<...>/runs/cicids_v11n_live/bundle_monthu`.
 
 ## What changed against v11j
 
@@ -76,3 +76,21 @@ Full numbers: `phase-3/sentinel-ai-inference/parity/v11n_friday_java_eval.json` 
 - 3,000 consecutive Friday Java flows (13:38-13:47, renamed to v4 column names) sent through `/predict/batch`: all
   3,000 scored; largest difference from offline scoring of the same rows 3.6e-06; benign alert rate 0.48% (2,721 benign).
 - The live Python Wi-Fi exporter was not measured with v11n (nor with v11j).
+
+## Lab Wi-Fi check (21 Dec 2026 capture, re-scored 23 Dec): v11n does NOT transfer
+
+`phase-3/sentinel-ai-inference/parity/lab_rescore.py` re-scored the 146,466 Java flows of the 21 Dec lab attack test
+(same flows and v4 scores as `D:/lab_20261221/scored`), output `parity/lab_v11n_rescore_20261221.json`.
+
+| Model | Benign baseline (n = 17,343) alert rate | All non-attacker flows (n = 142,834) | Attack steps caught (of 5 with attacker traffic) |
+|---|---|---|---|
+| v4 (frozen) | 88.21% [87.73, 88.69] | 94.03% | 5 (A1, A2c, A3, A4, A5*) |
+| v11n op1 | 85.29% [84.75, 85.81] | 86.00% | 5 (A1, A2c, A3, A4, A5*) |
+| v11j java5 | **3.98% [3.70, 4.29]** | **3.82%** | 4 (A1, A2c, A3, A5*; misses A4 SMB wrong passwords) |
+
+*A5 counted with its window moved +299 s (capture clock offset). A2a/A2b had no attacker-victim flows (link down).
+
+Why: real home/campus Wi-Fi has traffic CICIDS2017 never had (LLMNR 5355 and mDNS 5353 multicast, WS-Discovery 3702,
+NetBIOS 137/138: 46% of baseline flows are multicast/broadcast). v11n op1's threshold (0.022) sits in the far low tail of
+CICIDS benign scores; median v11n score of the lab baseline is 0.038, so most lab flows cross it. Catching all 5 steps
+with an 85% alert rate is not detection. The Friday result above holds for CICIDS-like traffic only.

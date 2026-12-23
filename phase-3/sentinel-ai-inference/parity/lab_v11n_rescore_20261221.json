@@ -1,0 +1,273 @@
+{
+  "capture_flows": 146466,
+  "attacker_ip": "172.16.9.249",
+  "victim_ip": "172.16.9.95",
+  "models": {
+    "v4 (frozen, alert decision)": {
+      "threshold": null
+    },
+    "v11n op1 (live shadow)": {
+      "bundle": "cicids_v11n_live/bundle_monthu",
+      "operating_point": "op1",
+      "threshold": 0.022013833138937292,
+      "flows_not_scored": 29
+    },
+    "v11j java5 (previous shadow)": {
+      "bundle": "cicids_v11j_live/bundle_all",
+      "operating_point": "java5",
+      "threshold": 0.33075264363207346,
+      "flows_not_scored": 29
+    }
+  },
+  "whole_capture": {
+    "v4 (frozen, alert decision)": {
+      "alerts": 137742,
+      "non_attacker_flows": 142834,
+      "non_attacker_alerts": 134304,
+      "non_attacker_alert_rate_pct": 94.028,
+      "wilson95_pct": [
+        93.904,
+        94.15
+      ]
+    },
+    "v11n op1 (live shadow)": {
+      "alerts": 126463,
+      "non_attacker_flows": 142834,
+      "non_attacker_alerts": 122836,
+      "non_attacker_alert_rate_pct": 85.999,
+      "wilson95_pct": [
+        85.818,
+        86.178
+      ]
+    },
+    "v11j java5 (previous shadow)": {
+      "alerts": 8837,
+      "non_attacker_flows": 142834,
+      "non_attacker_alerts": 5460,
+      "non_attacker_alert_rate_pct": 3.823,
+      "wilson95_pct": [
+        3.724,
+        3.923
+      ]
+    }
+  },
+  "windows": [
+    {
+      "name": "B baseline browsing",
+      "attack": false,
+      "flows_all": 17343,
+      "flows_attacker_victim": 0,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_all": 15299,
+          "alert_rate_pct": 88.214,
+          "wilson95_pct": [
+            87.726,
+            88.686
+          ]
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_all": 14791,
+          "alert_rate_pct": 85.285,
+          "wilson95_pct": [
+            84.75,
+            85.805
+          ]
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_all": 691,
+          "alert_rate_pct": 3.984,
+          "wilson95_pct": [
+            3.703,
+            4.286
+          ]
+        }
+      }
+    },
+    {
+      "name": "A1 nmap SYN scan (-sS -T3)",
+      "attack": true,
+      "flows_all": 269,
+      "flows_attacker_victim": 6,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 6,
+          "detected": true,
+          "seconds_to_first_alert": 5.0
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 6,
+          "detected": true,
+          "seconds_to_first_alert": 5.0
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 6,
+          "detected": true,
+          "seconds_to_first_alert": 5.0
+        }
+      }
+    },
+    {
+      "name": "A2a nmap -sT -sV (host seemed down)",
+      "attack": true,
+      "flows_all": 103,
+      "flows_attacker_victim": 0,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        }
+      }
+    },
+    {
+      "name": "A2b nmap -Pn -sT -sV (link degrading)",
+      "attack": true,
+      "flows_all": 650,
+      "flows_attacker_victim": 0,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        }
+      }
+    },
+    {
+      "name": "A2c nmap -Pn -sT -sV retry (approx window)",
+      "attack": true,
+      "flows_all": 2467,
+      "flows_attacker_victim": 81,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 79,
+          "detected": true,
+          "seconds_to_first_alert": 79.0
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 81,
+          "detected": true,
+          "seconds_to_first_alert": 79.0
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 61,
+          "detected": true,
+          "seconds_to_first_alert": 79.0
+        }
+      }
+    },
+    {
+      "name": "A3 nmap UDP top100",
+      "attack": true,
+      "flows_all": 653,
+      "flows_attacker_victim": 47,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 4,
+          "detected": true,
+          "seconds_to_first_alert": 1.0
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 44,
+          "detected": true,
+          "seconds_to_first_alert": 1.0
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 40,
+          "detected": true,
+          "seconds_to_first_alert": 3.0
+        }
+      }
+    },
+    {
+      "name": "A4 SMB wrong password x10 (smbclient)",
+      "attack": true,
+      "flows_all": 771,
+      "flows_attacker_victim": 12,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 12,
+          "detected": true,
+          "seconds_to_first_alert": 0.0
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 12,
+          "detected": true,
+          "seconds_to_first_alert": 0.0
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        }
+      }
+    },
+    {
+      "name": "A5 hping3 SYN flood 445, 60 s",
+      "attack": true,
+      "flows_all": 79,
+      "flows_attacker_victim": 0,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 0,
+          "detected": false,
+          "seconds_to_first_alert": null
+        }
+      }
+    },
+    {
+      "name": "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)",
+      "attack": true,
+      "flows_all": 4533,
+      "flows_attacker_victim": 3484,
+      "models": {
+        "v4 (frozen, alert decision)": {
+          "alerts_attacker_victim": 3335,
+          "detected": true,
+          "seconds_to_first_alert": 0.0
+        },
+        "v11n op1 (live shadow)": {
+          "alerts_attacker_victim": 3484,
+          "detected": true,
+          "seconds_to_first_alert": 0.0
+        },
+        "v11j java5 (previous shadow)": {
+          "alerts_attacker_victim": 3270,
+          "detected": true,
+          "seconds_to_first_alert": 0.0
+        }
+      }
+    }
+  ],
+  "note": "non-attacker flows are treated as benign (the lab Wi-Fi had other users; not ground truth)."
+}
