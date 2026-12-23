@@ -1,0 +1,126 @@
+{
+ "history_check": {
+  "built_utc": "2026-12-23T11:03:48+00:00",
+  "days": 45,
+  "events_4688": 430012,
+  "distinct_commands": 38214,
+  "empty_commands": 1,
+  "distinct_commands_naming_tool": {
+   "curl": 444,
+   "rclone": 4,
+   "web_request": 7,
+   "archive_or_copy": 48
+  },
+  "matching_events": 0,
+  "matching_distinct_commands": 0,
+  "matches_by_kind": {},
+  "user_hours_with_match": 0,
+  "stored_user_hours_in_history": 294,
+  "rescored_user_hours": 0,
+  "extra_alerts_2_2_vs_2_1": 0,
+  "already_alert_in_2_1": 0,
+  "severity_changed": 0,
+  "user_hours_not_in_history": 0,
+  "file_and_usb_rules": "not testable on history (no 4663/6416 events)"
+ },
+ "live_test": {
+  "files": 30,
+  "control_reads": 5,
+  "steps": [
+   {
+    "step": "create",
+    "start_utc": "2026-12-23T15:17:05.304621+00:00",
+    "action_end_utc": "2026-12-23T15:17:05.323542+00:00",
+    "window_end_utc": "2026-12-23T15:17:06.329780+00:00",
+    "events_4663": 0,
+    "scored": []
+   },
+   {
+    "step": "control",
+    "start_utc": "2026-12-23T15:17:23.205777+00:00",
+    "action_end_utc": "2026-12-23T15:17:23.237423+00:00",
+    "window_end_utc": "2026-12-23T15:17:24.242496+00:00",
+    "events_4663": 5,
+    "scored": [
+     {
+      "group": "operator",
+      "risk_score": 30.0,
+      "severity": "low",
+      "alert": false,
+      "model_risk_score": 59.73,
+      "reasons": [
+       "isolation_forest_anomaly (score=70.8/100)"
+      ],
+      "signals": {
+       "protected_files_read": 5,
+       "exfil_commands": 0,
+       "usb_files_written": 0,
+       "usb_connected": 0
+      },
+      "attack_ids": []
+     }
+    ]
+   },
+   {
+    "step": "copy",
+    "start_utc": "2026-12-23T15:17:50.806706+00:00",
+    "action_end_utc": "2026-12-23T15:17:52.273017+00:00",
+    "window_end_utc": "2026-12-23T15:17:53.279005+00:00",
+    "events_4663": 30,
+    "scored": [
+     {
+      "group": "operator",
+      "risk_score": 100.0,
+      "severity": "high",
+      "alert": true,
+      "model_risk_score": 59.73,
+      "reasons": [
+       "isolation_forest_anomaly (score=70.8/100)",
+       "Mass read of protected files (Event 4663: 30 different files)",
+       "Data upload or protected-folder packing command (Event 4688: 1)"
+      ],
+      "signals": {
+       "protected_files_read": 30,
+       "exfil_commands": 1,
+       "usb_files_written": 0,
+       "usb_connected": 0
+      },
+      "attack_ids": [
+       "T1005",
+       "T1567"
+      ]
+     }
+    ]
+   },
+   {
+    "step": "upload",
+    "start_utc": "2026-12-23T15:18:27.545159+00:00",
+    "action_end_utc": "2026-12-23T15:18:28.243233+00:00",
+    "window_end_utc": "2026-12-23T15:18:29.256651+00:00",
+    "events_4663": 1,
+    "scored": [
+     {
+      "group": "operator",
+      "risk_score": 65.0,
+      "severity": "medium",
+      "alert": true,
+      "model_risk_score": 59.73,
+      "reasons": [
+       "isolation_forest_anomaly (score=70.8/100)",
+       "Data upload or protected-folder packing command (Event 4688: 1)"
+      ],
+      "signals": {
+       "protected_files_read": 1,
+       "exfil_commands": 1,
+       "usb_files_written": 0,
+       "usb_connected": 0
+      },
+      "attack_ids": [
+       "T1567"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

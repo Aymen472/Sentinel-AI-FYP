@@ -13,6 +13,7 @@ What changes (the model bundle itself is only read):
   3. PowerShell text counts only with an attack signature (see windows_cmdline_signals).
   4. Strong attack rules put the risk at STRONG_FLOOR or more, so a quiet attack is not hidden by a low model score.
   5. SYSTEM, service and virtual accounts are judged by rules only and are not credited to the operator.
+  6. Data-theft rules (2026-12-23, data_theft_signals): many protected files read, files copied to USB, upload commands.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ ALERT_AT = 45.0
 MIN_HISTORY_HOURS = 40      # active hours needed before a user's own baseline is trusted
 MIN_HOUR_DAYS = 2           # an hour is usual if the user was active then (+/- 1 h) on at least this many earlier days
 MIN_4672, MIN_PS = 20, 25   # the limits used before; a personal limit is never lower
+MIN_PROTECTED, MIN_USB = 20, 10  # distinct files in one window: read from a watched folder / written to a USB drive
 
 STRONG_REASONS = {
     "credential_dump": "Credential dumping command (LSASS memory or SAM/NTDS copy)",
@@ -114,10 +116,25 @@ def rule_hits(sig: Dict[str, Any], b: Optional[Dict[str, Any]]) -> Dict[str, Any
     if sig.get("elevation_4688", 0) >= 1:
         boost += 10.0
         reasons.append(f"Process elevated (UAC) to full admin token (Event 4688: {sig['elevation_4688']})")
+    theft = 0  # data-theft rules that are strong enough on their own
+    n_read, n_usb = sig.get("protected_files_read", 0), sig.get("usb_files_written", 0)
+    if n_read >= MIN_PROTECTED:
+        theft += 1
+        reasons.append(f"Mass read of protected files (Event 4663: {n_read} different files)")
+    if n_usb >= MIN_USB:
+        theft += 1
+        reasons.append(f"Bulk copy to USB storage (Event 4663: {n_usb} different files)")
+    elif n_usb or sig.get("usb_connected", 0):
+        boost += 10.0
+        reasons.append(f"USB storage used ({n_usb} file(s) written)")
+    if sig.get("exfil_commands", 0) > 0:
+        theft += 1
+        reasons.append(f"Data upload or protected-folder packing command (Event 4688: {sig['exfil_commands']})")
+    boost += 35.0 * theft
     strong = [k for k in STRONG_REASONS if sig.get(k, 0) > 0]
     reasons += [f"{STRONG_REASONS[k]} ({sig[k]})" for k in strong]
     boost += 35.0 * len(strong)
-    is_strong = bool(strong) or sig.get("suspicious_ps", 0) > 0 or sig.get("failed_4625", 0) >= 3 or len(recon) >= 3
+    is_strong = bool(strong) or theft > 0 or sig.get("suspicious_ps", 0) > 0 or sig.get("failed_4625", 0) >= 3 or len(recon) >= 3
     return {"boost": boost, "reasons": reasons, "strong": is_strong}
 
 
