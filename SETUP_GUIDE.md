@@ -2,7 +2,7 @@
 
 **How to run Sentinel-AI on your own Windows PC, step by step**
 
-Version 1.0 · 16 December 2026 · Repository: `github.com/Aymen472/Sentinel-AI-FYP` (branch `main`)
+Version 1.1 · 24 December 2026 (v11j live network model, scheduled tasks) · Repository: `github.com/Aymen472/Sentinel-AI-FYP` (branch `main`)
 
 ---
 
@@ -78,11 +78,13 @@ The trained models and the development CSV are **not in GitHub** (they are git-i
 
 ```powershell
 cd D:\Sentinel_AI_Project
-tar -a -c -f "$env:USERPROFILE\Desktop\sentinel_model_pack.zip" phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models phase-2/sentinel-ai-ml/models phase-2/sentinel-ai-ml/data/cicids_dev.csv
+tar -a -c -f "$env:USERPROFILE\Desktop\sentinel_model_pack.zip" phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models phase-2/sentinel-ai-ml/models phase-2/sentinel-ai-ml/data/cicids_dev.csv phase-2/sentinel-ai-ml/runs/cicids_v11j_live/bundle_all
 Get-Item "$env:USERPROFILE\Desktop\sentinel_model_pack.zip" | Select-Object Name, Length
 ```
 
-Expected size: roughly 640 MB (models folder about 563 MB, v4 models about 9 MB, `cicids_dev.csv` about 62 MB). `tar.exe` is built into Windows 10 and 11 and keeps the folder structure. Do **not** use `Compress-Archive`, because it flattens folders.
+Expected size: roughly 660 MB (models folder about 563 MB, v4 models about 9 MB, `cicids_dev.csv` about 62 MB, v11j bundle about 25 MB).
+
+The **v11j bundle** (`runs\cicids_v11j_live\bundle_all`) is the model that decides live network alerts since 23 December 2026; frozen v4 is kept as the second opinion. Only its small `.json` files are in GitHub. Without the `.pkl` and `.keras` files from the pack, Phase 3 still starts, but every live flow silently falls back to v4 (Part 7.2 shows how to check). `tar.exe` is built into Windows 10 and 11 and keeps the folder structure. Do **not** use `Compress-Archive`, because it flattens folders.
 
 Never put `.env`, certificates, `mfa\` secrets or `elasticsearch\data` into any zip you share.
 
@@ -202,6 +204,22 @@ Test-Path phase-2\sentinel-ai-ml\data\cicids_dev.csv
 Check: all **7** lines say `OK` and the last line says `True`. The Phase 4 bundle comes from GitHub itself; the other six come from the pack.
 
 If a line says `MISMATCH` or `MISSING`, download the pack again. **Never edit `expected_hashes.json` to make it pass.**
+
+**Step 4.** Check the v11j bundle against its own hash list (`SHA256SUMS.json`, which comes from GitHub):
+
+```powershell
+cd D:\Sentinel_AI_Project\phase-2\sentinel-ai-ml\runs\cicids_v11j_live\bundle_all
+$sums = Get-Content SHA256SUMS.json -Raw | ConvertFrom-Json
+foreach ($p in $sums.PSObject.Properties) {
+  if (Test-Path $p.Name) {
+    $h = (Get-FileHash -Algorithm SHA256 $p.Name).Hash.ToLower()
+    if ($h -eq $p.Value) { "OK       $($p.Name)" } else { "MISMATCH $($p.Name)" }
+  } else { "MISSING  $($p.Name)" }
+}
+cd D:\Sentinel_AI_Project
+```
+
+Check: all **7** lines say `OK` (two DNN, two RF, two XGBoost files and `v11_config.json`).
 
 ---
 
@@ -481,6 +499,20 @@ Invoke-RestMethod http://127.0.0.1:8001/health
 
 Check: `/health` on port 8000 shows `status : ready` and 79 features. Two Python windows stay open; closing them stops the services.
 
+**Check that v11j really decides live alerts:**
+
+```powershell
+$h = Invoke-RestMethod http://127.0.0.1:8000/health
+$h.network_decider | Format-List decider, note
+$h.v11_shadow | Format-List
+```
+
+Check: `decider` is `v11j` and `note` is empty, and `v11_shadow` does **not** say `loaded : False`. If `note` says "v11 bundle not loaded ... every flow falls back to v4", the v11j files from the pack are missing or in the wrong folder: repeat Part 4 Step 4, then close the two Phase 3 windows and run `.\start_phase3.ps1` again.
+
+- Replay and test flows (like Part 7.1) are always decided by v4 on purpose, because they test the frozen v4 contract. Live flows go to v11j.
+- To go back to v4 for live flows: set `$env:SENTINEL_NETWORK_DECIDER = "v4"` in the PowerShell window before `.\start_phase3.ps1`.
+- Honest limit: v11j's threshold was calibrated on Java CICFlowMeter flows of the CICIDS2017 Monday capture. Thresholds do not carry over perfectly to other networks, so alert rates on your Wi-Fi can differ from the owner's PC.
+
 Known limit (do not hide it): the live Wi-Fi CICFlowMeter path is not numerically equal to the training features, so the verification script shows a **WARN** for "Live Wi-Fi Exporter Compatibility Gate". That WARN is expected.
 
 ---
@@ -665,6 +697,59 @@ powershell -ExecutionPolicy Bypass -File .\start_live_cni_agent.ps1 -Once
 Without `-Once` it repeats every 30 seconds until you press Ctrl+C. Stop it any time with `stop_live_cni_agent.ps1`.
 
 Note: on a normal Windows PC four Phase 4 features (database and file activity) have no source, so they are filled with global normal means. This is a documented limitation.
+
+### 12.5 Scheduled tasks (optional, normal PowerShell, no Administrator)
+
+The owner's PC runs five Windows scheduled tasks. Each runs as your own account with limited rights, only while you are logged on. Register the ones you need, from a **normal** PowerShell window:
+
+| Task | What it does | Needs first |
+|---|---|---|
+| Sentinel-AI Live Insider Scoring | Every 10 min: scores new Windows events with the frozen Phase 4 model, writes `sentinel-insider-alerts` | Parts 8 and 12 |
+| Sentinel-AI Policy Evidence | Daily 07:30: read-only snapshot of Windows security settings (password policy, Defender, BitLocker state, patches) for Phase 5 | Part 9 |
+| Sentinel-AI Daily Backup | Daily 13:00, retried hourly until it works: Elasticsearch snapshot, SHA-256 manifest, copy to OneDrive | Part 6, `.venv-phase6` (Part 5) |
+| Sentinel-AI Weekly Restore Drill | Sunday 15:00: checks the backup and test-restores it under new index names | Same as Daily Backup |
+| Sentinel-AI Weekly Vulnerability Scan | Saturday 14:00: Trivy scan of the running images and requirements files | Trivy (below) |
+
+```powershell
+cd D:\Sentinel_AI_Project
+powershell -ExecutionPolicy Bypass -File scripts\register_live_insider_task.ps1
+powershell -ExecutionPolicy Bypass -File scripts\register_backup_tasks.ps1
+```
+
+The Policy Evidence task has no register script; create it with:
+
+```powershell
+$a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "D:\Sentinel_AI_Project\scripts\collect_windows_policy.ps1"'
+$t = New-ScheduledTaskTrigger -Daily -At "07:30"
+$p = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "Sentinel-AI Policy Evidence" -Action $a -Trigger $t -Principal $p -Settings $s -Force | Select-Object TaskName, State
+```
+
+For the vulnerability scan, first download `trivy_0.77.0_windows-64bit.zip` from `https://github.com/aquasecurity/trivy/releases/tag/v0.77.0` into `D:\Sentinel_AI_Project\tools\trivy\` (the `tools\` folder is git-ignored) and check it:
+
+```powershell
+cd D:\Sentinel_AI_Project\tools\trivy
+(Get-FileHash -Algorithm SHA256 trivy_0.77.0_windows-64bit.zip).Hash.ToLower()
+```
+
+Continue only if it prints `a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb`. Then:
+
+```powershell
+Expand-Archive trivy_0.77.0_windows-64bit.zip -DestinationPath bin -Force
+cd D:\Sentinel_AI_Project
+powershell -ExecutionPolicy Bypass -File scripts\register_vuln_scan_task.ps1
+```
+
+Check all tasks (a `LastTaskResult` of `0` means the last run worked; a task that has not run yet shows another number):
+
+```powershell
+Get-ScheduledTask -TaskName "Sentinel-AI*" | ForEach-Object { $i = $_ | Get-ScheduledTaskInfo; [pscustomobject]@{ Task = $_.TaskName; State = $_.State; LastRun = $i.LastRunTime; LastTaskResult = $i.LastTaskResult } } | Format-Table -AutoSize
+```
+
+- The backup copies the snapshot to `%OneDrive%\Sentinel-AI-Backups`. Without OneDrive the local snapshot still works and the evidence file says the off-host copy was skipped.
+- Remove a task with `Unregister-ScheduledTask -TaskName "<name>" -Confirm:$false`.
+- These tasks keep running after a reboot, but a Windows **sign-out** stops them until you log on again.
 
 ---
 
