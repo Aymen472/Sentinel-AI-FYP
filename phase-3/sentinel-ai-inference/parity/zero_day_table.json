@@ -1,0 +1,807 @@
+{
+  "beacon": "infra op5",
+  "sets": {
+    "lab21": {
+      "v11j": {
+        "heldout_benign_fpr": {
+          "k": 2964,
+          "n": 71416,
+          "pct": 4.15,
+          "wilson95": [
+            4.006,
+            4.299
+          ]
+        },
+        "lab_steps": {
+          "A1 nmap SYN scan (-sS -T3)": {
+            "pair_flows": 6,
+            "alerts": 6
+          },
+          "A2a nmap -sT -sV (host seemed down)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2b nmap -Pn -sT -sV (link degrading)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2c nmap -Pn -sT -sV retry (approx window)": {
+            "pair_flows": 81,
+            "alerts": 61
+          },
+          "A3 nmap UDP top100": {
+            "pair_flows": 47,
+            "alerts": 40
+          },
+          "A4 SMB wrong password x10 (smbclient)": {
+            "pair_flows": 12,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)": {
+            "pair_flows": 3484,
+            "alerts": 3270
+          }
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A5"
+        ]
+      },
+      "v11n": {
+        "heldout_benign_fpr": {
+          "k": 60071,
+          "n": 71416,
+          "pct": 84.114,
+          "wilson95": [
+            83.844,
+            84.38
+          ]
+        },
+        "lab_steps": {
+          "A1 nmap SYN scan (-sS -T3)": {
+            "pair_flows": 6,
+            "alerts": 6
+          },
+          "A2a nmap -sT -sV (host seemed down)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2b nmap -Pn -sT -sV (link degrading)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2c nmap -Pn -sT -sV retry (approx window)": {
+            "pair_flows": 81,
+            "alerts": 81
+          },
+          "A3 nmap UDP top100": {
+            "pair_flows": 47,
+            "alerts": 44
+          },
+          "A4 SMB wrong password x10 (smbclient)": {
+            "pair_flows": 12,
+            "alerts": 12
+          },
+          "A5 hping3 SYN flood 445, 60 s": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)": {
+            "pair_flows": 3484,
+            "alerts": 3484
+          }
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "v11u": {
+        "heldout_benign_fpr": {
+          "k": 1102,
+          "n": 71416,
+          "pct": 1.543,
+          "wilson95": [
+            1.455,
+            1.636
+          ]
+        },
+        "lab_steps": {
+          "A1 nmap SYN scan (-sS -T3)": {
+            "pair_flows": 6,
+            "alerts": 5
+          },
+          "A2a nmap -sT -sV (host seemed down)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2b nmap -Pn -sT -sV (link degrading)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2c nmap -Pn -sT -sV retry (approx window)": {
+            "pair_flows": 81,
+            "alerts": 40
+          },
+          "A3 nmap UDP top100": {
+            "pair_flows": 47,
+            "alerts": 37
+          },
+          "A4 SMB wrong password x10 (smbclient)": {
+            "pair_flows": 12,
+            "alerts": 1
+          },
+          "A5 hping3 SYN flood 445, 60 s": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)": {
+            "pair_flows": 3484,
+            "alerts": 3483
+          }
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "beacon": {
+        "heldout_benign_fpr": {
+          "k": 0,
+          "n": 71416,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.005
+          ]
+        },
+        "lab_steps": {
+          "A1 nmap SYN scan (-sS -T3)": {
+            "pair_flows": 6,
+            "alerts": 0
+          },
+          "A2a nmap -sT -sV (host seemed down)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2b nmap -Pn -sT -sV (link degrading)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2c nmap -Pn -sT -sV retry (approx window)": {
+            "pair_flows": 81,
+            "alerts": 0
+          },
+          "A3 nmap UDP top100": {
+            "pair_flows": 47,
+            "alerts": 0
+          },
+          "A4 SMB wrong password x10 (smbclient)": {
+            "pair_flows": 12,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)": {
+            "pair_flows": 3484,
+            "alerts": 3484
+          }
+        },
+        "lab_steps_caught": [
+          "A5"
+        ]
+      },
+      "v11j+beacon": {
+        "heldout_benign_fpr": {
+          "k": 2964,
+          "n": 71416,
+          "pct": 4.15,
+          "wilson95": [
+            4.006,
+            4.299
+          ]
+        },
+        "lab_steps": {
+          "A1 nmap SYN scan (-sS -T3)": {
+            "pair_flows": 6,
+            "alerts": 6
+          },
+          "A2a nmap -sT -sV (host seemed down)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2b nmap -Pn -sT -sV (link degrading)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2c nmap -Pn -sT -sV retry (approx window)": {
+            "pair_flows": 81,
+            "alerts": 61
+          },
+          "A3 nmap UDP top100": {
+            "pair_flows": 47,
+            "alerts": 40
+          },
+          "A4 SMB wrong password x10 (smbclient)": {
+            "pair_flows": 12,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)": {
+            "pair_flows": 3484,
+            "alerts": 3484
+          }
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A5"
+        ]
+      },
+      "v11u+beacon": {
+        "heldout_benign_fpr": {
+          "k": 1102,
+          "n": 71416,
+          "pct": 1.543,
+          "wilson95": [
+            1.455,
+            1.636
+          ]
+        },
+        "lab_steps": {
+          "A1 nmap SYN scan (-sS -T3)": {
+            "pair_flows": 6,
+            "alerts": 5
+          },
+          "A2a nmap -sT -sV (host seemed down)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2b nmap -Pn -sT -sV (link degrading)": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A2c nmap -Pn -sT -sV retry (approx window)": {
+            "pair_flows": 81,
+            "alerts": 40
+          },
+          "A3 nmap UDP top100": {
+            "pair_flows": 47,
+            "alerts": 37
+          },
+          "A4 SMB wrong password x10 (smbclient)": {
+            "pair_flows": 12,
+            "alerts": 1
+          },
+          "A5 hping3 SYN flood 445, 60 s": {
+            "pair_flows": 0,
+            "alerts": 0
+          },
+          "A5 hping3 SYN flood 445, 60 s (+299 s capture clock)": {
+            "pair_flows": 3484,
+            "alerts": 3484
+          }
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      }
+    },
+    "home23": {
+      "v11j": {
+        "heldout_benign_fpr": {
+          "k": 10,
+          "n": 883,
+          "pct": 1.133,
+          "wilson95": [
+            0.616,
+            2.072
+          ]
+        }
+      },
+      "v11n": {
+        "heldout_benign_fpr": {
+          "k": 315,
+          "n": 883,
+          "pct": 35.674,
+          "wilson95": [
+            32.582,
+            38.889
+          ]
+        }
+      },
+      "v11u": {
+        "heldout_benign_fpr": {
+          "k": 6,
+          "n": 883,
+          "pct": 0.68,
+          "wilson95": [
+            0.312,
+            1.475
+          ]
+        }
+      },
+      "beacon": {
+        "heldout_benign_fpr": {
+          "k": 0,
+          "n": 883,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.433
+          ]
+        }
+      },
+      "v11j+beacon": {
+        "heldout_benign_fpr": {
+          "k": 10,
+          "n": 883,
+          "pct": 1.133,
+          "wilson95": [
+            0.616,
+            2.072
+          ]
+        }
+      },
+      "v11u+beacon": {
+        "heldout_benign_fpr": {
+          "k": 6,
+          "n": 883,
+          "pct": 0.68,
+          "wilson95": [
+            0.312,
+            1.475
+          ]
+        }
+      }
+    },
+    "cicids_friday": {
+      "v11j": {
+        "benign_fpr": {
+          "k": 1601,
+          "n": 222625,
+          "pct": 0.719,
+          "wilson95": [
+            0.685,
+            0.755
+          ]
+        },
+        "recall": {
+          "DDoS": {
+            "k": 153457,
+            "n": 161743,
+            "pct": 94.877,
+            "wilson95": [
+              94.769,
+              94.983
+            ]
+          },
+          "Portscan": {
+            "k": 159060,
+            "n": 159066,
+            "pct": 99.996,
+            "wilson95": [
+              99.992,
+              99.998
+            ]
+          },
+          "Botnet": {
+            "k": 735,
+            "n": 736,
+            "pct": 99.864,
+            "wilson95": [
+              99.234,
+              99.976
+            ]
+          }
+        }
+      },
+      "v11n": {
+        "benign_fpr": {
+          "k": 4104,
+          "n": 222625,
+          "pct": 1.843,
+          "wilson95": [
+            1.788,
+            1.9
+          ]
+        },
+        "recall": {
+          "DDoS": {
+            "k": 161741,
+            "n": 161743,
+            "pct": 99.999,
+            "wilson95": [
+              99.995,
+              100.0
+            ]
+          },
+          "Portscan": {
+            "k": 159065,
+            "n": 159066,
+            "pct": 99.999,
+            "wilson95": [
+              99.996,
+              100.0
+            ]
+          },
+          "Botnet": {
+            "k": 65,
+            "n": 736,
+            "pct": 8.832,
+            "wilson95": [
+              6.989,
+              11.101
+            ]
+          }
+        }
+      },
+      "v11u": {
+        "benign_fpr": {
+          "k": 769,
+          "n": 222625,
+          "pct": 0.345,
+          "wilson95": [
+            0.322,
+            0.371
+          ]
+        },
+        "recall": {
+          "DDoS": {
+            "k": 161738,
+            "n": 161743,
+            "pct": 99.997,
+            "wilson95": [
+              99.993,
+              99.999
+            ]
+          },
+          "Portscan": {
+            "k": 159041,
+            "n": 159066,
+            "pct": 99.984,
+            "wilson95": [
+              99.977,
+              99.989
+            ]
+          },
+          "Botnet": {
+            "k": 0,
+            "n": 736,
+            "pct": 0.0,
+            "wilson95": [
+              0.0,
+              0.519
+            ]
+          }
+        }
+      },
+      "beacon": {
+        "benign_fpr": {
+          "k": 2096,
+          "n": 222625,
+          "pct": 0.941,
+          "wilson95": [
+            0.902,
+            0.982
+          ]
+        },
+        "recall": {
+          "DDoS": {
+            "k": 0,
+            "n": 161743,
+            "pct": 0.0,
+            "wilson95": [
+              0.0,
+              0.002
+            ]
+          },
+          "Portscan": {
+            "k": 6535,
+            "n": 159066,
+            "pct": 4.108,
+            "wilson95": [
+              4.012,
+              4.207
+            ]
+          },
+          "Botnet": {
+            "k": 473,
+            "n": 736,
+            "pct": 64.266,
+            "wilson95": [
+              60.738,
+              67.646
+            ]
+          }
+        }
+      },
+      "v11j+beacon": {
+        "benign_fpr": {
+          "k": 3682,
+          "n": 222625,
+          "pct": 1.654,
+          "wilson95": [
+            1.602,
+            1.708
+          ]
+        },
+        "recall": {
+          "DDoS": {
+            "k": 153457,
+            "n": 161743,
+            "pct": 94.877,
+            "wilson95": [
+              94.769,
+              94.983
+            ]
+          },
+          "Portscan": {
+            "k": 159060,
+            "n": 159066,
+            "pct": 99.996,
+            "wilson95": [
+              99.992,
+              99.998
+            ]
+          },
+          "Botnet": {
+            "k": 736,
+            "n": 736,
+            "pct": 100.0,
+            "wilson95": [
+              99.481,
+              100.0
+            ]
+          }
+        }
+      },
+      "v11u+beacon": {
+        "benign_fpr": {
+          "k": 2835,
+          "n": 222625,
+          "pct": 1.273,
+          "wilson95": [
+            1.228,
+            1.321
+          ]
+        },
+        "recall": {
+          "DDoS": {
+            "k": 161738,
+            "n": 161743,
+            "pct": 99.997,
+            "wilson95": [
+              99.993,
+              99.999
+            ]
+          },
+          "Portscan": {
+            "k": 159041,
+            "n": 159066,
+            "pct": 99.984,
+            "wilson95": [
+              99.977,
+              99.989
+            ]
+          },
+          "Botnet": {
+            "k": 473,
+            "n": 736,
+            "pct": 64.266,
+            "wilson95": [
+              60.738,
+              67.646
+            ]
+          }
+        }
+      }
+    },
+    "cse18": {
+      "v11j": {
+        "c2_flow_recall": {
+          "k": 284984,
+          "n": 286363,
+          "pct": 99.518,
+          "wilson95": [
+            99.492,
+            99.543
+          ]
+        },
+        "infected_hosts_caught": "10/10",
+        "benign_fpr_all_non_c2": {
+          "k": 10056,
+          "n": 145612,
+          "pct": 6.906,
+          "wilson95": [
+            6.777,
+            7.037
+          ]
+        }
+      },
+      "v11n": {
+        "c2_flow_recall": {
+          "k": 286223,
+          "n": 286363,
+          "pct": 99.951,
+          "wilson95": [
+            99.942,
+            99.959
+          ]
+        },
+        "infected_hosts_caught": "10/10",
+        "benign_fpr_all_non_c2": {
+          "k": 66329,
+          "n": 145612,
+          "pct": 45.552,
+          "wilson95": [
+            45.296,
+            45.808
+          ]
+        }
+      },
+      "v11u": {
+        "c2_flow_recall": {
+          "k": 285257,
+          "n": 286363,
+          "pct": 99.614,
+          "wilson95": [
+            99.59,
+            99.636
+          ]
+        },
+        "infected_hosts_caught": "10/10",
+        "benign_fpr_all_non_c2": {
+          "k": 17281,
+          "n": 145612,
+          "pct": 11.868,
+          "wilson95": [
+            11.703,
+            12.035
+          ]
+        }
+      },
+      "beacon": {
+        "c2_flow_recall": {
+          "k": 0,
+          "n": 286363,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "infected_hosts_caught": "0/10",
+        "benign_fpr_all_non_c2": {
+          "k": 9993,
+          "n": 145612,
+          "pct": 6.863,
+          "wilson95": [
+            6.734,
+            6.994
+          ]
+        }
+      },
+      "v11j+beacon": {
+        "c2_flow_recall": {
+          "k": 284984,
+          "n": 286363,
+          "pct": 99.518,
+          "wilson95": [
+            99.492,
+            99.543
+          ]
+        },
+        "infected_hosts_caught": "10/10",
+        "benign_fpr_all_non_c2": {
+          "k": 16806,
+          "n": 145612,
+          "pct": 11.542,
+          "wilson95": [
+            11.379,
+            11.707
+          ]
+        }
+      },
+      "v11u+beacon": {
+        "c2_flow_recall": {
+          "k": 285257,
+          "n": 286363,
+          "pct": 99.614,
+          "wilson95": [
+            99.59,
+            99.636
+          ]
+        },
+        "infected_hosts_caught": "10/10",
+        "benign_fpr_all_non_c2": {
+          "k": 21798,
+          "n": 145612,
+          "pct": 14.97,
+          "wilson95": [
+            14.788,
+            15.154
+          ]
+        }
+      }
+    }
+  },
+  "owner_heldout_pooled": {
+    "v11j": {
+      "k": 2974,
+      "n": 72299,
+      "pct": 4.113,
+      "wilson95": [
+        3.971,
+        4.261
+      ]
+    },
+    "v11n": {
+      "k": 60386,
+      "n": 72299,
+      "pct": 83.523,
+      "wilson95": [
+        83.25,
+        83.791
+      ]
+    },
+    "v11u": {
+      "k": 1108,
+      "n": 72299,
+      "pct": 1.533,
+      "wilson95": [
+        1.446,
+        1.625
+      ]
+    },
+    "beacon": {
+      "k": 0,
+      "n": 72299,
+      "pct": 0.0,
+      "wilson95": [
+        0.0,
+        0.005
+      ]
+    },
+    "v11j+beacon": {
+      "k": 2974,
+      "n": 72299,
+      "pct": 4.113,
+      "wilson95": [
+        3.971,
+        4.261
+      ]
+    },
+    "v11u+beacon": {
+      "k": 1108,
+      "n": 72299,
+      "pct": 1.533,
+      "wilson95": [
+        1.446,
+        1.625
+      ]
+    }
+  }
+}

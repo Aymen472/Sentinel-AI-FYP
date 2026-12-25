@@ -1,0 +1,740 @@
+{
+  "what": "Beacon detector: threshold on benign data only, then host-window and flow false-alarm / recall numbers.",
+  "window_s": 1800,
+  "step_s": 900,
+  "min_conn": 6,
+  "thresholds": {
+    "raw": {
+      "per_source": {
+        "cicids_monthu": {
+          "benign_host_windows": 1816,
+          "op1": 1.0,
+          "op5": 0.9833333333333334
+        },
+        "lab21_train": {
+          "benign_host_windows": 2825,
+          "op1": 0.9442765952035808,
+          "op5": 0.8549663299663299
+        },
+        "home23_train": {
+          "benign_host_windows": 18,
+          "op1": 0.923596169985504,
+          "op5": 0.923596169985504
+        }
+      },
+      "op1": 1.0,
+      "op5": 0.9833333333333334
+    },
+    "infra": {
+      "per_source": {
+        "cicids_monthu": {
+          "benign_host_windows": 1816,
+          "op1": 1.0,
+          "op5": 0.9833333333333334
+        },
+        "lab21_train": {
+          "benign_host_windows": 2825,
+          "op1": 0.0,
+          "op5": 0.0
+        },
+        "home23_train": {
+          "benign_host_windows": 18,
+          "op1": 0.923596169985504,
+          "op5": 0.923596169985504
+        }
+      },
+      "op1": 1.0,
+      "op5": 0.9833333333333334
+    }
+  },
+  "sets": {
+    "cicids_monday": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 439,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.867
+          ],
+          "benign_flows": 415200,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 439,
+          "benign_host_window_alerts": 16,
+          "host_window_fpr_pct": 3.645,
+          "host_window_fpr_wilson95": [
+            2.256,
+            5.838
+          ],
+          "benign_flows": 415200,
+          "benign_flow_alerts": 3987,
+          "flow_fpr_pct": 0.96,
+          "flow_fpr_wilson95": [
+            0.931,
+            0.99
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 439,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.867
+          ],
+          "benign_flows": 415200,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 439,
+          "benign_host_window_alerts": 16,
+          "host_window_fpr_pct": 3.645,
+          "host_window_fpr_wilson95": [
+            2.256,
+            5.838
+          ],
+          "benign_flows": 415200,
+          "benign_flow_alerts": 3987,
+          "flow_fpr_pct": 0.96,
+          "flow_fpr_wilson95": [
+            0.931,
+            0.99
+          ]
+        }
+      }
+    },
+    "cicids_tuesday": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 464,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.821
+          ],
+          "benign_flows": 345557,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 464,
+          "benign_host_window_alerts": 21,
+          "host_window_fpr_pct": 4.526,
+          "host_window_fpr_wilson95": [
+            2.979,
+            6.82
+          ],
+          "benign_flows": 345557,
+          "benign_flow_alerts": 1365,
+          "flow_fpr_pct": 0.395,
+          "flow_fpr_wilson95": [
+            0.375,
+            0.416
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 464,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.821
+          ],
+          "benign_flows": 345557,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 464,
+          "benign_host_window_alerts": 21,
+          "host_window_fpr_pct": 4.526,
+          "host_window_fpr_wilson95": [
+            2.979,
+            6.82
+          ],
+          "benign_flows": 345557,
+          "benign_flow_alerts": 1365,
+          "flow_fpr_pct": 0.395,
+          "flow_fpr_wilson95": [
+            0.375,
+            0.416
+          ]
+        }
+      }
+    },
+    "cicids_wednesday": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 468,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.814
+          ],
+          "benign_flows": 347832,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 468,
+          "benign_host_window_alerts": 20,
+          "host_window_fpr_pct": 4.274,
+          "host_window_fpr_wilson95": [
+            2.783,
+            6.508
+          ],
+          "benign_flows": 347832,
+          "benign_flow_alerts": 8899,
+          "flow_fpr_pct": 2.558,
+          "flow_fpr_wilson95": [
+            2.506,
+            2.611
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 468,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.814
+          ],
+          "benign_flows": 347832,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 468,
+          "benign_host_window_alerts": 20,
+          "host_window_fpr_pct": 4.274,
+          "host_window_fpr_wilson95": [
+            2.783,
+            6.508
+          ],
+          "benign_flows": 347832,
+          "benign_flow_alerts": 8899,
+          "flow_fpr_pct": 2.558,
+          "flow_fpr_wilson95": [
+            2.506,
+            2.611
+          ]
+        }
+      }
+    },
+    "cicids_thursday": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 445,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.856
+          ],
+          "benign_flows": 312841,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 445,
+          "benign_host_window_alerts": 30,
+          "host_window_fpr_pct": 6.742,
+          "host_window_fpr_wilson95": [
+            4.763,
+            9.461
+          ],
+          "benign_flows": 312841,
+          "benign_flow_alerts": 1974,
+          "flow_fpr_pct": 0.631,
+          "flow_fpr_wilson95": [
+            0.604,
+            0.659
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 445,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.856
+          ],
+          "benign_flows": 312841,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 445,
+          "benign_host_window_alerts": 30,
+          "host_window_fpr_pct": 6.742,
+          "host_window_fpr_wilson95": [
+            4.763,
+            9.461
+          ],
+          "benign_flows": 312841,
+          "benign_flow_alerts": 1974,
+          "flow_fpr_pct": 0.631,
+          "flow_fpr_wilson95": [
+            0.604,
+            0.659
+          ]
+        }
+      }
+    },
+    "cicids_friday": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 422,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.902
+          ],
+          "benign_flows": 222625,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.002
+          ],
+          "attack_host_windows": 26,
+          "attack_host_windows_caught": 0,
+          "host_window_recall_pct": 0.0,
+          "attack_hosts": 5,
+          "attack_hosts_caught": 0,
+          "attack_flows": 736,
+          "attack_flows_caught": 0,
+          "flow_recall_pct": 0.0,
+          "flow_recall_wilson95": [
+            0.0,
+            0.519
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 422,
+          "benign_host_window_alerts": 19,
+          "host_window_fpr_pct": 4.502,
+          "host_window_fpr_wilson95": [
+            2.901,
+            6.925
+          ],
+          "benign_flows": 222625,
+          "benign_flow_alerts": 2300,
+          "flow_fpr_pct": 1.033,
+          "flow_fpr_wilson95": [
+            0.992,
+            1.076
+          ],
+          "attack_host_windows": 26,
+          "attack_host_windows_caught": 10,
+          "host_window_recall_pct": 38.462,
+          "attack_hosts": 5,
+          "attack_hosts_caught": 5,
+          "attack_flows": 736,
+          "attack_flows_caught": 473,
+          "flow_recall_pct": 64.266,
+          "flow_recall_wilson95": [
+            60.738,
+            67.646
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 422,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.902
+          ],
+          "benign_flows": 222625,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.002
+          ],
+          "attack_host_windows": 26,
+          "attack_host_windows_caught": 0,
+          "host_window_recall_pct": 0.0,
+          "attack_hosts": 5,
+          "attack_hosts_caught": 0,
+          "attack_flows": 736,
+          "attack_flows_caught": 0,
+          "flow_recall_pct": 0.0,
+          "flow_recall_wilson95": [
+            0.0,
+            0.519
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 422,
+          "benign_host_window_alerts": 18,
+          "host_window_fpr_pct": 4.265,
+          "host_window_fpr_wilson95": [
+            2.715,
+            6.641
+          ],
+          "benign_flows": 222625,
+          "benign_flow_alerts": 2096,
+          "flow_fpr_pct": 0.941,
+          "flow_fpr_wilson95": [
+            0.902,
+            0.982
+          ],
+          "attack_host_windows": 26,
+          "attack_host_windows_caught": 10,
+          "host_window_recall_pct": 38.462,
+          "attack_hosts": 5,
+          "attack_hosts_caught": 5,
+          "attack_flows": 736,
+          "attack_flows_caught": 473,
+          "flow_recall_pct": 64.266,
+          "flow_recall_wilson95": [
+            60.738,
+            67.646
+          ]
+        }
+      }
+    },
+    "lab21": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 2010,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.191
+          ],
+          "benign_flows": 71416,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.005
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 2010,
+          "benign_host_window_alerts": 9,
+          "host_window_fpr_pct": 0.448,
+          "host_window_fpr_wilson95": [
+            0.236,
+            0.849
+          ],
+          "benign_flows": 71416,
+          "benign_flow_alerts": 16816,
+          "flow_fpr_pct": 23.547,
+          "flow_fpr_wilson95": [
+            23.237,
+            23.859
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 2010,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.191
+          ],
+          "benign_flows": 71416,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.005
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 2010,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            0.191
+          ],
+          "benign_flows": 71416,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.005
+          ]
+        }
+      }
+    },
+    "home23": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 5,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            43.449
+          ],
+          "benign_flows": 883,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.433
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 5,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            43.449
+          ],
+          "benign_flows": 883,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.433
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 5,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            43.449
+          ],
+          "benign_flows": 883,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.433
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 5,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            43.449
+          ],
+          "benign_flows": 883,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.433
+          ]
+        }
+      }
+    },
+    "cse18": {
+      "raw": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 294,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            1.29
+          ],
+          "benign_flows": 145612,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.003
+          ],
+          "attack_host_windows": 219,
+          "attack_host_windows_caught": 0,
+          "host_window_recall_pct": 0.0,
+          "attack_hosts": 10,
+          "attack_hosts_caught": 0,
+          "attack_flows": 286363,
+          "attack_flows_caught": 0,
+          "flow_recall_pct": 0.0,
+          "flow_recall_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 294,
+          "benign_host_window_alerts": 8,
+          "host_window_fpr_pct": 2.721,
+          "host_window_fpr_wilson95": [
+            1.385,
+            5.277
+          ],
+          "benign_flows": 145612,
+          "benign_flow_alerts": 9993,
+          "flow_fpr_pct": 6.863,
+          "flow_fpr_wilson95": [
+            6.734,
+            6.994
+          ],
+          "attack_host_windows": 219,
+          "attack_host_windows_caught": 0,
+          "host_window_recall_pct": 0.0,
+          "attack_hosts": 10,
+          "attack_hosts_caught": 0,
+          "attack_flows": 286363,
+          "attack_flows_caught": 0,
+          "flow_recall_pct": 0.0,
+          "flow_recall_wilson95": [
+            0.0,
+            0.001
+          ]
+        }
+      },
+      "infra": {
+        "op1": {
+          "threshold": 1.0,
+          "benign_host_windows": 294,
+          "benign_host_window_alerts": 0,
+          "host_window_fpr_pct": 0.0,
+          "host_window_fpr_wilson95": [
+            0.0,
+            1.29
+          ],
+          "benign_flows": 145612,
+          "benign_flow_alerts": 0,
+          "flow_fpr_pct": 0.0,
+          "flow_fpr_wilson95": [
+            0.0,
+            0.003
+          ],
+          "attack_host_windows": 219,
+          "attack_host_windows_caught": 0,
+          "host_window_recall_pct": 0.0,
+          "attack_hosts": 10,
+          "attack_hosts_caught": 0,
+          "attack_flows": 286363,
+          "attack_flows_caught": 0,
+          "flow_recall_pct": 0.0,
+          "flow_recall_wilson95": [
+            0.0,
+            0.001
+          ]
+        },
+        "op5": {
+          "threshold": 0.9833333333333334,
+          "benign_host_windows": 294,
+          "benign_host_window_alerts": 8,
+          "host_window_fpr_pct": 2.721,
+          "host_window_fpr_wilson95": [
+            1.385,
+            5.277
+          ],
+          "benign_flows": 145612,
+          "benign_flow_alerts": 9993,
+          "flow_fpr_pct": 6.863,
+          "flow_fpr_wilson95": [
+            6.734,
+            6.994
+          ],
+          "attack_host_windows": 219,
+          "attack_host_windows_caught": 0,
+          "host_window_recall_pct": 0.0,
+          "attack_hosts": 10,
+          "attack_hosts_caught": 0,
+          "attack_flows": 286363,
+          "attack_flows_caught": 0,
+          "flow_recall_pct": 0.0,
+          "flow_recall_wilson95": [
+            0.0,
+            0.001
+          ]
+        }
+      }
+    }
+  }
+}

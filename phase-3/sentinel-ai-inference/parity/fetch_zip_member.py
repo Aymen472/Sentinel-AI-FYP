@@ -15,13 +15,13 @@ import requests
 
 H = {"User-Agent": "sentinel-research"}
 url, member, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
-CHUNK = 8 * 1024 * 1024
+CHUNK = int(float(__import__("os").environ.get("FETCH_CHUNK_MB", "8")) * 1024 * 1024)  # smaller on a slow link
 
 
 def get(rng, tries=20):
     for i in range(tries):
         try:
-            r = requests.get(url, headers={**H, "Range": f"bytes={rng[0]}-{rng[1]}"}, timeout=120)
+            r = requests.get(url, headers={**H, "Range": f"bytes={rng[0]}-{rng[1]}"}, timeout=int(__import__("os").environ.get("FETCH_TIMEOUT_S", "120")))
             if r.status_code == 206 and len(r.content) == rng[1] - rng[0] + 1:
                 return r.content
         except requests.RequestException:

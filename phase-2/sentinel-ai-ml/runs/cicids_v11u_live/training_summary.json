@@ -1,0 +1,49 @@
+{
+  "thresholds": {
+    "op1": 0.2013745045549689,
+    "op5": 0.07766108170731524
+  },
+  "bundle": "monthu_local",
+  "train_rows": 441491,
+  "train_attack_rows": 85037,
+  "owner_benign_train_rows": 56454,
+  "owner_benign_validation_rows": 14176,
+  "benign_validation_rows": 150000,
+  "threshold_parts": {
+    "op1": {
+      "cicids_val": 0.04240848595835658,
+      "owner_val": 0.2013745045549689
+    },
+    "op5": {
+      "cicids_val": 0.0042111926542538645,
+      "owner_val": 0.07766108170731524
+    }
+  },
+  "owner_data": {
+    "lab21": {
+      "flows": 146466,
+      "train_half_benign_rows": 71406,
+      "train_half_end_utc": "2026-12-21 07:22:09"
+    },
+    "home23": {
+      "flows": 1767,
+      "train_half_benign_rows": 884,
+      "train_half_end_utc": "2026-12-23 16:07:42"
+    },
+    "after_dedup": 70630
+  },
+  "train_families": [
+    "DoS",
+    "Infiltration",
+    "Patator",
+    "PortScan",
+    "WebAttack"
+  ],
+  "split_salt": "cicids-v9",
+  "dedup": {
+    "rows_before_dedup": 1856069,
+    "rows_after_dedup": 1744874
+  },
+  "created_utc": "2026-12-25T19:13:42.020599+00:00",
+  "status": "research (v11u local-normal); not deployed; v4 frozen model untouched"
+}
