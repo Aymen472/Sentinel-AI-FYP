@@ -1,0 +1,64 @@
+{
+  "name": "slow_theft_v1 (live insider rules 2.3)",
+  "written_before": "any count of 4663 events in Elasticsearch and any CERT file.csv result of these rules was looked at",
+  "frozen_models": "phase-4/models is only read; the rules sit beside the model",
+  "definitions": {
+    "protected_file_read": "as in rules 2.2: Event 4663, File System, read bit, inside a folder of config/watched_folders.json, distinct names, folders and Windows' own files dropped; reads by SYSTEM/service identities ignored",
+    "usb_file_written": "as in rules 2.2: Event 4663, Removable Storage, write or append bit, distinct names",
+    "hour": "clock hour, the same aligned window as the hourly rule",
+    "local_day": "calendar day in the host's time zone (PKT, UTC+5)",
+    "slow_count": "distinct files over the hours that were each BELOW the hourly limit; hours at or above it are left out because the hourly rule already alerts on them",
+    "alert_when": "slow_count >= limit"
+  },
+  "limits": {
+    "hour": {"read": 20, "usb": 10},
+    "day": {"read": 40, "usb": 15},
+    "week": {"read": 60, "usb": 25}
+  },
+  "week_rule": {
+    "window": "today and the 6 local days before it",
+    "left_out": "days whose own day rule fired for the same kind; when today's day rule fires the week rule is not evaluated for that kind",
+    "min_new_today": 5,
+    "new_today": "files of today's slow hours that do not occur on any earlier day of the window (all hours, also bulk hours and left-out days)"
+  },
+  "personal_limit": {
+    "formula": "min(3 x fixed, max(fixed, 1.5 x highest earlier value))",
+    "highest_earlier_value": "the user's own day (or trailing-week) slow_count on earlier days of the same kind on which neither the hourly, the day nor the week rule of that kind fired",
+    "needs": "at least 10 earlier days with file activity of that kind, otherwise the fixed limit"
+  },
+  "risk": {"one_slow_rule": 60, "two_slow_rules": 75, "rules": "read and USB are the two kinds; day and week of one kind exclude each other"},
+  "own_past_profile": {
+    "source": "completed local days in phase-4/data/live_baseline/history.jsonl (one row per user and active hour); service identities are left out",
+    "groups": {
+      "time": {"active_hours": 12, "night_hours_00_to_05": 3},
+      "commands": {"ps_volume": 300, "proc_4688": 1000},
+      "privilege": {"priv_4672": 200},
+      "failed_logons": {"failed_4625": 5}
+    },
+    "group_unusual": "any value of the group is above its floor AND above 1.5 x the user's highest earlier day",
+    "min_earlier_active_days": 10,
+    "alert": "2 or more unusual groups: medium, risk 50. Exactly 1: stored locally as information, no alert",
+    "week": "completed ISO weeks against earlier ISO weeks, floors x 5, at least 3 earlier weeks",
+    "baseline_excludes": "days with a strong rule hit (live_rules.rule_hits strong) or a slow-theft alert. Days that only gave a profile alert do enter, so a lasting change of habit alerts once and not for ever"
+  },
+  "measurement_this_pc": {
+    "method": "walk-forward: every day is judged with earlier days only",
+    "file_usb_upload_rules_from_utc": "2026-12-23T15:14:00Z",
+    "excluded": "announced tests, by time: 2026-12-23 15:00-16:00 UTC, and the live test of this study",
+    "profile_from": "2026-11-30",
+    "bound": "0 alerts in n units: upper 95% bound 3/n; otherwise exact (Clopper-Pearson) upper bound",
+    "always_state": "how much real file activity there was"
+  },
+  "measurement_cert_r42": {
+    "applies": "file.csv (copies to removable media, synthetic): USB hour, day and week rules with the personal limit. Protected-folder reads cannot be tested",
+    "users": "all users with a normal/malicious user-day table from cert_r42_v1 (userdays.pkl, labels from the answer files)",
+    "split": "two fixed halves of USERS, numpy default_rng(42), insiders split per scenario, normal users separately",
+    "false_alarm": "alert on a user-day of a user who is not a listed insider and whose day is not malicious; denominator: all active user-days of those users. Days of insiders outside their window are reported apart",
+    "caught": "at least one alert on a day from the first to the last malicious day of that insider",
+    "report": "per rule and combined: false-alarm rate per normal user-day, alerts per 1000 users per day (calendar days that are weekdays), insiders caught per scenario, for both halves",
+    "poor_if_on_half_A": "slow rules (day + week) alert on more than 0.5% of normal user-days, or catch fewer than half of the insiders who copied at least one file to USB on a malicious day",
+    "if_poor": "tune on half A only over day {10,15,20,25,30,40,60} and week {15,20,25,30,40,60,80,100,150}, week > day: among pairs at or below 0.5% of normal user-days take the one that catches most insiders, then the lowest false-alarm rate, then the highest limits. Half B is then reported once for that pair",
+    "live_limits": "live limits change only if half B clearly supports it"
+  },
+  "honesty": ["CERT r4.2 is synthetic", "bad results are reported as they are", "0 alerts without file activity proves little"]
+}

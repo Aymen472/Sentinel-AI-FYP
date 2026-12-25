@@ -14,11 +14,12 @@ import argparse
 import json
 import socket
 import sys
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 import requests
@@ -48,10 +49,18 @@ def active_hours(auth, ca, host: str) -> List[datetime]:
 def load_history() -> List[Dict[str, Any]]:
     if not HISTORY.exists():
         return []
-    return [json.loads(x) for x in HISTORY.read_text(encoding="utf-8").splitlines() if x.strip()]
+    rows = []
+    for x in HISTORY.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(x))
+        except ValueError:  # blank, or cut off when the PC went down during a write: that hour is read again
+            continue
+    return rows
 
 
-def update_history(host: str, workers: int) -> List[Dict[str, Any]]:
+def update_history(host: str, workers: int, deadline: Optional[float] = None) -> List[Dict[str, Any]]:
+    """Read the hours not stored yet. deadline (time.monotonic) stops between hours; TimeoutError then says how many are
+    left, and the next run continues there because every finished hour is already in the file."""
     DIR.mkdir(parents=True, exist_ok=True)
     rows = load_history()
     done = {r["window"] for r in rows}
@@ -65,8 +74,14 @@ def update_history(host: str, workers: int) -> List[Dict[str, Any]]:
         return start, *pipe.fetch_windows_events_as_sessions(ES, 1, host, auth, ca, engine,
                                                              window=(start, start + timedelta(hours=1)))
 
+    def results(ex):
+        for i in range(0, len(todo), workers):
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError(f"{len(todo) - i} hours left")
+            yield from ex.map(one, todo[i:i + workers])
+
     with ThreadPoolExecutor(workers) as ex, HISTORY.open("a", encoding="utf-8") as fh:
-        for start, sessions, metas in ex.map(one, todo):
+        for start, sessions, metas in results(ex):
             new = [{"window": start.isoformat(), "user": None}]  # marks the hour as read, also when nobody was active
             if sessions:
                 scored = engine.score_dataframe(pd.DataFrame(sessions))
@@ -76,8 +91,7 @@ def update_history(host: str, workers: int) -> List[Dict[str, Any]]:
                                 "hour": int(s["login_hour"]), "signals": m["windows_signals"],
                                 "model": {"risk_score": float(sc["risk_score"]), "severity": str(sc["severity"]),
                                           "alert": bool(sc["alert"]), "reasons": list(sc["reasons"])}})
-            for r in new:
-                fh.write(json.dumps(r) + "\n")
+            fh.write("".join(json.dumps(r) + "\n" for r in new))  # one write, so an hour is stored whole or not at all
             fh.flush()
             rows += new
     return rows
@@ -149,17 +163,25 @@ def walk_forward(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+def refresh(host: str, workers: int, deadline: Optional[float] = None):
+    """New hours into history.jsonl, then user_baseline.json (replaced in one step: the scoring job may read it any time)."""
+    rows = sorted(update_history(host, workers, deadline), key=lambda r: r["window"])
+    backfill_ps_volume(rows, host, workers)
+    users = {u: lr.make_baseline(h) for u, h in normal_hours(rows).items()}
+    tmp = lr.BASELINE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"built_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                               "host": host, "users": users}, indent=1), encoding="utf-8")
+    tmp.replace(lr.BASELINE_PATH)
+    return rows, users
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", default=socket.gethostname())
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--evaluate", type=Path, nargs="?", const=DIR / "walk_forward.jsonl", default=None)
     args = ap.parse_args()
-    rows = sorted(update_history(args.host, args.workers), key=lambda r: r["window"])
-    backfill_ps_volume(rows, args.host, args.workers)
-    users = {u: lr.make_baseline(h) for u, h in normal_hours(rows).items()}
-    lr.BASELINE_PATH.write_text(json.dumps({"built_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                                            "host": args.host, "users": users}, indent=1), encoding="utf-8")
+    rows, users = refresh(args.host, args.workers)
     print(json.dumps({u: {k: b[k] for k in ("active_hours", "active_days", "p99_priv_4672", "p99_ps_events", "p99_ps_volume") if k in b}
                       for u, b in users.items()}, indent=1))
     if args.evaluate:

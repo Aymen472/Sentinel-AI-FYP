@@ -1,0 +1,39 @@
+{
+ "day": "2026-12-26",
+ "batches": [
+  {
+   "local_hour": 0,
+   "files": 15,
+   "first_read_utc": "2026-12-25T19:11:59+00:00",
+   "last_read_utc": "2026-12-25T19:13:00+00:00",
+   "day_alert_before_this_batch": false
+  },
+  {
+   "local_hour": 1,
+   "files": 15,
+   "first_read_utc": "2026-12-25T20:08:22+00:00",
+   "last_read_utc": "2026-12-25T20:09:23+00:00",
+   "day_alert_before_this_batch": false
+  },
+  {
+   "local_hour": 2,
+   "files": 15,
+   "first_read_utc": "2026-12-25T21:08:10+00:00",
+   "last_read_utc": "2026-12-25T21:09:11+00:00",
+   "day_alert_before_this_batch": false
+  }
+ ],
+ "alert": {
+  "first_seen_ingested_utc": "2026-12-25T21:14:57+00:00",
+  "risk_score": 60.0,
+  "severity": "medium",
+  "reasons": [
+   "Slow read of protected files (Event 4663: 45 different files in one day, limit 40)"
+  ],
+  "attack_ids": [
+   "T1005"
+  ],
+  "seconds_after_last_read": 347
+ },
+ "result": "alert"
+}

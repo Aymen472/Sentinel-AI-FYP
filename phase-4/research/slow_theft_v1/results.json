@@ -1,0 +1,787 @@
+{
+ "cert_r42": {
+  "weekdays": 357,
+  "users_with_any_usb_copy": 264,
+  "protocol_limits": {
+   "A": {
+    "normal_users": 465,
+    "normal_user_days": 159566,
+    "normal_user_days_with_usb_copies": 21049,
+    "rules": {
+     "hour": {
+      "false_alarms": 3499,
+      "false_alarm_rate": 0.021928,
+      "normal_users_with_an_alarm": 72,
+      "alerts_per_1000_users_per_weekday": 21.078,
+      "alerts_on_insider_days_outside_window": 20,
+      "caught": {
+       "1": "2/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/22"
+     },
+     "day": {
+      "false_alarms": 1938,
+      "false_alarm_rate": 0.012145,
+      "normal_users_with_an_alarm": 23,
+      "alerts_per_1000_users_per_weekday": 11.674,
+      "alerts_on_insider_days_outside_window": 13,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/22"
+     },
+     "week": {
+      "false_alarms": 2062,
+      "false_alarm_rate": 0.012923,
+      "normal_users_with_an_alarm": 47,
+      "alerts_per_1000_users_per_weekday": 12.421,
+      "alerts_on_insider_days_outside_window": 38,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/22"
+     },
+     "slow (day or week)": {
+      "false_alarms": 4000,
+      "false_alarm_rate": 0.025068,
+      "normal_users_with_an_alarm": 49,
+      "alerts_per_1000_users_per_weekday": 24.096,
+      "alerts_on_insider_days_outside_window": 51,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/22"
+     },
+     "any": {
+      "false_alarms": 6078,
+      "false_alarm_rate": 0.038091,
+      "normal_users_with_an_alarm": 73,
+      "alerts_per_1000_users_per_weekday": 36.613,
+      "alerts_on_insider_days_outside_window": 69,
+      "caught": {
+       "1": "2/15",
+       "2": "0/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "2/22"
+     }
+    }
+   },
+   "B": {
+    "normal_users": 465,
+    "normal_user_days": 155255,
+    "normal_user_days_with_usb_copies": 19493,
+    "rules": {
+     "hour": {
+      "false_alarms": 3096,
+      "false_alarm_rate": 0.019941,
+      "normal_users_with_an_alarm": 67,
+      "alerts_per_1000_users_per_weekday": 18.65,
+      "alerts_on_insider_days_outside_window": 119,
+      "caught": {
+       "1": "3/15",
+       "2": "1/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "4/26"
+     },
+     "day": {
+      "false_alarms": 1902,
+      "false_alarm_rate": 0.012251,
+      "normal_users_with_an_alarm": 24,
+      "alerts_per_1000_users_per_weekday": 11.457,
+      "alerts_on_insider_days_outside_window": 147,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/26"
+     },
+     "week": {
+      "false_alarms": 1825,
+      "false_alarm_rate": 0.011755,
+      "normal_users_with_an_alarm": 46,
+      "alerts_per_1000_users_per_weekday": 10.994,
+      "alerts_on_insider_days_outside_window": 67,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/26"
+     },
+     "slow (day or week)": {
+      "false_alarms": 3727,
+      "false_alarm_rate": 0.024006,
+      "normal_users_with_an_alarm": 48,
+      "alerts_per_1000_users_per_weekday": 22.451,
+      "alerts_on_insider_days_outside_window": 214,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/26"
+     },
+     "any": {
+      "false_alarms": 5549,
+      "false_alarm_rate": 0.035741,
+      "normal_users_with_an_alarm": 70,
+      "alerts_per_1000_users_per_weekday": 33.427,
+      "alerts_on_insider_days_outside_window": 253,
+      "caught": {
+       "1": "3/15",
+       "2": "1/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "5/26"
+     }
+    }
+   }
+  },
+  "protocol_limits_without_own_limit": {
+   "A": {
+    "normal_users": 465,
+    "normal_user_days": 159566,
+    "normal_user_days_with_usb_copies": 21049,
+    "rules": {
+     "hour": {
+      "false_alarms": 3499,
+      "false_alarm_rate": 0.021928,
+      "normal_users_with_an_alarm": 72,
+      "alerts_per_1000_users_per_weekday": 21.078,
+      "alerts_on_insider_days_outside_window": 20,
+      "caught": {
+       "1": "2/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/22"
+     },
+     "day": {
+      "false_alarms": 3244,
+      "false_alarm_rate": 0.02033,
+      "normal_users_with_an_alarm": 29,
+      "alerts_per_1000_users_per_weekday": 19.542,
+      "alerts_on_insider_days_outside_window": 74,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "2/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "2/22"
+     },
+     "week": {
+      "false_alarms": 4712,
+      "false_alarm_rate": 0.02953,
+      "normal_users_with_an_alarm": 67,
+      "alerts_per_1000_users_per_weekday": 28.385,
+      "alerts_on_insider_days_outside_window": 199,
+      "caught": {
+       "1": "0/15",
+       "2": "6/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "7/22"
+     },
+     "slow (day or week)": {
+      "false_alarms": 7956,
+      "false_alarm_rate": 0.04986,
+      "normal_users_with_an_alarm": 69,
+      "alerts_per_1000_users_per_weekday": 47.926,
+      "alerts_on_insider_days_outside_window": 273,
+      "caught": {
+       "1": "0/15",
+       "2": "6/15",
+       "3": "2/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "8/22"
+     },
+     "any": {
+      "false_alarms": 10195,
+      "false_alarm_rate": 0.063892,
+      "normal_users_with_an_alarm": 79,
+      "alerts_per_1000_users_per_weekday": 61.414,
+      "alerts_on_insider_days_outside_window": 288,
+      "caught": {
+       "1": "2/15",
+       "2": "6/15",
+       "3": "2/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "9/22"
+     }
+    }
+   },
+   "B": {
+    "normal_users": 465,
+    "normal_user_days": 155255,
+    "normal_user_days_with_usb_copies": 19493,
+    "rules": {
+     "hour": {
+      "false_alarms": 3096,
+      "false_alarm_rate": 0.019941,
+      "normal_users_with_an_alarm": 67,
+      "alerts_per_1000_users_per_weekday": 18.65,
+      "alerts_on_insider_days_outside_window": 119,
+      "caught": {
+       "1": "3/15",
+       "2": "1/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "4/26"
+     },
+     "day": {
+      "false_alarms": 3096,
+      "false_alarm_rate": 0.019941,
+      "normal_users_with_an_alarm": 30,
+      "alerts_per_1000_users_per_weekday": 18.65,
+      "alerts_on_insider_days_outside_window": 248,
+      "caught": {
+       "1": "0/15",
+       "2": "1/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "2/26"
+     },
+     "week": {
+      "false_alarms": 3753,
+      "false_alarm_rate": 0.024173,
+      "normal_users_with_an_alarm": 65,
+      "alerts_per_1000_users_per_weekday": 22.608,
+      "alerts_on_insider_days_outside_window": 90,
+      "caught": {
+       "1": "0/15",
+       "2": "7/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "7/26"
+     },
+     "slow (day or week)": {
+      "false_alarms": 6849,
+      "false_alarm_rate": 0.044115,
+      "normal_users_with_an_alarm": 68,
+      "alerts_per_1000_users_per_weekday": 41.258,
+      "alerts_on_insider_days_outside_window": 338,
+      "caught": {
+       "1": "0/15",
+       "2": "7/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "8/26"
+     },
+     "any": {
+      "false_alarms": 8839,
+      "false_alarm_rate": 0.056932,
+      "normal_users_with_an_alarm": 74,
+      "alerts_per_1000_users_per_weekday": 53.245,
+      "alerts_on_insider_days_outside_window": 372,
+      "caught": {
+       "1": "3/15",
+       "2": "7/15",
+       "3": "1/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "11/26"
+     }
+    }
+   }
+  },
+  "poor_on_half_A": true,
+  "grid_on_half_A": [
+   {
+    "day": 10,
+    "week": 15,
+    "false_alarm_rate": 0.032338,
+    "caught": 9
+   },
+   {
+    "day": 10,
+    "week": 20,
+    "false_alarm_rate": 0.027443,
+    "caught": 8
+   },
+   {
+    "day": 10,
+    "week": 25,
+    "false_alarm_rate": 0.026221,
+    "caught": 8
+   },
+   {
+    "day": 10,
+    "week": 30,
+    "false_alarm_rate": 0.02577,
+    "caught": 7
+   },
+   {
+    "day": 10,
+    "week": 40,
+    "false_alarm_rate": 0.025419,
+    "caught": 7
+   },
+   {
+    "day": 10,
+    "week": 60,
+    "false_alarm_rate": 0.025381,
+    "caught": 7
+   },
+   {
+    "day": 10,
+    "week": 80,
+    "false_alarm_rate": 0.025381,
+    "caught": 7
+   },
+   {
+    "day": 10,
+    "week": 100,
+    "false_alarm_rate": 0.025381,
+    "caught": 7
+   },
+   {
+    "day": 10,
+    "week": 150,
+    "false_alarm_rate": 0.025381,
+    "caught": 7
+   },
+   {
+    "day": 15,
+    "week": 20,
+    "false_alarm_rate": 0.02703,
+    "caught": 2
+   },
+   {
+    "day": 15,
+    "week": 25,
+    "false_alarm_rate": 0.025068,
+    "caught": 1
+   },
+   {
+    "day": 15,
+    "week": 30,
+    "false_alarm_rate": 0.022799,
+    "caught": 0
+   },
+   {
+    "day": 15,
+    "week": 40,
+    "false_alarm_rate": 0.018494,
+    "caught": 0
+   },
+   {
+    "day": 15,
+    "week": 60,
+    "false_alarm_rate": 0.009394,
+    "caught": 0
+   },
+   {
+    "day": 15,
+    "week": 80,
+    "false_alarm_rate": 0.006292,
+    "caught": 0
+   },
+   {
+    "day": 15,
+    "week": 100,
+    "false_alarm_rate": 0.006248,
+    "caught": 0
+   },
+   {
+    "day": 15,
+    "week": 150,
+    "false_alarm_rate": 0.006248,
+    "caught": 0
+   },
+   {
+    "day": 20,
+    "week": 25,
+    "false_alarm_rate": 0.026522,
+    "caught": 1
+   },
+   {
+    "day": 20,
+    "week": 30,
+    "false_alarm_rate": 0.024191,
+    "caught": 0
+   },
+   {
+    "day": 20,
+    "week": 40,
+    "false_alarm_rate": 0.016244,
+    "caught": 0
+   },
+   {
+    "day": 20,
+    "week": 60,
+    "false_alarm_rate": 0.007032,
+    "caught": 0
+   },
+   {
+    "day": 20,
+    "week": 80,
+    "false_alarm_rate": 0.000865,
+    "caught": 0
+   },
+   {
+    "day": 20,
+    "week": 100,
+    "false_alarm_rate": 0.000689,
+    "caught": 0
+   },
+   {
+    "day": 20,
+    "week": 150,
+    "false_alarm_rate": 0.00062,
+    "caught": 0
+   },
+   {
+    "day": 25,
+    "week": 30,
+    "false_alarm_rate": 0.02597,
+    "caught": 0
+   },
+   {
+    "day": 25,
+    "week": 40,
+    "false_alarm_rate": 0.020167,
+    "caught": 0
+   },
+   {
+    "day": 25,
+    "week": 60,
+    "false_alarm_rate": 0.008711,
+    "caught": 0
+   },
+   {
+    "day": 25,
+    "week": 80,
+    "false_alarm_rate": 0.000677,
+    "caught": 0
+   },
+   {
+    "day": 25,
+    "week": 100,
+    "false_alarm_rate": 0.000188,
+    "caught": 0
+   },
+   {
+    "day": 25,
+    "week": 150,
+    "false_alarm_rate": 0.000169,
+    "caught": 0
+   },
+   {
+    "day": 30,
+    "week": 40,
+    "false_alarm_rate": 0.023984,
+    "caught": 0
+   },
+   {
+    "day": 30,
+    "week": 60,
+    "false_alarm_rate": 0.013205,
+    "caught": 0
+   },
+   {
+    "day": 30,
+    "week": 80,
+    "false_alarm_rate": 0.001448,
+    "caught": 0
+   },
+   {
+    "day": 30,
+    "week": 100,
+    "false_alarm_rate": 0.000508,
+    "caught": 0
+   },
+   {
+    "day": 30,
+    "week": 150,
+    "false_alarm_rate": 6e-06,
+    "caught": 0
+   },
+   {
+    "day": 40,
+    "week": 60,
+    "false_alarm_rate": 0.013198,
+    "caught": 0
+   },
+   {
+    "day": 40,
+    "week": 80,
+    "false_alarm_rate": 0.001441,
+    "caught": 0
+   },
+   {
+    "day": 40,
+    "week": 100,
+    "false_alarm_rate": 0.000501,
+    "caught": 0
+   },
+   {
+    "day": 40,
+    "week": 150,
+    "false_alarm_rate": 0.0,
+    "caught": 0
+   },
+   {
+    "day": 60,
+    "week": 80,
+    "false_alarm_rate": 0.001441,
+    "caught": 0
+   },
+   {
+    "day": 60,
+    "week": 100,
+    "false_alarm_rate": 0.000501,
+    "caught": 0
+   },
+   {
+    "day": 60,
+    "week": 150,
+    "false_alarm_rate": 0.0,
+    "caught": 0
+   }
+  ],
+  "tuned": {
+   "limits": {
+    "day": 60,
+    "week": 150,
+    "false_alarm_rate": 0.0,
+    "caught": 0
+   },
+   "A": {
+    "normal_users": 465,
+    "normal_user_days": 159566,
+    "normal_user_days_with_usb_copies": 21049,
+    "rules": {
+     "hour": {
+      "false_alarms": 3499,
+      "false_alarm_rate": 0.021928,
+      "normal_users_with_an_alarm": 72,
+      "alerts_per_1000_users_per_weekday": 21.078,
+      "alerts_on_insider_days_outside_window": 20,
+      "caught": {
+       "1": "2/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/22"
+     },
+     "day": {
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "normal_users_with_an_alarm": 0,
+      "alerts_per_1000_users_per_weekday": 0.0,
+      "alerts_on_insider_days_outside_window": 0,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/22"
+     },
+     "week": {
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "normal_users_with_an_alarm": 0,
+      "alerts_per_1000_users_per_weekday": 0.0,
+      "alerts_on_insider_days_outside_window": 0,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/22"
+     },
+     "slow (day or week)": {
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "normal_users_with_an_alarm": 0,
+      "alerts_per_1000_users_per_weekday": 0.0,
+      "alerts_on_insider_days_outside_window": 0,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/22"
+     },
+     "any": {
+      "false_alarms": 3499,
+      "false_alarm_rate": 0.021928,
+      "normal_users_with_an_alarm": 72,
+      "alerts_per_1000_users_per_weekday": 21.078,
+      "alerts_on_insider_days_outside_window": 20,
+      "caught": {
+       "1": "2/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "1/22"
+     }
+    }
+   },
+   "B": {
+    "normal_users": 465,
+    "normal_user_days": 155255,
+    "normal_user_days_with_usb_copies": 19493,
+    "rules": {
+     "hour": {
+      "false_alarms": 3096,
+      "false_alarm_rate": 0.019941,
+      "normal_users_with_an_alarm": 67,
+      "alerts_per_1000_users_per_weekday": 18.65,
+      "alerts_on_insider_days_outside_window": 119,
+      "caught": {
+       "1": "3/15",
+       "2": "1/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "4/26"
+     },
+     "day": {
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "normal_users_with_an_alarm": 0,
+      "alerts_per_1000_users_per_weekday": 0.0,
+      "alerts_on_insider_days_outside_window": 0,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/26"
+     },
+     "week": {
+      "false_alarms": 1,
+      "false_alarm_rate": 6e-06,
+      "normal_users_with_an_alarm": 1,
+      "alerts_per_1000_users_per_weekday": 0.006,
+      "alerts_on_insider_days_outside_window": 1,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/26"
+     },
+     "slow (day or week)": {
+      "false_alarms": 1,
+      "false_alarm_rate": 6e-06,
+      "normal_users_with_an_alarm": 1,
+      "alerts_per_1000_users_per_weekday": 0.006,
+      "alerts_on_insider_days_outside_window": 1,
+      "caught": {
+       "1": "0/15",
+       "2": "0/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "0/26"
+     },
+     "any": {
+      "false_alarms": 3097,
+      "false_alarm_rate": 0.019948,
+      "normal_users_with_an_alarm": 67,
+      "alerts_per_1000_users_per_weekday": 18.656,
+      "alerts_on_insider_days_outside_window": 120,
+      "caught": {
+       "1": "3/15",
+       "2": "1/15",
+       "3": "0/5"
+      },
+      "caught_of_insiders_with_usb_copies_on_a_malicious_day": "4/26"
+     }
+    }
+   }
+  }
+ },
+ "this_pc": {
+  "made_utc": "2026-12-25T22:41:07+00:00",
+  "since_utc": "2026-12-23T15:14:00+00:00",
+  "announced_tests_left_out": 2,
+  "history_ends_utc": "2026-12-25T18:00:00+00:00",
+  "active_user_hours": 16,
+  "active_user_days": 4,
+  "events_4663": 304,
+  "file_activity": {
+   "read": {
+    "user_days_with_files": 0,
+    "hours_with_files": 0,
+    "most_files_in_one_day": 0
+   },
+   "usb": {
+    "user_days_with_files": 0,
+    "hours_with_files": 0,
+    "most_files_in_one_day": 0
+   }
+  },
+  "hourly_file_rule": {
+   "alerts": 0,
+   "of": 16,
+   "rate": 0.0,
+   "upper_95": 0.1875
+  },
+  "hourly_usb_rule": {
+   "alerts": 0,
+   "of": 16,
+   "rate": 0.0,
+   "upper_95": 0.1875
+  },
+  "upload_command_rule": {
+   "alerts": 0,
+   "of": 16,
+   "rate": 0.0,
+   "upper_95": 0.1875
+  },
+  "day_read_rule": {
+   "alerts": 0,
+   "of": 4,
+   "rate": 0.0,
+   "upper_95": 0.75
+  },
+  "day_usb_rule": {
+   "alerts": 0,
+   "of": 4,
+   "rate": 0.0,
+   "upper_95": 0.75
+  },
+  "week_read_rule": {
+   "alerts": 0,
+   "of": 4,
+   "rate": 0.0,
+   "upper_95": 0.75
+  },
+  "week_usb_rule": {
+   "alerts": 0,
+   "of": 4,
+   "rate": 0.0,
+   "upper_95": 0.75
+  },
+  "profile_days": {
+   "active_days": 29,
+   "alerts": 0,
+   "of": 15,
+   "rate": 0.0,
+   "upper_95": 0.2,
+   "one_group_only": 3,
+   "groups_seen": {
+    "commands": 3
+   },
+   "alert_days": [],
+   "days_with_a_strong_rule_hit": 6
+  },
+  "profile_weeks": {
+   "alerts": 0,
+   "of": 0,
+   "rate": null,
+   "upper_95": null
+  }
+ }
+}

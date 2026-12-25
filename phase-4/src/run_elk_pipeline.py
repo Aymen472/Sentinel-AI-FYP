@@ -23,6 +23,7 @@ if str(SRC_DIR) not in sys.path:
 from insider_engine import InsiderThreatEngine  # noqa: E402
 from data_theft_signals import is_usb_connect, summarize_data_theft, watched_folders  # noqa: E402
 from live_rules import STRONG_REASONS, is_service_identity, load_baseline, score_live  # noqa: E402
+from slow_theft import RULES_VERSION  # noqa: E402
 from windows_cmdline_signals import has_attack_signature, ps_volume, strong_signals, summarize_4688  # noqa: E402
 
 LOGON_EVENT_IDS = {"4624", "4625", "4634", "4647", "4648", "4768", "4769", "4771", "4776"}
@@ -210,7 +211,7 @@ MAX_PAGES = 50
 
 
 def fetch_all_events(es_url: str, filters: List[Dict[str, Any]], start: str, end: str, auth: Tuple[str, str],
-                     ca_path: Path) -> Tuple[List[Dict[str, Any]], bool]:
+                     ca_path: Path, fields: Optional[List[str]] = None) -> Tuple[List[Dict[str, Any]], bool]:
     """Every Windows event in [start, end), newest first, and whether the list is complete.
 
     One search returns at most PAGE events. Until 2026-12-19 only that first page was scored, so in a busy hour the early
@@ -223,6 +224,8 @@ def fetch_all_events(es_url: str, filters: List[Dict[str, Any]], start: str, end
     for _ in range(MAX_PAGES):
         query = {"size": PAGE, "sort": [{"@timestamp": {"order": "desc"}}],
                  "query": {"bool": {"filter": [{"range": {"@timestamp": {"gte": start, **upper}}}, *filters]}}}
+        if fields:  # only these fields of each event
+            query["_source"] = fields
         resp = requests.post(f"{es_url.rstrip('/')}/sentinel-windows-*/_search", json=query, auth=auth, verify=str(ca_path), timeout=120)
         resp.raise_for_status()
         page = resp.json().get("hits", {}).get("hits", [])
@@ -286,6 +289,41 @@ def index_live_docs(es_url: str, index_name: str, docs: List[Dict[str, Any]], do
     return {"indexed": len(docs) - bad, "errors": bool(body.get("errors", False)), "took_ms": body.get("took"), "alerts_kept": kept}
 
 
+def event_actor(src: Dict[str, Any], fallback_operator: str) -> str:
+    """Account an event is credited to; "SYSTEM" for every machine or service identity."""
+    winlog = src.get("winlog", {}) or {}
+    ev_data = winlog.get("event_data", {}) or {}
+
+    # Attribute each event to the account that ACTED: the target for logon events (4624/4625/...), otherwise the
+    # subject (e.g. 4688 process creation, 4798/4799 group enumeration), falling back to the target when the
+    # subject is a machine account or empty (a UAC "Run as administrator" 4688 has Subject = MACHINE$).
+    code = str(winlog.get("event_id") or (src.get("event") or {}).get("code") or "")
+    tgt = str(ev_data.get("TargetUserName") or "").strip()
+    subj = str(ev_data.get("SubjectUserName") or "").strip()
+    tgt = "" if tgt == "-" else tgt
+    subj = "" if (subj == "-" or subj.endswith("$")) else subj
+    if code in LOGON_EVENT_IDS:
+        actor = tgt or subj
+    elif code == "4688":
+        actor = subj or tgt
+    else:  # e.g. 4798/4799 run by the machine account: the target is the enumerated account, not an actor
+        actor = subj
+    raw_user = (
+        actor
+        or (src.get("user") or {}).get("name")
+        or (winlog.get("user") or {}).get("name")
+        or ""
+    )
+    uname = str(raw_user).strip()
+    if uname in {"", "-"} and str(winlog.get("channel") or "") == "Windows PowerShell":
+        uname = fallback_operator  # this channel carries no account; the interactive user runs it
+    elif is_usb_connect(src):
+        uname = fallback_operator  # logged by the machine account, but a person at the PC plugged it in
+    elif is_service_identity(uname):
+        uname = "SYSTEM"  # judged by the attack rules only, never credited to the operator
+    return uname
+
+
 PS_EVENT_IDS = {"400", "403", "600", "800", "4103", "4104"}
 
 
@@ -324,37 +362,7 @@ def fetch_windows_events_as_sessions(
             if rec_key in seen_records:
                 continue
             seen_records.add(rec_key)
-        winlog = src.get("winlog", {}) or {}
-        ev_data = winlog.get("event_data", {}) or {}
-
-        # Attribute each event to the account that ACTED: the target for logon events (4624/4625/...), otherwise the
-        # subject (e.g. 4688 process creation, 4798/4799 group enumeration), falling back to the target when the
-        # subject is a machine account or empty (a UAC "Run as administrator" 4688 has Subject = MACHINE$).
-        code = str(winlog.get("event_id") or (src.get("event") or {}).get("code") or "")
-        tgt = str(ev_data.get("TargetUserName") or "").strip()
-        subj = str(ev_data.get("SubjectUserName") or "").strip()
-        tgt = "" if tgt == "-" else tgt
-        subj = "" if (subj == "-" or subj.endswith("$")) else subj
-        if code in LOGON_EVENT_IDS:
-            actor = tgt or subj
-        elif code == "4688":
-            actor = subj or tgt
-        else:  # e.g. 4798/4799 run by the machine account: the target is the enumerated account, not an actor
-            actor = subj
-        raw_user = (
-            actor
-            or (src.get("user") or {}).get("name")
-            or (winlog.get("user") or {}).get("name")
-            or ""
-        )
-        uname = str(raw_user).strip()
-        if uname in {"", "-"} and str(winlog.get("channel") or "") == "Windows PowerShell":
-            uname = fallback_operator  # this channel carries no account; the interactive user runs it
-        elif is_usb_connect(src):
-            uname = fallback_operator  # logged by the machine account, but a person at the PC plugged it in
-        elif is_service_identity(uname):
-            uname = "SYSTEM"  # judged by the attack rules only, never credited to the operator
-
+        uname = event_actor(src, fallback_operator)
         grouped.setdefault((host_name, uname), []).append(src)
 
     g_stats = engine.baseline_transformer.global_stats
@@ -598,7 +606,7 @@ def main() -> None:
             ecs_doc["sentinel"]["windows_signals"] = win_meta["windows_signals"]
             ecs_doc["sentinel"]["model_risk_score"] = score_dict["model_risk_score"]
             ecs_doc["sentinel"]["context"] = score_dict["context"]
-            ecs_doc["sentinel"]["rules_version"] = "live-rules-2.2"
+            ecs_doc["sentinel"]["rules_version"] = RULES_VERSION
             doc_ids.append(win_meta["doc_id"])
         elif idx < len(meta_list):
             m = meta_list[idx]

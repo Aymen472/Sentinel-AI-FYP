@@ -52,9 +52,13 @@ _NETWORK_LOOKUP: Dict[str, Dict[str, str]] = {_norm(k): v for k, v in NETWORK_FA
 # --- Insider UEBA (reason keywords produced by Phase 4 rules and live-Windows signals) ----------
 # Order matters: first matching keyword wins for each reason string.
 INSIDER_REASON_MAP: List[Dict[str, Any]] = [
-    {"keywords": ["bulk copy to usb", "usb storage used"], "id": "T1052.001", "name": "Exfiltration Over Physical Medium: Exfiltration over USB", "tactic": "Exfiltration", "confidence": "direct"},
-    {"keywords": ["mass read of protected files"], "id": "T1005", "name": "Data from Local System", "tactic": "Collection", "confidence": "direct"},
+    {"keywords": ["bulk copy to usb", "usb storage used", "slow copy to usb"], "id": "T1052.001", "name": "Exfiltration Over Physical Medium: Exfiltration over USB", "tactic": "Exfiltration", "confidence": "direct"},
+    {"keywords": ["mass read of protected files", "slow read of protected files"], "id": "T1005", "name": "Data from Local System", "tactic": "Collection", "confidence": "direct"},
     {"keywords": ["data upload or protected-folder packing"], "id": "T1567", "name": "Exfiltration Over Web Service (or T1560 Archive Collected Data)", "tactic": "Exfiltration", "confidence": "approximate"},
+    {"keywords": ["unusual commands against own past"], "id": "T1059", "name": "Command and Scripting Interpreter", "tactic": "Execution", "confidence": "approximate"},
+    {"keywords": ["unusual time against own past"], "id": "T1078", "name": "Valid Accounts (off-hours use)", "tactic": "Defense Evasion", "confidence": "approximate"},
+    {"keywords": ["unusual privilege against own past"], "id": "T1078", "name": "Valid Accounts (privileged use)", "tactic": "Privilege Escalation", "confidence": "approximate"},
+    {"keywords": ["unusual failed logons against own past"], "id": "T1110", "name": "Brute Force", "tactic": "Credential Access", "confidence": "approximate"},
     {"keywords": ["powershell"], "id": "T1059.001", "name": "Command and Scripting Interpreter: PowerShell", "tactic": "Execution", "confidence": "direct"},
     {"keywords": ["discovery commands"], "id": "T1033", "name": "System Owner/User Discovery (+ T1082 System Information Discovery)", "tactic": "Discovery", "confidence": "direct"},
     {"keywords": ["elevated (uac)"], "id": "T1548.002", "name": "Abuse Elevation Control Mechanism: Bypass/Use of UAC", "tactic": "Privilege Escalation", "confidence": "approximate"},

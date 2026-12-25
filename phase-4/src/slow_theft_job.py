@@ -1,0 +1,194 @@
+"""Reads and writes for slow_theft.py. Started by live_insider_job.py, never by hand in normal use.
+
+  slow_theft_job.py [--dry-run]             today (in the first 15 minutes after local midnight also yesterday): read the
+                                            4663 events of the last 7 local days, write one document per alerting user and day
+  slow_theft_job.py --daily [--max-seconds N]  once a day after midnight: refresh history.jsonl and user_baseline.json, store
+                                            the file counts of finished days, compare finished days and weeks with the own past.
+                                            Exit 3 = time is up, the next run continues.
+
+Local files in data/live_baseline (git-ignored, counts only, no file names): file_days.jsonl, profile_days.jsonl, refresh_state.json.
+The first --daily run only fills them: alerts for days before the installation are printed, not written to Elasticsearch.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import socket
+import sys
+import time
+from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_elk_pipeline as pipe  # noqa: E402
+import slow_theft as st  # noqa: E402
+from data_theft_signals import watched_folders  # noqa: E402
+from live_rules import BASELINE_PATH  # noqa: E402
+
+ES, INDEX, ROLE = "https://127.0.0.1:9200", "sentinel-insider-alerts", "analyst"
+DIR = BASELINE_PATH.parent
+FILE_DAYS, PROFILE_DAYS, STATE = DIR / "file_days.jsonl", DIR / "profile_days.jsonl", DIR / "refresh_state.json"
+GRACE_MIN, FIRST_DAYS = 15, 45
+FIELDS = ["@timestamp", "host.name", "user.name", "winlog.event_id", "winlog.channel", "winlog.record_id", "winlog.task",
+          "winlog.event_data.ObjectName", "winlog.event_data.AccessMask", "winlog.event_data.SubjectUserName"]
+
+
+def read_rows(path: Path) -> List[Dict[str, Any]]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.exists() else []
+
+
+def add_rows(path: Path, rows: List[Dict[str, Any]]) -> None:
+    if rows:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def by_user(rows: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+    out: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        out[r["user"]].append(r)
+    return out
+
+
+def midnight(d: date) -> datetime:
+    return datetime(d.year, d.month, d.day).astimezone()
+
+
+def targets(now: datetime) -> List[date]:
+    """Local days to score at `now`: today, and yesterday in the first minutes of a day."""
+    local = now.astimezone()
+    early = local.hour == 0 and local.minute < GRACE_MIN
+    return ([local.date() - timedelta(days=1)] if early else []) + [local.date()]
+
+
+def collect(events: List[Dict[str, Any]], folders: List[str], operator: str = "local-operator") -> Tuple[st.Files, Dict[Tuple[str, date], datetime]]:
+    """4663 events -> files per user, local day and hour; and the time of the last counted event of each user and day."""
+    files: st.Files = {}
+    last: Dict[Tuple[str, date], datetime] = {}
+    seen = set()
+    for src in events:
+        host, rec = str((src.get("host") or {}).get("name") or ""), (src.get("winlog") or {}).get("record_id")
+        if rec is not None and (host, str(rec)) in seen:  # some events are stored twice
+            continue
+        seen.add((host, str(rec)))
+        hit = st.file_kind(src, folders)
+        if not hit:
+            continue
+        name = pipe.event_actor(src, operator)
+        if name == "SYSTEM" and hit[0] == "read":  # antivirus, search indexing and backup read every file
+            continue
+        when, user = datetime.fromisoformat(src["@timestamp"].replace("Z", "+00:00")), f"{host}\\{name}"
+        st.add_file(files, user, *hit, when)
+        key = (user, when.astimezone().date())
+        last[key] = max(last.get(key, when), when)
+    return files, last
+
+
+def fetch(start: datetime, end: datetime, host: str, auth, ca) -> Tuple[st.Files, Dict[Tuple[str, date], datetime], int]:
+    folders = watched_folders()
+    wanted = [{"term": {"winlog.task.keyword": "Removable Storage"}}] + [
+        {"prefix": {"winlog.event_data.ObjectName.keyword": {"value": f + "\\", "case_insensitive": True}}} for f in folders]
+    filters = [{"term": {"winlog.event_id": "4663"}}, {"term": {"host.name.keyword": host}}, {"bool": {"should": wanted, "minimum_should_match": 1}}]
+    hits, complete = pipe.fetch_all_events(ES, filters, start.astimezone(timezone.utc).isoformat(), end.astimezone(timezone.utc).isoformat(),
+                                           auth, ca, fields=FIELDS)
+    if not complete:
+        print("warning: not every 4663 event could be read", file=sys.stderr)
+    return (*collect([h["_source"] for h in hits], folders), len(hits))
+
+
+def write(alerts: List[Tuple[str, Dict[str, Any]]], auth, ca, dry_run: bool) -> Dict[str, Any]:
+    if not alerts or dry_run:
+        return {"alerts": len(alerts), "written": 0}
+    now = datetime.now(timezone.utc).isoformat()
+    for _, d in alerts:
+        d["event"]["ingested"] = now
+        tags = pipe.tags_for_insider(d["sentinel"]["reasons"]) if pipe.tags_for_insider else []
+        if tags:
+            d["threat"] = pipe.ecs_threat_block(tags)
+    res = pipe.index_live_docs(ES, INDEX, [d for _, d in alerts], [i for i, _ in alerts], auth, ca)
+    if res["errors"]:
+        raise RuntimeError("an alert document was not written; the next run repeats it")
+    return {"alerts": len(alerts), "written": res["indexed"]}
+
+
+def score(now: datetime, host: str, dry_run: bool) -> Dict[str, Any]:
+    auth, ca = pipe.resolve_es_auth_and_ca(pipe.find_phase1_dir(None))
+    days = targets(now)
+    files, last, n = fetch(midnight(days[0] - timedelta(days=st.WEEK_DAYS - 1)), now, host, auth, ca)
+    stored, alerts, counts = by_user(read_rows(FILE_DAYS)), [], []
+    for user, by_day in files.items():
+        rows = st.judge_files(by_day, stored.get(user, []))
+        for d in days:
+            today = [r for r in rows if r["date"] == d.isoformat()]
+            counts += [{k: r[k] for k in ("date", "kind", "day", "week", "fired")} for r in today]
+            a = st.files_alert(user, ROLE, last[(user, d)], today) if today else None
+            alerts += [a] if a else []
+    return {"mode": "slow-theft", "events": n, "days": counts, **write(alerts, auth, ca, dry_run)}
+
+
+def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[str, Any]:
+    import build_live_baseline as blb
+    rows, _ = blb.refresh(host, 1, time.monotonic() + max_seconds)
+    auth, ca = pipe.resolve_es_auth_and_ca(pipe.find_phase1_dir(None))
+    today = now.astimezone().date()
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    first = "through" not in state
+    start = today - timedelta(days=FIRST_DAYS) if first else date.fromisoformat(state["through"]) + timedelta(days=1)
+    alerts: List[Tuple[str, Dict[str, Any]]] = []
+
+    files, last, _ = fetch(midnight(start - timedelta(days=st.WEEK_DAYS - 1)), midnight(today), host, auth, ca)
+    stored = by_user(read_rows(FILE_DAYS))
+    new_files = []
+    for user, by_day in files.items():
+        mine = [r for r in st.judge_files(by_day, stored.get(user, [])) if r["date"] >= start.isoformat()]
+        new_files += [{"user": user, **r} for r in mine]
+        for d in sorted({r["date"] for r in mine}):
+            a = st.files_alert(user, ROLE, last[(user, date.fromisoformat(d))], [r for r in mine if r["date"] == d])
+            alerts += [a] if a else []
+
+    theft = defaultdict(set)
+    for r in [*read_rows(FILE_DAYS), *new_files]:
+        if r["fired"]:
+            theft[r["user"]].add(date.fromisoformat(r["date"]))
+    new_profile = []
+    for user, values in st.day_values(rows).items():
+        done = {d: v for d, v in values.items() if d < today}
+        for p in st.judge_profile_days(done, theft[user]) + st.judge_profile_weeks(done, today, theft[user]):
+            if p["end"] >= start.isoformat():
+                new_profile.append({"user": user, **p})
+                a = st.profile_alert(user, ROLE, midnight(date.fromisoformat(p["end"]) + timedelta(days=1)) - timedelta(seconds=1), p)
+                alerts += [a] if a else []
+
+    out = {"mode": "daily", "first_run": first, "from": start.isoformat(), "file_days": len(new_files),
+           "profile_periods": len(new_profile), "one_group_only": sum(len(p["groups"]) == 1 for p in new_profile),
+           "alert_ids": [i for i, _ in alerts], **write(alerts, auth, ca, dry_run or first)}
+    if not dry_run:  # rows last: if something above failed, the next run repeats the same days (same document ids)
+        add_rows(FILE_DAYS, new_files)
+        add_rows(PROFILE_DAYS, new_profile)
+        tmp = STATE.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"through": (today - timedelta(days=1)).isoformat()}), encoding="utf-8")
+        tmp.replace(STATE)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--daily", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--max-seconds", type=float, default=200)
+    ap.add_argument("--host", default=socket.gethostname())
+    a = ap.parse_args()
+    now = datetime.now(timezone.utc)
+    try:
+        print(json.dumps(daily(now, a.host, a.dry_run, a.max_seconds) if a.daily else score(now, a.host, a.dry_run)))
+    except TimeoutError as exc:
+        print(json.dumps({"mode": "daily", "not_finished": str(exc)}))
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
