@@ -16,7 +16,7 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from aggregator import PHASE6_ROOT, collect_unified_snapshot, evidence_for, save_triage_entry  # noqa: E402
+from aggregator import PHASE6_ROOT, TriageStateError, collect_unified_snapshot, evidence_for, save_triage_entry  # noqa: E402
 from analyst_auth import TOKEN_HEADER, active_analysts, audit_attempt, authenticate  # noqa: E402
 from report_generator import generate_all_reports  # noqa: E402
 from snapshot_refresher import SnapshotRefresher  # noqa: E402
@@ -732,7 +732,15 @@ function getAnalystToken(forcePrompt) {
   return t;
 }
 
+let _TRIAGE_BUSY = false;
 async function triageAlert(alertId, newStatus) {
+  if (_TRIAGE_BUSY) return;  // one change at a time: the page needs a few seconds to refresh after a click
+  _TRIAGE_BUSY = true;
+  document.body.style.cursor = 'progress';
+  try { await saveTriage(alertId, newStatus); } finally { _TRIAGE_BUSY = false; document.body.style.cursor = ''; }
+}
+
+async function saveTriage(alertId, newStatus) {
   const payload = {alert_id: alertId, status: newStatus};
   if (newStatus === 'resolved' || newStatus === 'false_positive') {
     const note = window.prompt('Justification (min 10 characters) - why is this ' + (newStatus === 'resolved' ? 'resolved' : 'a false positive') + '?', '');
@@ -2077,6 +2085,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 )
             except ValueError as exc:
                 _reject(400, "rejected_validation", str(exc), analyst=analyst_name)
+                return
+            except TriageStateError as exc:
+                _reject(503, "refused_state_unavailable", str(exc), analyst=analyst_name)
                 return
             snap = refresh_and_generate()
             self._send_json(

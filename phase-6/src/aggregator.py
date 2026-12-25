@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -95,6 +97,45 @@ def _load_triage_state(reports_dir: Optional[Path] = None) -> Dict[str, Dict[str
         return data if isinstance(data, dict) else {}
     except Exception:
         return {}
+
+
+class TriageStateError(RuntimeError):
+    """The triage state file cannot be read or written; nothing was changed."""
+
+
+# The dashboard serves requests in parallel. Without this lock, quick repeated clicks read a half-written state file as
+# empty and saved only their own entry over every earlier decision (happened on 2026-12-25).
+_TRIAGE_LOCK = threading.Lock()
+
+
+def _read_triage_state_strict(path: Path) -> Dict[str, Dict[str, Any]]:
+    """State to build a new version on. An unreadable file is an error here, never 'no decisions'."""
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise TriageStateError(f"{path.name} is unreadable ({type(exc).__name__}); triage change not saved.") from exc
+    if not isinstance(data, dict):
+        raise TriageStateError(f"{path.name} is not a JSON object; triage change not saved.")
+    return data
+
+
+def _write_triage_state(path: Path, state: Dict[str, Dict[str, Any]]) -> None:
+    """Replace the file in one step, so a reader sees the old or the new version and never a part of it."""
+    tmp = path.with_suffix(".json.tmp")
+    try:
+        tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        for attempt in range(20):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:  # Windows: another process has the file open for a moment
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
+    except OSError as exc:
+        raise TriageStateError(f"{path.name} could not be written ({type(exc).__name__}); triage change not saved.") from exc
 
 
 def _triage_justified(entry: Dict[str, Any]) -> bool:
@@ -200,8 +241,6 @@ def save_triage_entry(
         )
 
     reports_dir.mkdir(parents=True, exist_ok=True)
-    state = _load_triage_state(reports_dir)
-    previous = state.get(clean_id, {}).get("status", "open")
     entry = {
         "status": clean_status,
         "note": clean_note,
@@ -210,14 +249,18 @@ def save_triage_entry(
     }
     if evidence:
         entry["evidence"] = evidence
-    state[clean_id] = entry
-    (reports_dir / "alert_triage_state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
-    # Append-only audit trail: every triage change is kept, never rewritten.
-    audit = {"alert_id": clean_id, "from": previous, "to": clean_status, "client": str(client or "")[:64], **entry}
-    if audit_extra:
-        audit.update({k: v for k, v in audit_extra.items() if k not in audit})
-    with (reports_dir / "alert_triage_audit.jsonl").open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(audit) + "\n")
+    state_path = reports_dir / "alert_triage_state.json"
+    with _TRIAGE_LOCK:
+        state = _read_triage_state_strict(state_path)
+        previous = state.get(clean_id, {}).get("status", "open")
+        state[clean_id] = entry
+        _write_triage_state(state_path, state)
+        # Append-only audit trail: every triage change is kept, never rewritten.
+        audit = {"alert_id": clean_id, "from": previous, "to": clean_status, "client": str(client or "")[:64], **entry}
+        if audit_extra:
+            audit.update({k: v for k, v in audit_extra.items() if k not in audit})
+        with (reports_dir / "alert_triage_audit.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(audit) + "\n")
     return {"alert_id": clean_id, **entry}
 
 

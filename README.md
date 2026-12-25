@@ -87,7 +87,10 @@ Network is `85.0`, not `100`, because the last **live** capture is older than 7 
 - **First live capture with v11j deciding (2026-12-23, 25 min of the owner's normal use, home Wi-Fi, no attacks;
   `reports\live_capture_20261223.json`):** 1,767 Java flows through the live path. v11j alerted on **23 (1.30%, Wilson
   95% [0.87, 1.95])**; v4 would have alerted on 1,183 (66.95%). The 23: 10 DNS-over-TCP to the home router, 10 HTTPS
-  server-to-PC reverse flows, 3 other; all are presumed false positives until triaged. Dashboard after: Network AI
+  server-to-PC reverse flows, 3 other. Packet review on 2026-12-26: 19 are ordinary traffic (router DNS, Anthropic,
+  Bing); 2 lead to a real problem (services left by a VPN app relayed other people's traffic through this PC; now stopped
+  and disabled); 2 are not explained and stay open. The model did not identify the relay, it flagged one short flow of it
+  and a flow to the vendor's API; the review found the cause. Dashboard after the capture: Network AI
   Defense **74.6** (was 85.0: the -15 stale-capture penalty is gone, the 23 open alerts cost -25 at the cap), overall
   **87.4** (was 89.0). Steps: `scripts\live_capture_25min.ps1` (admin) -> `pcap_wifi_to_eth.py` -> `score_pcap_java.py`
   -> `post_java_flows_live.py`.

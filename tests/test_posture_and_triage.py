@@ -1,6 +1,7 @@
 import hashlib
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -151,6 +152,36 @@ class TestTriage(unittest.TestCase):
         self.assertEqual((last["from"], last["to"]), ("investigating", "resolved"))
         state = json.loads((self.dir / "alert_triage_state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["alert-3"]["status"], "resolved")
+
+    def test_parallel_changes_keep_every_decision(self):
+        """Quick repeated clicks arrive in parallel; on 2026-12-25 they wiped the earlier decisions."""
+        for i in range(30):
+            self.agg.save_triage_entry(self.dir, f"old-{i}", "resolved", note="confirmed lab test traffic " * 10, analyst="A")
+        errors = []
+
+        def change(i):
+            try:
+                self.agg.save_triage_entry(self.dir, f"new-{i % 3}", "open", analyst="A")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=change, args=(i,)) for i in range(16)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(len(self.agg._load_triage_state(self.dir)), 33)
+        lines = (self.dir / "alert_triage_audit.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len([json.loads(x) for x in lines]), 46)
+
+    def test_unreadable_state_is_never_overwritten(self):
+        path = self.dir / "alert_triage_state.json"
+        path.write_text('{"alert-1": {"status": "reso', encoding="utf-8")
+        with self.assertRaises(self.agg.TriageStateError):
+            self.agg.save_triage_entry(self.dir, "alert-2", "open", analyst="A")
+        self.assertEqual(path.read_text(encoding="utf-8"), '{"alert-1": {"status": "reso')
+        self.assertFalse((self.dir / "alert_triage_audit.jsonl").exists())
 
 
 class TestStableInsiderIds(unittest.TestCase):
