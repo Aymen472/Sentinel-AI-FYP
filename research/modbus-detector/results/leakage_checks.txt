@@ -1,0 +1,5 @@
+ML inputs 101 any address/port/ttl/window input: []
+capture files {'cal': 27, 'test': 140, 'train': 47, 'val': 33} overlaps {'cal/test': 5, 'cal/train': 4, 'cal/val': 0, 'test/train': 0, 'test/val': 0, 'train/val': 0} {'cal/test': ['icsflow', 'lem-run1_12rtu1', 'lem-run1_3rtu_2s', 'lem-run1_6rtu1', 'zero-2'], 'cal/train': ['cic-ied_00'], 'cal/val': [], 'test/train': [], 'test/val': [], 'train/val': []}
+content overlap train/test 0 val/test 0
+real labels: test AUC {'cic': 0.9999, 'cic-ied': 0.9736, 'coi': 1.0}
+shuffled D.y (3 seeds) test AUC [{'cic': 0.56, 'cic-ied': 0.164, 'coi': 0.336}, {'cic': 0.474, 'cic-ied': 0.257, 'coi': 0.309}, {'cic': 0.61, 'cic-ied': 0.261, 'coi': 0.361}]

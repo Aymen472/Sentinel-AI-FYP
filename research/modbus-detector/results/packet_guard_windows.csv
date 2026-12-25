@@ -1,0 +1,39 @@
+site,capture_type,contains_attack,windows,new_ip,changed_mac,alert
+c4ot,"flood, scan and normal",False,654,1,0,1
+c4ot,"flood, scan and normal",True,1547,1547,0,1547
+cic,"flood, scan and normal",False,27002,0,0,0
+cic,"flood, scan and normal",True,51,51,0,51
+coi,"flood, scan and normal",False,59709,266,3698,3961
+coi,"flood, scan and normal",True,4012,4012,350,4012
+coi,mitm,False,9886,0,0,0
+coi,mitm,True,735,0,735,735
+coi,ping,False,41497,327,3733,3966
+coi,ping,True,7644,2395,5578,7644
+eleg-mitm,eleg-arp,False,9,0,0,0
+eleg-mitm,eleg-arp,True,131,4,131,131
+eleg-mitm,eleg-chain,False,36,0,0,0
+eleg-mitm,eleg-chain,True,138,6,134,138
+eleg-mitm,eleg-norm2,False,526,0,0,0
+eleg-multi,eleg-mamp,False,73,0,0,0
+eleg-multi,eleg-mamp,True,5,5,0,5
+eleg-multi,eleg-mflood,False,43,0,0,0
+eleg-multi,eleg-mflood,True,6,6,0,6
+eleg-single,eleg-amp1,False,73,0,0,0
+eleg-single,eleg-amp1,True,5,5,0,5
+eleg-single,eleg-amp2,False,231,0,0,0
+eleg-single,eleg-amp2,True,4,4,0,4
+eleg-single,eleg-sf1a,False,49,0,0,0
+eleg-single,eleg-sf1a,True,21,21,0,21
+eleg-single,eleg-sf1b,False,25,0,0,0
+eleg-single,eleg-sf1b,True,19,19,0,19
+eleg-single,eleg-sf2a,False,53,0,0,0
+eleg-single,eleg-sf2a,True,5,5,0,5
+eleg-single,eleg-sf2b,False,71,0,0,0
+eleg-single,eleg-sf2b,True,5,5,0,5
+icsflow,"flood, scan and normal",False,444,0,0,0
+icsflow,"flood, scan and normal",True,215,152,86,215
+lem,"flood, scan and normal",False,134,0,0,0
+lem-12rtu,"flood, scan and normal",False,253,0,0,0
+lem-3rtu,"flood, scan and normal",False,238,0,0,0
+lem-6rtu,"flood, scan and normal",False,237,0,0,0
+zero,"flood, scan and normal",False,1825,0,0,0

@@ -32,3 +32,9 @@ The frozen Phase 2 model was run, without any training, on 8 public Modbus/TCP c
 "Sentinel-AI protects the IT network and the staff computers of a CNI organisation. We tested the model on public
 Modbus traffic: it raised false alerts on 99% of normal flows, so industrial protocols are outside the current scope and
 need their own training data."
+
+## Update (2026-12-26, research branch only)
+A separate Modbus detector was built and tested on eight public laboratory data sets:
+`research/modbus-detector/REPORT.md`. It is not part of the live system, so the table above still describes the product.
+Site rules caught most attacks that came from new devices. The ML part did not transfer to new laboratories. In a blind test on
+one unseen laboratory the frozen detector caught only 4 of 27 man-in-the-middle flows.

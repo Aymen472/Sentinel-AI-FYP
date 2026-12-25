@@ -1,0 +1,10 @@
+ELEGANT sealed test - written before any score was computed. Detector frozen (frozen_before_elegant.txt). One run, no tuning.
+Looked at beforehand: file names, packet counts, hosts and timing only (needed for labels).
+Sites and attack-free learning periods:
+ eleg-single: opening 330 s of single_flood_rate_1_t1 (first flood packet at +334 s). Tested: rest of it + the 5 other single_* trials.
+ eleg-multi : opening 235 s of multiple_flood (first flood packet at +264 s). Tested: rest of it + multiple_amp.
+ eleg-mitm  : normal_PLC_traffic files 1-4. Tested: normal files 5-6, both ARP poisoning files, all 3 full-chain files.
+Volume: directories with >10 files use the first 3 and last 3 files (floods repeat the same packet type).
+Labels: DoS = every flow whose source or destination is outside 192.168.0.0/16 (random spoofed sources). MITM = flow containing a packet from attacker MAC ..90:4c:74:5a.
+Site threshold rule unchanged: <200 calibration flows -> global threshold.
+2026-12-25T20:35:23Z

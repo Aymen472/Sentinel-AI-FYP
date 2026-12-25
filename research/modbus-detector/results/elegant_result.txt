@@ -1,0 +1,51 @@
+eleg-single cal flows 2 thr 0.3964
+eleg-multi cal flows 3 thr 0.3964
+eleg-mitm cal flows 31 thr 0.3964
+                 n   v4  v4site  allow  proto   ML  allow+proto  all
+site        y                                                       
+eleg-mitm   0   46   46       0      0      1    0            1    1
+            1   27   27       4      0      4    1            4    4
+eleg-multi  0   70   61      26     38     11   10           41   41
+eleg-single 0  223  223      17     45    125  125          125  125
+                 n   v4  v4site  allow  proto   ML  allow+proto  all
+group       y                                                       
+eleg-amp1   0   15   15       0      1      2    2            2    2
+eleg-amp2   0   40   40       8      0      0    0            0    0
+eleg-arp    0    1    1       0      0      0    0            0    0
+            1   12   12       1      0      2    1            2    2
+eleg-chain  0    1    1       0      0      0    0            0    0
+            1   15   15       3      0      2    0            2    2
+eleg-mamp   0   14   13      11      7      1    0            7    7
+eleg-mflood 0   56   48      15     31     10   10           34   34
+eleg-norm2  0   44   44       0      0      1    0            1    1
+eleg-sf1a   0   12   12       2      0      0    0            0    0
+eleg-sf1b   0  119  119       0     39    111  111          111  111
+eleg-sf2a   0   19   19       2      1      7    7            7    7
+eleg-sf2b   0   18   18       5      4      5    5            5    5
+group        y  nov                                   proto
+eleg-amp1    0                                        True      1
+                nov_client,nov_pair,nov_service       True      1
+eleg-arp     1                                        True      2
+eleg-chain   1                                        True      2
+eleg-mamp    0  nov_pair,nov_service                  False     1
+                nov_pair,nov_service,nov_fc,nov_addr  False     5
+                                                      True      1
+eleg-mflood  0                                        True      3
+                nov_client,nov_pair,nov_service       True      7
+                nov_pair,nov_service                  False     5
+                nov_pair,nov_service,nov_fc,nov_addr  False    19
+eleg-norm2   0                                        True      1
+eleg-sf1b    0                                        True     72
+                nov_client,nov_pair,nov_service       True     38
+                nov_service                           True      1
+eleg-sf2a    0                                        True      6
+                nov_client,nov_pair,nov_service       True      1
+eleg-sf2b    0                                        True      1
+                nov_client,nov_pair,nov_service       True      4
+              Flow IAT Mean  Flow IAT Std  mb_req  mb_resp      ml_s      v4_s  Flow Duration
+group      y                                                                                 
+eleg-arp   0   33401.796875  47138.125000   157.0    157.0  0.004917  0.948909     15698844.0
+           1   37463.660156  44632.501953  1067.0   1067.5  0.154603  0.960010    119981742.0
+eleg-chain 0   33512.703125  47144.859375  1193.0   1193.0  0.002834  0.961268    119908456.0
+           1   37436.093750  44656.464844  1068.0   1068.0  0.050250  0.959866    119947801.0
+eleg-norm2 0   33515.845703  47143.091797  1193.0   1193.0  0.000462  0.961286    119919700.0

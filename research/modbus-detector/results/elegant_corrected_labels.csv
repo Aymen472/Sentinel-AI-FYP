@@ -1,0 +1,7 @@
+site,y,n,v4,v4site,allow,proto,ML,allow+proto,all
+eleg-mitm,0,46,46,0,0,1,0,1,1
+eleg-mitm,1,27,27,4,0,4,1,4,4
+eleg-multi,0,63,54,26,31,4,3,34,34
+eleg-multi,1,7,7,0,7,7,7,7,7
+eleg-single,0,179,179,17,1,81,81,81,81
+eleg-single,1,44,44,0,44,44,44,44,44
