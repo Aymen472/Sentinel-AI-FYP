@@ -4,7 +4,7 @@
     "2026-12-23T15:53:17",
     "2026-12-23T16:18:25"
   ],
-  "note": "25 min of normal use by the owner (no attacks), home Wi-Fi, pktmon -> pcap_wifi_to_eth -> Java CICFlowMeter -> live path (post_java_flows_live.py). Every flow is treated as benign; alerts are false positives unless triage shows otherwise.",
+  "note": "25 min of normal use by the owner (no attacks), home Wi-Fi, pktmon -> pcap_wifi_to_eth -> Java CICFlowMeter -> live path (post_java_flows_live.py). The rate below counts all 23 alerts; see packet_review_20261226 for what they were.",
   "flows": 1767,
   "decider": "v11j bundle_all java5 (threshold 0.331)",
   "v11j_alerts": 23,
@@ -34,5 +34,11 @@
     "overall_before": 89.0,
     "why": "stale-capture -15 removed; 23 open alerts x 3 = -25 (cap); attack rate 23/3,602 = -0.4"
   },
-  "frozen_models_unchanged": true
+  "frozen_models_unchanged": true,
+  "packet_review_20261226": {
+    "ordinary_traffic": 19,
+    "linked_to_unwanted_vpn_relay_services": 2,
+    "unexplained_kept_open": 2,
+    "note": "Services left by a VPN app relayed third-party traffic through this PC (stopped and disabled 2026-12-25). So the capture was not purely benign, and 1.30% is an alert rate, not a clean false-positive rate. The other relay flows in the capture were not flagged; they were not counted."
+  }
 }
