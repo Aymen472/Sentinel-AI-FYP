@@ -31,6 +31,9 @@ MAINT_LOG_MAX_AGE_DAYS = 90
 TRAINING_MAX_AGE_DAYS = 365
 # C: holds Windows, D: holds the project and the Elasticsearch data.
 SENTINEL_DATA_DRIVES = ("C:", "D:")
+# The Beats TLS handshake took 11.8 s on 2026-12-25 while other jobs loaded the PC, so it gets more time than
+# the HTTP probes. Certificate verification is unchanged; only the wait is longer.
+BEATS_TLS_TIMEOUT_SEC = 20.0
 
 
 def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], Optional[float]]:
@@ -586,7 +589,7 @@ def inspect_live_elk(
     if ca_path:
         try:
             ctx = ssl.create_default_context(cafile=str(ca_path))
-            with socket.create_connection((beats_host, 5044), timeout=timeout_sec) as sock:
+            with socket.create_connection((beats_host, 5044), timeout=max(timeout_sec, BEATS_TLS_TIMEOUT_SEC)) as sock:
                 with ctx.wrap_socket(sock, server_hostname=beats_host) as tls:
                     live["beats_tls_verified"] = tls.version() is not None
         except Exception as exc:
