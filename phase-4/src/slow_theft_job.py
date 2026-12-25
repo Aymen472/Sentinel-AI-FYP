@@ -5,14 +5,17 @@
   slow_theft_job.py --daily [--max-seconds N]  once a day after midnight: refresh history.jsonl and user_baseline.json, store
                                             the file counts of finished days, compare finished days and weeks with the own past.
                                             Exit 3 = time is up, the next run continues.
+Both also judge USB plug-ins (6416) against the user's own past (usb_behaviour.py).
 
-Local files in data/live_baseline (git-ignored, counts only, no file names): file_days.jsonl, profile_days.jsonl, refresh_state.json.
+Local files in data/live_baseline (git-ignored, counts only, no file names): file_days.jsonl, profile_days.jsonl, usb_days.jsonl,
+refresh_state.json.
 The first --daily run only fills them: alerts for days before the installation are printed, not written to Elasticsearch.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import sys
 import time
@@ -24,15 +27,18 @@ from typing import Any, Dict, List, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_elk_pipeline as pipe  # noqa: E402
 import slow_theft as st  # noqa: E402
-from data_theft_signals import watched_folders  # noqa: E402
+import usb_behaviour as ub  # noqa: E402
+from data_theft_signals import is_usb_connect, watched_folders  # noqa: E402
 from live_rules import BASELINE_PATH  # noqa: E402
 
 ES, INDEX, ROLE = "https://127.0.0.1:9200", "sentinel-insider-alerts", "analyst"
 DIR = BASELINE_PATH.parent
 FILE_DAYS, PROFILE_DAYS, STATE = DIR / "file_days.jsonl", DIR / "profile_days.jsonl", DIR / "refresh_state.json"
+USB_DAYS, HISTORY = DIR / "usb_days.jsonl", DIR / "history.jsonl"
 GRACE_MIN, FIRST_DAYS = 15, 45
 FIELDS = ["@timestamp", "host.name", "user.name", "winlog.event_id", "winlog.channel", "winlog.record_id", "winlog.task",
           "winlog.event_data.ObjectName", "winlog.event_data.AccessMask", "winlog.event_data.SubjectUserName"]
+USB_FIELDS = ["@timestamp", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("DeviceId", "ClassName", "CompatibleIds", "VendorIds"))]
 
 
 def read_rows(path: Path) -> List[Dict[str, Any]]:
@@ -51,6 +57,14 @@ def by_user(rows: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     for r in rows:
         out[r["user"]].append(r)
     return out
+
+
+def read_state() -> Dict[str, Any]:
+    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+
+
+def operator(host: str) -> str:
+    return f"{host}\\{os.environ.get('USERNAME', 'local-operator')}"
 
 
 def midnight(d: date) -> datetime:
@@ -99,6 +113,36 @@ def fetch(start: datetime, end: datetime, host: str, auth, ca) -> Tuple[st.Files
     return (*collect([h["_source"] for h in hits], folders), len(hits))
 
 
+def usb_connects(start: datetime, end: datetime, host: str, auth, ca) -> Tuple[ub.Connects, Dict[date, datetime]]:
+    """Plug-ins per local day and hour, and the last one of each day. Windows logs 6416 with the machine account."""
+    filters = [{"term": {"winlog.event_id": "6416"}}, {"term": {"host.name.keyword": host}}]
+    hits, _ = pipe.fetch_all_events(ES, filters, start.astimezone(timezone.utc).isoformat(), end.astimezone(timezone.utc).isoformat(),
+                                    auth, ca, fields=USB_FIELDS)
+    times = [datetime.fromisoformat(h["_source"]["@timestamp"].replace("Z", "+00:00")) for h in hits if is_usb_connect(h["_source"])]
+    days: ub.Connects = {}
+    last: Dict[date, datetime] = {}
+    for t in ub.plug_ins(times):
+        local = t.astimezone()
+        hours = days.setdefault(local.date(), {})
+        hours[local.hour] = hours.get(local.hour, 0) + 1
+        last[local.date()] = t
+    return days, last
+
+
+def judge_usb(user: str, days: List[date], new: ub.Connects, last: Dict[date, datetime], since: date,
+              history: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Tuple[str, Dict[str, Any]]]]:
+    """Rows and alerts of the given days; new: plug-ins just read, earlier days come from usb_days.jsonl."""
+    hours: Dict[date, List[int]] = defaultdict(list)
+    for r in history:
+        if r["user"] == user:
+            hours[date.fromisoformat(r["date"])].append(int(r["hour"]))
+    spans = {d: (min(h), max(h)) for d, h in hours.items()}
+    known = {date.fromisoformat(r["date"]): {int(h): n for h, n in r["hours"].items()} for r in read_rows(USB_DAYS) if r["user"] == user}
+    rows = [r for r in (ub.judge(d, spans, {**known, **new}, since) for d in days) if r]
+    alerts = [ub.alert(user, ROLE, last[date.fromisoformat(r["date"])], r) for r in rows]
+    return rows, [a for a in alerts if a]
+
+
 def write(alerts: List[Tuple[str, Dict[str, Any]]], auth, ca, dry_run: bool) -> Dict[str, Any]:
     if not alerts or dry_run:
         return {"alerts": len(alerts), "written": 0}
@@ -126,7 +170,13 @@ def score(now: datetime, host: str, dry_run: bool) -> Dict[str, Any]:
             counts += [{k: r[k] for k in ("date", "kind", "day", "week", "fired")} for r in today]
             a = st.files_alert(user, ROLE, last[(user, d)], today) if today else None
             alerts += [a] if a else []
-    return {"mode": "slow-theft", "events": n, "days": counts, **write(alerts, auth, ca, dry_run)}
+    state, usb = read_state(), []
+    if "usb_since" in state:  # set by the first --daily run
+        connects, last_usb = usb_connects(midnight(date.fromisoformat(state["through"]) + timedelta(days=1)), now, host, auth, ca)
+        if any(d in connects for d in days):
+            usb, more = judge_usb(operator(host), days, connects, last_usb, date.fromisoformat(state["usb_since"]), read_rows(HISTORY))
+            alerts += more
+    return {"mode": "slow-theft", "events": n, "days": counts, "usb": usb, **write(alerts, auth, ca, dry_run)}
 
 
 def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[str, Any]:
@@ -134,7 +184,7 @@ def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[s
     rows, _ = blb.refresh(host, 1, time.monotonic() + max_seconds)
     auth, ca = pipe.resolve_es_auth_and_ca(pipe.find_phase1_dir(None))
     today = now.astimezone().date()
-    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    state = read_state()
     first = "through" not in state
     start = today - timedelta(days=FIRST_DAYS) if first else date.fromisoformat(state["through"]) + timedelta(days=1)
     alerts: List[Tuple[str, Dict[str, Any]]] = []
@@ -148,6 +198,10 @@ def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[s
         for d in sorted({r["date"] for r in mine}):
             a = st.files_alert(user, ROLE, last[(user, date.fromisoformat(d))], [r for r in mine if r["date"] == d])
             alerts += [a] if a else []
+
+    usb_since = date.fromisoformat(state.get("usb_since", today.isoformat()))  # recording starts today on the first run
+    connects, last_usb = usb_connects(midnight(max(start, usb_since)), midnight(today), host, auth, ca) if usb_since < today else ({}, {})
+    alerts += judge_usb(operator(host), sorted(connects), connects, last_usb, usb_since, rows)[1]
 
     theft = defaultdict(set)
     for r in [*read_rows(FILE_DAYS), *new_files]:
@@ -168,8 +222,9 @@ def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[s
     if not dry_run:  # rows last: if something above failed, the next run repeats the same days (same document ids)
         add_rows(FILE_DAYS, new_files)
         add_rows(PROFILE_DAYS, new_profile)
+        add_rows(USB_DAYS, [{"user": operator(host), "date": d.isoformat(), "hours": h} for d, h in sorted(connects.items())])
         tmp = STATE.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"through": (today - timedelta(days=1)).isoformat()}), encoding="utf-8")
+        tmp.write_text(json.dumps({"through": (today - timedelta(days=1)).isoformat(), "usb_since": usb_since.isoformat()}), encoding="utf-8")
         tmp.replace(STATE)
     return out
 
