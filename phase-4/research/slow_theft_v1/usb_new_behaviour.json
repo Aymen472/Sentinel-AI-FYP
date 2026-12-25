@@ -1,0 +1,1430 @@
+{
+ "why_missed_half_A": {
+  "1": {
+   "insiders": 15,
+   "reach_15_copies_a_day": 2,
+   "reach_25_copies_in_7_days": 0,
+   "malicious_days": {
+    "min": 1,
+    "median": 3,
+    "max": 4,
+    "n": 15
+   },
+   "max_copies_a_day": {
+    "min": 0,
+    "median": 0,
+    "max": 22,
+    "n": 15
+   },
+   "max_copies_7_days": {
+    "min": 0,
+    "median": 0,
+    "max": 22,
+    "n": 15
+   },
+   "usb_days_in_window": {
+    "min": 1,
+    "median": 3,
+    "max": 4,
+    "n": 15
+   },
+   "earlier_usb_days": {
+    "min": 0,
+    "median": 1,
+    "max": 2,
+    "n": 15
+   },
+   "earlier_active_days": {
+    "min": 134,
+    "median": 206,
+    "max": 289,
+    "n": 15
+   },
+   "earlier_max_copies_a_day": {
+    "min": 0,
+    "median": 10,
+    "max": 27,
+    "n": 15
+   },
+   "max_connects_7_days": {
+    "min": 2,
+    "median": 6,
+    "max": 19,
+    "n": 15
+   },
+   "own_connects_a_week": {
+    "min": 0.0,
+    "median": 0.4,
+    "max": 1.2,
+    "n": 15
+   },
+   "lowest_share_of_own_days_at_that_hour": {
+    "min": 0.0,
+    "median": 0.017,
+    "max": 0.333,
+    "n": 15
+   }
+  },
+  "2": {
+   "insiders": 15,
+   "reach_15_copies_a_day": 0,
+   "reach_25_copies_in_7_days": 8,
+   "malicious_days": {
+    "min": 27,
+    "median": 28,
+    "max": 29,
+    "n": 15
+   },
+   "max_copies_a_day": {
+    "min": 7,
+    "median": 10,
+    "max": 12,
+    "n": 15
+   },
+   "max_copies_7_days": {
+    "min": 21,
+    "median": 25,
+    "max": 33,
+    "n": 15
+   },
+   "usb_days_in_window": {
+    "min": 32,
+    "median": 39,
+    "max": 42,
+    "n": 15
+   },
+   "earlier_usb_days": {
+    "min": 107,
+    "median": 184,
+    "max": 262,
+    "n": 15
+   },
+   "earlier_active_days": {
+    "min": 113,
+    "median": 193,
+    "max": 285,
+    "n": 15
+   },
+   "earlier_max_copies_a_day": {
+    "min": 5,
+    "median": 5,
+    "max": 5,
+    "n": 15
+   },
+   "max_connects_7_days": {
+    "min": 19,
+    "median": 26,
+    "max": 31,
+    "n": 15
+   },
+   "own_connects_a_week": {
+    "min": 10.4,
+    "median": 12.5,
+    "max": 15.1,
+    "n": 15
+   },
+   "lowest_share_of_own_days_at_that_hour": {
+    "min": 0.4,
+    "median": 1.0,
+    "max": 1.0,
+    "n": 15
+   }
+  },
+  "3": {
+   "insiders": 5,
+   "reach_15_copies_a_day": 2,
+   "reach_25_copies_in_7_days": 1,
+   "malicious_days": {
+    "min": 2,
+    "median": 2,
+    "max": 2,
+    "n": 5
+   },
+   "max_copies_a_day": {
+    "min": 1,
+    "median": 1,
+    "max": 16,
+    "n": 5
+   },
+   "max_copies_7_days": {
+    "min": 1,
+    "median": 1,
+    "max": 28,
+    "n": 5
+   },
+   "usb_days_in_window": {
+    "min": 1,
+    "median": 1,
+    "max": 2,
+    "n": 5
+   },
+   "earlier_usb_days": {
+    "min": 0,
+    "median": 0,
+    "max": 234,
+    "n": 5
+   },
+   "earlier_active_days": {
+    "min": 135,
+    "median": 199,
+    "max": 333,
+    "n": 5
+   },
+   "earlier_max_copies_a_day": {
+    "min": 0,
+    "median": 0,
+    "max": 31,
+    "n": 5
+   },
+   "max_connects_7_days": {
+    "min": 2,
+    "median": 2,
+    "max": 79,
+    "n": 5
+   },
+   "own_connects_a_week": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 70.1,
+    "n": 5
+   },
+   "lowest_share_of_own_days_at_that_hour": {
+    "min": 0.183,
+    "median": 0.6,
+    "max": 0.717,
+    "n": 5
+   }
+  }
+ },
+ "tuning_half_A": {
+  "odd_hour": [
+   {
+    "share": 0.02,
+    "prior": 0,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "2/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "share": 0.02,
+    "prior": 1,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "12/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 12
+   },
+   {
+    "share": 0.02,
+    "prior": 3,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "13/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 13
+   },
+   {
+    "share": 0.02,
+    "prior": 5,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "13/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 13
+   },
+   {
+    "share": 0.05,
+    "prior": 0,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "2/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "share": 0.05,
+    "prior": 1,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "12/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 12
+   },
+   {
+    "share": 0.05,
+    "prior": 3,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "share": 0.05,
+    "prior": 5,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "share": 0.1,
+    "prior": 0,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "2/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "share": 0.1,
+    "prior": 1,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "12/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 12
+   },
+   {
+    "share": 0.1,
+    "prior": 3,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "share": 0.1,
+    "prior": 5,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "share": 0.2,
+    "prior": 0,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "2/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "share": 0.2,
+    "prior": 1,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "12/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 12
+   },
+   {
+    "share": 0.2,
+    "prior": 3,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "share": 0.2,
+    "prior": 5,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   }
+  ],
+  "rate": [
+   {
+    "factor": 1.5,
+    "floor": 5,
+    "false_alarm_rate": 0.008843,
+    "caught": {
+     "1": "11/15",
+     "2": "15/15",
+     "3": "0/5"
+    },
+    "caught_total": 26
+   },
+   {
+    "factor": 1.5,
+    "floor": 10,
+    "false_alarm_rate": 0.003798,
+    "caught": {
+     "1": "2/15",
+     "2": "15/15",
+     "3": "0/5"
+    },
+    "caught_total": 17
+   },
+   {
+    "factor": 1.5,
+    "floor": 15,
+    "false_alarm_rate": 0.001034,
+    "caught": {
+     "1": "1/15",
+     "2": "15/15",
+     "3": "0/5"
+    },
+    "caught_total": 16
+   },
+   {
+    "factor": 1.5,
+    "floor": 20,
+    "false_alarm_rate": 0.000282,
+    "caught": {
+     "1": "0/15",
+     "2": "14/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "factor": 1.5,
+    "floor": 30,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "2/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "factor": 2.0,
+    "floor": 5,
+    "false_alarm_rate": 0.002569,
+    "caught": {
+     "1": "11/15",
+     "2": "14/15",
+     "3": "0/5"
+    },
+    "caught_total": 25
+   },
+   {
+    "factor": 2.0,
+    "floor": 10,
+    "false_alarm_rate": 0.000639,
+    "caught": {
+     "1": "2/15",
+     "2": "14/15",
+     "3": "0/5"
+    },
+    "caught_total": 16
+   },
+   {
+    "factor": 2.0,
+    "floor": 15,
+    "false_alarm_rate": 1.3e-05,
+    "caught": {
+     "1": "1/15",
+     "2": "14/15",
+     "3": "0/5"
+    },
+    "caught_total": 15
+   },
+   {
+    "factor": 2.0,
+    "floor": 20,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "14/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   {
+    "factor": 2.0,
+    "floor": 30,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "2/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "factor": 3.0,
+    "floor": 5,
+    "false_alarm_rate": 0.000777,
+    "caught": {
+     "1": "11/15",
+     "2": "2/15",
+     "3": "0/5"
+    },
+    "caught_total": 13
+   },
+   {
+    "factor": 3.0,
+    "floor": 10,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "2/15",
+     "2": "2/15",
+     "3": "0/5"
+    },
+    "caught_total": 4
+   },
+   {
+    "factor": 3.0,
+    "floor": 15,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "1/15",
+     "2": "2/15",
+     "3": "0/5"
+    },
+    "caught_total": 3
+   },
+   {
+    "factor": 3.0,
+    "floor": 20,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "2/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "factor": 3.0,
+    "floor": 30,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 0
+   },
+   {
+    "factor": 5.0,
+    "floor": 5,
+    "false_alarm_rate": 0.000125,
+    "caught": {
+     "1": "11/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 11
+   },
+   {
+    "factor": 5.0,
+    "floor": 10,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "2/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 2
+   },
+   {
+    "factor": 5.0,
+    "floor": 15,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "1/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 1
+   },
+   {
+    "factor": 5.0,
+    "floor": 20,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 0
+   },
+   {
+    "factor": 5.0,
+    "floor": 30,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "0/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 0
+   }
+  ],
+  "chosen": {
+   "odd_hour": {
+    "share": 0.05,
+    "prior": 3,
+    "false_alarm_rate": 0.0,
+    "caught": {
+     "1": "14/15",
+     "2": "0/15",
+     "3": "0/5"
+    },
+    "caught_total": 14
+   },
+   "rate": {
+    "factor": 2.0,
+    "floor": 5,
+    "false_alarm_rate": 0.002569,
+    "caught": {
+     "1": "11/15",
+     "2": "14/15",
+     "3": "0/5"
+    },
+    "caught_total": 25
+   }
+  }
+ },
+ "half_A": {
+  "odd_hour": {
+   "normal_user_days": 159566,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "alerts_per_1000_user_days": 0.0,
+   "normal_users_with_an_alarm": 0,
+   "caught": {
+    "1": "14/15",
+    "2": "0/15",
+    "3": "0/5"
+   },
+   "caught_total": 14,
+   "insiders": 35,
+   "lead_time": [
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 9
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 1
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    }
+   ]
+  },
+  "rate": {
+   "normal_user_days": 159566,
+   "false_alarms": 410,
+   "false_alarm_rate": 0.002569,
+   "alerts_per_1000_user_days": 2.569,
+   "normal_users_with_an_alarm": 46,
+   "caught": {
+    "1": "11/15",
+    "2": "14/15",
+    "3": "0/5"
+   },
+   "caught_total": 25,
+   "insiders": 35,
+   "lead_time": [
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 38,
+     "days_before_last_malicious_day": 15
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 4,
+     "days_before_last_malicious_day": 2
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 43,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 2,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 49,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 31,
+     "days_before_last_malicious_day": 26
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 48,
+     "days_before_last_malicious_day": 10
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 31,
+     "days_before_last_malicious_day": 22
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 34,
+     "days_before_last_malicious_day": 23
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 32,
+     "days_before_last_malicious_day": 20
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 47,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 1
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 30,
+     "days_before_last_malicious_day": 28
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 37,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 35,
+     "days_before_last_malicious_day": 23
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 4,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 35,
+     "days_before_last_malicious_day": 23
+    }
+   ]
+  },
+  "either": {
+   "normal_user_days": 159566,
+   "false_alarms": 410,
+   "false_alarm_rate": 0.002569,
+   "alerts_per_1000_user_days": 2.569,
+   "normal_users_with_an_alarm": 46,
+   "caught": {
+    "1": "15/15",
+    "2": "14/15",
+    "3": "0/5"
+   },
+   "caught_total": 29,
+   "insiders": 35,
+   "lead_time": [
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 38,
+     "days_before_last_malicious_day": 15
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 43,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 9
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 49,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 31,
+     "days_before_last_malicious_day": 26
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 48,
+     "days_before_last_malicious_day": 10
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 31,
+     "days_before_last_malicious_day": 22
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 34,
+     "days_before_last_malicious_day": 23
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 32,
+     "days_before_last_malicious_day": 20
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 47,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 1
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 30,
+     "days_before_last_malicious_day": 28
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 37,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 35,
+     "days_before_last_malicious_day": 23
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 4,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 35,
+     "days_before_last_malicious_day": 23
+    }
+   ]
+  }
+ },
+ "normal_users_half_A_last7_over_own_week": {
+  "what": "normal users with an own mean of at least 5 connects a week",
+  "days": 19494,
+  "p1": 0.44,
+  "p5": 0.63,
+  "p50": 1.01,
+  "p95": 1.45,
+  "p99": 1.74,
+  "max": 2.8
+ },
+ "half_B": {
+  "odd_hour": {
+   "normal_user_days": 155255,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "alerts_per_1000_user_days": 0.0,
+   "normal_users_with_an_alarm": 0,
+   "caught": {
+    "1": "15/15",
+    "2": "0/15",
+    "3": "0/5"
+   },
+   "caught_total": 15,
+   "insiders": 35,
+   "lead_time": [
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 1
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 5
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 10
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    }
+   ]
+  },
+  "rate": {
+   "normal_user_days": 155255,
+   "false_alarms": 552,
+   "false_alarm_rate": 0.003555,
+   "alerts_per_1000_user_days": 3.555,
+   "normal_users_with_an_alarm": 51,
+   "caught": {
+    "1": "13/15",
+    "2": "14/15",
+    "3": "0/5"
+   },
+   "caught_total": 27,
+   "insiders": 35,
+   "lead_time": [
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 40,
+     "days_before_last_malicious_day": 18
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 1,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 39,
+     "days_before_last_malicious_day": 17
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 43,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 36,
+     "days_before_last_malicious_day": 18
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 35,
+     "days_before_last_malicious_day": 23
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 34,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 2,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 12
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 42,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 5
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 50,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 31,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 2,
+     "days_before_last_malicious_day": 5
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 38,
+     "days_before_last_malicious_day": 17
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 48,
+     "days_before_last_malicious_day": 4
+    }
+   ]
+  },
+  "either": {
+   "normal_user_days": 155255,
+   "false_alarms": 552,
+   "false_alarm_rate": 0.003555,
+   "alerts_per_1000_user_days": 3.555,
+   "normal_users_with_an_alarm": 51,
+   "caught": {
+    "1": "15/15",
+    "2": "14/15",
+    "3": "0/5"
+   },
+   "caught_total": 29,
+   "insiders": 35,
+   "lead_time": [
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 40,
+     "days_before_last_malicious_day": 18
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 1
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 39,
+     "days_before_last_malicious_day": 17
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 43,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 36,
+     "days_before_last_malicious_day": 18
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 6
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 35,
+     "days_before_last_malicious_day": 23
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 34,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 12
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 42,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 3
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 5
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 46,
+     "days_before_last_malicious_day": 11
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 0
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 50,
+     "days_before_last_malicious_day": 8
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 10
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 31,
+     "days_before_last_malicious_day": 13
+    },
+    {
+     "scenario": 1,
+     "days_after_first_malicious_day": 0,
+     "days_before_last_malicious_day": 7
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 38,
+     "days_before_last_malicious_day": 17
+    },
+    {
+     "scenario": 2,
+     "days_after_first_malicious_day": 48,
+     "days_before_last_malicious_day": 4
+    }
+   ]
+  }
+ }
+}

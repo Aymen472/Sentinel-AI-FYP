@@ -1,8 +1,9 @@
-# Slow data theft and own-past profile, rules 2.3 (2026-12-26)
+# Slow data theft, own-past profile and new USB behaviour, rules 2.3 and 2.4 (2026-12-26)
 
 The frozen Phase 4 model is only read (SHA-256 `82c453fb…b2bd3a91` unchanged; `--mode batch --dry-run` still 30 / 14).
 All limits were written to `protocol.json` (hash in `protocol.sha256`) before any result was seen, and none was changed afterwards.
 Code: `phase-4/src/slow_theft.py` (rules), `slow_theft_job.py` (reads and writes), `live_insider_job.py` (schedule). Numbers: `results.json`.
+The USB rules of 2.4 are in their own section below.
 
 ## What was added
 | Rule | Fires at | Risk | ATT&CK |
@@ -65,6 +66,47 @@ limit of 20 files, and the normal 10-minute job did the scoring.
 Reason in the alert: "Slow read of protected files (Event 4663: 45 different files in one day, limit 40)", ATT&CK T1005.
 This is one test, with our own files, of a rule whose limit we knew. It shows that the chain works, not how often a real thief is caught.
 The daily baseline refresh after midnight also ran by itself.
+
+## Rules 2.4: is this USB use new for this user? (second step, 26 Dec 2026)
+**Why the volume rules missed the insiders** (half A only, medians, `usb_new_behaviour.json`):
+
+| Scenario | Copies on the busiest day | Earlier USB days | What is really different |
+|---|---|---|---|
+| 1 (15 insiders) | 0 | 1 | USB use at hours the user was active on 1.7% of earlier days; almost nothing is copied |
+| 2 (15) | 10 | 184 | 26 connects in 7 days, own earlier mean 12.5 a week |
+| 3 (5) | 1 | 0 | a person who mostly never used USB, at normal hours |
+
+So a file count looks at the wrong thing. The new rules compare the user with their own past. They were written to `addendum.json`
+(hash in `addendum.sha256`) after this explanation and before any of them was scored; limits were chosen on half A, half B was scored once.
+- **Odd hour:** a connect in an hour inside the user's own working span on fewer than 5% of the last 60 active days, and at most 3 earlier USB days.
+- **Rate:** at least 5 connects in 7 days and at least 2 x the own weekly mean of the 56 days before.
+
+| Rule | Half | False alarms per normal user-day | Per 1000 user-days | Insiders caught (1 / 2 / 3) |
+|---|---|---|---|---|
+| Slow volume rules (2.3) | B | 2.40% | 24.0 | 0/15, 0/15, 1/5 |
+| Odd hour | A | 0% | 0 | 14/15, 0/15, 0/5 |
+| | **B** | 0% | 0 | 15/15, 0/15, 0/5 |
+| Rate | A | 0.26% | 2.6 | 11/15, 14/15, 0/5 |
+| | **B** | 0.36% | 3.6 | 13/15, 14/15, 0/5 |
+| Either | A | 0.26% | 2.6 | 15/15, 14/15, 0/5 |
+| | **B** | **0.36%** | **3.6** | **15/15, 14/15, 0/5** |
+
+Time to the first alert on half B: scenario 1 on the first malicious day (all 15), with a median of 7 days left before the last malicious
+day. Scenario 2 only after a median of 41 days (at most 50), with 13 days left (at least 4): the change is slow and the alert is late.
+Per insider: `lead_time` in `usb_new_behaviour.json`. The condition fixed beforehand was met (at least 10 more insiders than the
+volume rules, and no more false alarms), so the rules are live as 2.4 beside the 2.3 rules.
+
+**How far to trust this**
+- It is **not a fresh test**. Half B had been scored with the volume rules, all these users were used in `cert_r42_v1` to `v4`, and the odd-hour
+  idea comes from the public scenario descriptions. The rules fit these scenarios by design.
+- CERT is synthetic and its normal users are steady: on half A, 98% of normal user-days have a 7-day USB count between 0.44 and 1.74 times
+  the own mean. Real people vary more, so expect more false alarms and fewer catches.
+- Scenario 3 (0 of 10) is missed: a first USB use at a normal hour looks like any new USB user.
+- **On this PC the odd-hour rule cannot fire at present.** The PC is active around the clock: every hour of the day lies inside the
+  working span on at least 48% of the 25 stored days, and the limit is 5%. It fits people with regular hours.
+- The live version needs 10 active days (odd hour) or 5 weeks (rate) after its first daily run, so it cannot alert before January 2027.
+- Windows writes several 6416 events per plug-in; events within 2 minutes count as one. A network adapter with a driver CD counted as 3
+  plug-ins on 24 Dec. The live rules have unit tests (one compares them with the study code) but **no test with a real USB drive**.
 
 ## Also fixed
 On 25 Dec the PC ran out of memory and one scoring run waited for Elasticsearch until Task Scheduler ended it, which left a lock that

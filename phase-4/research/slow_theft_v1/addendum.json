@@ -1,0 +1,18 @@
+{
+  "name": "slow_theft_v1 addendum: new-behaviour USB rules",
+  "date": "2026-12-26",
+  "written": "after the volume rules were scored on both halves and after usb_new_behaviour.py explain was run on half A; before any new-behaviour rule was scored on either half",
+  "not_a_fresh_test": "Half B was already scored with the fixed volume rules, and cert_r42_v1 to v4 in this repository have seen all of these users. The odd-hour idea comes from cert_r42_v3 rule R1, which was written from the public scenario descriptions. A good result here fits these scenarios by design",
+  "rules": {
+    "odd_hour": "a USB connect in an hour that lay inside the user's own first-to-last-event span on fewer than SHARE of their last 60 earlier active days, AND at most PRIOR earlier USB days, AND at least 10 earlier active days",
+    "rate": "a day with a USB connect on which the connects of the last 7 days are at least FLOOR and at least FACTOR x the user's own weekly mean over the 56 days before those 7 days; needs at least 4 earlier weeks",
+    "either": "odd_hour or rate"
+  },
+  "grid_half_A_only": {"SHARE": [0.02, 0.05, 0.1, 0.2], "PRIOR": [0, 1, 3, 5], "FACTOR": [1.5, 2, 3, 5], "FLOOR": [5, 10, 15, 20, 30]},
+  "choice": "per rule, among the settings at or below 0.5% of normal user-days on half A: most insiders caught, then lowest false-alarm rate, then grid order",
+  "half_B": "scored once with the chosen settings; the script refuses a second run",
+  "report": "insiders caught per scenario, false alarms per 1000 normal user-days, days from the first malicious day to the first alert per insider, days left before the last malicious day",
+  "live_only_if": "on half B 'either' catches at least 10 more of the 35 insiders than the slow volume rules (1 of 35) AND its false-alarm rate is not above theirs (2.40% of normal user-days)",
+  "known_weakness_before_scoring": "the simulated USB rate of normal users may be unrealistically steady, which would make the rate rule look better than it would be on real people; the spread of the normal users' weekly USB rate on half A is reported",
+  "code_sha256": "f6affcca71fb5390762a13f02e893bfe50dd24a55aba6538deab08f03e979a76"
+}
