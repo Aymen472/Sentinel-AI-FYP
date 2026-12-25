@@ -1,0 +1,99 @@
+"""Flow sets for the 25 Dec 2026 zero-day study (beacon detector, v11u). One place for paths, labels and the
+time split of the owner's own benign captures, so the detector threshold, v11u training and the final table all use
+exactly the same rows.
+
+Every set is a Java CICFlowMeter (98a5eba) flow CSV. Per flow: `attack` (bool), `benign` (bool; flows that are
+neither, e.g. CICIDS "DROP" rows with no labelled twin, are left out of the counts) and `half`:
+  "train"  first half (by start time) of the owner's benign flows: may be used for training and thresholds
+  "test"   second half: held out, only for the false-alarm numbers
+  ""       not one of the owner's captures
+Split point = median start time of the capture's benign flows.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+ML = ROOT / "phase-2" / "sentinel-ai-ml"
+CICIDS_JAVA = ML / "data" / "cicids2017_java"
+LAB21 = Path("D:/lab_20261221/scored/lab_eth.pcap_Flow.csv")
+LAB21_TIMELINE = ROOT / "phase-4" / "research" / "lab_test_20261221" / "timeline.json"
+HOME23 = Path("D:/live_20261223/scored/live_eth.pcap_Flow.csv")
+CSE18_FLOWS = HERE / "java_cfm_out_cse2018_bot"
+CSE18_C2 = "18.219.211.138"  # Bot (Ares/Zeus) controller, CSE-CIC-IDS2018 Friday-02-03-2018 (dataset documentation)
+CSE18_VICTIMS = ["172.31.69.23", "172.31.69.17", "172.31.69.14", "172.31.69.12", "172.31.69.10", "172.31.69.8",
+                 "172.31.69.6", "172.31.69.26", "172.31.69.29", "172.31.69.30"]
+A5_SHIFT_S = 299
+JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
+USECOLS = None  # all columns (v11 scoring needs the 72 flow features)
+
+
+def start_time(ts: pd.Series) -> pd.Series:
+    t = pd.to_datetime(ts.astype(str), format=JAVA_TS, errors="coerce")
+    if t.isna().mean() > 0.5:
+        t = pd.to_datetime(ts.astype(str), format="ISO8601", errors="coerce")
+    return t
+
+
+def _halves(t: pd.Series, benign: np.ndarray) -> np.ndarray:
+    tb = t[benign & t.notna().to_numpy()]
+    cut = tb.quantile(0.5) if len(tb) else pd.NaT
+    h = np.where(t.to_numpy() <= np.datetime64(cut), "train", "test") if pd.notna(cut) else np.full(len(t), "")
+    return np.where(benign, h, "").astype(object)
+
+
+def lab21_windows():
+    tl = json.load(open(LAB21_TIMELINE, encoding="utf-8-sig"))
+    ws = list(tl["windows"])
+    for w in [w for w in ws if w["name"].startswith("A5")]:
+        ws.append({**w, "name": w["name"] + f" (+{A5_SHIFT_S} s capture clock)",
+                   "start_utc": str(pd.Timestamp(w["start_utc"]) + pd.Timedelta(seconds=A5_SHIFT_S)),
+                   "end_utc": str(pd.Timestamp(w["end_utc"]) + pd.Timedelta(seconds=A5_SHIFT_S))})
+    return tl["attacker_ip"], tl["victim_ip"], ws
+
+
+def load(name: str, usecols=USECOLS) -> pd.DataFrame:
+    """Returns the flow DataFrame (Java column names, stripped) plus _t, attack, benign, half, set."""
+    if name.startswith("cicids_"):
+        df = pd.read_csv(CICIDS_JAVA / f"{name[7:]}.csv", low_memory=False, usecols=usecols)
+        df.columns = df.columns.str.strip()
+        lab = df["Label"].astype(str).str.strip()
+        attack = ~lab.isin(["BENIGN", "DROP"]).to_numpy()
+        benign = (lab == "BENIGN").to_numpy()
+        half = np.full(len(df), "", dtype=object)
+    elif name in ("lab21", "home23"):
+        df = pd.read_csv(LAB21 if name == "lab21" else HOME23, low_memory=False, usecols=usecols)
+        df.columns = df.columns.str.strip()
+        if name == "lab21":
+            a, v, _ = lab21_windows()
+            s, d = df["Src IP"].astype(str), df["Dst IP"].astype(str)
+            attack = (((s == a) & (d == v)) | ((s == v) & (d == a))).to_numpy()
+        else:
+            attack = np.zeros(len(df), dtype=bool)
+        benign = ~attack
+        half = None
+    elif name == "cse18":
+        files = sorted(CSE18_FLOWS.glob("*_Flow.csv"))
+        if not files:
+            raise FileNotFoundError(CSE18_FLOWS)
+        df = pd.concat([pd.read_csv(f, low_memory=False, usecols=usecols).assign(_file=f.name) for f in files],
+                       ignore_index=True)
+        df.columns = df.columns.str.strip()
+        s, d = df["Src IP"].astype(str), df["Dst IP"].astype(str)
+        attack = ((s == CSE18_C2) | (d == CSE18_C2)).to_numpy()
+        benign = ~attack
+        half = np.full(len(df), "", dtype=object)
+    else:
+        raise KeyError(name)
+    t = start_time(df["Timestamp"])
+    if half is None:
+        half = _halves(t, benign)
+    return df.assign(_t=t, attack=attack, benign=benign, half=half, set=name)
+
+
+CICIDS_TRAIN_DAYS = ["cicids_monday", "cicids_tuesday", "cicids_wednesday", "cicids_thursday"]
