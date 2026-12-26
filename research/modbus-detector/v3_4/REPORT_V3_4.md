@@ -94,7 +94,7 @@ partly on ports often used by attack tools. They may belong to the attack, but t
 
 ## 6. What connecting it to the live system would take
 
-Read from the code on main on 2026-12-26. Nothing below has been built.
+Read from the code on main on 2026-12-26. Nothing below has been built into the live system. A separate, sealed simulation that runs the detector live is in `../live-lab/`.
 
 1. **Traffic.** The laptop sees no industrial traffic. The detector needs a mirror port of a plant network, or a small lab with a simulated controller, or a replayed public
    recording that is clearly marked as recorded.

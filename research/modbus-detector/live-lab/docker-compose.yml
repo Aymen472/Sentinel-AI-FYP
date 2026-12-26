@@ -1,0 +1,36 @@
+# A simulated water plant for showing the industrial detector. It is its own project and does not touch the Sentinel-AI containers.
+name: sentinel-cni-lab
+
+services:
+  plant:
+    build: {context: .., dockerfile: live-lab/Dockerfile}
+    image: sentinel-cni-lab
+    network_mode: none            # sealed: the simulated attacks cannot reach any real computer
+    init: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN, NET_BIND_SERVICE]  # to build the plant network inside the container
+    security_opt: ["apparmor=unconfined"]                       # `ip netns` mounts its own folder
+    volumes: [state:/state, requests:/requests]
+    mem_limit: 700m
+    cpus: 1.0
+    pids_limit: 200
+    restart: "no"
+
+  screen:
+    build: {context: .., dockerfile: live-lab/Dockerfile}
+    image: sentinel-cni-lab
+    depends_on: [plant]
+    command: ["python", "live-lab/lab/viewer.py"]
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: [state:/state:ro, requests:/requests]
+    ports: ["127.0.0.1:8095:8095"]
+    mem_limit: 80m
+    cpus: 0.3
+    restart: "no"
+
+volumes:
+  state:
+  requests:

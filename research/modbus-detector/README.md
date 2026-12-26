@@ -9,8 +9,9 @@ Read `v3_4/REPORT_V3_4.md` first (current version), then `v3_2/REPORT_V3_2.md`, 
   `elegant_*`, `guard`, `leak`, `check_module`. They expect the data in `/root/data` and write to `/root/work`.
 - Data sets are not included. Sources and terms are in the report.
 
+- `live-lab/`: the current detector running live on a **simulated** water plant (a demonstration, not a measurement)
 - `v3_4/`: current detector (attacks on ordinary computers, Siemens S7), built on `v3_2/` and `v3/`
 - `v3_2/`: fewer false alerts, built on `v3/`
 - `v3/`: version 3. Build the packet reader with `gcc -O2 -o pk3 pk3.c`
 
-Tests: `pip install lightgbm pandas numpy scikit-learn pytest`, then `python -m pytest tests v3 v3_2 v3_4` in this folder.
+Tests: `pip install lightgbm pandas numpy scikit-learn pytest`, then `python -m pytest tests v3 v3_2 v3_4 live-lab` in this folder.

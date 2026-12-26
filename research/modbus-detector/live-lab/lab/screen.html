@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulated water plant</title>
+<style>
+:root { --bg: #f4f6f5; --card: #fff; --ink: #17211e; --soft: #5b6965; --line: #d5dcd9; --urgent: #b3261e; --review: #8a5a00; --ok: #1c6b4a; --sim: #ffd84d; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111816; --card: #1a2320; --ink: #e8eeeb; --soft: #9fb0aa; --line: #31403b; --urgent: #ff8a80; --review: #f0bd5b; --ok: #6fd3a5; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+.sim { background: var(--sim); color: #1d1a00; padding: 8px 20px; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 340px 1fr; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 0 0 10px; }
+header { grid-column: 1 / -1; display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.side { display: grid; gap: 20px; align-content: start; } .soft { color: var(--soft); font-size: 14px; }
+#state { font-weight: 600; } .ok { color: var(--ok); } .urgent { color: var(--urgent); } .review { color: var(--review); }
+.tank { height: 120px; border: 2px solid var(--soft); border-top: 0; border-radius: 0 0 8px 8px; position: relative; overflow: hidden; }
+.water { position: absolute; inset: auto 0 0 0; background: #3f8fc4; transition: height 1s linear; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 12px 0 0; } .facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--soft); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opacity: .45; cursor: default; } button:focus-visible { outline: 3px solid #3f8fc4; }
+#scenarios button { display: block; width: 100%; text-align: left; margin-bottom: 8px; } #scenarios small { display: block; color: var(--soft); }
+.wide { overflow-x: auto; } table { border-collapse: collapse; width: 100%; } th { text-align: left; font-size: 14px; color: var(--soft); font-weight: 500; }
+th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; } td.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.right { display: grid; gap: 20px; align-content: start; min-width: 0; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="sim">SIMULATION. No real plant, no real attack. This screen is separate from the Sentinel-AI dashboard and its scores.</div>
+<main>
+<header><h1>Simulated water plant</h1><span id="state" role="status">Connecting</span></header>
+<div class="side">
+<section><h2>Plant</h2><div class="tank"><div class="water" id="water"></div></div>
+<dl class="facts"><dt>Tank level</dt><dd id="level"></dd><dt>Pump</dt><dd id="pump"></dd><dt>Chlorine</dt><dd id="chlorine"></dd><dt>Dosing</dt><dd id="dosing"></dd></dl></section>
+<section><h2>Start a scenario</h2><div id="scenarios"></div><button id="relearn">Learn the plant again</button></section>
+</div>
+<div class="right">
+<section><h2>What the lab really did</h2><div class="wide"><table><thead><tr><th>Start</th><th>Scenario</th><th>First urgent alert</th></tr></thead><tbody id="runs"></tbody></table></div><p class="soft" id="noruns">No scenario has been started.</p>
+<p class="soft">The scenarios were written by the same people as the detector. They show how it works. They do not measure how good it is.</p></section>
+<section><h2>Alerts of the detector</h2><div class="wide"><table><thead><tr><th>Time</th><th>Level</th><th>What it saw</th><th>Device</th><th></th></tr></thead><tbody id="alerts"></tbody></table></div><p class="soft" id="none">No alerts.</p></section>
+</div>
+</main>
+<script src="/screen.js"></script>
+</body>
+</html>
