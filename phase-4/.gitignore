@@ -1,5 +1,6 @@
 .venv-phase4/
 data/cert_r42/
+data/cert_r52/
 data/spedia/
 __pycache__/
 *.pyc

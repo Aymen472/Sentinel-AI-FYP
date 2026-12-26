@@ -1,0 +1,104 @@
+{
+ "scenario_2": {
+  "first malicious day to first malicious USB connect": {
+   "min": 28,
+   "median": 30.5,
+   "max": 39,
+   "n": 30
+  },
+  "malicious USB connects": {
+   "min": 28,
+   "median": 40.0,
+   "max": 104,
+   "n": 30
+  },
+  "days with malicious USB": {
+   "min": 5,
+   "median": 7.0,
+   "max": 12,
+   "n": 30
+  },
+  "first USB to last malicious day": {
+   "min": 10,
+   "median": 23.5,
+   "max": 28,
+   "n": 30
+  },
+  "own connects a week, 8 weeks before": {
+   "min": 7.4,
+   "median": 10.0,
+   "max": 24.4,
+   "n": 30
+  },
+  "connects in week 1 after first malicious USB": {
+   "min": 11,
+   "median": 19.0,
+   "max": 30,
+   "n": 30
+  },
+  "connects in week 2 after first malicious USB": {
+   "min": 6,
+   "median": 17.5,
+   "max": 34,
+   "n": 30
+  },
+  "connects in week 3 after first malicious USB": {
+   "min": 8,
+   "median": 19.0,
+   "max": 38,
+   "n": 30
+  },
+  "connects in week 4 after first malicious USB": {
+   "min": 0,
+   "median": 10.5,
+   "max": 23,
+   "n": 30
+  }
+ },
+ "scenario_3": {
+  "earlier USB days": {
+   "min": 0,
+   "median": 0.0,
+   "max": 234,
+   "n": 10
+  },
+  "earlier logon days": {
+   "min": 111,
+   "median": 177.0,
+   "max": 333,
+   "n": 10
+  },
+  "other PCs with a logon in the past": {
+   "min": 282,
+   "median": 412.0,
+   "max": 595,
+   "n": 10
+  },
+  "earlier logon days on the target PC": {
+   "min": 0,
+   "median": 0.0,
+   "max": 2,
+   "n": 10
+  },
+  "USB hour on the target PC": {
+   "min": 0,
+   "median": 18.5,
+   "max": 20,
+   "n": 10
+  },
+  "earlier exe copies": {
+   "min": 0,
+   "median": 0.0,
+   "max": 46,
+   "n": 10
+  }
+ },
+ "normal_users": {
+  "users": 930,
+  "connects": 181199,
+  "connects_not_on_most_used_pc": 4926,
+  "users_with_such_a_connect": 5,
+  "users_with_logons_on_more_than_5_pcs": 77,
+  "users_with_exe_copies": 189
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "name": "usb_change_v1: earlier USB change detection, USB on another person's PC",
+ "date": "2026-12-26",
+ "written": "after explain.py and the grids of study.py tune were run on CERT r4.2, before any r5.2 file was decoded into a table",
+ "what_was_seen_of_r5_2": "archive size, the order of the files in the archive, column shapes while locating them; answers/scenarios.txt (public text, all releases). The answer files of r5.2 have lain on this disk since 12 Dec 2026 inside answers.tar.bz2; the r5.2 ones were not opened",
+ "design_data": "CERT r4.2, all 1000 users. Every one was used before, so results on it are design results only",
+ "limits": {
+  "visitor": {
+   "max_own": 2,
+   "min_main": 20,
+   "max_visits": 0
+  },
+  "handoff": {
+   "days": 3,
+   "minutes": 30,
+   "share": 0.1
+  },
+  "change": {
+   "k": 1.5,
+   "h": 2
+  }
+ },
+ "definitions": "docstring of rules.py; 2.4 is usb_new_behaviour.py with the live limits, unchanged",
+ "choice_rule": {
+  "budget": "at most 0.5% of normal user-days for the behaviour rules 2.4 + new",
+  "change": "2.4 + rule: most insiders caught; settings whose scenario 2 median is within 2 days of the best (29 days) count as equal; of those the lowest false-alarm rate",
+  "visitor": "most scenario 3 insiders caught, then lowest false-alarm rate, min_main at most 20 so that the rule can start within a month of use",
+  "handoff": "most scenario 3 insiders caught, then lowest false-alarm rate; all nine day and minute pairs were equal at share 0.1, the middle one was taken"
+ },
+ "known_before_scoring": [
+  "The file-count rules 2.2 and 2.3, which are also live, raise alerts on about 3.7% of normal r4.2 user-days. The 0.5% budget for ALL live USB rules can therefore not be met whatever is added; it is applied to 2.4 + new, and the total is reported",
+  "The first 28 to 39 days of a scenario 2 window in r4.2 contain no USB use at all, only web and e-mail. No USB rule can be earlier than that",
+  "handoff and visitor were designed after looking at the ten scenario 3 insiders of r4.2 and follow one script. The generator of r5.2 is a later version of the same one, so a good result shows that the rules carry over to other simulated users, not to real attackers"
+ ],
+ "fresh_data": "CERT r5.2: logon.csv, device.csv, file.csv and the answers r5.2-1 to r5.2-4, scored once by study.py fresh; it refuses a second run",
+ "metrics": "per scenario: caught between the first and last malicious day of the insider (Wilson 95%), days from the first malicious day and from the first malicious USB connect to the first alert, days left; false alarms per normal user-day (users drawn 2000 times), alerts per 1000 users per weekday. Normal user-day: a day with a logon, device or file row of a user who is no insider, without days that the answers mark for a victim account. Not caught counts as one day after the end in the median delay",
+ "scenario_4": "only in r5.2; reported separately; no rule was made for it",
+ "go_live": {
+  "all": "2.4 + new at or below 0.5% on r5.2",
+  "visitor and handoff together": "2.4 + new catches at least 3 more scenario 3 insiders than 2.4, and these two rules alone catch at least half of them",
+  "change": "median scenario 2 delay at least 5 days shorter than 2.4 and the 95% interval of the difference (insiders drawn 5000 times) above 0",
+  "otherwise": "the live rules stay as they are; nothing is tuned on r5.2 afterwards"
+ },
+ "archive_check": "every bzip2 block CRC-32 and the tar member sizes are checked at extraction; the published SHA-256 of the whole archive is checked when the download has finished. A mismatch makes the r5.2 results void",
+ "code_sha256": {
+  "events.py": "af858660d9aaaf60cb1f6917b72a734fadec81818094b6034d20b920be8aaf2a",
+  "rules.py": "9dc61cb3fe150819b5e39f423397b34496c8297a9ea330755c7919af2bfd6143",
+  "study.py": "3ffad5f0e13ccb8c726ee6fc947bf7a052828bd9253fc79f833b966928bb1393",
+  "../slow_theft_v1/usb_new_behaviour.py": "f6affcca71fb5390762a13f02e893bfe50dd24a55aba6538deab08f03e979a76",
+  "../slow_theft_v1/cert_eval.py": "cb00da6714061dc873983224736d7b5575fd159771f9a78cdd26fec2f503b649",
+  "../../src/usb_behaviour.py": "7310c5299bb36be0cd8595ee4973c4b8d727f3a4db1ad43ea643f60ebac6ebd8",
+  "../../src/slow_theft.py": "8282bd85243feda1468b814af901b7e848ea6f93504ee75d06fd10bd3e17d1b3"
+ }
+}
