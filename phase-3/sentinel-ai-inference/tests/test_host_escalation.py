@@ -50,6 +50,15 @@ class Escalation(unittest.TestCase):
         out, hosts = E.escalate(src, t, base, [1] * 10, k=2, min_frac=0.5)
         self.assertEqual(hosts, set())  # 2 of 10 flows
 
+    def test_alt_evidence(self):
+        src, t = ["a"] * 4, [0, 10, 20, 30]
+        base, low = [1, 1, 0, 0], [1, 1, 1, 1]
+        _, hosts = E.escalate(src, t, base, low, k=20)
+        self.assertEqual(hosts, set())
+        out, hosts = E.escalate(src, t, base, low, k=20, alt=[0, 1, 0, 0], k_alt=2)
+        self.assertEqual(hosts, {"a"})
+        self.assertEqual(out.tolist(), [True, True, True, True])
+
 
 if __name__ == "__main__":
     unittest.main()

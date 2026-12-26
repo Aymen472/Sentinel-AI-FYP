@@ -15,10 +15,12 @@ WINDOW_S = 1800
 HOLD_S = 7200
 
 
-def escalate(src, t, base, low, k, window_s=WINDOW_S, hold_s=HOLD_S, min_frac=0.0):
+def escalate(src, t, base, low, k, window_s=WINDOW_S, hold_s=HOLD_S, min_frac=0.0, alt=None, k_alt=None):
     """src: host per flow; t: seconds (float, NaN allowed -> never escalated); base, low: bool per flow.
     min_frac: also require that base alerts are at least this share of the host's flows in the same window
     (a busy normal host collects k alerts from a small false-alarm rate; a bot host has a high alert share).
+    alt, k_alt (R4): bool per flow, other host evidence at that flow (e.g. DNS); a base alert whose flow has alt=True
+    also escalates when the host has at least k_alt base alerts in the window (no share needed).
     Returns (alerts, escalated_hosts) where alerts = base | (low & flow inside an escalation interval)."""
     src = np.asarray(src).astype(str)
     t = np.asarray(t, dtype="float64")
@@ -30,7 +32,8 @@ def escalate(src, t, base, low, k, window_s=WINDOW_S, hold_s=HOLD_S, min_frac=0.
     bi = np.flatnonzero(base & ok)
     if not len(bi):
         return out, esc_hosts
-    df = pd.DataFrame({"h": src[bi], "t": t[bi]}).sort_values(["h", "t"], kind="mergesort")
+    altv = np.zeros(len(src), bool) if alt is None else np.asarray(alt, bool)
+    df = pd.DataFrame({"h": src[bi], "t": t[bi], "alt": altv[bi]}).sort_values(["h", "t"], kind="mergesort")
     cand = np.flatnonzero(low & ok & ~base)
     cdf = pd.DataFrame({"h": src[cand], "t": t[cand], "i": cand})
     cgroups = {h: g for h, g in cdf.groupby("h", sort=False)}
@@ -40,10 +43,13 @@ def escalate(src, t, base, low, k, window_s=WINDOW_S, hold_s=HOLD_S, min_frac=0.
     for h, g in df.groupby("h", sort=False):
         ts = g["t"].to_numpy()
         n_in = np.arange(len(ts)) - np.searchsorted(ts, ts - window_s, side="right") + 1
+        n_raw = n_in.copy()
         if min_frac > 0:
             at = allt[h]
             n_all = np.searchsorted(at, ts, side="right") - np.searchsorted(at, ts - window_s, side="right")
             n_in = np.where(n_in >= min_frac * n_all, n_in, 0)
+        if k_alt is not None:
+            n_in = np.where(g["alt"].to_numpy() & (n_raw >= k_alt), np.maximum(n_in, k), n_in)
         intervals, until = [], -np.inf
         for ti, n in zip(ts, n_in):
             if ti <= until:
