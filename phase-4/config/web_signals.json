@@ -1,0 +1,4 @@
+{
+ "_comment": "Web signs for insider rules (job sites, cloud storage, webmail). OFF. Switching it on records visits to the listed sites on this PC: see research/web_mail_v1/LIVE_DESIGN.md first.",
+ "enabled": false
+}
