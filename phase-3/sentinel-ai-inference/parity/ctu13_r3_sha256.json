@@ -1,0 +1,44 @@
+{
+  "bot_s02_neris": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-43/botnet-capture-20110811-neris.pcap",
+    "bytes": 36261479,
+    "sha256": "189b38247b614ae51feee0e75b360552eecdee0b68843b88c7d9ed88d7be7631",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "bot_s03_rbot": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-44/botnet-capture-20110812-rbot.pcap",
+    "bytes": 128575191,
+    "sha256": "41880c3a3acfa5ef794abc7b9142b4b41670419c74900e1e953b4a0e75fe55ee",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "bot_s12_nsis": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-53/botnet-capture-20110819-bot.pcap",
+    "bytes": 294902378,
+    "sha256": "4c66deefb4530435c0c90de186c9350fa8b1ab8c3b8e6606c493e971796eaa9c",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "bot_s13_virut": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-54/botnet-capture-20110815-fast-flux-2.pcap",
+    "bytes": 114572014,
+    "sha256": "b04dfbdcb5735e64f64ea28ba801912c55395efca1c69ab0ac5c2672ebfd372a",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_23": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-23/2017-04-18_win-normal.pcap",
+    "bytes": 294700097,
+    "sha256": "50ccaa483200a73c87be73ce3cae95c16afe0941021ff6d5e8e1cacf5a90807b",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "normal_28": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-28/2017-05-01_normal.pcap",
+    "bytes": 143630116,
+    "sha256": "a2f3e60fa0eb2a924a3795644ac09a0f1ea48c45c30ebcc663af9641580b9a5c",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  }
+}

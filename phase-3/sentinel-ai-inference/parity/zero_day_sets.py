@@ -40,6 +40,12 @@ R2B_FLOWS = HERE / "java_cfm_out_ctu13_r2b"
 R2B = {"bot_s01_neris": ("147.32.84.165", "attack"), "bot_s06_donbot": ("147.32.84.165", "attack"),
        "bot_s08_qvod": ("147.32.84.165", "attack"), "normal_20": ("10.0.2.15", "benign"),
        "normal_24": ("10.0.2.15", "benign"), "normal_26": ("10.0.2.15", "benign")}
+# R3 pre-registered final test (ZERO_DAY_ROUNDS.md R3)
+R3_FLOWS = HERE / "java_cfm_out_ctu13_r3"
+R3 = {"bot_s02_neris": ("147.32.84.165", "attack"), "bot_s03_rbot": ("147.32.84.165", "attack"),
+      "bot_s12_nsis": ("147.32.84.165,147.32.84.191,147.32.84.192", "attack"),
+      "bot_s13_virut": ("147.32.84.165", "attack"), "normal_23": ("10.0.2.15", "benign"),
+      "normal_28": ("10.0.2.15", "benign")}
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)
@@ -112,12 +118,14 @@ def load(name: str, usecols=USECOLS) -> pd.DataFrame:
         df = pd.concat(parts, ignore_index=True)
         attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
         half = np.full(len(df), "", dtype=object)
-    elif name == "ctu_r2b":
+    elif name in ("ctu_r2b", "ctu_r3"):
         parts = []
-        for key, (host, kind) in R2B.items():
-            x = pd.read_csv(R2B_FLOWS / f"{key}.pcap_Flow.csv", low_memory=False, usecols=usecols)
+        spec, folder = (R2B, R2B_FLOWS) if name == "ctu_r2b" else (R3, R3_FLOWS)
+        for key, (host, kind) in spec.items():
+            x = pd.read_csv(folder / f"{key}.pcap_Flow.csv", low_memory=False, usecols=usecols)
             x.columns = x.columns.str.strip()
-            on = (x["Src IP"].astype(str).eq(host) | x["Dst IP"].astype(str).eq(host)).to_numpy()
+            hs = host.split(",")
+            on = (x["Src IP"].astype(str).isin(hs) | x["Dst IP"].astype(str).isin(hs)).to_numpy()
             parts.append(x.assign(_file=key, attack=on & (kind == "attack"), benign=on & (kind == "benign")))
         df = pd.concat(parts, ignore_index=True)
         attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
