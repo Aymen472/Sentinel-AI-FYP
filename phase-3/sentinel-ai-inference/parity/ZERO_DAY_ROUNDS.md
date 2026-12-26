@@ -403,6 +403,13 @@ higher than E2), benign hosts escalated at most 1%, then the highest design reca
 - **New check (R4 lesson):** before scoring, the README host must be the host with the most flows to public
   addresses in its capture (`zero_day_r5_supervisor.py` stops otherwise). A capture that fails is replaced by the next
   eligible capture in number order, and this is recorded here before scoring.
+- **Host check fix (2026-12-27, before any scoring).** The first run stopped on 345 Cobalt, 347 BitCoinMiner and
+  349 Adload because the busiest "host" was 8.6.0.1. That is not a host: those rows have Protocol 0 and go to
+  8.0.6.4 port 0, i.e. non-IP frames that CICFlowMeter misreads (11,491 to 45,009 such rows per malware capture). The
+  check now ignores Protocol 0 rows and counts only private source hosts (the README host is a local host). With that
+  fix the README host is the busiest, and the only, private host with public traffic in all 9 captures, so no capture
+  is replaced. Scoring and labels are unchanged. Small captures: 345 Cobalt has 485 flows on its host and 349 Adload
+  only 53, so their per-capture numbers are noisy.
 - Truncation and SHA-256 are checked by `ctu_r5_fetch.py` and recorded in `ctu_r5_sha256.json` (committed after the
   download, before scoring). Payload is checked before scoring.
 - This is a harder and wider test: adware, miners, a Cobalt Strike-type capture, and Linux normal hosts (P2P traffic
