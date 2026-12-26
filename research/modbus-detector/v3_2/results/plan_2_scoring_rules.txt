@@ -1,0 +1,19 @@
+VERSION 3.1 test plan, part B. Detector frozen (v31_frozen.txt). Written after looking at host lists, packet counts and times only.
+Blind D (ICS 2025):
+ Learning = first half of the normal capture (140 min). Tested: second half (normal), the whole fault capture (process faults, no attack), the attack capture.
+ Attack window = 10 s window with a packet from the network cards of the three extra computers 192.168.0.41, .42, .43 (absent from normal and fault captures). Other windows = normal.
+ The data set has no time labels for single attacks. It is built like the ICSSIM laboratory, which was also used in development (ICS-Flow), so it is a new recording but not a completely new kind of laboratory.
+ Version 3 is scored on the same data for comparison.
+Reported: urgent windows, urgent incidents, review items, per hour of normal traffic.
+2026-12-26T03:42:33Z
+Blind C (TU Wien factory). The benign week files are not in the mirror and the original host is not reachable from here, so learning uses quiet hours of the attack days.
+ Attack times come from Table 2 of the data set paper (Brenner et al., Computer Networks 2024), local time CET/CEST as printed. Attacker laptop: address ending .91. Targets: .92, .93, .132. The attacks are not Modbus attacks.
+ Learning A: a_day1 from its start until 10 minutes before its first listed attack (10:46:41). Tested: a_day2 and the Tuesday DoS day (unlabelled).
+ Learning S: the first November day from its start until 10 minutes before its first listed attack. Tested: the other November day.
+ Attack window = 10 s window with a packet between .91 and .92/.93/.132. Normal window = all windows with no packet of .91 at all. Others are not graded.
+ The Tuesday day is not labelled by its authors: only the number of alerts per hour is reported, and whether the DoS is visible.
+ Also reported: learning from only the last 30 minutes and only the last 2 hours of the same learning period, to show what longer learning gives.
+2026-12-26T03:45:20Z
+Addition, still before any score on blind C: the capture clock is UTC and a_day1 starts only 35 minutes before its first attack, so learning A is about 25 minutes.
+ Learning A-long: all of a_day1 (about 10 hours) without packets to or from .91, .92, .93 and .132, which removes the attacker and its target machines using the published host list. Same idea for the November days (S-long).
+2026-12-26T03:45:39Z

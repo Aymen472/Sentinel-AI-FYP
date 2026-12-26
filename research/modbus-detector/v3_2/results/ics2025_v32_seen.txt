@@ -1,0 +1,6 @@
+normal 2nd half v3.2 | attack 0 / 0 | normal urgent 0 / 838 incidents 0 review 0 hours 2.3 | false {} review {} | attack by 
+normal 2nd half v3 | attack 0 / 0 | normal urgent 0 / 838 incidents 0 review 0 hours 2.3 | false {} review {} | attack by 
+fault v3.2 | attack 0 / 0 | normal urgent 951 / 951 incidents 3 review 1 hours 2.6 | false {'new_function': 951, 'new_register': 951} review {'value_step': 1} | attack by 
+fault v3 | attack 0 / 0 | normal urgent 951 / 951 incidents 5 review 0 hours 2.6 | false {'card_replaced': 1, 'new_function': 951, 'new_register': 951, 'value_step': 951} review {} | attack by 
+attack v3.2 | attack 125 / 127 | normal urgent 0 / 2 incidents 0 review 0 hours 0.0 | false {} review {} | attack by {'broken_modbus': 70, 'high_rate': 100, 'late_answer': 10, 'mac_conflict': 112, 'new_function': 103, 'scan': 15, 'slow_answers': 25, 'unknown_at_controller': 92}
+attack v3 | attack 127 / 127 | normal urgent 1 / 2 incidents 1 review 0 hours 0.0 | false {'card_replaced': 1} review {} | attack by {'broken_modbus': 70, 'high_rate': 100, 'late_answer': 10, 'mac_conflict': 112, 'new_device': 114, 'new_function': 103, 'slow_answers': 25, 'ttl_changed': 39}
