@@ -19,6 +19,7 @@ Rules for every round:
 | R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (bd0d394) | INVALID test: the captures are truncated to packet headers (about 51 of 857 bytes per packet kept), so every payload-byte feature is 0 in all flows. No model result; not counted as a no-gain round. Now SEEN. |
 | R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
 | R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
+| R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -270,3 +271,50 @@ What it means:
   total), so few hosts reach 20 alerts.
 - No switch of the live decider. Escalation and per-site calibration are deployment changes, so I report them to the
   coordinator first.
+
+## R4 pre-registration (written 26 Dec 2026, before any R4 scoring)
+
+**New idea: DNS evidence per host** (`dns_host_evidence.py`; DNS records read from the pcap with tshark). Over the 30
+minutes up to each flow, three measures for the source host:
+- the share of its outbound flows to public addresses that it never looked up in DNS;
+- the share of its DNS answers that were NXDOMAIN;
+- the number of distinct names it looked up.
+
+A host whose value is above the benign percentile on any of the three is "DNS-suspect". Rule E3 = E2 from R3 (k=20,
+share 0.3, unchanged) OR a base alert on a DNS-suspect flow with at least k_alt base alerts in 30 minutes. Base:
+v11m + beacon v2 with per-site calibration (unchanged since R2).
+
+**Design on seen data only** (`zero_day_r4_design.json`). The design sets are the R2b and R3 CTU captures and the
+owner's TRAIN halves.
+- Percentiles were fitted on clean benign hosts, from {99, 99.9}; k_alt from {1, 2, 3, 5}.
+- The selection rule at first used only pooled rates. It picked p=99, k_alt=2: design recall 90.1%, pooled clean-host
+  false alarms 3.65%. But the owner's home train half then had 32% false alarms (the owner's PC escalated) and the R3
+  normal hosts 8.6%.
+- The rule now also needs **every** design benign site under 5% on its own. It then picks **p=99.9, k_alt=1**:
+  - design recall 89.4%, against 87.1% for E2 alone and 51.3% with no escalation;
+  - false alarms unchanged from E2 (pooled 2.16%; benign hosts escalated 0.41%);
+  - NSIS (R3) goes from 10.8% to 23.2% and Neris s1 (R2b) from 76.3% to 91.9%.
+- The unresolved-address share has a benign 99th percentile of 1.0, so it never triggers. Normal hosts in these
+  captures also reach addresses with no DNS answer in the capture: cached names, and on the owner's network relayed
+  traffic. The working signals are the NXDOMAIN share (above 0.039) and the distinct-name count (above 878).
+- This is a small expected gain. The round mainly tests whether it holds on a different kind of malware.
+
+**R4 final test data.** Selection rule fixed before looking at any of them:
+- From Stratosphere captures CTU-Malware-Capture-Botnet-300-1 to -330-1, take in number order the first six that meet
+  all of these:
+  - one pcap of 100-500 MB;
+  - a named family without "?" in the README;
+  - a family not already taken.
+- Result: 303 Sathurbot, 306 Artemis, 313 Ursnif, 320 CCleaner trojan, 322 Dridex, 323 Trickster (2017-2018 Windows
+  malware).
+- Normal: CTU-Normal-25, -27 and -29 (2017 Windows and normal hosts).
+- Labels:
+  - Malware = flows to or from the README's infected host (192.168.1.112, .115, .122, .112, .116 and .127
+    respectively).
+  - Normal = flows to or from 10.0.2.15.
+- Truncation is checked by `ctu_r4_fetch.py`. Payload is checked before scoring. SHA-256s are in `ctu_r4_sha256.json`.
+- This is a harder test: different malware kinds, not only bots, a different network (192.168.1.0/24) and different
+  years from the training data.
+
+**Metrics:** as in R3 (flow level and host level kept apart, with the escalation cost on benign hosts), for no
+escalation, E2 and E3. **Finish line** unchanged.

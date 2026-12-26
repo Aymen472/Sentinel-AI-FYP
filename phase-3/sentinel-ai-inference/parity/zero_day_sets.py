@@ -46,6 +46,13 @@ R3 = {"bot_s02_neris": ("147.32.84.165", "attack"), "bot_s03_rbot": ("147.32.84.
       "bot_s12_nsis": ("147.32.84.165,147.32.84.191,147.32.84.192", "attack"),
       "bot_s13_virut": ("147.32.84.165", "attack"), "normal_23": ("10.0.2.15", "benign"),
       "normal_28": ("10.0.2.15", "benign")}
+# R4 pre-registered final test (ZERO_DAY_ROUNDS.md R4): Stratosphere 2017-2018 malware + CTU-Normal
+R4_FLOWS = HERE / "java_cfm_out_ctu_r4"
+R4 = {"mal_303_sathurbot": ("192.168.1.112", "attack"), "mal_306_artemis": ("192.168.1.115", "attack"),
+      "mal_313_ursnif": ("192.168.1.122", "attack"), "mal_320_ccleaner": ("192.168.1.112", "attack"),
+      "mal_322_dridex": ("192.168.1.116", "attack"), "mal_323_trickster": ("192.168.1.127", "attack"),
+      "normal_25": ("10.0.2.15", "benign"), "normal_27": ("10.0.2.15", "benign"), "normal_29": ("10.0.2.15", "benign")}
+PCAP_DIRS = {"ctu_r2b": "ctu13_r2b", "ctu_r3": "ctu13_r3", "ctu_r4": "ctu_r4"}
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)
@@ -118,9 +125,9 @@ def load(name: str, usecols=USECOLS) -> pd.DataFrame:
         df = pd.concat(parts, ignore_index=True)
         attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
         half = np.full(len(df), "", dtype=object)
-    elif name in ("ctu_r2b", "ctu_r3"):
+    elif name in ("ctu_r2b", "ctu_r3", "ctu_r4"):
         parts = []
-        spec, folder = (R2B, R2B_FLOWS) if name == "ctu_r2b" else (R3, R3_FLOWS)
+        spec, folder = {"ctu_r2b": (R2B, R2B_FLOWS), "ctu_r3": (R3, R3_FLOWS), "ctu_r4": (R4, R4_FLOWS)}[name]
         for key, (host, kind) in spec.items():
             x = pd.read_csv(folder / f"{key}.pcap_Flow.csv", low_memory=False, usecols=usecols)
             x.columns = x.columns.str.strip()

@@ -37,8 +37,8 @@ def setup(name):
     df = Z.load(name, usecols=lambda c: c.strip() in COLS)
     att, ben = df["attack"].to_numpy(), df["benign"].to_numpy()
     t = df["_t"]
-    if name in ("ctu_r2b", "ctu_r3"):
-        spec = Z.R2B if name == "ctu_r2b" else Z.R3
+    if name in ("ctu_r2b", "ctu_r3", "ctu_r4"):
+        spec = {"ctu_r2b": Z.R2B, "ctu_r3": Z.R3, "ctu_r4": getattr(Z, "R4", None)}[name]
         sites = df["_file"].to_numpy()
         normals = [k for k, v in spec.items() if v[1] == "benign"]
         bots = [k for k, v in spec.items() if v[1] == "attack"]
@@ -104,7 +104,7 @@ def benign_cost(d, al, hosts):
 
 def bot_metrics(d, al):
     out = {"botnet_flow_recall": rate((al & d["att"]).sum(), d["att"].sum()), "hosts": {}}
-    spec = Z.R2B if d["name"] == "ctu_r2b" else Z.R3
+    spec = {"ctu_r2b": Z.R2B, "ctu_r3": Z.R3, "ctu_r4": getattr(Z, "R4", None)}[d["name"]]
     for s in d["bots"]:
         m = d["sites"] == s
         out[f"recall_{s}"] = rate((al & d["att"] & m).sum(), (d["att"] & m).sum())
