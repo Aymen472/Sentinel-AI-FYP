@@ -19,7 +19,7 @@ Rules for every round:
 | R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (bd0d394) | INVALID test: the captures are truncated to packet headers (about 51 of 857 bytes per packet kept), so every payload-byte feature is 0 in all flows. No model result; not counted as a no-gain round. Now SEEN. |
 | R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
 | R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
-| R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (this commit) | pending |
+| R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -318,3 +318,33 @@ owner's TRAIN halves.
 
 **Metrics:** as in R3 (flow level and host level kept apart, with the escalation cost on benign hosts), for no
 escalation, E2 and E3. **Finish line** unchanged.
+
+## R4 outcome (26 Dec 2026)
+
+Scored once, unattended, by `zero_day_r4_supervisor.py` after the pre-registration commit 91921fc. Results:
+`zero_day_r4_table.json` / `.md`. Payload check passed (non-zero payload share 0.26-0.95 per capture). Labelled flows:
+malware 167,312 (6 captures), Normal 88,490 (3 captures; the first 25% of each is used for per-site calibration, so
+65,032 Normal flows are scored).
+
+| Variant | Malware flows | 303 / 306 / 313 / 320 / 322 / 323 | Hosts | Normal FPR | Normal hosts escalated | Owner FPR (lab / home) |
+|---|---|---|---|---|---|---|
+| no escalation | 40.5% | 7.0 / 93.4 / 88.2 / 18.6 / 3.8 / 1.9 | 6/6 | 1.36% | 0/287 | 3.43% (3.39 / 6.08) |
+| E2 (R3 rule, live) | 50.3% | 67.2 / 99.5 / 99.4 / 18.6 / 3.8 / 1.9 | 6/6 | 1.36% | 1/287 | 3.84% (3.81 / 6.08) |
+| E3 p=99.9 k_alt=1 (R4 idea) | 54.4% | 67.2 / 99.5 / 99.4 / 35.1 / 17.9 / 1.9 | 6/6 | **26.7%** | 3/287 | **10.1%** (10.2 / 6.08) |
+
+Minutes to first alert per infected host (same for all three variants): 0.0, 0.7, 0.1, 85.3, 0.0, 2887.2.
+
+What this means:
+- **The R4 idea fails.** DNS evidence escalated 3 of 287 normal hosts; they are busy hosts, so the Normal false-alarm
+  rate went from 1.36% to 26.7%, and on the owner's lab test half from 3.8% to 10.2%. The design (seen data) showed no
+  such cost, so the DNS percentiles do not carry over between networks. E3 is not used.
+- **The live combo rule (E2) on a new kind of malware:** false alarms stay low (1.36%) and all 6 infected hosts are
+  flagged, but only half the malware flows are caught. Three families are caught well (Artemis 99.5%, Ursnif 99.4%,
+  Sathurbot 67.2%); three are nearly missed at flow level: CCleaner trojan 18.6%, Dridex 3.8%, Trickster 1.9%.
+  Trickster's first alert comes after 48 hours, so in practice it is missed. These quiet families do not reach the
+  escalation share (30% of the host's flows), so escalation does not help them.
+- R3's 87.4% was on CTU-13 bots (IRC/HTTP C2, spam, click fraud). On 2017-2018 banking trojans and loaders the same
+  rule gives 50.3%. Quote both.
+- Per-site calibration is used here, as in R2b/R3; the live system uses fixed thresholds from the owner's network.
+- Stop rule: R4 is the first round in a row without gain. One more round without gain ends the study.
+
