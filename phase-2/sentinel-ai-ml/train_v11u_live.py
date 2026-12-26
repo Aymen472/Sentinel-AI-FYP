@@ -38,7 +38,10 @@ import train_v11_live as T  # noqa: E402
 sys.path.insert(0, str(HERE.parents[1] / "phase-3" / "sentinel-ai-inference" / "parity"))
 import zero_day_sets as Z  # noqa: E402
 
-USER_SETS = ["lab21", "home23"]
+USER_SETS = [x for x in os.environ.get("V11U_SETS", "lab21,home23").split(",") if x]
+BUNDLE = os.environ.get("V11U_BUNDLE", "bundle_monthu_local")
+SEEN_CAP = int(os.environ.get("V11U_SEEN_CAP", "60000"))  # rows kept from a non-owner benign set (e.g. cse18)
+GROUP = {"lab21": "owner", "home23": "owner"}  # validation threshold groups; any other set is its own group
 log = logging.getLogger("v11u")
 
 
@@ -53,12 +56,25 @@ def load_user(names_expected):
         s, d = df["Src IP"].astype(str).to_numpy(), df["Dst IP"].astype(str).to_numpy()
         sp = pd.to_numeric(df["Src Port"], errors="coerce").fillna(0).to_numpy()
         dp = pd.to_numeric(df["Dst Port"], errors="coerce").fillna(0).to_numpy()
-        ctx = np.hstack([V7.context_features(s, d, sp, dp, ts), V9.dst_context(s, d, dp, ts)])
+        if "_file" in df.columns:  # one capture per host pcap: context per file, as a sensor on that host sees it
+            ctx = np.zeros((len(df), 11), dtype="float32")
+            for f in pd.unique(df["_file"]):
+                i = np.flatnonzero(df["_file"].to_numpy() == f)
+                ctx[i] = np.hstack([V7.context_features(s[i], d[i], sp[i], dp[i], ts.iloc[i]),
+                                    V9.dst_context(s[i], d[i], dp[i], ts.iloc[i])])
+        else:
+            ctx = np.hstack([V7.context_features(s, d, sp, dp, ts), V9.dst_context(s, d, dp, ts)])
         raw = df.rename(columns=V5.IMPROVED_TO_V4)
         X = raw[cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype="float64")
-        keep = np.isfinite(X).all(axis=1) & df["benign"].to_numpy() & df["half"].eq("train").to_numpy()
+        keep = np.isfinite(X).all(axis=1) & df["benign"].to_numpy()
+        if name in GROUP:
+            keep &= df["half"].eq("train").to_numpy()
+        elif keep.sum() > SEEN_CAP:
+            ki = np.random.default_rng(G.SEED).choice(np.flatnonzero(keep), SEEN_CAP, replace=False)
+            keep = np.zeros(len(df), bool)
+            keep[ki] = True
         Xs.append(np.hstack([X[keep].astype("float32"), ctx[keep]]))
-        src += [name] * int(keep.sum())
+        src += [GROUP.get(name, name)] * int(keep.sum())
         info[name] = {"flows": int(len(df)), "train_half_benign_rows": int(keep.sum()),
                       "train_half_end_utc": str(df.loc[df["half"].eq("train"), "_t"].max())}
         log.info("user %s: %s", name, info[name])
@@ -112,9 +128,11 @@ def main():
         models[key] = (cols, norm, hyb)
         log.info("model %s trained in %.0f s", key, hyb.fit_seconds)
     fc = T.fused(models, X[va_ben])
-    fu = T.fused(models, Xu[u_va])
-    thr_parts = {op: {"cicids_val": G.threshold_at_fpr(fc, r), "owner_val": G.threshold_at_fpr(fu, r)}
-                 for op, r in T.FPRS.items()}
+    thr_parts = {op: {"cicids_val": G.threshold_at_fpr(fc, r)} for op, r in T.FPRS.items()}
+    for grp in pd.unique(usrc):
+        fu = T.fused(models, Xu[u_va & (usrc == grp)])
+        for op, r in T.FPRS.items():
+            thr_parts[op][f"{grp}_val"] = G.threshold_at_fpr(fu, r)
     thr = {op: max(p.values()) for op, p in thr_parts.items()}
     log.info("thresholds %s from %s", thr, thr_parts)
     meta = {"bundle": "monthu_local", "train_rows": int(len(ytr)), "train_attack_rows": int(ytr.sum()),
@@ -123,13 +141,13 @@ def main():
             "train_families": sorted(set(fam[tr]) - {"Normal"}), "split_salt": T.SALT, "dedup": dinfo,
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "status": "research (v11u local-normal); not deployed; v4 frozen model untouched"}
-    cfg = T.save_bundle(T.RUN / "bundle_monthu_local", models, thr, names, meta)
+    cfg = T.save_bundle(T.RUN / BUNDLE, models, thr, names, meta)
     G.dump(T.RUN / "training_summary.json", {"thresholds": thr, **meta})
     after = G.frozen_hashes()
     if after != before:
         raise SystemExit("frozen model hashes changed")
     G.check_frozen_unchanged()
-    log.info("done; frozen models unchanged; bundle %s", T.RUN / "bundle_monthu_local")
+    log.info("done; frozen models unchanged; bundle %s", T.RUN / BUNDLE)
     return cfg
 
 

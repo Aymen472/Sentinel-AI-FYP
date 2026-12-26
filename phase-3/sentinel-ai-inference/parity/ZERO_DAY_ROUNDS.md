@@ -17,7 +17,7 @@ Rules for every round:
 |---|---|---|---|
 | R1 (25 Dec) | CSE-CIC-IDS2018 Friday-02-03 Bot day, 14 hosts | no (chosen in the same session; nothing tuned on it) | v11j 99.5% C2 flows / 6.9% FPR; v11u 99.6% / 11.9%; beacon v1 0% / 6.9%. Not met. Now SEEN. |
 | R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (bd0d394) | INVALID test: the captures are truncated to packet headers (about 51 of 857 bytes per packet kept), so every payload-byte feature is 0 in all flows. No model result; not counted as a no-gain round. Now SEEN. |
-| R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (this commit) | pending |
+| R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
 
@@ -107,3 +107,43 @@ stay below 5% with lab steps A1-A5 (already measured in R2: see above).
 
 **Candidates** (unchanged from R2): v11j, v11u, v11m, beacon v2, the "+ beacon v2" OR-combinations, each fixed and
 per-site calibrated.
+
+## R2b outcome (26 Dec 2026)
+
+Flows: Java CICFlowMeter on the six full pcaps.
+- Bot captures: Neris 22,141 flows, Donbot 4,767, Qvod 11,095.
+- Normal hosts: 22,345, 8,428 and 16,878 flows.
+- Excluded (not to or from the labelled host): 751.
+- Every capture has non-zero payload bytes: 5.5% to 42.5% of bot flows, 89% to 94% of normal flows.
+
+Full table: `zero_day_r2b_table.md` (Wilson intervals in the JSON). Pooled numbers:
+
+| Candidate | Bot flows caught | Normal false alarms | Owner false alarms | Lab steps |
+|---|---|---|---|---|
+| v11j (live), fixed | 27.2% | 0.38% | 4.27% | 4 of 5 |
+| v11m, fixed | 23.8% | 0.065% | 0.24% | 5 of 5 |
+| v11j, per-site | 39.7% | 5.59% | 5.43% | 4 of 5 |
+| v11m, per-site | 38.4% | 0.99% | 1.97% | 5 of 5 |
+| beacon v2, per-site | 39.7% | 1.60% | 1.48% | 3 of 5 |
+| v11u + beacon v2, per-site | 47.2% | 2.58% | 2.90% | 5 of 5 |
+| v11m + beacon v2, per-site | 47.2% | 2.49% | 3.43% | 5 of 5 |
+| v11j + beacon v2, per-site | 50.5% | 6.82% | 6.79% | 5 of 5 |
+
+What it means:
+- The finish line (more than 95% of bot flows at under 5% false alarms) is not met. The best result inside 5% false
+  alarms catches about half of the unseen bot flows, on all three bots.
+- Per-capture recall is very uneven: Qvod 86%, Donbot 53-54%, Neris 26%. Neris sends many plain web and DNS requests
+  that look like normal browsing, one flow at a time.
+- Host level: every candidate raises at least one alert on each of the 3 infected hosts. A per-flow recall of 95% may not
+  be reachable from flow statistics alone, because a large part of a bot host's traffic is ordinary-looking traffic.
+- Two ideas help on unseen data:
+  - Per-site calibration (a threshold learned from the first 25% of a site's own normal traffic): roughly +15 points of
+    recall for the flow models, at a false-alarm cost that stays under 5% except for v11j.
+  - Adding beacon v2 to a flow model: roughly +8 points more.
+- Limit of the calibration test: the bot captures have no normal traffic, so their threshold is the median of the
+  three CTU-Normal thresholds, which come from a different network and year (2017 vs 2011).
+- No switch of the live decider. No candidate beats v11j on both the owner's network and the unseen set at a fixed
+  threshold. The per-site variants need a learning period on the site; that is a deployment change, so I report it
+  first.
+- Counting: R2 was an invalid test, and R2b gave a real gain, so the stop rule (two rounds in a row with no gain) is not
+  reached.
