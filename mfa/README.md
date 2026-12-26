@@ -65,7 +65,7 @@ cd ..; .\phase-2\sentinel-ai-ml\.venv-team\Scripts\python.exe mfa\test_mfa.py   
 - With no session, access is denied.
 - With the password only, access is still denied.
 - With password + TOTP, access is allowed.
-- 5601 and 8080 are bound to 127.0.0.1 only.
+- 5601, 8080, 9200 and 8002 are bound to 127.0.0.1 only.
 
 Evidence is written to `phase-7\reports\mfa_web_access_test_<stamp>.json` and `phase-5\docs\evidence\PR.AA-03_mfa_web_access_test.json`.
 
@@ -73,9 +73,9 @@ Evidence is written to `phase-7\reports\mfa_web_access_test_<stamp>.json` and `p
 
 This covers **web access** to the dashboard and Kibana. It does **not** cover:
 
-- the Elasticsearch API on 9200, which uses passwords and service accounts;
+- the Elasticsearch API on 9200, which is reachable from this PC only and uses passwords and service accounts;
 - Windows logon;
-- the Phase 5 API on 8002;
+- the Phase 5 API on 8002, which is reachable from this PC only and has no login;
 - local software on this PC, which can use the loopback ports.
 
 `PR.AA-03` is therefore recorded as **Partially compliant**, not Compliant.

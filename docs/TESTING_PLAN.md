@@ -104,7 +104,7 @@ Ab tak zyada tar tests team ne khud likhe aur khud chalaye. Is liye ye 4 cheezei
 
 | Number | Ab ki value | File |
 |---|---|---|
-| Phase 7 checks | 18 PASS, 2 WARN, 0 FAIL | `phase-7\reports\phase7_e2e_evaluation.json` |
+| Phase 7 checks | 21 PASS, 2 WARN, 0 FAIL (2026-12-26) | `phase-7\reports\phase7_e2e_evaluation.json` |
 | Unit tests | 289 total: 280 pass, 9 skip, 0 fail | section 2 ke commands |
 | Replay flows | 10/10 benign, 10/10 attack, 20/20 Elasticsearch mein | Phase 7 report |
 | Live alert dashboard tak | median 113 ms, p95 163 ms, n=10 | `phase-7\reports\sse_latency_20261213T145654Z.json` |
@@ -116,10 +116,10 @@ Ab tak zyada tar tests team ne khud likhe aur khud chalaye. Is liye ye 4 cheezei
 | Number | Value | Sath mein ye zaroor likhein |
 |---|---|---|
 | Phase 2 v4, dev split | accuracy 99.26%, FPR 4.40% | Aik hi dataset ka hissa |
-| Phase 2 v4, unseen Friday | recall 0% / 2.14% | Asli kamzori |
-| Phase 2 v4, CICDDoS2019 Portmap | recall 0.0113% | Asli kamzori |
+| Purane Phase 2 models (v4 nahi), unseen Friday | recall 0% (Random Forest) / 2.14% (XGBoost) | Asli kamzori |
+| Alag development model (v4 nahi), CICDDoS2019 Portmap | recall 0.0113% | Asli kamzori |
 | v4, Friday pcap (Java exporter) | FPR 31.7%; adapter ke sath 21.8% | Wohi capture, alag exporter |
-| v11j shadow, Friday pcap | FPR 10.4%, Mon-Thu bundle 9.1% | Research only. 1% target se zyada, is liye v4 ki jagah nahi liya |
+| v11j (23 December se live alerts ka faisla), Mon-Thu model | FPR 4.90% held-out Monday par, 0.435% Friday par; DDoS 89.90%, unseen Botnet 0/736 | Friday se exporter ka farq bhi dekha gaya tha, is liye 4.90% zyada munsif number hai |
 | Phase 4, SPEDIA 2025 | F1 0.7606, FPR 2.92%, AUC 0.9206 | Per-user CI 0.541 se 0.913, sirf 11 users |
 | Phase 4, V3 | F1 0.9242, AUC 0.9981 | Synthetic data |
 | Phase 4, live rules v2 | false alerts 83/163 se 1/148 user-hours | Sirf aik PC ka data |

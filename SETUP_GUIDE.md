@@ -761,12 +761,12 @@ When Parts 6 to 12 are done and all five containers are healthy:
 powershell -ExecutionPolicy Bypass -File "D:\Sentinel_AI_Project\verify_all_phases.ps1"
 ```
 
-It waits up to 7 minutes for the stack, then runs 20 checks across all phases: containers, HTTPS and `401` enforcement, secret hygiene, frozen-model SHA-256 hashes, the Phase 3 replay, Phase 4 dry run (30/14) and manifest hash, Phase 5 endpoints, Phase 6 dashboard routes and Kibana dashboard, and the live local host check.
+It waits up to 7 minutes for the stack, then runs 23 checks across all phases: containers, HTTPS and `401` enforcement, ports closed to the network, secret hygiene, SHA-256 hashes of the frozen and the live v11j model, the Phase 3 replay, v11j on recorded lab attacks, Phase 4 dry run (30/14) and manifest hash, Phase 5 endpoints, Phase 6 dashboard routes and Kibana dashboard, and the live local host check.
 
-**Target result: `FAIL=0`.** On the owner's PC the result is `VERIFIED (FYP READY)` with **18 PASS, 2 WARN, 0 FAIL**. The two WARNs are honest, expected warnings:
+**Target result: `FAIL=0`.** On the owner's PC the result is `VERIFIED (FYP READY)` with **21 PASS, 2 WARN, 0 FAIL**. The two WARNs are calculated from saved measurements and are expected:
 
-1. Phase 2 "Generalization Boundary Logged (Honest Scope)" – the model's documented limit on unseen days and other datasets.
-2. Phase 3 "Live Wi-Fi Exporter Compatibility Gate" – the live flow exporter differs from the training features.
+1. Phase 2 "Generalization to Unseen Attacks/Networks": the live model misses an unseen Botnet and is above 5% false alarms on another network.
+2. Phase 3 "Flow Exporter vs Training Features": the flow exporter differs from the training features.
 
 If the script exits with "No checks were run", the stack was not ready yet; wait a few minutes and run it again. The HTML and PDF scorecards are written to `phase-7\reports\`.
 

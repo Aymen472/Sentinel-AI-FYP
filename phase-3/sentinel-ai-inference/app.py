@@ -71,13 +71,21 @@ def discover_phase2_dir(explicit: Optional[Path] = None) -> Path:
     )
 
 
-def compute_severity(prediction: str, attack_score: float) -> str:
-    """Prototype display severity bands matching Sentinel-AI roadmap status spec."""
+# (high, medium) lower limits per deciding model. The v4 pair is the original one. v11j scores sit much lower: with 0.90
+# only 2 of the 3,630 flows of the 21 Dec 2026 lab attacks were "high" (none of the SYN flood), so e-mail, dashboard
+# push and playbooks, which start at "high", stayed silent. 0.60 was chosen on that lab capture, so it is not an
+# independent test. Measured on saved scores in parity/severity_v11j_eval.json (attack and normal flows).
+SEVERITY_BANDS = {"v4": (0.90, 0.75), "v11j": (0.60, 0.45)}
+
+
+def compute_severity(prediction: str, attack_score: float, decided_by: str = "v4") -> str:
+    """Prototype display severity, not a calibrated probability. v4_fallback and v4_replay use the v4 bands."""
     if prediction != "ATTACK":
         return "none"
-    if attack_score >= 0.90:
+    high, medium = SEVERITY_BANDS["v11j" if decided_by == "v11j" else "v4"]
+    if attack_score >= high:
         return "high"
-    if attack_score >= 0.75:
+    if attack_score >= medium:
         return "medium"
     return "low"
 
@@ -279,7 +287,7 @@ class Phase3Predictor:
         is_alert = prediction == "ATTACK"
         confidence = round(attack_score if is_alert else max(0.0, 1.0 - attack_score), 6)
         risk_score = round(min(max(attack_score * 100.0, 0.0), 100.0), 2)
-        severity = compute_severity(prediction, attack_score)
+        severity = compute_severity(prediction, attack_score, decided_by)
 
         explanation = None
         explanation_pending = False
@@ -366,6 +374,7 @@ def make_handler(predictor: Phase3Predictor):
                         "network_decider": {"decider": predictor.decider, "note": predictor.decider_note,
                                             "fallback": "v4 for flows the v11 model cannot score (no IPs, error) and for replay/test rows (test_run)",
                                             "rollback": "SENTINEL_NETWORK_DECIDER=v4 and restart"},
+                        "severity_bands": {k: {"high": h, "medium": m} for k, (h, m) in SEVERITY_BANDS.items()},
                         "v11_shadow": (predictor.v11.info() if predictor.v11 is not None
                                        else {"loaded": False, "error": predictor.v11_error}),
                         "max_batch": MAX_BATCH,

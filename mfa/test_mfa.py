@@ -6,7 +6,7 @@ real Caddy -> Authelia chain on https://127.0.0.1:443 with SNI/Host set (works b
   1. no session            -> soc/kibana redirect to the Authelia portal (access denied)
   2. password only (1FA)   -> soc/kibana still denied (second factor required)
   3. password + TOTP (2FA) -> soc returns the dashboard; kibana returns Kibana's own login/app
-  4. port exposure         -> 5601 and 8080 are published on 127.0.0.1 only; 443 is the remote entry
+  4. port exposure         -> 5601, 8080, 9200 and 8002 are published on 127.0.0.1 only; 443 is the remote entry
 
 The TOTP secret for the throwaway user is created with Authelia's storage CLI and deleted afterwards,
 together with the user. Evidence JSON goes to phase-7/reports/ and phase-5/docs/evidence/.
@@ -86,7 +86,9 @@ def denied(resp) -> bool:
 
 def port_bindings() -> dict:
     out = {}
-    for name, port in (("sentinel-kibana", "5601/tcp"), ("sentinel-dashboard", "8080/tcp"), ("sentinel-mfa-proxy", "443/tcp")):
+    for name, port in (("sentinel-kibana", "5601/tcp"), ("sentinel-dashboard", "8080/tcp"),
+                       ("sentinel-elasticsearch", "9200/tcp"), ("sentinel-compliance", "8002/tcp"),
+                       ("sentinel-mfa-proxy", "443/tcp")):
         r = subprocess.run(["docker", "inspect", "-f", "{{json .HostConfig.PortBindings}}", name], capture_output=True, text=True)
         try:
             binds = json.loads(r.stdout or "{}").get(port) or []
@@ -156,19 +158,19 @@ def main() -> int:
         manage_users.reload_authelia()
 
     binds = port_bindings()
-    loopback_only = all(b.startswith("127.0.0.1:") for n in ("sentinel-kibana", "sentinel-dashboard") for b in binds.get(n, [])) \
-        and all(binds.get(n) for n in ("sentinel-kibana", "sentinel-dashboard"))
-    check("5601/8080 published on 127.0.0.1 only (remote access only via 443 proxy)", loopback_only, json.dumps(binds))
+    local = ("sentinel-kibana", "sentinel-dashboard", "sentinel-elasticsearch", "sentinel-compliance")
+    loopback_only = all(binds.get(n) and all(b.startswith("127.0.0.1:") for b in binds[n]) for n in local)
+    check("5601/8080/9200/8002 published on 127.0.0.1 only (remote access only via 443 proxy)", loopback_only, json.dumps(binds))
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     evidence = {
         "control_id": "PR.AA-03", "evidence": "Automated MFA web-access test (Authelia TOTP behind Caddy)",
         "generated_utc": datetime.now(timezone.utc).isoformat(), "verdict": "PASS" if ok_all else "FAIL",
         "scope": "Web access to the SOC dashboard (soc.sentinel.lab) and Kibana (kibana.sentinel.lab) through the 443 proxy.",
-        "not_covered": ["Elasticsearch API on 9200 (password / service accounts only)",
+        "not_covered": ["Elasticsearch API on 9200 (this PC only; password / service accounts, no TOTP)",
                         "Windows logon and local admin accounts",
                         "local software on this PC can still reach 127.0.0.1:5601 / :8080 directly (break-glass)",
-                        "Phase 5 API on 8002 (not behind the proxy)"],
+                        "Phase 5 API on 8002 (this PC only; no login)"],
         "throwaway_user_removed": True, "checks": checks,
     }
     for out in (ROOT / "phase-7" / "reports" / f"mfa_web_access_test_{stamp}.json",
