@@ -2,7 +2,7 @@
 
 **Newer version:** `../v3_2/REPORT_V3_2.md` (fewer false alerts).
 
-**Status:** research branch only, not live. All data are public recordings from laboratories; no real power plant was available.
+**Status:** research code on main since 2026-12-26, not live. All data are public recordings from laboratories; no real power plant was available.
 
 ## 1. Answer in short
 

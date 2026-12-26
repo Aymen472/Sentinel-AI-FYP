@@ -33,7 +33,7 @@ The frozen Phase 2 model was run, without any training, on 8 public Modbus/TCP c
 Modbus traffic: it raised false alerts on 99% of normal flows, so industrial protocols are outside the current scope and
 need their own training data."
 
-## Update (2026-12-26, research branch only)
+## Update (2026-12-26, research only, not live)
 A separate Modbus detector was built and tested on eight public laboratory data sets:
 `research/modbus-detector/REPORT.md`. It is not part of the live system, so the table above still describes the product.
 Site rules caught most attacks that came from new devices. The ML part did not transfer to new laboratories. In a blind test on

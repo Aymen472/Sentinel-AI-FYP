@@ -2,7 +2,7 @@
 
 > This report covers version 2. The improved version 3 and its two blind tests are in `v3/REPORT_V3.md`.
 
-**Status:** research branch only. Not merged to main, not connected to the live system, not evidence of protection at a real plant.
+**Status:** research code, on main since 2026-12-26. Not connected to the live system, not evidence of protection at a real plant.
 All data are public recordings from laboratories and simulations. No real power-plant traffic was available.
 
 ## 1. Answer in short

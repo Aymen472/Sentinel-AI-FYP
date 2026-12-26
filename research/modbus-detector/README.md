@@ -1,4 +1,4 @@
-# Modbus detector (research branch)
+# Modbus detector (research, not live)
 
 Read `v3_2/REPORT_V3_2.md` first (current version), then `v3/REPORT_V3.md` and `REPORT.md` (version 2). This code is not connected to the live system.
 

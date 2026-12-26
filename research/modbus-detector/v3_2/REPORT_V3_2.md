@@ -1,6 +1,6 @@
 # Modbus detector, version 3.2: fewer false alerts (2026-12-26)
 
-**Status:** research branch only, not live. All data are public recordings.
+**Status:** research code on main since 2026-12-26, not live. All data are public recordings.
 
 ## 1. Answer in short
 
