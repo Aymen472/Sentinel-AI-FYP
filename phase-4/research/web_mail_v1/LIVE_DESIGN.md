@@ -24,7 +24,7 @@ not changed and no Windows log was switched on. Switching it on is the owner's d
   second Windows account on this PC.
 
 ## Limits to know before deciding
-- Looking for a job is legal and private. On CERT r4.2 every one of these alerts came before any theft. Such an alert may only be a reason to
+- Looking for a job is legal and private. On CERT r4.2 every one of these alerts came before any theft, on r5.2 19 of 21. Such an alert may only be a reason to
   look at file and USB events, never proof. In a company this needs a clear policy, information for the staff and legal advice.
 - A browser that uses its own DNS or DNS over HTTPS does not appear in this log. Whether that is so here was not checked.
 - A name lookup is not a visit: pages also load names in the background (LinkedIn buttons, for example), so real false alarms can be higher than on CERT.
