@@ -1,0 +1,53 @@
+{
+ "name": "web_mail_v1: job sites + USB (scenario 2), mail with attachments from another person's PC (scenario 4)",
+ "date": "2026-12-26",
+ "written": "after study.py tune and design on CERT r4.2; before http.csv or email.csv of CERT r5.2 was read. The download was still running, so the archive could not have been scored",
+ "kind_of_test": "PARTLY FRESH. The web and mail data of r5.2 are new to us; its insiders, their windows, logons and USB use were already scored in usb_change_v1",
+ "seen_of_r5_2_web_and_mail": [
+  "about 25 single bzip2 blocks were decoded on 26 Dec only to find out which file they belong to; the program printed the file kind, no content",
+  "the column names and notes in its readme.txt",
+  "the first and last malicious day of each insider were computed from the answer files, which also list web and mail rows; no domain, address or count was looked at",
+  "after.json of usb_change_v1: in r5.2 the busiest week during the theft is 1.3 x the own mean. So a high RATIO was known to be bad there before RATIO was chosen"
+ ],
+ "limits": {
+  "job_usb": {
+   "sites": 2,
+   "window": 60,
+   "ratio": 1.0
+  },
+  "away_mail": {
+   "days": 2,
+   "past": 1
+  }
+ },
+ "definitions": "docstring of rules.py; site list in domains.py",
+ "choice_rule": {
+  "job_usb": "RATIO at least 1.0, because sign 2 must say something about the user's own USB use. Then, on r4.2: at most 0.05% false alarms alone and 0.5% with the live rules, most scenario 2 insiders caught by the rule alone, then the shortest median delay, then the lowest false-alarm rate. If the lowest false-alarm rate had come before the delay, RATIO 1.25 would have been chosen; 1.25 and 0 are reported, not used",
+  "away_mail": "r4.2 has no scenario 4, so recall could not be used. Fewest days, then most tolerance for the past, with at most 0.1% false alarms in the stress test"
+ },
+ "known_before_scoring": [
+  "In r4.2 all 1,264,049 mails to outside addresses were sent from the sender's own PC. The simulator never lets a normal user mail from elsewhere, so away_mail gets 0 false alarms on CERT by construction, and any hit on scenario 4 is easy. CERT cannot show how often this rule would be wrong with real people",
+  "Stress test for that reason: on days on which a normal user is signed in on another person's PC, they are assumed to mail attachments outside at their own usual daily rate. This is an assumption, not data",
+  "On r4.2 all 24 job_usb alerts came before the first malicious USB use. The rule marks a risk pattern (new job search by a USB user), not a theft. Looking for a job is legal and normal",
+  "The job sites in the list are those of the r4.2 insiders plus other well-known ones. r5.2 comes from the same generator and probably uses the same sites"
+ ],
+ "score": "study.py score, once, after tables.py has checked the published SHA-256 of the whole archive. A mismatch stops the work",
+ "metrics": "as in usb_change_v1 (per scenario with Wilson 95%, delay, days left, false alarms with 95%, alerts per 1000 users per weekday), total next to live 2.5, plus the chance level: the share of normal USB users who have an alert inside an insider's window",
+ "worth_enabling": {
+  "budget": "live 2.5 + both at most 0.5% of normal user-days",
+  "job_usb": "at least 8 more scenario 2 insiders than live 2.5, and the lower 95% bound of its recall above twice its chance level",
+  "away_mail": "at least half of the scenario 4 insiders; its false-alarm rate stays unknown whatever the result",
+  "otherwise": "not recommended; nothing is tuned on r5.2 afterwards"
+ },
+ "live": "No rule goes live from this study. This PC logs neither web names nor mail; switching that on is the user's privacy decision",
+ "other_releases": "insiders.csv lists 70 insiders in r4.2 and 99 in r5.2; every other release has one per scenario at most (r5.1 and r6.1/r6.2: 4 and 5). They can show whether a rule fires on one new case and give false-alarm rates on other normal users, but no recall",
+ "code_sha256": {
+  "domains.py": "f6a3bc03bbaaaca0e5208fa18e5353866232a8f82e48986552380e7bf4e7c9aa",
+  "rules.py": "9b91070c1eb372babf8f7a96dc8caa3cab8e17f7072f3eed8a045145792b64f2",
+  "tables.py": "6fc32504ce52104df352e69cca974c29a94eaea611372314fdd20d46967561de",
+  "study.py": "83e24c09f5e7cc9e8cc43c3a08832449defd7655a634252e665d3c8b3f5b66be",
+  "../usb_change_v1/study.py": "3ffad5f0e13ccb8c726ee6fc947bf7a052828bd9253fc79f833b966928bb1393",
+  "../usb_change_v1/rules.py": "9dc61cb3fe150819b5e39f423397b34496c8297a9ea330755c7919af2bfd6143",
+  "../usb_change_v1/events.py": "af858660d9aaaf60cb1f6917b72a734fadec81818094b6034d20b920be8aaf2a"
+ }
+}
