@@ -1,0 +1,47 @@
+{
+  "s05/capture20110815-2.binetflow": {
+    "bytes": 17766203,
+    "sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/"
+  },
+  "s05/capture20110815-2.truncated.pcap.bz2": {
+    "bytes": 76934117,
+    "sha256": "37dfc0b5b70cfe5678e839baf127c350387913debba30d7c1975b464f7a0ef95",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/"
+  },
+  "s05/capture20110815-2.truncated.pcap": {
+    "bytes": 389531260,
+    "sha256": "bb1161656c4c0183ed57fd787ca216e56d67a3c5b186e8dac5a5b5774e29f251",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/"
+  },
+  "s07/capture20110816-2.binetflow": {
+    "bytes": 15630512,
+    "sha256": "df0b5338190b967bd340a0d6c1bb3c34d1bbfb4b7ffa764c2dd26f77f1a26680",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/"
+  },
+  "s07/capture20110816-2.truncated.pcap.bz2": {
+    "bytes": 111664996,
+    "sha256": "246e43ea206de437c1bf32fb07f865a8971c86dda0fd95e6597985d9f9c85577",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/"
+  },
+  "s07/capture20110816-2.truncated.pcap": {
+    "bytes": 632311160,
+    "sha256": "017b25d6c7a98587708a4c4c81e98d58cf9202a3c4b0e2552ffa09c0713ab32c",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/"
+  },
+  "s11/capture20110818-2.binetflow": {
+    "bytes": 14596615,
+    "sha256": "cee542d4b5efe4fa1cd59b87ece5aaea9a13d8f0abe56cd07cee31590736428c",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/"
+  },
+  "s11/capture20110818-2.truncated.pcap.bz2": {
+    "bytes": 84319605,
+    "sha256": "19e6afad972e2598e404afe15e9ae4e67073f3bbca90ed12758f2955784fd6fd",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/"
+  },
+  "s11/capture20110818-2.truncated.pcap": {
+    "bytes": 555301112,
+    "sha256": "85616ecc9122053194ecdae6610f7ad73c620032b3fa6fff4063667c5c48036b",
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/"
+  }
+}
