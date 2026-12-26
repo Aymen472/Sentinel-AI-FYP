@@ -20,6 +20,7 @@ Rules for every round:
 | R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
 | R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
 | R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
+| R5 (26 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -347,4 +348,59 @@ What this means:
   rule gives 50.3%. Quote both.
 - Per-site calibration is used here, as in R2b/R3; the live system uses fixed thresholds from the owner's network.
 - Stop rule: R4 is the first round in a row without gain. One more round without gain ends the study.
+
+**Post-hoc data check (written after scoring; does not change the pre-registered result above).**
+- The Trickster capture (323) is not a valid test of detection. Its README names 192.168.1.127 as the infected host,
+  but in the capture that address sends only local multicast/broadcast (SSDP, LLMNR: 100% of its 31,489 flows). The
+  active Windows host is 192.168.1.117 (84,663 flows, all its DNS answers). So "Trickster 1.9%, first alert after
+  48 h" measures alerts on multicast noise, not on Trickster.
+- Without the Trickster capture, malware flows caught: no escalation 49.4%, E2 (live rule) 61.5%, E3 66.6%
+  (n = 135,823). This is a sensitivity figure only; the pre-registered numbers stay as above.
+- All R4 captures (and the CTU-Normal captures) carry 1970-based clock times; DNS and flow times use the same clock,
+  so the time windows are consistent.
+- Lesson for R5: before fixing a test set, check that each README host is the one with the traffic.
+
+## R5 pre-registration (written 26 Dec 2026, before any R5 download or scoring)
+
+**New idea: persistent hidden channels** (`zero_day_r5_table.py`). A host is "channel-suspect" when, in the last 6
+hours, it has a channel (destination IP and port) with all of these:
+- the destination is a public address that was never in a DNS answer to that host before the channel started;
+- the port is not 53, 80, 123 or 443;
+- the channel was active in at least B distinct 15-minute bins.
+
+Rule E5 = E2 (R3, unchanged) OR a base alert on a channel-suspect flow with at least k_alt base alerts in 30 minutes.
+Motivation: in R4, Dridex talked for days to hard-coded C2 addresses on ports 4343/4443/4843.
+
+**Design on seen data only** (`zero_day_r5_design.json`). Design sets: R2b, R3 and R4 CTU captures (R4 without the
+Trickster capture, see the R4 post-hoc note) and the owner's TRAIN halves. Grid: B in {8, 12, 16}, port rule
+{non-standard, any}, k_alt in {1, 3}. Selection: every design benign site keeps its benign flow FPR under 5% (home: no
+higher than E2), benign hosts escalated at most 1%, then the highest design recall.
+- Chosen: **B=8, non-standard ports, k_alt=1**. Design recall 80.4% vs 76.9% for E2 and 50.5% with no escalation;
+  false alarms unchanged on every design site (pooled clean-host FPR 1.86%).
+- The "any port" rule escalated a normal host in R2b (10.7% FPR there), so non-standard ports are needed.
+- The whole gain comes from one capture: Dridex 3.8% -> 31.0%, and that is the capture that gave the idea. Other
+  quiet bots (NSIS 10.8%, CCleaner 18.6%) do not change. So the expected gain on unseen data is small and uncertain.
+
+**R5 final test data.** Selection rule fixed before downloading any of them:
+- From Stratosphere captures CTU-Malware-Capture-Botnet-331-1 onward, take in number order the first six that meet
+  all of these:
+  - one pcap of 100-500 MB;
+  - a specific family name in the README: not "Unknown", "PUA", "access to ...", or a generic type such as "Trojan
+    Downloader" or "Miner Trojan";
+  - a family not used in an earlier round (so 346 Dridex is skipped).
+- Result: 339 WebCompanion, 345 Cobalt, 347 BitCoinMiner, 349 Adware.Adload, 350 Mansabo, 351 CoinMiner.XMRig.
+- Normal: the unused CTU-Normal captures with one pcap of 100-500 MB, in number order: CTU-Normal-7 (Linux P2P,
+  host 10.0.0.46), -21 (Kali Linux, Alexa top sites, host 192.168.1.191) and -33 (Windows 7, host 10.0.2.15).
+- Labels: malware = flows to or from the README's infected host (.119, .121, .126, .122, .126, .121 in
+  192.168.1.0/24); Normal = flows to or from the README's normal host.
+- **New check (R4 lesson):** before scoring, the README host must be the host with the most flows to public
+  addresses in its capture (`zero_day_r5_supervisor.py` stops otherwise). A capture that fails is replaced by the next
+  eligible capture in number order, and this is recorded here before scoring.
+- Truncation and SHA-256 are checked by `ctu_r5_fetch.py` and recorded in `ctu_r5_sha256.json` (committed after the
+  download, before scoring). Payload is checked before scoring.
+- This is a harder and wider test: adware, miners, a Cobalt Strike-type capture, and Linux normal hosts (P2P traffic
+  looks like a botnet).
+
+**Metrics:** as in R4, for no escalation, E2 (live rule) and E5. **Finish line** unchanged. If E5 gives no gain over
+E2 on this set, R5 is the second round in a row without gain and the zero-day study stops with a final report.
 

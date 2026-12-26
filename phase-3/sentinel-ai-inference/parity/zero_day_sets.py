@@ -52,7 +52,14 @@ R4 = {"mal_303_sathurbot": ("192.168.1.112", "attack"), "mal_306_artemis": ("192
       "mal_313_ursnif": ("192.168.1.122", "attack"), "mal_320_ccleaner": ("192.168.1.112", "attack"),
       "mal_322_dridex": ("192.168.1.116", "attack"), "mal_323_trickster": ("192.168.1.127", "attack"),
       "normal_25": ("10.0.2.15", "benign"), "normal_27": ("10.0.2.15", "benign"), "normal_29": ("10.0.2.15", "benign")}
-PCAP_DIRS = {"ctu_r2b": "ctu13_r2b", "ctu_r3": "ctu13_r3", "ctu_r4": "ctu_r4"}
+# R5 pre-registered final test (ZERO_DAY_ROUNDS.md R5): Stratosphere 2018 malware + CTU-Normal-7/21/33
+R5_FLOWS = HERE / "java_cfm_out_ctu_r5"
+R5 = {"mal_339_webcompanion": ("192.168.1.119", "attack"), "mal_345_cobalt": ("192.168.1.121", "attack"),
+      "mal_347_bitcoinminer": ("192.168.1.126", "attack"), "mal_349_adload": ("192.168.1.122", "attack"),
+      "mal_350_mansabo": ("192.168.1.126", "attack"), "mal_351_xmrig": ("192.168.1.121", "attack"),
+      "normal_07": ("10.0.0.46", "benign"), "normal_21": ("192.168.1.191", "benign"),
+      "normal_33": ("10.0.2.15", "benign")}
+PCAP_DIRS = {"ctu_r2b": "ctu13_r2b", "ctu_r3": "ctu13_r3", "ctu_r4": "ctu_r4", "ctu_r5": "ctu_r5"}
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)
@@ -125,9 +132,10 @@ def load(name: str, usecols=USECOLS) -> pd.DataFrame:
         df = pd.concat(parts, ignore_index=True)
         attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
         half = np.full(len(df), "", dtype=object)
-    elif name in ("ctu_r2b", "ctu_r3", "ctu_r4"):
+    elif name in ("ctu_r2b", "ctu_r3", "ctu_r4", "ctu_r5"):
         parts = []
-        spec, folder = {"ctu_r2b": (R2B, R2B_FLOWS), "ctu_r3": (R3, R3_FLOWS), "ctu_r4": (R4, R4_FLOWS)}[name]
+        spec, folder = {"ctu_r2b": (R2B, R2B_FLOWS), "ctu_r3": (R3, R3_FLOWS), "ctu_r4": (R4, R4_FLOWS),
+                        "ctu_r5": (R5, R5_FLOWS)}[name]
         for key, (host, kind) in spec.items():
             x = pd.read_csv(folder / f"{key}.pcap_Flow.csv", low_memory=False, usecols=usecols)
             x.columns = x.columns.str.strip()
