@@ -507,10 +507,11 @@ $h.network_decider | Format-List decider, note
 $h.v11_shadow | Format-List
 ```
 
-Check: `decider` is `v11j` and `note` is empty, and `v11_shadow` does **not** say `loaded : False`. If `note` says "v11 bundle not loaded ... every flow falls back to v4", the v11j files from the pack are missing or in the wrong folder: repeat Part 4 Step 4, then close the two Phase 3 windows and run `.\start_phase3.ps1` again.
+Check: `decider` is `v11m_combo` (or `v11j` if you chose it) and `note` is empty, and `v11_shadow` does **not** say `loaded : False`. If `note` says "v11 bundle not loaded ... every flow falls back to v4", the v11j files from the pack are missing or in the wrong folder: repeat Part 4 Step 4, then close the two Phase 3 windows and run `.\start_phase3.ps1` again.
 
 - Replay and test flows (like Part 7.1) are always decided by v4 on purpose, because they test the frozen v4 contract. Live flows go to v11j.
-- To go back to v4 for live flows: set `$env:SENTINEL_NETWORK_DECIDER = "v4"` in the PowerShell window before `.\start_phase3.ps1`.
+- Since 2026-12-26 the default decider is `v11m_combo` (v11m + beacon v2 + host escalation; thresholds set on the owner's network). If its files (`runs\cicids_v11m_live\bundle_monthu_multi`, `runs\beacon_v2`) are not in your pack, `/health` shows a note and flows are decided by v11j (`decided_by = v11j_fallback`).
+- To choose the decider: set `$env:SENTINEL_NETWORK_DECIDER = "v11j"` (or `"v4"`) in the PowerShell window before `.\start_phase3.ps1`.
 - Honest limit: v11j's threshold was calibrated on Java CICFlowMeter flows of the CICIDS2017 Monday capture. Thresholds do not carry over perfectly to other networks, so alert rates on your Wi-Fi can differ from the owner's PC.
 
 Known limit (do not hide it): the live Wi-Fi CICFlowMeter path is not numerically equal to the training features, so the verification script shows a **WARN** for "Live Wi-Fi Exporter Compatibility Gate". That WARN is expected.

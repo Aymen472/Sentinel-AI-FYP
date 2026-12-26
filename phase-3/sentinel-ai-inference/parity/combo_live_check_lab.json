@@ -1,0 +1,74 @@
+{
+  "set": "lab",
+  "flows": 47117,
+  "window": [
+    "2026-12-21 07:50:00",
+    "2026-12-21 08:39:18"
+  ],
+  "decided_by": {
+    "v11m_combo": 47073,
+    "v4_fallback": 44
+  },
+  "combo_scored": 47073,
+  "v11m_score_max_abs_diff": 0.025085169230877447,
+  "v11m_alert_agreement": 0.9999362691989039,
+  "beacon2_alert_agreement": 0.9862978777643235,
+  "combo_alert_agreement": 0.9977694219616341,
+  "alerts_live": 3952,
+  "alerts_offline": 3953,
+  "escalated_live": 96,
+  "benign_fpr_live": {
+    "k": 391,
+    "n": 43492,
+    "pct": 0.899,
+    "wilson95": [
+      0.815,
+      0.992
+    ]
+  },
+  "benign_fpr_offline": {
+    "k": 388,
+    "n": 43492,
+    "pct": 0.892,
+    "wilson95": [
+      0.808,
+      0.985
+    ]
+  },
+  "latency_ms": {
+    "inference_ms_median": 9805.121,
+    "inference_ms_p95": 19263.1396,
+    "wall_s": 462.0,
+    "flows_per_s": 102.0
+  },
+  "attack_flow_recall_live": {
+    "k": 3561,
+    "n": 3625,
+    "pct": 98.234,
+    "wilson95": [
+      97.752,
+      98.615
+    ]
+  },
+  "attack_flow_recall_offline": {
+    "k": 3565,
+    "n": 3625,
+    "pct": 98.345,
+    "wilson95": [
+      97.875,
+      98.712
+    ]
+  },
+  "lab_steps_live": [
+    "A2c",
+    "A3",
+    "A4",
+    "A5"
+  ],
+  "lab_steps_offline": [
+    "A2c",
+    "A3",
+    "A4",
+    "A5"
+  ]
+}

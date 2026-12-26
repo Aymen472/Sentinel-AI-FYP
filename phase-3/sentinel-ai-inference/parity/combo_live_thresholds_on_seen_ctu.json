@@ -1,0 +1,22 @@
+{
+ "ctu_r2b base": {
+  "bot_recall": 27.524,
+  "hosts": "3/3",
+  "normal_fpr": 0.447
+ },
+ "ctu_r2b esc": {
+  "bot_recall": 44.631,
+  "hosts": "3/3",
+  "normal_fpr": 0.447
+ },
+ "ctu_r3 base": {
+  "bot_recall": 50.546,
+  "hosts": "6/6",
+  "normal_fpr": 0.899
+ },
+ "ctu_r3 esc": {
+  "bot_recall": 80.27,
+  "hosts": "6/6",
+  "normal_fpr": 0.899
+ }
+}

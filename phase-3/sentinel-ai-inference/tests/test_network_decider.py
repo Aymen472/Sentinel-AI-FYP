@@ -14,15 +14,19 @@ import app  # noqa: E402
 V4_THR = 0.0201
 
 
-def predictor(decider):
+def predictor(decider, combo_loaded=False):
     v11 = SimpleNamespace(dir=Path("runs/cicids_v11j_live/bundle_all"), op="java5")
     return SimpleNamespace(hybrid=SimpleNamespace(threshold=V4_THR, weights={"rf": 1.0}), explainer=None,
-                           explain_mode="async", v11=v11, v11_error=None, decider=decider)
+                           explain_mode="async", v11=v11, v11_error=None, decider=decider,
+                           combo=object() if combo_loaded else None, combo_error=None)
 
 
-def response(decider, v4_score, v11, meta=None):
+def response(decider, v4_score, v11, meta=None, combo=None):
     res = {"score": v4_score, "model_scores": {"rf": v4_score}, "family": "PortScan", "family_score": 0.9,
            "batch_size": 1, "v11": v11}
+    if combo is not None or decider == "v11m_combo":
+        res["combo"] = combo
+        return app.Phase3Predictor._build_response(predictor(decider, combo is not None), {}, {}, res, 1.0, meta)
     return app.Phase3Predictor._build_response(predictor(decider), {}, {}, res, 1.0, meta)
 
 
@@ -75,6 +79,36 @@ def test_severity_bands_depend_on_the_decider():
         assert response("v11j", score, NO_CONTEXT)["severity"] == sev, score
         assert response("v11j", score, v11(0.1), {"test_run": True})["severity"] == sev, score
         assert response("v4", score, SCORED_HIGH)["severity"] == sev, score
+
+
+
+def combo(alert, v11m_score=0.05, escalated=False, reasons=None):
+    return {"status": "scored", "alert": alert, "reasons": reasons or [], "v11m_score": v11m_score,
+            "v11m_threshold": 0.2117, "beacon_v2_score": 0.0, "beacon_v2_threshold": 5.5e-05,
+            "escalated": escalated, "host_escalated": escalated}
+
+
+def test_combo_decides_with_v11j_and_v4_as_second_opinions():
+    r = response("v11m_combo", 0.5, SCORED_HIGH, combo=combo(False))  # v4 and v11j say ATTACK, combo says BENIGN
+    assert r["decided_by"] == "v11m_combo" and r["alert"] is False and r["model_name"] == app.COMBO_MODEL_NAME
+    assert r["v4_second_opinion"]["role"] == "second opinion" and r["v11_shadow"]["alert"] is True
+    assert r["threshold"] == 0.2117 and r["attack_score"] == 0.05
+    # beacon v2 or escalation can make an alert below the v11m threshold
+    r = response("v11m_combo", 0.001, SCORED_LOW, combo=combo(True, 0.01, True, ["escalated"]))
+    assert r["alert"] is True and r["escalated"] is True and r["severity"] == "low"
+    r = response("v11m_combo", 0.001, SCORED_LOW, combo=combo(True, 0.7, False, ["v11m"]))
+    assert r["severity"] == "high" and r["escalated"] is False  # v11j bands on the v11m score
+
+
+def test_combo_falls_back_to_v11j_then_v4():
+    r = response("v11m_combo", 0.001, SCORED_HIGH, combo={"status": "no_context"})
+    assert r["decided_by"] == "v11j_fallback" and r["alert"] is True and r["threshold"] == 0.331
+    r = response("v11m_combo", 0.5, NO_CONTEXT, combo={"status": "error", "error": "x"})
+    assert r["decided_by"] == "v4_fallback" and r["alert"] is True
+    r = response("v11m_combo", 0.5, SCORED_LOW)  # combo not loaded at all
+    assert r["decided_by"] == "v11j_fallback" and r["alert"] is False
+    r = response("v11m_combo", 0.5, SCORED_LOW, {"test_run": True}, combo=combo(False))
+    assert r["decided_by"] == "v4_replay" and r["alert"] is True
 
 
 if __name__ == "__main__":

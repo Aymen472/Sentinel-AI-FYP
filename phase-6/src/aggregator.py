@@ -779,7 +779,7 @@ def collect_unified_snapshot(
                                      "only_v11": {"bool": {"must": [{"term": {"sentinel.v11_shadow.alert": True}}],
                                                            "must_not": [V4_ALERT_QUERY]}}}}}}},
                     "decided_by_24h": {"filter": {"range": {"@timestamp": {"gte": "now-24h"}}},
-                                       "aggs": {"by": {"terms": {"field": "sentinel.decided_by.keyword", "size": 5,
+                                       "aggs": {"by": {"terms": {"field": "sentinel.decided_by.keyword", "size": 8,
                                                                  "missing": "v4"}}}},
                     "live_flows": {"filter": LIVE_NETWORK_QUERY, "aggs": {"latest": {"max": {"field": "@timestamp"}}}},
                 },
@@ -793,7 +793,7 @@ def collect_unified_snapshot(
             v11 = aggs.get("v11_shadow_24h") or {}
             pairs = {k: int(v.get("doc_count", 0)) for k, v in ((v11.get("pairs") or {}).get("buckets") or {}).items()}
             network_detection["v11_shadow_24h"] = {
-                "role": "v11j java5 decides live network alerts since 2026-12-23; v4 = second opinion",
+                "role": "Decision: v11m combo since 2026-12-26 (v11j, v4 = second opinion); v11j decided 2026-12-23 to 2026-12-26",
                 "scored": int(v11.get("doc_count", 0)),
                 "scored_live": int((v11.get("live") or {}).get("doc_count", 0)),
                 "v11_alerts": pairs.get("both", 0) + pairs.get("only_v11", 0),
@@ -844,6 +844,7 @@ def collect_unified_snapshot(
                         "v11": ({"alert": bool(s["v11_shadow"].get("alert")), "score": s["v11_shadow"].get("score")}
                                 if (s.get("v11_shadow") or {}).get("status") == "scored" else None),
                         "decided_by": s.get("decided_by") or "v4",
+                        "escalated": bool(s.get("escalated", False)),
                         "v4": ({"alert": bool(s["v4_second_opinion"].get("alert")),
                                 "score": s["v4_second_opinion"].get("attack_score")}
                                if isinstance(s.get("v4_second_opinion"), dict) else None),
@@ -1064,6 +1065,7 @@ def collect_unified_snapshot(
                 "why_method": a.get("why_method"),
                 "v11": a.get("v11"),
                 "decided_by": a.get("decided_by"),
+                "escalated": bool(a.get("escalated", False)),
                 "v4": a.get("v4"),
             }
         )

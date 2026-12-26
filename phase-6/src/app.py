@@ -857,18 +857,20 @@ function showTab(name, btn) {
   btn.classList.add('active');
 }
 
-function v11Badge(v) {  // v11j score of the flow (since 2026-12-23 v11j java5 decides live network alerts)
+function v11Badge(v) {  // v11j score of the flow (decided 2026-12-23 to 2026-12-26; second opinion since the v11m combo)
   if (!v) return '<span style="color:#64748b;">-</span>';
-  return `<span class="prov-tag" title="v11j java5 (decides live network alerts since 2026-12-23)">v11j: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
+  return `<span class="prov-tag" title="v11j java5 (second opinion since 2026-12-26; decided 2026-12-23 to 2026-12-26)">v11j: ${v.alert ? 'alert' : 'no alert'} (${Number(v.score || 0).toFixed(3)})</span>`;
 }
 
 function deciderBadge(a) {  // who made the alert decision for this flow, and the other model's view
   if (!a || !a.decided_by) return '';
   const d = a.decided_by;
   const v4 = a && a.v4 ? ` · v4 second opinion: ${a.v4.alert ? 'alert' : 'no alert'} (${Number(a.v4.score || 0).toFixed(3)})` : '';
-  const label = d === 'v11j' ? 'decided by v11j' : (d === 'v4_fallback' ? 'decided by v4 (fallback: no v11 score)'
-    : (d === 'v4_replay' ? 'decided by v4 (replay/test row)' : 'decided by v4'));
-  return `<span class="prov-tag" title="SENTINEL_NETWORK_DECIDER; rollback = v4">${label}${v4}</span>`;
+  const label = d === 'v11m_combo' ? ('Decision: v11m combo (v11j, v4 = second opinion)' + (a.escalated ? ' · escalated host' : ''))
+    : (d === 'v11j' ? 'decided by v11j' : (d === 'v11j_fallback' ? 'decided by v11j (fallback: no combo score)'
+    : (d === 'v4_fallback' ? 'decided by v4 (fallback: no v11 score)'
+    : (d === 'v4_replay' ? 'decided by v4 (replay/test row)' : 'decided by v4'))));
+  return `<span class="prov-tag" title="SENTINEL_NETWORK_DECIDER; rollback = v11j or v4">${label}${v4}</span>`;
 }
 
 function sevBadge(sev) {
@@ -1018,8 +1020,8 @@ function render(data) {
   const v11 = nd.v11_shadow_24h;
   const dec = nd.decided_by_24h || {};
   document.getElementById('p3V11').innerHTML = (!v11 ? '' :
-    '<strong>Decision: v11j java5 decides live network alerts (since 2026-12-23, user decision); frozen v4 = second opinion.</strong> ' +
-    `Last 24 h decisions: v11j ${fmt(dec.v11j || 0)} · v4 fallback (no v11 score) ${fmt(dec.v4_fallback || 0)} · v4 replay/test rows ${fmt(dec.v4_replay || 0)} · v4 (older docs) ${fmt(dec.v4 || 0)}. ` +
+    '<strong>Decision: v11m combo (v11j, v4 = second opinion)</strong> - v11m flow model OR beacon v2 OR host escalation, since 2026-12-26 (owner decision); v11j decided 2026-12-23 to 2026-12-26. ' +
+    `Last 24 h decisions: v11m combo ${fmt(dec.v11m_combo || 0)} · v11j ${fmt(dec.v11j || 0)} · v11j fallback (no combo score) ${fmt(dec.v11j_fallback || 0)} · v4 fallback (no v11 score) ${fmt(dec.v4_fallback || 0)} · v4 replay/test rows ${fmt(dec.v4_replay || 0)} · v4 (older docs) ${fmt(dec.v4 || 0)}. ` +
     (v11.scored ?
       `${fmt(v11.v11_alerts)} of ${fmt(v11.scored)} v11j-scored flows flagged by v11j (${fmt(v11.scored_live)} live, ${fmt(v11.scored - v11.scored_live)} replay/test). ` +
       `Both alert: ${fmt(v11.both_alert)} · only v4: ${fmt(v11.only_v4)} · only v11j: ${fmt(v11.only_v11)}` : 'no flows scored by v11j yet'));

@@ -1,0 +1,87 @@
+{
+  "built_utc": "2026-12-26T07:25:38.741283+00:00",
+  "source": "owner TRAIN-half benign flows, lab 21 Dec + home 23 Dec (Java CICFlowMeter), per site; the higher of the two sites' thresholds is used; budgets v11m 1%, beacon v2 1%, low 20%",
+  "train_benign_flows": 72302,
+  "v11m_bundle": "runs/cicids_v11m_live/bundle_monthu_multi",
+  "beacon_v2_run": "runs/beacon_v2",
+  "thresholds": {
+    "v11m": 0.21168863836657842,
+    "v11m_low": 0.005001156669999115,
+    "beacon2": 5.486243154210728e-05,
+    "beacon2_low": 3.038558264660823e-05
+  },
+  "per_site_thresholds": {
+    "lab21": {
+      "v11m": 0.009393730455827835,
+      "v11m_low": 2.0109817711500003e-05,
+      "beacon2": 4.3781095717061135e-05,
+      "beacon2_low": 2.525303366804041e-05,
+      "train_benign_flows": 71418
+    },
+    "home23": {
+      "v11m": 0.21168863836657842,
+      "v11m_low": 0.005001156669999115,
+      "beacon2": 5.486243154210728e-05,
+      "beacon2_low": 3.038558264660823e-05,
+      "train_benign_flows": 884
+    }
+  },
+  "offline_check_owner_test_half": {
+    "lab21": {
+      "benign_test_fpr_no_escalation": {
+        "k": 515,
+        "n": 71416,
+        "pct": 0.721,
+        "wilson95": [
+          0.662,
+          0.786
+        ]
+      },
+      "benign_test_fpr_escalation": {
+        "k": 864,
+        "n": 71416,
+        "pct": 1.21,
+        "wilson95": [
+          1.132,
+          1.293
+        ]
+      },
+      "benign_hosts_escalated": 3,
+      "lab_steps_no_escalation": [
+        "A1",
+        "A2c",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "lab_steps_escalation": [
+        "A1",
+        "A2c",
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    "home23": {
+      "benign_test_fpr_no_escalation": {
+        "k": 29,
+        "n": 883,
+        "pct": 3.284,
+        "wilson95": [
+          2.296,
+          4.677
+        ]
+      },
+      "benign_test_fpr_escalation": {
+        "k": 29,
+        "n": 883,
+        "pct": 3.284,
+        "wilson95": [
+          2.296,
+          4.677
+        ]
+      },
+      "benign_hosts_escalated": 0
+    }
+  }
+}
