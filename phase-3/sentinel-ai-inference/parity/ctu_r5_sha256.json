@@ -1,0 +1,65 @@
+{
+  "mal_339_webcompanion": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-339-1/2018-03-01_win9.pcap",
+    "bytes": 237375697,
+    "sha256": "8d0c3672c480e8a9944062234cf7998a50b311d7d392328ef585f7f82f31a5ff",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_345_cobalt": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-345-1/2018-04-03_win11.pcap",
+    "bytes": 149958656,
+    "sha256": "d04e51c6100b65f65cc5bf01ddb44725eafa77252d6f25a60d64486f3d938c58",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_347_bitcoinminer": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-347-1/2018-04-04_win16.pcap",
+    "bytes": 262773770,
+    "sha256": "9be1759f2810678311b1685c440ea5f5fc0b3219735c1bfaca432e2a6d2ebceb",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_349_adload": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-349-1/2018-05-03_win12.pcap",
+    "bytes": 127604689,
+    "sha256": "190f7efb8603155f45f29ce31e95e769cd719c666fa4532ea976f64d9fe05954",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_350_mansabo": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-350-1/2018-05-03_win16.pcap",
+    "bytes": 177937845,
+    "sha256": "436516746ebd29fc2d040127c20f7f830ca07ed514cc91c12da89d36a11e67c7",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_351_xmrig": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-351-1/2018-05-03_win11.pcap",
+    "bytes": 182533146,
+    "sha256": "952b650dbb91e7265c6e9ab6e57bc1827acd3c8023b094f463ca90bc83a914c2",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "normal_07": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-7/2013-12-17_capture1.pcap",
+    "bytes": 417195191,
+    "sha256": "9daf9c1746dae37a234bac32090e8bc925e837af78cfffc3b4cc7c46d901542b",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_21": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-21/2017-05-02_kali-normal.pcap",
+    "bytes": 311638284,
+    "sha256": "53acb10b26ca6446b5bba2efd9d957a9faa15209029d58c10a8c1d1bd299c42b",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_33": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-33/capture-new-Windows-7-Full.pcap",
+    "bytes": 294017692,
+    "sha256": "f9909c2c08b6c1203a5bc7be12c95a67ddad814e5fc92c8749aaee4f8619e069",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  }
+}

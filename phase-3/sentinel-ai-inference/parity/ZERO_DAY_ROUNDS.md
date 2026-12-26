@@ -8,6 +8,13 @@ Rules for every round:
 - Nothing is tuned on that recording, and its scores are not looked at before the end of the round.
 - After the round the recording counts as "seen", and later rounds may use it for training or design.
 - Each round needs a new idea. After two rounds in a row with no gain on the unseen set, stop and report.
+- Amendment 2026-12-26 (owner: no compromise on zero-day work): the stop rule is replaced. After a no-gain round the
+  result is reported honestly and the next round moves to a genuinely different idea class (for example a per-host
+  sequence model, TLS/SNI features, a per-host anomaly model, multi-dataset training on now-seen sets, or a live
+  learning period). The test rules do not change: a new pre-registered unseen set per round, no tuning on the test,
+  flows and hosts reported separately, owner FPR < 5% with A1-A5 caught. A live switch needs a gain on both and a report
+  first. The R5 pre-registration text below (written before this amendment) still says the study stops; that line is
+  superseded, nothing else in it changes.
 - The live decider (v11j) is switched only after a report to the coordinator, and only if the new model is better on
   both the owner's network and the unseen set.
 
