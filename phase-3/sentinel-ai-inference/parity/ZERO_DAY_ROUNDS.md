@@ -18,6 +18,8 @@ Rules for every round:
 | R1 (25 Dec) | CSE-CIC-IDS2018 Friday-02-03 Bot day, 14 hosts | no (chosen in the same session; nothing tuned on it) | v11j 99.5% C2 flows / 6.9% FPR; v11u 99.6% / 11.9%; beacon v1 0% / 6.9%. Not met. Now SEEN. |
 | R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (bd0d394) | INVALID test: the captures are truncated to packet headers (about 51 of 857 bytes per packet kept), so every payload-byte feature is 0 in all flows. No model result; not counted as a no-gain round. Now SEEN. |
 | R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
+| R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (this commit) | pending |
+
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
 
@@ -147,3 +149,77 @@ What it means:
   first.
 - Counting: R2 was an invalid test, and R2b gave a real gain, so the stop rule (two rounds in a row with no gain) is not
   reached.
+
+## R3 pre-registration (written 26 Dec 2026, before any R3 design, tuning or scoring)
+
+**New idea: host-level escalation.** One alert on a flow is weak. Several alerts from the same source host in a short
+time are strong evidence that the host itself is infected. After that, the host's other suspicious flows are flagged
+too, with a looser threshold.
+
+**Rule E(base, k)**, decided now:
+- The host is the flow's Src IP (the side that opened the connection).
+- A host is escalated at time T when it has at least k base alerts in the 30 minutes up to T.
+- While escalated, a flow from that host is an alert if its score is above a low threshold. Escalation lasts 2 hours,
+  and each new base alert extends it to 2 hours from that alert.
+- The low threshold comes from per-site calibration, as in R2b but at a 20% false-alarm budget instead of the model's
+  own. With an OR of two models, each part has its own low threshold.
+- Bases: v11m + beacon v2 (per-site) is the primary candidate, with v11u + beacon v2 (per-site) and v11j (per-site)
+  also reported. All models are unchanged from R2.
+- **k is chosen only on seen data**, from {2, 3, 5, 10, 20}: the smallest k for which at most 5% of benign hosts are
+  escalated AND the benign flow false-alarm rate with escalation stays under 5%. The design benign data is the
+  R2b CTU-Normal-20/24/26 hosts and the CICIDS2017 Friday hosts that have no attack-labelled flows. Neither was in
+  v11m's training; beacon v2 saw a sample of Friday benign flows, which is a limit. Recall on the R2b bot captures is
+  also shown for design (seen).
+
+**Design check on seen data, done before this file was committed and before any R3 test data existed as flows:**
+- **Rule E alone fails.** At every k, 8-38% of the benign design hosts are escalated, and the benign flow false-alarm
+  rate rises to 22-33%.
+  - Reason: a busy normal host collects k alerts in 30 minutes from a small false-alarm rate.
+  - Result: no k qualifies.
+- **Rule E2 is added:** escalation also needs the base alerts to be at least a share f of the host's own flows in the
+  same 30 minutes. f is chosen from {0, 0.2, 0.3, 0.5}.
+- **The false-alarm criterion is made precise.** k and f are chosen on the benign flows of "clean" hosts, meaning hosts
+  in no attack-labelled flow.
+  - Why: on CICIDS Friday every extra false alarm after escalation came from the five Botnet-infected hosts
+    (192.168.10.5/.8/.9/.14/.15) and the attacked server 192.168.10.50. Their benign-labelled flows are on an infected
+    or attacked host.
+  - Both rates are reported.
+- **Selection rule.** Among (k, f) with at most 5% of benign hosts escalated and a clean-host flow false-alarm rate under
+  5%, pick the highest recall on the R2b bot captures (seen).
+- **Chosen** (`zero_day_r3_design.json`):
+
+  | Base | k | f | Design R2b bot-flow recall | Clean-host false alarms | Benign hosts escalated |
+  |---|---|---|---|---|---|
+  | v11m + beacon v2 | 20 | 0.3 | 85.8% | 4.68% | 1.82% |
+  | v11u + beacon v2 | 20 | 0.5 | 64.2% | 3.16% | 0% |
+  | v11j | none qualifies | | | | |
+
+  Without escalation, v11m + beacon v2 has 47.2% design recall. Most of the gain comes from flows of hosts already
+  known to be infected; this is the inflation the host-level metrics below are there to expose.
+
+**R3 final test data.** Source: Stratosphere Lab, CTU Prague. Full pcaps; truncation and non-zero payload are checked
+before scoring. SHA-256s are in `ctu13_r3_sha256.json`.
+
+| Key | CTU folder | Labels |
+|---|---|---|
+| bot_s02_neris | CTU-Malware-Capture-Botnet-43 (CTU-13 scenario 2, Neris), `botnet-capture-20110811-neris.pcap` | Botnet = flows to or from 147.32.84.165 |
+| bot_s03_rbot | CTU-Malware-Capture-Botnet-44 (scenario 3, Rbot), `botnet-capture-20110812-rbot.pcap` | same |
+| bot_s12_nsis | CTU-Malware-Capture-Botnet-53 (scenario 12, NSIS.ay), `botnet-capture-20110819-bot.pcap` | flows to or from 147.32.84.165, .191 or .192 |
+| bot_s13_virut | CTU-Malware-Capture-Botnet-54 (scenario 13, Virut), `botnet-capture-20110815-fast-flux-2.pcap` | flows to or from 147.32.84.165 |
+| normal_23 | CTU-Normal-23, `2017-04-18_win-normal.pcap` | Normal = flows to or from 10.0.2.15 |
+| normal_28 | CTU-Normal-28, `2017-05-01_normal.pcap` | same |
+
+**Metrics.** Each is reported without and with escalation, using Wilson 95% intervals.
+1. Flow level: Botnet flow recall and Normal flow false alarms (test part after calibration), pooled and per capture.
+2. Host level, kept separate from the flow level because escalation inflates flow recall on infected hosts: infected
+   hosts with at least one alert (out of 6), and the time from a host's first flow to its first alert.
+3. False-alarm cost of escalation on benign hosts:
+   - the share of benign source hosts that get escalated, with the resulting flow false-alarm rate;
+   - on the unseen normal hosts, on the owner's held-out half (home 23 Dec), and on the lab 21 Dec benign held-out half;
+   - lab steps A1-A5 still caught.
+4. Calibration: per normal capture, as in R2b. The bot captures use the median of the normal-capture thresholds (same
+   limit as R2b).
+
+**Finish line** (unchanged): pooled Botnet flow recall above 95% AND Normal false alarms below 5%, owner's network under
+5% with A1-A5. Because escalation inflates flow recall, a finish-line result reached only with escalation will be
+reported next to the host-level numbers and the no-escalation numbers, not on its own.

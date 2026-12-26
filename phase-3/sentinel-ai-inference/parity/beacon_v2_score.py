@@ -21,7 +21,7 @@ RUN = ML / "runs" / "beacon_v2"
 CACHE = HERE / "_beacon2_cache"
 CACHE.mkdir(exist_ok=True)
 COLS = ["Src IP", "Dst IP", "Dst Port", "Timestamp", "Total Length of Fwd Packet", "Total Length of Bwd Packet",
-        "Total Fwd Packet", "Total Bwd packets", "Flow Duration"]
+        "Total Fwd Packet", "Total Bwd packets", "Flow Duration", "Label"]
 
 
 def main():
