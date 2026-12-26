@@ -16,7 +16,8 @@ Rules for every round:
 | Round | Final test set | Committed before training | Result on the final set |
 |---|---|---|---|
 | R1 (25 Dec) | CSE-CIC-IDS2018 Friday-02-03 Bot day, 14 hosts | no (chosen in the same session; nothing tuned on it) | v11j 99.5% C2 flows / 6.9% FPR; v11u 99.6% / 11.9%; beacon v1 0% / 6.9%. Not met. Now SEEN. |
-| R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (this commit) | pending |
+| R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (bd0d394) | INVALID test: the captures are truncated to packet headers (about 51 of 857 bytes per packet kept), so every payload-byte feature is 0 in all flows. No model result; not counted as a no-gain round. Now SEEN. |
+| R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (this commit) | pending |
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
 
@@ -57,3 +58,52 @@ per-site calibration and with and without beacon v2.
 - R2 may use for design and training: CICIDS2017 (all days), CSE-2018 (now seen), the owner's TRAIN halves, and the
   21 Dec lab capture's attack steps for checking only.
 - R2 may not use CTU-13.
+
+## R2 outcome (26 Dec 2026)
+
+The R2 test was invalid, and that is my mistake: the pre-registration names "truncated" captures, but I did not check
+before fixing the set what the truncation removes. Each packet keeps about 51 of its 857 bytes (all 50,000 packets checked
+in s07). Java CICFlowMeter computes payload from the captured bytes, so "Total Length of Fwd/Bwd Packet" and all other
+payload features are 0 in every flow (138,905 of 138,905 in s07). No model was built for such input.
+For the record, the numbers are in `zero_day_r2_table.md`. Example: v11j 0% botnet / 14.3% Normal FPR;
+v11m 10.7% / 71.4%; with per-site calibration, v11m 0% / 1.7%. They are not used as a result.
+
+What R2 did produce, on valid data (the owner's held-out test half, test part after calibration):
+- v11m (v11u recipe + CSE-2018 benign hosts): owner FPR 0.24%, all 5 lab steps A1-A5.
+- v11u: 1.61%, all 5 steps.
+- v11j: 4.27%, 4 of 5 steps (A4 missed).
+- beacon v2 alone: 0.011% owner FPR, A5 only.
+
+Lesson, now a rule for every round: before a set is fixed, check that its packets are not truncated (captured length =
+original length) and that the flows have non-zero payload bytes.
+
+## R2b pre-registration (written 26 Dec 2026, before any R2b scoring; R2b reuses the R2 models unchanged)
+
+**Data.** Source: Stratosphere Lab, CTU Prague, `https://mcfp.felk.cvut.cz/publicDatasets/`. Full pcaps, not truncated;
+checked by `ctu13_r2b_fetch.py`, which records the share of truncated packets. SHA-256s are in `ctu13_r2b_sha256.json`.
+
+| Key | CTU folder | What it is | Labels |
+|---|---|---|---|
+| bot_s01_neris | CTU-Malware-Capture-Botnet-42 (CTU-13 scenario 1, Neris) | `botnet-capture-20110810-neris.pcap`, captured on the infected VM interface | Botnet = every flow to or from the infected host 147.32.84.165 |
+| bot_s06_donbot | CTU-Malware-Capture-Botnet-47 (scenario 6, Donbot) | `botnet-capture-20110816-donbot.pcap`, same | same |
+| bot_s08_qvod | CTU-Malware-Capture-Botnet-49 (scenario 8, Qvod) | `botnet-capture-20110816-qvod.pcap`, same | same |
+| normal_20 | CTU-Normal-20 | `2017-04-30_win-normal.pcap`, a normal Windows host | Normal = every flow to or from 10.0.2.15 |
+| normal_24 | CTU-Normal-24 | `2017-04-19_win-normal.pcap` | same |
+| normal_26 | CTU-Normal-26 | `2017-04-28_normal.pcap` | same |
+
+- Flows: Java CICFlowMeter 98a5eba. Flows that involve neither labelled host are excluded and counted.
+- None of these six captures has been used before by any model or by any round.
+
+**Metrics** (Wilson 95% intervals):
+1. Botnet flow recall, per capture and pooled.
+2. Normal false-alarm rate, per capture and pooled.
+3. Per-site calibration: the threshold comes from the first 25% (by time) of each normal capture, at the model's own
+   false-alarm budget. False alarms are tested on the remaining 75%. The bot captures hold no normal traffic, so recall
+   is measured at the median of the three normal-capture thresholds. That is a different network from the 2011 bot
+   captures; this is a limit of the calibration test.
+
+**Finish line:** pooled Botnet flow recall above 95% AND pooled Normal false alarms below 5%. The owner's network must
+stay below 5% with lab steps A1-A5 (already measured in R2: see above).
+
+**Candidates** (unchanged from R2): v11j, v11u, v11m, beacon v2, the "+ beacon v2" OR-combinations, each fixed and
+per-site calibrated.

@@ -28,6 +28,18 @@ CSE18_FLOWS = HERE / "java_cfm_out_cse2018_bot"
 CSE18_C2 = "18.219.211.138"  # Bot (Ares/Zeus) controller, CSE-CIC-IDS2018 Friday-02-03-2018 (dataset documentation)
 CSE18_VICTIMS = ["172.31.69.23", "172.31.69.17", "172.31.69.14", "172.31.69.12", "172.31.69.10", "172.31.69.8",
                  "172.31.69.6", "172.31.69.26", "172.31.69.29", "172.31.69.30"]
+CTU13_FLOWS = HERE / "java_cfm_out_ctu13_r2"
+# R2 pre-registered final test (ZERO_DAY_ROUNDS.md): infected and reliable normal hosts per scenario README
+CTU13 = {"s05": {"file": "capture20110815-2.truncated.pcap_Flow.csv", "infected": ["147.32.84.165"]},
+         "s07": {"file": "capture20110816-2.truncated.pcap_Flow.csv", "infected": ["147.32.84.165"]},
+         "s11": {"file": "capture20110818-2.truncated.pcap_Flow.csv",
+                 "infected": ["147.32.84.165", "147.32.84.191", "147.32.84.192"]}}
+CTU13_NORMAL = ["147.32.84.170", "147.32.84.134", "147.32.84.164"]
+# R2b pre-registered final test (ZERO_DAY_ROUNDS.md): full pcaps; key -> (labelled host, "attack" | "benign")
+R2B_FLOWS = HERE / "java_cfm_out_ctu13_r2b"
+R2B = {"bot_s01_neris": ("147.32.84.165", "attack"), "bot_s06_donbot": ("147.32.84.165", "attack"),
+       "bot_s08_qvod": ("147.32.84.165", "attack"), "normal_20": ("10.0.2.15", "benign"),
+       "normal_24": ("10.0.2.15", "benign"), "normal_26": ("10.0.2.15", "benign")}
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)
@@ -87,6 +99,28 @@ def load(name: str, usecols=USECOLS) -> pd.DataFrame:
         s, d = df["Src IP"].astype(str), df["Dst IP"].astype(str)
         attack = ((s == CSE18_C2) | (d == CSE18_C2)).to_numpy()
         benign = ~attack
+        half = np.full(len(df), "", dtype=object)
+    elif name == "ctu13":
+        parts = []
+        for key, v in CTU13.items():
+            x = pd.read_csv(CTU13_FLOWS / v["file"], low_memory=False, usecols=usecols)
+            x.columns = x.columns.str.strip()
+            s, d = x["Src IP"].astype(str), x["Dst IP"].astype(str)
+            inf = s.isin(v["infected"]) | d.isin(v["infected"])
+            nor = (s.isin(CTU13_NORMAL) | d.isin(CTU13_NORMAL)) & ~inf
+            parts.append(x.assign(_file=key, attack=inf.to_numpy(), benign=nor.to_numpy()))
+        df = pd.concat(parts, ignore_index=True)
+        attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
+        half = np.full(len(df), "", dtype=object)
+    elif name == "ctu_r2b":
+        parts = []
+        for key, (host, kind) in R2B.items():
+            x = pd.read_csv(R2B_FLOWS / f"{key}.pcap_Flow.csv", low_memory=False, usecols=usecols)
+            x.columns = x.columns.str.strip()
+            on = (x["Src IP"].astype(str).eq(host) | x["Dst IP"].astype(str).eq(host)).to_numpy()
+            parts.append(x.assign(_file=key, attack=on & (kind == "attack"), benign=on & (kind == "benign")))
+        df = pd.concat(parts, ignore_index=True)
+        attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
         half = np.full(len(df), "", dtype=object)
     else:
         raise KeyError(name)
