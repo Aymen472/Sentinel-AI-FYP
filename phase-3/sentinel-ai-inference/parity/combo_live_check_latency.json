@@ -1,0 +1,8 @@
+{
+  "measured_utc": "2026-12-26",
+  "method": "100 single flows (CICIDS2017 Friday Java CICFlowMeter, flows 3000-3099 in time order) POSTed one by one to /predict on this PC (DESKTOP-839O98J), round trip measured by the client; same flows, API restarted per decider",
+  "v11m_combo": {"single_flow_round_trip_ms_median": 159.3, "p95": 205.8, "server_inference_ms_median": 131.9},
+  "v11j": {"single_flow_round_trip_ms_median": 94.7, "p95": 163.0, "server_inference_ms_median": 82.2},
+  "batch_throughput_flows_per_s_v11m_combo": {"lab_47117_flows": 102.0, "friday_3000_flows": 100.0, "note": "batches of 2000 flows via /predict/batch; see combo_live_check_lab.json / _friday.json"},
+  "rollback_check": "SENTINEL_NETWORK_DECIDER=v11j: /health decider v11j, combo not loaded, flows decided_by v11j"
+}

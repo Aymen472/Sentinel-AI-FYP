@@ -79,6 +79,37 @@
 
 ---
 
+## Change 2026-12-26: the "v11m combo" decides live network alerts (owner decision; v11j and v4 = second opinion)
+
+- **What decides:** `SENTINEL_NETWORK_DECIDER=v11m_combo` (new default) in `phase-3\sentinel-ai-inference\app.py`, code
+  in `combo_decider.py`. A flow is an alert when the **v11m** flow model OR the **beacon v2** repeated-contact model is
+  above its threshold, OR its source host is **escalated** (rule E2 of zero-day round R3: at least 20 such alerts in
+  30 min that are at least 30% of the host's flows; then for 2 h the host's flows above a low threshold are alerts too).
+  Every document keeps `sentinel.decided_by` (`v11m_combo`, `v11j_fallback`, `v4_fallback`, `v4_replay`),
+  `sentinel.escalated`, the combo details (`sentinel.combo`), the v11j score (`sentinel.v11_shadow`) and the v4 score
+  (`sentinel.v4_second_opinion`). **Rollback:** `SENTINEL_NETWORK_DECIDER=v11j` (or `v4`) and restart Phase 3.
+- **Thresholds (owner network):** `combo_site_calibration.json`, built by `parity\build_combo_calibration.py` from the
+  owner's **train-half** benign flows (21 Dec lab, 23 Dec home; budgets v11m 1%, beacon v2 1%, low 20%), threshold per
+  site and the higher of the two used. Held-out test half: lab 1.21% false alarms (0.72% without escalation), home 3.28%,
+  lab steps A1, A2c, A3, A4, A5 caught.
+- **Unseen-network results (zero-day round R3, `parity\ZERO_DAY_ROUNDS.md`; per-site calibration on each network):**
+  botnet flows caught 87.4% (v11j: 49.9%), normal-capture false alarms 3.09% (v11j: 10.1%); 6 of 6 infected hosts caught,
+  first alert after 0 to 13.6 min. **Limits:** NSIS bot only 10.8%; home network alone 6.1% false alarms (45 of 740 flows);
+  the 87.4% counts every flow of an escalated host, so the host-level result (6/6) is the fairer summary; with the fixed
+  owner thresholds used live (not per-site), the seen R2b/R3 CTU sets gave 44.6% / 80.3% botnet flows at 0.45% / 0.90%
+  normal false alarms (`parity\combo_live_thresholds_on_seen_ctu.json`). These are research results on public
+  captures, not a guarantee on other networks.
+- **Live path checked (`parity\combo_live_check.py`):** 47,117 lab flows (07:50-08:39, steps A2c-A5) through the API:
+  99.78% of decisions equal the offline combo, false alarms 0.90% live vs 0.89% offline, attack flows 98.2% live vs 98.3%.
+  CICIDS2017 Friday first 3,000 flows (unseen day, all benign): 1.34% false alarms live and offline (39 of 2,910).
+  Latency on this PC: single flow 159 ms median (v11j alone 95 ms); batches about 100 flows/s.
+- **State:** beacon v2 windows and escalation are kept in memory (bounded: 2,000 hosts, 3,000 flows per channel); after a
+  Phase 3 restart they start empty, so escalation needs fresh evidence. v11m's context features also need history:
+  on the verify fixture (100 flows of history per attack step) the combo misses the A1 SYN scan (v11j caught 4/6 there);
+  with the full capture before it, 5 of 6 A1 flows alert. A short scan in the first minutes after a restart can be missed. Live beacon features use the part of each fixed
+  time bin seen so far (offline uses the whole bin); unit test `tests\test_combo_decider.py` shows they are equal at the
+  last flow of each bin.
+
 ## Change 2026-12-23: v11j java5 decides live network alerts (user decision; frozen v4 unchanged)
 
 - **Who decides:** `SENTINEL_NETWORK_DECIDER` in `phase-3\sentinel-ai-inference\app.py` (default `v11j`). Live flows: the

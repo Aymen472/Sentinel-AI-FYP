@@ -1,0 +1,44 @@
+{
+  "set": "friday",
+  "flows": 3000,
+  "window": [
+    "2017-07-07 11:59:50",
+    "2017-07-07 12:10:52"
+  ],
+  "decided_by": {
+    "v11m_combo": 3000
+  },
+  "combo_scored": 3000,
+  "v11m_score_max_abs_diff": 0.007871936898571574,
+  "v11m_alert_agreement": 1.0,
+  "beacon2_alert_agreement": 0.9866666666666667,
+  "combo_alert_agreement": 0.9866666666666667,
+  "alerts_live": 110,
+  "alerts_offline": 112,
+  "escalated_live": 1,
+  "benign_fpr_live": {
+    "k": 39,
+    "n": 2910,
+    "pct": 1.34,
+    "wilson95": [
+      0.982,
+      1.827
+    ]
+  },
+  "benign_fpr_offline": {
+    "k": 39,
+    "n": 2910,
+    "pct": 1.34,
+    "wilson95": [
+      0.982,
+      1.827
+    ]
+  },
+  "latency_ms": {
+    "inference_ms_median": 8324.291000000001,
+    "inference_ms_p95": 19424.633700000002,
+    "wall_s": 30.0,
+    "flows_per_s": 100.0
+  },
+  "attack_flows_in_slice": 0
+}

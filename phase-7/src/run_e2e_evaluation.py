@@ -466,12 +466,13 @@ def evaluate_phase3(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
     add_check(
         checks,
         "Phase 3",
-        "Live Decider v11j on Recorded Lab Attacks",
+        f"Live Decider {v11j.get('decider', 'v11j')} on Recorded Lab Attacks",
         "PASS" if v11j.get("ok") else "FAIL",
         "; ".join(v11j.get("problems", []))
         + ("; " if v11j.get("problems") else "")
         + ("attack flows alerted (high): " + ", ".join(f"{k} {s['attack_alerts']}/{s['attack_flows']} ({s['attack_high']})" for k, s in steps.items())
-           + f"; normal flows alerted {normal.get('alerts')}/{normal.get('flows')} ({normal.get('rate_pct')}%)" if steps else ""),
+           + f"; normal flows alerted {normal.get('alerts')}/{normal.get('flows')} ({normal.get('rate_pct')}%)" if steps else "")
+        + (f"; {v11j['note']}" if v11j.get("note") else ""),
         v_ms,
     )
     status, detail = exporter_boundary()

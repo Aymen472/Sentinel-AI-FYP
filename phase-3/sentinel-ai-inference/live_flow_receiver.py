@@ -172,7 +172,12 @@ def build_es_flow_doc(
         "inference_ms": pred.get("inference_ms", 0.0),
         "test_run": bool(payload.get("test_run", False)),
     }
-    sentinel_block["decided_by"] = str(pred.get("decided_by", "v4"))  # v11j | v4 | v4_fallback | v4_replay
+    # v11m_combo (default since 2026-12-26) | v11j | v11j_fallback | v4 | v4_fallback | v4_replay
+    sentinel_block["decided_by"] = str(pred.get("decided_by", "v4"))
+    sentinel_block["escalated"] = bool(pred.get("escalated", False))
+    combo = pred.get("combo")
+    if isinstance(combo, dict) and combo.get("status"):
+        sentinel_block["combo"] = combo  # v11m + beacon v2 + escalation details; the decision when decided_by == v11m_combo
     if isinstance(pred.get("v4_second_opinion"), dict):
         sentinel_block["v4_second_opinion"] = pred["v4_second_opinion"]
     v11 = pred.get("v11_shadow")
