@@ -27,7 +27,7 @@ Rules for every round:
 | R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
 | R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
 | R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
-| R5 (26 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (this commit) | pending |
+| R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -418,3 +418,36 @@ higher than E2), benign hosts escalated at most 1%, then the highest design reca
 **Metrics:** as in R4, for no escalation, E2 (live rule) and E5. **Finish line** unchanged. If E5 gives no gain over
 E2 on this set, R5 is the second round in a row without gain and the zero-day study stops with a final report.
 
+## R5 outcome (27 Dec 2026)
+
+Scored once by `zero_day_r5_supervisor.py` after the pre-registration (6be46df), the SHA-256 commit (ddb3f1c) and the
+host-check fix (0eb8e3f, all 9 README hosts pass). One more fix before any score was seen: the Cobalt capture is
+published cut short in the middle of its last packet, so tshark returns code 14 after reading every complete packet;
+`dns_host_evidence.dns_records` now accepts only that case. Results: `zero_day_r5_table.json` / `.md`. Labelled flows:
+malware 193,883 (6 captures), Normal 23,346 (3 captures; first 25% of each used for per-site calibration, 20,282 scored).
+
+| Variant | Malware flows | 339 / 345 / 347 / 349 / 350 / 351 | Hosts | Normal FPR | Normal hosts escalated | Owner FPR (lab / home) |
+|---|---|---|---|---|---|---|
+| no escalation | 1.29% | 1.2 / 19.2 / 2.4 / 45.3 / 1.0 / 0.07 | 6/6 | 3.97% | 0/479 | 3.43% (3.39 / 6.08) |
+| E2 (R3 rule, live) | 1.43% | 1.2 / 75.3 / 2.4 / 45.3 / 1.0 / 0.07 | 6/6 | 4.44% | 5/479 | 3.84% (3.81 / 6.08) |
+| E5 B=8 nonstd k_alt=1 (R5 idea) | 1.53% | 1.2 / 75.3 / 2.6 / 45.3 / 1.3 / 0.07 | 6/6 | 4.44% | 5/479 | **7.92%** (7.95 / 6.08) |
+
+Minutes to first alert per infected host (same for all three variants): 2952.5, 52.2, 3371.8, 2532.5, 251.4, 2600.6.
+
+What this means:
+- **The R5 idea fails.** E5 adds 0.1 points of malware flows and doubles false alarms on the owner's lab test half
+  (3.8% to 7.9%). The design (owner TRAIN half and seen sets) showed no such cost. E5 is not used.
+- **The live rule (E2) almost does not see these families.** 1.43% of malware flows; per capture: WebCompanion
+  (P2P adware) 1.2%, BitCoinMiner 2.4%, Mansabo 1.0%, XMRig 0.07%. Cobalt (75.3%, 485 flows) and Adload (45.3%, only 53
+  flows) are small and noisy. All 6 hosts get at least one alert, but for 4 of 6 the first one comes after 42-56 hours,
+  so in practice they are missed.
+- Why (post-hoc profile of the malware flows, not used for any choice): WebCompanion is BitTorrent-style UDP (89% UDP,
+  ports 51413/6881, 2,231 destinations); BitCoinMiner speaks Stratum on port 3333 to 5 destinations; Mansabo and XMRig
+  are long TLS sessions on 443/449 to 16-24 destinations. None looks like the botnets the models learned (CICIDS2017 Ares
+  bot, CTU-13 IRC/HTTP C2), and a miner session to a pool looks like ordinary long-lived HTTPS at flow level.
+- Normal FPR is higher than in R4 (3.97% vs 1.36% without escalation). This set includes Linux P2P (CTU-Normal-7) and
+  Kali (-21) hosts; the table does not split Normal FPR per capture, so the cause is not shown.
+- Quote together: R3 87.4% (CTU-13 bots), R4 50.3% (banking trojans and loaders), R5 1.43% (adware and miners). The
+  detector is a botnet/C2 detector; it is not a general malware detector.
+- Counting: R4 and R5 are two rounds in a row without gain. Under the owner's 26 Dec amendment the study does not stop;
+  the next round (R6) must use a genuinely different idea class.

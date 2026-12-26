@@ -97,7 +97,9 @@ def main():
         return
     R2.run("score_r5", [R2.PY, HERE / "score_sets_v11.py", "ctu_r5"], HERE)
     R2.run("b2_r5", [R2.PY, HERE / "beacon_v2_score.py", "ctu_r5"], HERE)
-    R2.run("table_r5", [R2.PY, HERE / "zero_day_r5_table.py", "test"], HERE)
+    if not R2.run("table_r5", [R2.PY, HERE / "zero_day_r5_table.py", "test"], HERE):
+        log("STOP: table_r5 failed")
+        return
     log("ZERO_DAY_R5_DONE")
 
 
