@@ -5,6 +5,7 @@
 Log: zero_day_r5_supervisor.log
 """
 import msvcrt
+import ipaddress
 import subprocess
 import sys
 from datetime import datetime
@@ -20,6 +21,14 @@ sys.path.insert(0, str(HERE.parent))
 from dns_host_evidence import _public as R2_public  # noqa: E402
 
 PCAPS = R2.ML / "data" / "ctu_r5"
+
+
+def _private_host(x: str) -> bool:
+    try:
+        a = ipaddress.ip_address(x)
+    except ValueError:
+        return False
+    return a.is_private and not a.is_multicast and not a.is_unspecified
 OUT = Z.R5_FLOWS
 
 
@@ -70,8 +79,12 @@ def main():
         return
     # R4 lesson (pre-registered for R5): the README host must be the host with the most flows to public addresses
     for key, (host, kind) in Z.R5.items():
-        d = pd.read_csv(OUT / f"{key}.pcap_Flow.csv", usecols=lambda c: c.strip() in ("Src IP", "Dst IP"))
+        d = pd.read_csv(OUT / f"{key}.pcap_Flow.csv", usecols=lambda c: c.strip() in ("Src IP", "Dst IP", "Protocol"))
         d.columns = d.columns.str.strip()
+        # Fix 2026-12-27 (before any scoring): rows with Protocol 0 are non-IP frames that CICFlowMeter misreads
+        # (fake addresses such as 8.6.0.1 -> 8.0.6.4), and the README host is a local host, so only private
+        # source addresses count.
+        d = d[(d["Protocol"] != 0) & d["Src IP"].astype(str).map(_private_host)]
         pub = d[[R2_public(x) for x in d["Dst IP"].astype(str)]]
         top = pub["Src IP"].astype(str).value_counts()
         busiest = top.index[0] if len(top) else None
