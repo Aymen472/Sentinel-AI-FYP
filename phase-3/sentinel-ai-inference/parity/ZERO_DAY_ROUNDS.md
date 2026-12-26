@@ -18,7 +18,7 @@ Rules for every round:
 | R1 (25 Dec) | CSE-CIC-IDS2018 Friday-02-03 Bot day, 14 hosts | no (chosen in the same session; nothing tuned on it) | v11j 99.5% C2 flows / 6.9% FPR; v11u 99.6% / 11.9%; beacon v1 0% / 6.9%. Not met. Now SEEN. |
 | R2 (26 Dec) | CTU-13 scenarios 5, 7, 11 (below) | yes (bd0d394) | INVALID test: the captures are truncated to packet headers (about 51 of 857 bytes per packet kept), so every payload-byte feature is 0 in all flows. No model result; not counted as a no-gain round. Now SEEN. |
 | R2b (26 Dec) | full CTU-13 bot pcaps (scenarios 1, 6, 8) + CTU-Normal-20/24/26 (below) | yes (835b01d) | Not met. v11j 27.2% bot flows / 0.38% FPR (fixed). Best within 5% FPR: v11u+beacon v2, per-site, 47.2% / 2.58% (owner 2.90%, A1-A5); v11m+beacon v2, per-site, 47.2% / 2.49% (owner 3.43%). All 3 infected hosts are flagged by every candidate. Gain over R1's best on an unseen set: yes (recall +20 points at <5% FPR). Now SEEN. |
-| R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (this commit) | pending |
+| R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -223,3 +223,50 @@ before scoring. SHA-256s are in `ctu13_r3_sha256.json`.
 **Finish line** (unchanged): pooled Botnet flow recall above 95% AND Normal false alarms below 5%, owner's network under
 5% with A1-A5. Because escalation inflates flow recall, a finish-line result reached only with escalation will be
 reported next to the host-level numbers and the no-escalation numbers, not on its own.
+
+## R3 outcome (26 Dec 2026)
+
+Flows (Java CICFlowMeter):
+- Bot captures: Neris s2 29,216; Rbot s3 45,018; NSIS s12 7,617; Virut s13 83,530.
+- Normal hosts: 19,386 and 13,746.
+- Payload check: non-zero payload in 10-94% of bot flows and 82-90% of normal flows.
+
+Full table: `zero_day_r3_table.md` and `zero_day_r3_table.json`.
+
+**Flow level.** Normal FPR is measured on the unseen CTU-Normal hosts; owner FPR is lab plus home pooled (held-out half).
+
+| Candidate | Bot flows caught (95% CI) | Neris / Rbot / NSIS / Virut | Normal FPR | Owner FPR | Lab steps |
+|---|---|---|---|---|---|
+| v11j (live), per-site, no escalation | 49.9% | 14.5 / 20.0 / 8.8 / 82.2% | 10.10% | 5.43% | 4 of 5 |
+| v11m + beacon v2, per-site, no escalation | 52.2% (52.0-52.5) | 52.1 / 11.3 / 3.7 / 78.7% | 3.09% | 3.43% | 5 of 5 |
+| **v11m + beacon v2, per-site, escalation k=20, f=0.3** | **87.4% (87.3-87.6)** | 91.9 / 87.3 / 10.8 / 92.9% | **3.09%** | 3.84% | 5 of 5 |
+| v11u + beacon v2, per-site, no escalation | 54.3% | 52.8 / 17.4 / 3.9 / 79.3% | 3.52% | 2.89% | 5 of 5 |
+| v11u + beacon v2, per-site, escalation k=20, f=0.5 | 82.9% | 91.6 / 87.7 / 3.9 / 84.4% | 3.52% | 3.06% | 5 of 5 |
+
+**Host level** (reported apart from the flow level, as pre-registered):
+- Every candidate catches all 6 infected hosts.
+- First alert after the host's first flow: 0, 13.6, 0.1, 0.1, 0.1 and 2.1 minutes. The v11j values differ slightly.
+- Escalation cannot make the first alert earlier. It only adds alerts after the host has already shown 20 alerts that
+  make up at least 30% of its flows.
+
+**False-alarm cost of escalation on benign hosts** (v11m + beacon v2):
+
+| Where | Benign hosts escalated | Flow FPR without escalation | Flow FPR with escalation |
+|---|---|---|---|
+| Unseen CTU-Normal | 1 of 201 source hosts | 3.09% | 3.09% (unchanged) |
+| Owner lab 21 Dec, held-out half | 10 of 549 (1.8%) | 3.39% | 3.81% |
+| Owner home 23 Dec, held-out half | 0 of 18 | 6.08% | 6.08% |
+
+On clean lab hosts only, the FPR goes from 2.83% to 3.29%. The home half is small (45 of 740 flows); its 95% interval is
+4.6-8.0%, so it is over 5% on its own, though the owner's pooled rate is under 5%.
+
+What it means:
+- The finish line is not met: 87.4% of bot flows, not 95%.
+- Escalation more than doubles flow recall on unseen bots without raising false alarms on unseen normal hosts. This is
+  the inflation the coordinator named: once a host is known to be infected, its other suspicious flows are counted as
+  caught. The honest headline is host level: 6 of 6 infected hosts caught within 14 minutes, at about 3% flow false
+  alarms.
+- The weak bot is NSIS.ay (scenario 12): 10.8% of flows. It has three infected hosts with few flows each (7,617 in
+  total), so few hosts reach 20 alerts.
+- No switch of the live decider. Escalation and per-site calibration are deployment changes, so I report them to the
+  coordinator first.
