@@ -1,5 +1,7 @@
 # Modbus detector, version 3.2: fewer false alerts (2026-12-26)
 
+**Newer version:** `../v3_4/REPORT_V3_4.md` (attacks on ordinary computers).
+
 **Status:** research code on main since 2026-12-26, not live. All data are public recordings.
 
 ## 1. Answer in short

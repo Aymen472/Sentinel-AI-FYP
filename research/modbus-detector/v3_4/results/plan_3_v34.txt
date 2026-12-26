@@ -1,0 +1,15 @@
+Version 3.4, frozen 2026-12-26T08:43:36Z, before any packet record of set H was read.
+Version 3.3 was scored on E, F, G (seal33). F showed that the site's own router on other ports raised card conflicts all day. G could not be used: the readable
+ part holds almost no control traffic and the S7 traffic in one attack file is in the protected form. 3.4 fixes the router case and reads open S7. E, F, G are now development data for 3.4.
+Blind set H: geothermal well laboratory (doi 10.5281/zenodo.23610536, CC BY 4.0), S7, 13 "train" recordings of about one day each and 4 "test" recordings.
+ It is the first S7 traffic the S7 checks see. The attack times are only at the original site, which this machine cannot reach.
+Main test: learn from train recordings 1 to 3, count urgent windows, incidents and review items on recordings 4 to 13. The authors' split implies train is normal; that is assumed.
+Second: learn from 1, 3 and 7 recordings, compare on recordings 8 to 13.
+Test recordings (ten months later, with scanning, denial of service, ARP spoofing and man in the middle): report the alerts and whom they name. No detection rate is claimed without labels.
+Version 3.2 is scored beside it.
+294c5b9a7314382affd797a6c64c0cb659295b802ce59f15ec89b1f4a3acbf69  work/v34_frozen/pk3s7.c
+d99ecf3674cf22505620cda626c3529ae78c3c893bdaff3fa0dd4c923b929231  work/v34_frozen/site_monitor.py
+b3284de43eb7b4d79a31a3b2a6feb52cd2da448b76a5844c212a3f006f6c07f2  work/v34_frozen/site_monitor32.py
+cde9201f57becd4436fa4b550fb095f6bb528983eb8c9794e3050b55602776f2  work/v34_frozen/site_monitor33.py
+bb327e244fd0f8a3e6a6d7106e547abd7833511609cd90f704d9ac5f3326bb05  work/v34_frozen/site_monitor34.py
+b624fd3111a4d8ecae56c67bfb7db4f14f7e6f1a7ed78e4b92350490df32a726  scripts/seal34.py

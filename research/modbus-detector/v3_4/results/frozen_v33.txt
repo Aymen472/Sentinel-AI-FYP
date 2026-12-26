@@ -1,0 +1,6 @@
+Version 3.3 frozen 2026-12-26T08:33:28Z, before any packet of sets E, F, G was read
+2e695b4f64032c21fb065f4713fc138dd0c8396163db4f29f7ba9ffda5769f80  work/v33_frozen/pk3erf.c
+241c16a1d30aa68c0f3b8509b52c40fc99a8ea8bba755709b16c5e3aaf988fcc  work/v33_frozen/pk3thin.c
+d99ecf3674cf22505620cda626c3529ae78c3c893bdaff3fa0dd4c923b929231  work/v33_frozen/site_monitor.py
+b3284de43eb7b4d79a31a3b2a6feb52cd2da448b76a5844c212a3f006f6c07f2  work/v33_frozen/site_monitor32.py
+cde9201f57becd4436fa4b550fb095f6bb528983eb8c9794e3050b55602776f2  work/v33_frozen/site_monitor33.py

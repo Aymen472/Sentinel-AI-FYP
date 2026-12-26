@@ -45,3 +45,7 @@ flagged 964 of 966 ten-second attack windows, but also 149 of 262 normal ones af
 Version 3.2 (`research/modbus-detector/v3_2/REPORT_V3_2.md`) reduces false alerts. On an unseen day of a real factory cell, 86 of 3,788
 normal windows (2.27%) raised an urgent alert, in 4 incidents. Attacks on ordinary computers in that factory gave only review items,
 because the detector watches the control traffic. It is still not live.
+
+Version 3.4 (`research/modbus-detector/v3_4/REPORT_V3_4.md`) also raises urgent alerts for attacks on ordinary computers in an industrial network.
+Blind tests: 91 of 106 attack windows of an emulated Sandworm attack (version 3.2: 0), and 5 of 46,870 windows on 130 quiet hours of an
+S7 laboratory. It is still not live. The report lists what a live connection would need.

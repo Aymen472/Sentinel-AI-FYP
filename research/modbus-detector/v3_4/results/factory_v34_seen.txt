@@ -1,0 +1,6 @@
+machines ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+a_day2 | attack windows urgent 81 / 81 | normal h 6.3 urgent windows 36 / 2253 (1.60%) incidents 4 review 24 | false {'calls_back': (30, ['192.168.10.140', '192.168.10.92']), 'intruder_contact': (36, ['192.168.10.140', '192.168.10.92'])} | review {'ttl_changed': 15, 'new_device': 6, 'new_service': 2, 'value_step': 1} | attacker named by {'calls_back': 25, 'intruder_contact': 94, 'new_device': 1, 'scan': 18, 'slow_scan': 42, 'unknown_at_controller': 3, 'unknown_login': 14}
+  attack windows by check {'calls_back': 42, 'intruder_contact': 80, 'scan': 18, 'slow_scan': 45, 'unknown_at_controller': 3, 'unknown_login': 15} without .55: 81
+machines ['192.168.10.59', '192.168.10.61', '192.168.10.62', '192.168.10.63']
+s_day2 | attack windows urgent 1305 / 1853 | normal h 10.5 urgent windows 86 / 3788 (2.27%) incidents 4 review 38 | false {'new_function': (86, ['192.168.10.55']), 'new_register': (86, ['192.168.10.55'])} | review {'ttl_changed': 34, 'new_service': 4} | attacker named by {'calls_back': 26, 'intruder_contact': 1079, 'new_device': 1}
+  attack windows by check {'calls_back': 1052, 'intruder_contact': 1305, 'new_function': 558, 'new_login': 2, 'new_register': 558, 'unknown_at_controller': 1, 'unknown_login': 4} without .55: 1305

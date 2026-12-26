@@ -1,0 +1,8 @@
+Version 3.3, scoring rules, written 2026-12-26T08:34:03Z from the documents of the sets, before any packet record was read. Detector files: v33_frozen.txt.
+Urgent alerts are scored per 10 s window; incidents as before. Versions 3.2 and 3.3 are scored side by side on the same learning data.
+E (Sandworm): learn from the start of the capture until 11:05:50 UTC (first attack step 11:05:59), only about 3.5 minutes. Attack window = window at or after 11:05:59 with a packet of 192.168.126.20 or 192.168.126.176. Normal window = window at or after 11:05:50 without them. Such a short learning time makes false alerts likely; reported as it comes.
+ Also per labelled attack type of the flow file: is the first flow of each attack type inside an urgent window.
+F (NIST process control): learn from PL001.1 (baseline). Every other recording is normal operation, except PL003.1 (inventory scan) and PL006.1 (Nessus scan), which are permitted scans and reported separately. All windows count as normal.
+G (incinerator): learn from day01 and day02. Normal: day03 to day14. Attack recordings are a normal day with an attack added, and their attack times are not given, so each is compared with the normal recording of the same day: urgent windows in each and the kinds of alerts.
+Main claims to be tested: (1) 3.3 raises urgent alerts for the Sandworm intruder in most attack windows, 3.2 does not; (2) 3.3 has at most a few more false windows than 3.2 on F and G.
+6b8375cbf3cdb4e0980ff75c15a58a5ea4ddc03d575a02051170ae1a83b23003  scripts/seal33.py

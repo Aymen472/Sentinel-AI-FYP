@@ -1,0 +1,8 @@
+Version 3.3, plan 1, written 2026-12-26T08:26:10Z, before any packet of the sets below was read.
+Goal: urgent alerts for attacks on ordinary computers in an industrial network, without more false alerts.
+Development data: everything used so far, now including both TU Wien attack days and ICS 2025.
+Blind data (chosen from the catalogue text only):
+ E: Sandworm APT emulation, wide-area measurement system (doi 10.5281/zenodo.16911636): webshell, discovery, lateral movement on ordinary computers.
+ F: NIST process control system (chemical process, EtherNet/IP): normal runs, and one permitted Nessus scan.
+ G: medical waste incinerator (doi 10.17632/vpcr4wpgfd.4): real plant, S7-1500, 14 normal days and nine attack recordings.
+Order: develop -> freeze -> scoring rules from the documentation and host lists -> score once -> report. Unusable sets are reported.

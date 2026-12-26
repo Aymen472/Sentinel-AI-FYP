@@ -1,0 +1,64 @@
+capture DatetimeIndex(['2025-02-18 11:02:12.032481909',
+               '2025-02-18 11:23:31.858134985'],
+              dtype='datetime64[ns]', freq=None)
+attacker packets in learning 155
+Sandworm                           v3.2 | attack 0/106 | normal 0/1 in 0.0 h, incidents 0, review 0 | false {} | attack by {}
+   labelled flows in an urgent window {'PHP_insecure_intrusion': (0, 16), 'rdp_intrusion': (0, 7), 'remote_system_discovery': (0, 1), 'smb_intrusion': (0, 8), 'ssh_intrusion': (0, 5)}  | subjects {}
+Sandworm                           v3.4 | attack 91/106 | normal 0/1 in 0.0 h, incidents 0, review 0 | false {} | attack by {'intruder_contact': 91, 'slow_scan': 4, 'unknown_login': 10}
+   labelled flows in an urgent window {'PHP_insecure_intrusion': (16, 16), 'rdp_intrusion': (7, 7), 'remote_system_discovery': (1, 1), 'smb_intrusion': (8, 8), 'ssh_intrusion': (5, 5)} first step flagged | subjects {'192.168.126.20': 91}
+PL002.1-activedirectory_leastPrivilege v3.2 | attack 0/0 | normal 1440/1440 in 4.0 h, incidents 11, review 28 | false {'mac_conflict': (1440, ['172.16.3.10', '172.16.1.5', '172.16.2.5'])} | attack by {}
+PL002.1-activedirectory_leastPrivilege v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 29 | false {} | attack by {}
+PL003.1-openAudit                  v3.2 | attack 0/0 | normal 1440/1440 in 4.0 h, incidents 20, review 355 | false {'mac_conflict': (1440, ['172.16.3.10', '172.16.1.5', '172.16.2.5']), 'scan': (636, ['10.100.0.177'])} | attack by {}
+PL003.1-openAudit                  v3.4 | attack 0/0 | normal 637/1440 in 4.0 h, incidents 6, review 356 | false {'new_login': (177, ['10.100.0.177']), 'scan': (636, ['10.100.0.177']), 'slow_scan': (637, ['10.100.0.177'])} | attack by {}
+PL004.1-firewall                   v3.2 | attack 0/0 | normal 6/1440 in 4.0 h, incidents 2, review 16 | false {'mac_conflict': (6, ['10.100.0.12'])} | attack by {}
+PL004.1-firewall                   v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 17 | false {} | attack by {}
+PL005.1-historian                  v3.2 | attack 0/0 | normal 4/1440 in 4.0 h, incidents 1, review 20 | false {'mac_conflict': (4, ['10.100.0.12'])} | attack by {}
+PL005.1-historian                  v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 21 | false {} | attack by {}
+PL006.1-nessus                     v3.2 | attack 0/0 | normal 106/1440 in 4.0 h, incidents 4, review 98 | false {'mac_conflict': (105, ['10.100.0.25', '10.100.0.12']), 'scan': (47, ['10.100.0.25'])} | attack by {}
+PL006.1-nessus                     v3.4 | attack 0/0 | normal 97/1440 in 4.0 h, incidents 3, review 99 | false {'new_login': (43, ['10.100.0.25']), 'scan': (47, ['10.100.0.25']), 'slow_scan': (97, ['10.100.0.25'])} | attack by {}
+PL007.2-symantec_veeam             v3.2 | attack 0/0 | normal 4/1440 in 4.0 h, incidents 1, review 24 | false {'mac_conflict': (4, ['10.100.0.12'])} | attack by {}
+PL007.2-symantec_veeam             v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 25 | false {} | attack by {}
+PL008.2-symantec                   v3.2 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 19 | false {} | attack by {}
+PL008.2-symantec                   v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 19 | false {} | attack by {}
+PL009.2-veeamfullbackup            v3.2 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 30 | false {} | attack by {}
+PL009.2-veeamfullbackup            v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 30 | false {} | attack by {}
+PL010.1-veeamincbackup             v3.2 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 33 | false {} | attack by {}
+PL010.1-veeamincbackup             v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 33 | false {} | attack by {}
+PL012.1-vpn                        v3.2 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 31 | false {} | attack by {}
+PL012.1-vpn                        v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 31 | false {} | attack by {}
+PL015.1-wireshark                  v3.2 | attack 0/0 | normal 14/1440 in 4.0 h, incidents 1, review 17 | false {'mac_conflict': (14, ['10.100.0.12'])} | attack by {}
+PL015.1-wireshark                  v3.4 | attack 0/0 | normal 0/1440 in 4.0 h, incidents 0, review 18 | false {} | attack by {}
+day03                              v3.2 | attack 0/0 | normal 0/62 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day03                              v3.4 | attack 0/0 | normal 0/62 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day04                              v3.2 | attack 0/0 | normal 0/64 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day04                              v3.4 | attack 0/0 | normal 0/64 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day05                              v3.2 | attack 0/0 | normal 0/63 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day05                              v3.4 | attack 0/0 | normal 0/63 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day06                              v3.2 | attack 0/0 | normal 0/64 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day06                              v3.4 | attack 0/0 | normal 0/64 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day07                              v3.2 | attack 0/0 | normal 0/63 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day07                              v3.4 | attack 0/0 | normal 0/63 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day08                              v3.2 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day08                              v3.4 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day09                              v3.2 | attack 0/0 | normal 0/60 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day09                              v3.4 | attack 0/0 | normal 0/60 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day10                              v3.2 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day10                              v3.4 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day11                              v3.2 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day11                              v3.4 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day12                              v3.2 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day12                              v3.4 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day13                              v3.2 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day13                              v3.4 | attack 0/0 | normal 0/61 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+day14                              v3.2 | attack 0/0 | normal 0/27 in 0.1 h, incidents 0, review 0 | false {} | attack by {}
+day14                              v3.4 | attack 0/0 | normal 0/27 in 0.1 h, incidents 0, review 0 | false {} | attack by {}
+traffic_with_command_flooding_attack06 v3.2 | attack 0/0 | normal 0/64 in 0.2 h, incidents 0, review 1 | false {} | attack by {}
+traffic_with_command_flooding_attack06 v3.4 | attack 0/0 | normal 0/64 in 0.2 h, incidents 0, review 1 | false {} | attack by {}
+traffic_with_data_spoofing_attack03 v3.2 | attack 0/0 | normal 0/62 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+traffic_with_data_spoofing_attack03 v3.4 | attack 0/0 | normal 0/62 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+traffic_with_fuzzing_attack05      v3.2 | attack 0/0 | normal 0/63 in 0.2 h, incidents 0, review 1 | false {} | attack by {}
+traffic_with_fuzzing_attack05      v3.4 | attack 0/0 | normal 0/63 in 0.2 h, incidents 0, review 1 | false {} | attack by {}
+traffic_with_mitm_attack03         v3.2 | attack 0/0 | normal 0/204050 in 566.8 h, incidents 0, review 4 | false {} | attack by {}
+traffic_with_mitm_attack03         v3.4 | attack 0/0 | normal 0/204050 in 566.8 h, incidents 0, review 4 | false {} | attack by {}
+traffic_with_replay_attack08       v3.2 | attack 0/0 | normal 0/62 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
+traffic_with_replay_attack08       v3.4 | attack 0/0 | normal 0/62 in 0.2 h, incidents 0, review 0 | false {} | attack by {}
