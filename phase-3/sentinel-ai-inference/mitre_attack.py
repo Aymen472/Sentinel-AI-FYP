@@ -52,6 +52,7 @@ _NETWORK_LOOKUP: Dict[str, Dict[str, str]] = {_norm(k): v for k, v in NETWORK_FA
 # --- Insider UEBA (reason keywords produced by Phase 4 rules and live-Windows signals) ----------
 # Order matters: first matching keyword wins for each reason string.
 INSIDER_REASON_MAP: List[Dict[str, Any]] = [
+    {"keywords": ["usb drive used by a visiting account"], "id": "T1091", "name": "Replication Through Removable Media", "tactic": "Lateral Movement", "confidence": "approximate"},
     {"keywords": ["bulk copy to usb", "usb storage used", "slow copy to usb"], "id": "T1052.001", "name": "Exfiltration Over Physical Medium: Exfiltration over USB", "tactic": "Exfiltration", "confidence": "direct"},
     {"keywords": ["mass read of protected files", "slow read of protected files"], "id": "T1005", "name": "Data from Local System", "tactic": "Collection", "confidence": "direct"},
     {"keywords": ["data upload or protected-folder packing"], "id": "T1567", "name": "Exfiltration Over Web Service (or T1560 Archive Collected Data)", "tactic": "Exfiltration", "confidence": "approximate"},
@@ -72,6 +73,7 @@ INSIDER_REASON_MAP: List[Dict[str, Any]] = [
     {"keywords": ["data_volume_above"], "id": "T1048", "name": "Exfiltration Over Alternative Protocol", "tactic": "Exfiltration", "confidence": "approximate"},
     {"keywords": ["command_burst", "command_diversity"], "id": "T1059", "name": "Command and Scripting Interpreter", "tactic": "Execution", "confidence": "approximate"},
     {"keywords": ["file_modification_burst"], "id": "T1565.001", "name": "Data Manipulation: Stored Data Manipulation", "tactic": "Impact", "confidence": "approximate"},
+    {"keywords": ["after a visiting account with a usb drive"], "id": "T1078", "name": "Valid Accounts (another person's account)", "tactic": "Defense Evasion", "confidence": "approximate"},
 ]
 
 

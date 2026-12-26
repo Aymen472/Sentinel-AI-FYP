@@ -5,7 +5,8 @@
   slow_theft_job.py --daily [--max-seconds N]  once a day after midnight: refresh history.jsonl and user_baseline.json, store
                                             the file counts of finished days, compare finished days and weeks with the own past.
                                             Exit 3 = time is up, the next run continues.
-Both also judge USB plug-ins (6416) against the user's own past (usb_behaviour.py).
+Both also judge USB plug-ins (6416) against the user's own past (usb_behaviour.py) and look for a visiting account that uses USB
+on this PC (usb_visitor.py; sign-ins of the last 90 days are read again, nothing is stored).
 
 Local files in data/live_baseline (git-ignored, counts only, no file names): file_days.jsonl, profile_days.jsonl, usb_days.jsonl,
 refresh_state.json.
@@ -28,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_elk_pipeline as pipe  # noqa: E402
 import slow_theft as st  # noqa: E402
 import usb_behaviour as ub  # noqa: E402
+import usb_visitor as uv  # noqa: E402
 from data_theft_signals import is_usb_connect, watched_folders  # noqa: E402
 from live_rules import BASELINE_PATH  # noqa: E402
 
@@ -35,9 +37,10 @@ ES, INDEX, ROLE = "https://127.0.0.1:9200", "sentinel-insider-alerts", "analyst"
 DIR = BASELINE_PATH.parent
 FILE_DAYS, PROFILE_DAYS, STATE = DIR / "file_days.jsonl", DIR / "profile_days.jsonl", DIR / "refresh_state.json"
 USB_DAYS, HISTORY = DIR / "usb_days.jsonl", DIR / "history.jsonl"
-GRACE_MIN, FIRST_DAYS = 15, 45
+GRACE_MIN, FIRST_DAYS, VISIT_DAYS = 15, 45, 90
 FIELDS = ["@timestamp", "host.name", "user.name", "winlog.event_id", "winlog.channel", "winlog.record_id", "winlog.task",
           "winlog.event_data.ObjectName", "winlog.event_data.AccessMask", "winlog.event_data.SubjectUserName"]
+SIGN_FIELDS = ["@timestamp", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("TargetUserName", "LogonType", "LogonProcessName"))]
 USB_FIELDS = ["@timestamp", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("DeviceId", "ClassName", "CompatibleIds", "VendorIds"))]
 
 
@@ -143,6 +146,29 @@ def judge_usb(user: str, days: List[date], new: ub.Connects, last: Dict[date, da
     return rows, [a for a in alerts if a]
 
 
+def visitor_alerts(days: List[date], now: datetime, host: str, auth, ca) -> List[Tuple[str, Dict[str, Any]]]:
+    """Rules 2.5. The second query is only made when a drive was plugged in on one of the days or just before them."""
+    if not days:
+        return []
+    connects, _ = usb_connects(midnight(min(days) - timedelta(days=uv.DAYS)), now, host, auth, ca)
+    if not connects:
+        return []
+    start = midnight(min(days) - timedelta(days=VISIT_DAYS))
+    get = lambda f, names: [h["_source"] for h in pipe.fetch_all_events(  # noqa: E731
+        ES, [{"term": {"host.name.keyword": host}}, *f], start.astimezone(timezone.utc).isoformat(), now.astimezone(timezone.utc).isoformat(),
+        auth, ca, fields=names)[0]]
+    signs = get([{"bool": {"minimum_should_match": 1, "should": [{"term": {"winlog.event_id": "4647"}}, {"bool": {"filter": [
+        {"term": {"winlog.event_id": "4624"}}, {"terms": {"winlog.event_data.LogonType.keyword": sorted(uv.PERSON_LOGONS)}}]}}]}}], SIGN_FIELDS)
+    drives = [datetime.fromisoformat(e["@timestamp"].replace("Z", "+00:00")) for e in get([{"term": {"winlog.event_id": "6416"}}], USB_FIELDS) if is_usb_connect(e)]
+    spans: uv.Spans = {}
+    for r in read_rows(HISTORY):
+        if r.get("user"):
+            d, h, mine = date.fromisoformat(r["date"]), int(r["hour"]), spans.setdefault(r["user"].split("\\")[-1].lower(), {})
+            a, b = mine.get(d, (h, h))
+            mine[d] = (min(a, h), max(b, h))
+    return uv.alerts(host, ROLE, uv.judge([x for x in map(uv.session_event, signs) if x], ub.plug_ins(drives), spans), days)
+
+
 def write(alerts: List[Tuple[str, Dict[str, Any]]], auth, ca, dry_run: bool) -> Dict[str, Any]:
     if not alerts or dry_run:
         return {"alerts": len(alerts), "written": 0}
@@ -176,7 +202,9 @@ def score(now: datetime, host: str, dry_run: bool) -> Dict[str, Any]:
         if any(d in connects for d in days):
             usb, more = judge_usb(operator(host), days, connects, last_usb, date.fromisoformat(state["usb_since"]), read_rows(HISTORY))
             alerts += more
-    return {"mode": "slow-theft", "events": n, "days": counts, "usb": usb, **write(alerts, auth, ca, dry_run)}
+    visits = visitor_alerts(days, now, host, auth, ca)
+    alerts += visits
+    return {"mode": "slow-theft", "events": n, "days": counts, "usb": usb, "usb_visitor": len(visits), **write(alerts, auth, ca, dry_run)}
 
 
 def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[str, Any]:
@@ -202,6 +230,7 @@ def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[s
     usb_since = date.fromisoformat(state.get("usb_since", today.isoformat()))  # recording starts today on the first run
     connects, last_usb = usb_connects(midnight(max(start, usb_since)), midnight(today), host, auth, ca) if usb_since < today else ({}, {})
     alerts += judge_usb(operator(host), sorted(connects), connects, last_usb, usb_since, rows)[1]
+    alerts += visitor_alerts([start + timedelta(days=i) for i in range((today - start).days)], midnight(today), host, auth, ca)
 
     theft = defaultdict(set)
     for r in [*read_rows(FILE_DAYS), *new_files]:

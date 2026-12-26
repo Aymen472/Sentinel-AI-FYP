@@ -1,0 +1,102 @@
+{
+ "r4.2": {
+  "scenario_2": {
+   "window_days": {
+    "min": 44,
+    "median": 56.0,
+    "max": 58,
+    "n": 30
+   },
+   "own_connects_a_week_before": {
+    "min": 8.25,
+    "median": 9.5625,
+    "max": 25.375,
+    "n": 30
+   },
+   "days_with_malicious_usb": {
+    "min": 5,
+    "median": 7.0,
+    "max": 12,
+    "n": 30
+   },
+   "first_malicious_day_to_first_malicious_usb": {
+    "min": 28,
+    "median": 30.5,
+    "max": 39,
+    "n": 30
+   },
+   "most_connects_in_7_days_during_theft": {
+    "min": 19,
+    "median": 25.0,
+    "max": 38,
+    "n": 30
+   },
+   "most_connects_against_own_week": {
+    "min": 1.5,
+    "median": 2.55,
+    "max": 3.76,
+    "n": 30
+   },
+   "earlier_active_days": {
+    "min": 113,
+    "median": 181.5,
+    "max": 285,
+    "n": 30
+   }
+  },
+  "users_with_usb": 265,
+  "copies_to_usb": 445581,
+  "other_file_rows": 0,
+  "connects": 203339
+ },
+ "r5.2": {
+  "scenario_2": {
+   "window_days": {
+    "min": 43,
+    "median": 55.0,
+    "max": 59,
+    "n": 30
+   },
+   "own_connects_a_week_before": {
+    "min": 1.25,
+    "median": 22.5625,
+    "max": 30.0,
+    "n": 30
+   },
+   "days_with_malicious_usb": {
+    "min": 0,
+    "median": 7.0,
+    "max": 9,
+    "n": 30
+   },
+   "first_malicious_day_to_first_malicious_usb": {
+    "min": 29,
+    "median": 31.0,
+    "max": 39,
+    "n": 28
+   },
+   "most_connects_in_7_days_during_theft": {
+    "min": 25,
+    "median": 28.0,
+    "max": 43,
+    "n": 28
+   },
+   "most_connects_against_own_week": {
+    "min": 1.07,
+    "median": 1.3250000000000002,
+    "max": 24.8,
+    "n": 28
+   },
+   "earlier_active_days": {
+    "min": 123,
+    "median": 199.0,
+    "max": 304,
+    "n": 30
+   }
+  },
+  "users_with_usb": 447,
+  "copies_to_usb": 403966,
+  "other_file_rows": 483655,
+  "connects": 419734
+ }
+}

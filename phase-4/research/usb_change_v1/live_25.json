@@ -1,0 +1,443 @@
+{
+ "live 2.5 (2.4 + visitor + handoff)": {
+  "false_alarms": 1905,
+  "normal_user_days": 665360,
+  "false_alarm_rate": 0.002863,
+  "alerts_per_1000_users_per_weekday": 2.72,
+  "normal_users": 1901,
+  "normal_users_with_an_alarm": 215,
+  "by_scenario": {
+   "1": {
+    "caught": 29,
+    "insiders": 29,
+    "median_days_to_first_alert": 0,
+    "recall_95": [
+     0.88303,
+     1.0
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0,
+     "max": 1,
+     "n": 29
+    },
+    "days_after_first_malicious_usb": {
+     "min": 0,
+     "median": 0,
+     "max": 0,
+     "n": 29
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 0,
+     "median": 6,
+     "max": 9,
+     "n": 29
+    }
+   },
+   "2": {
+    "caught": 4,
+    "insiders": 30,
+    "median_days_to_first_alert": 53.5,
+    "recall_95": [
+     0.0531,
+     0.29681
+    ],
+    "days_after_first_malicious_day": {
+     "min": 18,
+     "median": 31.0,
+     "max": 32,
+     "n": 4
+    },
+    "days_after_first_malicious_usb": {
+     "min": -15,
+     "median": 0.5,
+     "max": 1,
+     "n": 4
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 19,
+     "median": 27.5,
+     "max": 31,
+     "n": 4
+    }
+   },
+   "3": {
+    "caught": 9,
+    "insiders": 10,
+    "median_days_to_first_alert": 0.0,
+    "recall_95": [
+     0.59585,
+     0.98212
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0,
+     "max": 0,
+     "n": 9
+    },
+    "days_after_first_malicious_usb": {
+     "min": 0,
+     "median": 0,
+     "max": 0,
+     "n": 9
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 1,
+     "median": 1,
+     "max": 1,
+     "n": 9
+    }
+   },
+   "4": {
+    "caught": 2,
+    "insiders": 30,
+    "median_days_to_first_alert": 71.0,
+    "recall_95": [
+     0.01848,
+     0.21323
+    ],
+    "days_after_first_malicious_day": {
+     "min": 30,
+     "median": 46.0,
+     "max": 62,
+     "n": 2
+    },
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": {
+     "min": 25,
+     "median": 39.5,
+     "max": 54,
+     "n": 2
+    }
+   }
+  },
+  "false_alarm_rate_95": [
+   0.002426,
+   0.003297
+  ],
+  "caught": 44,
+  "insiders": 99,
+  "recall_95": [
+   0.35046,
+   0.54258
+  ]
+ },
+ "the same, visits to other PCs not seen": {
+  "false_alarms": 6549,
+  "normal_user_days": 665360,
+  "false_alarm_rate": 0.009843,
+  "alerts_per_1000_users_per_weekday": 9.34,
+  "normal_users": 1901,
+  "normal_users_with_an_alarm": 215,
+  "by_scenario": {
+   "1": {
+    "caught": 29,
+    "insiders": 29,
+    "median_days_to_first_alert": 0,
+    "recall_95": [
+     0.88303,
+     1.0
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0,
+     "max": 1,
+     "n": 29
+    },
+    "days_after_first_malicious_usb": {
+     "min": 0,
+     "median": 0,
+     "max": 0,
+     "n": 29
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 0,
+     "median": 6,
+     "max": 9,
+     "n": 29
+    }
+   },
+   "2": {
+    "caught": 6,
+    "insiders": 30,
+    "median_days_to_first_alert": 53.5,
+    "recall_95": [
+     0.09505,
+     0.37306
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 24.0,
+     "max": 32,
+     "n": 6
+    },
+    "days_after_first_malicious_usb": {
+     "min": -15,
+     "median": 0.5,
+     "max": 1,
+     "n": 4
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 19,
+     "median": 29.5,
+     "max": 44,
+     "n": 6
+    }
+   },
+   "3": {
+    "caught": 10,
+    "insiders": 10,
+    "median_days_to_first_alert": 0.0,
+    "recall_95": [
+     0.72247,
+     1.0
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0.0,
+     "max": 1,
+     "n": 10
+    },
+    "days_after_first_malicious_usb": {
+     "min": 0,
+     "median": 0.0,
+     "max": 1,
+     "n": 10
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 0,
+     "median": 1.0,
+     "max": 1,
+     "n": 10
+    }
+   },
+   "4": {
+    "caught": 2,
+    "insiders": 30,
+    "median_days_to_first_alert": 71.0,
+    "recall_95": [
+     0.01848,
+     0.21323
+    ],
+    "days_after_first_malicious_day": {
+     "min": 30,
+     "median": 46.0,
+     "max": 62,
+     "n": 2
+    },
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": {
+     "min": 25,
+     "median": 39.5,
+     "max": 54,
+     "n": 2
+    }
+   }
+  },
+  "false_alarm_rate_95": [
+   0.006428,
+   0.01371
+  ],
+  "caught": 47,
+  "insiders": 99,
+  "recall_95": [
+   0.37917,
+   0.57221
+  ]
+ },
+ "visitor alone, visits to other PCs not seen": {
+  "false_alarms": 4668,
+  "normal_user_days": 665360,
+  "false_alarm_rate": 0.007016,
+  "alerts_per_1000_users_per_weekday": 6.65,
+  "normal_users": 1901,
+  "normal_users_with_an_alarm": 16,
+  "by_scenario": {
+   "1": {
+    "caught": 0,
+    "insiders": 29,
+    "median_days_to_first_alert": 7,
+    "recall_95": [
+     0,
+     0.11697
+    ],
+    "days_after_first_malicious_day": null,
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": null
+   },
+   "2": {
+    "caught": 2,
+    "insiders": 30,
+    "median_days_to_first_alert": 56.0,
+    "recall_95": [
+     0.01848,
+     0.21323
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0.0,
+     "max": 0,
+     "n": 2
+    },
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": {
+     "min": 43,
+     "median": 43.5,
+     "max": 44,
+     "n": 2
+    }
+   },
+   "3": {
+    "caught": 10,
+    "insiders": 10,
+    "median_days_to_first_alert": 0.0,
+    "recall_95": [
+     0.72247,
+     1.0
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0.0,
+     "max": 1,
+     "n": 10
+    },
+    "days_after_first_malicious_usb": {
+     "min": 0,
+     "median": 0.0,
+     "max": 1,
+     "n": 10
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 0,
+     "median": 1.0,
+     "max": 1,
+     "n": 10
+    }
+   },
+   "4": {
+    "caught": 0,
+    "insiders": 30,
+    "median_days_to_first_alert": 71.0,
+    "recall_95": [
+     0,
+     0.11351
+    ],
+    "days_after_first_malicious_day": null,
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": null
+   }
+  },
+  "false_alarm_rate_95": [
+   0.003679,
+   0.010833
+  ]
+ },
+ "2.4": {
+  "false_alarms": 1882,
+  "normal_user_days": 665360,
+  "false_alarm_rate": 0.002829,
+  "alerts_per_1000_users_per_weekday": 2.68,
+  "normal_users": 1901,
+  "normal_users_with_an_alarm": 200,
+  "by_scenario": {
+   "1": {
+    "caught": 29,
+    "insiders": 29,
+    "median_days_to_first_alert": 0,
+    "recall_95": [
+     0.88303,
+     1.0
+    ],
+    "days_after_first_malicious_day": {
+     "min": 0,
+     "median": 0,
+     "max": 1,
+     "n": 29
+    },
+    "days_after_first_malicious_usb": {
+     "min": 0,
+     "median": 0,
+     "max": 0,
+     "n": 29
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 0,
+     "median": 6,
+     "max": 9,
+     "n": 29
+    }
+   },
+   "2": {
+    "caught": 4,
+    "insiders": 30,
+    "median_days_to_first_alert": 53.5,
+    "recall_95": [
+     0.0531,
+     0.29681
+    ],
+    "days_after_first_malicious_day": {
+     "min": 18,
+     "median": 31.0,
+     "max": 32,
+     "n": 4
+    },
+    "days_after_first_malicious_usb": {
+     "min": -15,
+     "median": 0.5,
+     "max": 1,
+     "n": 4
+    },
+    "days_left_before_last_malicious_day": {
+     "min": 19,
+     "median": 27.5,
+     "max": 31,
+     "n": 4
+    }
+   },
+   "3": {
+    "caught": 0,
+    "insiders": 10,
+    "median_days_to_first_alert": 2.0,
+    "recall_95": [
+     0,
+     0.27753
+    ],
+    "days_after_first_malicious_day": null,
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": null
+   },
+   "4": {
+    "caught": 2,
+    "insiders": 30,
+    "median_days_to_first_alert": 71.0,
+    "recall_95": [
+     0.01848,
+     0.21323
+    ],
+    "days_after_first_malicious_day": {
+     "min": 30,
+     "median": 46.0,
+     "max": 62,
+     "n": 2
+    },
+    "days_after_first_malicious_usb": null,
+    "days_left_before_last_malicious_day": {
+     "min": 25,
+     "median": 39.5,
+     "max": 54,
+     "n": 2
+    }
+   }
+  },
+  "false_alarm_rate_95": [
+   0.002387,
+   0.003263
+  ],
+  "caught": 35,
+  "insiders": 99,
+  "recall_95": [
+   0.26645,
+   0.45156
+  ]
+ }
+}

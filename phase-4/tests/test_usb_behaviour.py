@@ -105,11 +105,9 @@ def test_job_end_to_end_with_stored_days():
     now = SJ.midnight(day(40)) + timedelta(hours=23, minutes=30)
     ev = lambda t, dev: {"_source": {"@timestamp": t.astimezone(timezone.utc).isoformat(), "winlog": {"event_id": "6416", "event_data": {"DeviceId": dev}}}}  # noqa: E731
     hits = [ev(now, r"USBSTOR\Disk"), ev(now + timedelta(seconds=3), r"SWD\WPDBUSENUM"), ev(now, r"HID\MOUSE")]
-    asked = []
 
     def fake(es, filters, start, end, auth, ca, fields=None):
-        asked.append(filters[0]["term"]["winlog.event_id"])
-        return (hits if asked[-1] == "6416" else []), True
+        return (hits if '"6416"' in json.dumps(filters) else []), True
 
     with tempfile.TemporaryDirectory() as t, mock.patch.dict("os.environ", {"USERNAME": "w"}):
         t = Path(t)
@@ -122,8 +120,7 @@ def test_job_end_to_end_with_stored_days():
             SJ.add_rows(t / "u", [{"user": r"PC\w", "date": str(day(n)), "hours": {"10": 1}} for n in range(20, 24)])
             assert SJ.score(now + timedelta(minutes=1), "PC", True)["alerts"] == 0  # four earlier USB days: known user
             (t / "s").write_text(json.dumps({"through": str(day(39))}))
-            asked.clear()
-            assert SJ.score(now + timedelta(minutes=1), "PC", True)["usb"] == [] and "6416" not in asked
+            assert SJ.score(now + timedelta(minutes=1), "PC", True)["usb"] == []  # 2.4 waits for the first daily run
 
 
 if __name__ == "__main__":

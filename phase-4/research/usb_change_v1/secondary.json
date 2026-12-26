@@ -1,0 +1,31 @@
+{
+ "r5.2": {
+  "insiders_caught_only_by_file_counts": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0
+  },
+  "false_alarm_user_days": {
+   "file counts": 87,
+   "2.4 + new": 1925,
+   "both": 3,
+   "all": 2009
+  },
+  "share_of_all_false_alarms_only_from_file_counts": 0.0418
+ },
+ "r4.2": {
+  "insiders_caught_only_by_file_counts": {
+   "1": 0,
+   "2": 0,
+   "3": 0
+  },
+  "false_alarm_user_days": {
+   "file counts": 11627,
+   "2.4 + new": 976,
+   "both": 167,
+   "all": 12436
+  },
+  "share_of_all_false_alarms_only_from_file_counts": 0.9215
+ }
+}
