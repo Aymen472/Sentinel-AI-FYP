@@ -96,12 +96,16 @@ day. Scenario 2 only after a median of 41 days (at most 50), with 13 days left (
 Per insider: `lead_time` in `usb_new_behaviour.json`. The condition fixed beforehand was met (at least 10 more insiders than the
 volume rules, and no more false alarms), so the rules are live as 2.4 beside the 2.3 rules.
 
+**Fresh test, later the same day (CERT r5.2, 2000 other users, `../usb_change_v1/REPORT.md`):** the same rules with the same limits caught 35 of 99 insiders:
+scenario 1 29/29, scenario 2 **4/30**, scenario 3 0/10, scenario 4 2/30, at 0.28% false alarms per normal user-day. The 29/35 above must not be quoted
+without this figure: the scenario 2 part did not carry over, because those insiders were already heavy USB users.
+
 **How far to trust this**
 - It is **not a fresh test**. Half B had been scored with the volume rules, all these users were used in `cert_r42_v1` to `v4`, and the odd-hour
   idea comes from the public scenario descriptions. The rules fit these scenarios by design.
 - CERT is synthetic and its normal users are steady: on half A, 98% of normal user-days have a 7-day USB count between 0.44 and 1.74 times
   the own mean. Real people vary more, so expect more false alarms and fewer catches.
-- Scenario 3 (0 of 10) is missed: a first USB use at a normal hour looks like any new USB user.
+- Scenario 3 (0 of 10) is missed: a first USB use at a normal hour looks like any new USB user. Rules 2.5 address it (`../usb_change_v1`).
 - **On this PC the odd-hour rule cannot fire at present.** The PC is active around the clock: every hour of the day lies inside the
   working span on at least 48% of the 25 stored days, and the limit is 5%. It fits people with regular hours.
 - The live version needs 10 active days (odd hour) or 5 weeks (rate) after its first daily run, so it cannot alert before January 2027.
