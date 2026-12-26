@@ -1,0 +1,9 @@
+{
+  "dnn_A.keras": "129e4f1f80d5fc854a1e836175cd12262443ab03b491bf6cfffadc5d5fddf28c",
+  "dnn_B.keras": "50de2cfbba0d7084f59e5503dc7db1657e6fc5d27e2a704b58774a028834e739",
+  "rf_A.pkl": "e013a855ad5d499ffb17ba91853bd02010fb921a4468c8ef8668fce4d77b374a",
+  "rf_B.pkl": "a598b82a411478076e2e38a7472c4ada2be4a3a5422cfa5e71ce56fdaf6e3704",
+  "v11_config.json": "63dc2579a2b48fac98a2f21fe3c4666f7bf8ad48d87fc30784b2bc9194910d98",
+  "xgb_A.pkl": "c7a8688967dc318d3833b388fb8daab96c3a055e237e61b9a67bd7cd989a077d",
+  "xgb_B.pkl": "afce8eb94babecf89c1da791fae54bf8e159c0fbbcefcb647ce19bb618864f9e"
+}

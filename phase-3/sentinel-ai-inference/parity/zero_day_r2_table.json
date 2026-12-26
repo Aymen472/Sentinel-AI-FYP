@@ -1,0 +1,1865 @@
+{
+  "pre_registration": "ZERO_DAY_ROUNDS.md R2",
+  "calibration_fraction": 0.25,
+  "budgets": {
+    "v11j": 0.05,
+    "v11u": 0.01,
+    "v11m": 0.01,
+    "beacon2": 0.01
+  },
+  "results": {
+    "v11j [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 2240,
+          "n": 52009,
+          "pct": 4.307,
+          "wilson95": [
+            4.136,
+            4.485
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 10,
+          "n": 740,
+          "pct": 1.351,
+          "wilson95": [
+            0.736,
+            2.47
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 0,
+          "n": 1021,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.375
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 0,
+          "n": 1021,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.375
+          ]
+        },
+        "infected_hosts_caught": "0/5",
+        "normal_fpr_test_part": {
+          "k": 593,
+          "n": 4161,
+          "pct": 14.251,
+          "wilson95": [
+            13.222,
+            15.347
+          ]
+        },
+        "normal_hosts_alerted": "8/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 450,
+              "n": 2737,
+              "pct": 16.441,
+              "wilson95": [
+                15.1,
+                17.877
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 0,
+              "n": 58,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                6.212
+              ]
+            },
+            "fpr": {
+              "k": 96,
+              "n": 1047,
+              "pct": 9.169,
+              "wilson95": [
+                7.567,
+                11.07
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 47,
+              "n": 377,
+              "pct": 12.467,
+              "wilson95": [
+                9.506,
+                16.185
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 2250,
+        "n": 52749,
+        "pct": 4.265,
+        "wilson95": [
+          4.096,
+          4.441
+        ]
+      }
+    },
+    "v11j [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 2800,
+          "n": 52009,
+          "pct": 5.384,
+          "wilson95": [
+            5.193,
+            5.581
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 63,
+          "n": 740,
+          "pct": 8.514,
+          "wilson95": [
+            6.711,
+            10.745
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 0,
+          "n": 1021,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.375
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 0,
+          "n": 984,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.389
+          ]
+        },
+        "infected_hosts_caught": "0/5",
+        "normal_fpr_test_part": {
+          "k": 281,
+          "n": 4161,
+          "pct": 6.753,
+          "wilson95": [
+            6.03,
+            7.556
+          ]
+        },
+        "normal_hosts_alerted": "7/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 179,
+              "n": 2737,
+              "pct": 6.54,
+              "wilson95": [
+                5.673,
+                7.529
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 0,
+              "n": 58,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                6.212
+              ]
+            },
+            "fpr": {
+              "k": 67,
+              "n": 1047,
+              "pct": 6.399,
+              "wilson95": [
+                5.07,
+                8.047
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 35,
+              "n": 377,
+              "pct": 9.284,
+              "wilson95": [
+                6.751,
+                12.638
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 2863,
+        "n": 52749,
+        "pct": 5.428,
+        "wilson95": [
+          5.237,
+          5.624
+        ]
+      }
+    },
+    "v11u [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 845,
+          "n": 52009,
+          "pct": 1.625,
+          "wilson95": [
+            1.52,
+            1.737
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 6,
+          "n": 740,
+          "pct": 0.811,
+          "wilson95": [
+            0.372,
+            1.758
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 104,
+          "n": 1021,
+          "pct": 10.186,
+          "wilson95": [
+            8.477,
+            12.193
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 104,
+          "n": 1021,
+          "pct": 10.186,
+          "wilson95": [
+            8.477,
+            12.193
+          ]
+        },
+        "infected_hosts_caught": "3/5",
+        "normal_fpr_test_part": {
+          "k": 2972,
+          "n": 4161,
+          "pct": 71.425,
+          "wilson95": [
+            70.033,
+            72.778
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 102,
+              "n": 943,
+              "pct": 10.817,
+              "wilson95": [
+                8.991,
+                12.96
+              ]
+            },
+            "fpr": {
+              "k": 1962,
+              "n": 2737,
+              "pct": 71.684,
+              "wilson95": [
+                69.967,
+                73.341
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 0,
+              "n": 58,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                6.212
+              ]
+            },
+            "fpr": {
+              "k": 732,
+              "n": 1047,
+              "pct": 69.914,
+              "wilson95": [
+                67.067,
+                72.615
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 2,
+              "n": 20,
+              "pct": 10.0,
+              "wilson95": [
+                2.787,
+                30.104
+              ]
+            },
+            "fpr": {
+              "k": 278,
+              "n": 377,
+              "pct": 73.74,
+              "wilson95": [
+                69.075,
+                77.927
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 851,
+        "n": 52749,
+        "pct": 1.613,
+        "wilson95": [
+          1.509,
+          1.724
+        ]
+      }
+    },
+    "v11u [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 724,
+          "n": 52009,
+          "pct": 1.392,
+          "wilson95": [
+            1.295,
+            1.496
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 27,
+          "n": 740,
+          "pct": 3.649,
+          "wilson95": [
+            2.519,
+            5.257
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 0,
+          "n": 1021,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.375
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 0,
+          "n": 984,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.389
+          ]
+        },
+        "infected_hosts_caught": "0/5",
+        "normal_fpr_test_part": {
+          "k": 163,
+          "n": 4161,
+          "pct": 3.917,
+          "wilson95": [
+            3.369,
+            4.551
+          ]
+        },
+        "normal_hosts_alerted": "7/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 107,
+              "n": 2737,
+              "pct": 3.909,
+              "wilson95": [
+                3.246,
+                4.702
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 0,
+              "n": 58,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                6.212
+              ]
+            },
+            "fpr": {
+              "k": 51,
+              "n": 1047,
+              "pct": 4.871,
+              "wilson95": [
+                3.724,
+                6.348
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 5,
+              "n": 377,
+              "pct": 1.326,
+              "wilson95": [
+                0.568,
+                3.067
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 751,
+        "n": 52749,
+        "pct": 1.424,
+        "wilson95": [
+          1.326,
+          1.528
+        ]
+      }
+    },
+    "v11m [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 117,
+          "n": 52009,
+          "pct": 0.225,
+          "wilson95": [
+            0.188,
+            0.27
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 10,
+          "n": 740,
+          "pct": 1.351,
+          "wilson95": [
+            0.736,
+            2.47
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 109,
+          "n": 1021,
+          "pct": 10.676,
+          "wilson95": [
+            8.927,
+            12.72
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 109,
+          "n": 1021,
+          "pct": 10.676,
+          "wilson95": [
+            8.927,
+            12.72
+          ]
+        },
+        "infected_hosts_caught": "2/5",
+        "normal_fpr_test_part": {
+          "k": 2971,
+          "n": 4161,
+          "pct": 71.401,
+          "wilson95": [
+            70.009,
+            72.754
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 104,
+              "n": 943,
+              "pct": 11.029,
+              "wilson95": [
+                9.185,
+                13.188
+              ]
+            },
+            "fpr": {
+              "k": 1957,
+              "n": 2737,
+              "pct": 71.502,
+              "wilson95": [
+                69.781,
+                73.162
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 5,
+              "n": 58,
+              "pct": 8.621,
+              "wilson95": [
+                3.738,
+                18.644
+              ]
+            },
+            "fpr": {
+              "k": 736,
+              "n": 1047,
+              "pct": 70.296,
+              "wilson95": [
+                67.458,
+                72.986
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 278,
+              "n": 377,
+              "pct": 73.74,
+              "wilson95": [
+                69.075,
+                77.927
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 127,
+        "n": 52749,
+        "pct": 0.241,
+        "wilson95": [
+          0.202,
+          0.286
+        ]
+      }
+    },
+    "v11m [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 1019,
+          "n": 52009,
+          "pct": 1.959,
+          "wilson95": [
+            1.844,
+            2.082
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 20,
+          "n": 740,
+          "pct": 2.703,
+          "wilson95": [
+            1.756,
+            4.138
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 0,
+          "n": 1021,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.375
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 0,
+          "n": 984,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.389
+          ]
+        },
+        "infected_hosts_caught": "0/5",
+        "normal_fpr_test_part": {
+          "k": 70,
+          "n": 4161,
+          "pct": 1.682,
+          "wilson95": [
+            1.334,
+            2.12
+          ]
+        },
+        "normal_hosts_alerted": "6/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 45,
+              "n": 2737,
+              "pct": 1.644,
+              "wilson95": [
+                1.231,
+                2.193
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 0,
+              "n": 58,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                6.212
+              ]
+            },
+            "fpr": {
+              "k": 23,
+              "n": 1047,
+              "pct": 2.197,
+              "wilson95": [
+                1.468,
+                3.275
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 2,
+              "n": 377,
+              "pct": 0.531,
+              "wilson95": [
+                0.146,
+                1.913
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 1039,
+        "n": 52749,
+        "pct": 1.97,
+        "wilson95": [
+          1.855,
+          2.092
+        ]
+      }
+    },
+    "beacon2 [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 6,
+          "n": 52009,
+          "pct": 0.012,
+          "wilson95": [
+            0.005,
+            0.025
+          ]
+        },
+        "lab_steps_caught": [
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 0,
+          "n": 740,
+          "pct": 0.0,
+          "wilson95": [
+            0.0,
+            0.516
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "infected_hosts_caught": "1/5",
+        "normal_fpr_test_part": {
+          "k": 3504,
+          "n": 4161,
+          "pct": 84.211,
+          "wilson95": [
+            83.071,
+            85.287
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 2459,
+              "n": 2737,
+              "pct": 89.843,
+              "wilson95": [
+                88.655,
+                90.919
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 740,
+              "n": 1047,
+              "pct": 70.678,
+              "wilson95": [
+                67.849,
+                73.356
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 305,
+              "n": 377,
+              "pct": 80.902,
+              "wilson95": [
+                76.63,
+                84.55
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 6,
+        "n": 52749,
+        "pct": 0.011,
+        "wilson95": [
+          0.005,
+          0.025
+        ]
+      }
+    },
+    "beacon2 [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 756,
+          "n": 52009,
+          "pct": 1.454,
+          "wilson95": [
+            1.354,
+            1.56
+          ]
+        },
+        "lab_steps_caught": [
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 25,
+          "n": 740,
+          "pct": 3.378,
+          "wilson95": [
+            2.299,
+            4.94
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 2,
+          "n": 984,
+          "pct": 0.203,
+          "wilson95": [
+            0.056,
+            0.738
+          ]
+        },
+        "infected_hosts_caught": "1/5",
+        "normal_fpr_test_part": {
+          "k": 300,
+          "n": 4161,
+          "pct": 7.21,
+          "wilson95": [
+            6.463,
+            8.036
+          ]
+        },
+        "normal_hosts_alerted": "5/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 0,
+              "n": 2737,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.14
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 291,
+              "n": 1047,
+              "pct": 27.794,
+              "wilson95": [
+                25.165,
+                30.585
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 9,
+              "n": 377,
+              "pct": 2.387,
+              "wilson95": [
+                1.261,
+                4.474
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 781,
+        "n": 52749,
+        "pct": 1.481,
+        "wilson95": [
+          1.381,
+          1.587
+        ]
+      }
+    },
+    "v11j+beacon2 [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 2241,
+          "n": 52009,
+          "pct": 4.309,
+          "wilson95": [
+            4.138,
+            4.487
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 10,
+          "n": 740,
+          "pct": 1.351,
+          "wilson95": [
+            0.736,
+            2.47
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "infected_hosts_caught": "1/5",
+        "normal_fpr_test_part": {
+          "k": 3530,
+          "n": 4161,
+          "pct": 84.835,
+          "wilson95": [
+            83.713,
+            85.893
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 2459,
+              "n": 2737,
+              "pct": 89.843,
+              "wilson95": [
+                88.655,
+                90.919
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 766,
+              "n": 1047,
+              "pct": 73.161,
+              "wilson95": [
+                70.396,
+                75.757
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 305,
+              "n": 377,
+              "pct": 80.902,
+              "wilson95": [
+                76.63,
+                84.55
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 2251,
+        "n": 52749,
+        "pct": 4.267,
+        "wilson95": [
+          4.098,
+          4.443
+        ]
+      }
+    },
+    "v11j+beacon2 [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 3493,
+          "n": 52009,
+          "pct": 6.716,
+          "wilson95": [
+            6.504,
+            6.934
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 88,
+          "n": 740,
+          "pct": 11.892,
+          "wilson95": [
+            9.754,
+            14.423
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 2,
+          "n": 984,
+          "pct": 0.203,
+          "wilson95": [
+            0.056,
+            0.738
+          ]
+        },
+        "infected_hosts_caught": "1/5",
+        "normal_fpr_test_part": {
+          "k": 559,
+          "n": 4161,
+          "pct": 13.434,
+          "wilson95": [
+            12.432,
+            14.504
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 179,
+              "n": 2737,
+              "pct": 6.54,
+              "wilson95": [
+                5.673,
+                7.529
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 336,
+              "n": 1047,
+              "pct": 32.092,
+              "wilson95": [
+                29.334,
+                34.98
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 44,
+              "n": 377,
+              "pct": 11.671,
+              "wilson95": [
+                8.81,
+                15.306
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 3581,
+        "n": 52749,
+        "pct": 6.789,
+        "wilson95": [
+          6.577,
+          7.007
+        ]
+      }
+    },
+    "v11u+beacon2 [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 846,
+          "n": 52009,
+          "pct": 1.627,
+          "wilson95": [
+            1.521,
+            1.739
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 6,
+          "n": 740,
+          "pct": 0.811,
+          "wilson95": [
+            0.372,
+            1.758
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 106,
+          "n": 1021,
+          "pct": 10.382,
+          "wilson95": [
+            8.657,
+            12.404
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 106,
+          "n": 1021,
+          "pct": 10.382,
+          "wilson95": [
+            8.657,
+            12.404
+          ]
+        },
+        "infected_hosts_caught": "4/5",
+        "normal_fpr_test_part": {
+          "k": 3644,
+          "n": 4161,
+          "pct": 87.575,
+          "wilson95": [
+            86.538,
+            88.543
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 102,
+              "n": 943,
+              "pct": 10.817,
+              "wilson95": [
+                8.991,
+                12.96
+              ]
+            },
+            "fpr": {
+              "k": 2459,
+              "n": 2737,
+              "pct": 89.843,
+              "wilson95": [
+                88.655,
+                90.919
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 880,
+              "n": 1047,
+              "pct": 84.05,
+              "wilson95": [
+                81.708,
+                86.142
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 2,
+              "n": 20,
+              "pct": 10.0,
+              "wilson95": [
+                2.787,
+                30.104
+              ]
+            },
+            "fpr": {
+              "k": 305,
+              "n": 377,
+              "pct": 80.902,
+              "wilson95": [
+                76.63,
+                84.55
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 852,
+        "n": 52749,
+        "pct": 1.615,
+        "wilson95": [
+          1.511,
+          1.726
+        ]
+      }
+    },
+    "v11u+beacon2 [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 1475,
+          "n": 52009,
+          "pct": 2.836,
+          "wilson95": [
+            2.697,
+            2.982
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 52,
+          "n": 740,
+          "pct": 7.027,
+          "wilson95": [
+            5.399,
+            9.099
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 2,
+          "n": 984,
+          "pct": 0.203,
+          "wilson95": [
+            0.056,
+            0.738
+          ]
+        },
+        "infected_hosts_caught": "1/5",
+        "normal_fpr_test_part": {
+          "k": 442,
+          "n": 4161,
+          "pct": 10.622,
+          "wilson95": [
+            9.722,
+            11.595
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 107,
+              "n": 2737,
+              "pct": 3.909,
+              "wilson95": [
+                3.246,
+                4.702
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 321,
+              "n": 1047,
+              "pct": 30.659,
+              "wilson95": [
+                27.941,
+                33.518
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 14,
+              "n": 377,
+              "pct": 3.714,
+              "wilson95": [
+                2.225,
+                6.136
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 1527,
+        "n": 52749,
+        "pct": 2.895,
+        "wilson95": [
+          2.755,
+          3.041
+        ]
+      }
+    },
+    "v11m+beacon2 [fixed]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 118,
+          "n": 52009,
+          "pct": 0.227,
+          "wilson95": [
+            0.19,
+            0.272
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 10,
+          "n": 740,
+          "pct": 1.351,
+          "wilson95": [
+            0.736,
+            2.47
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 111,
+          "n": 1021,
+          "pct": 10.872,
+          "wilson95": [
+            9.107,
+            12.93
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 111,
+          "n": 1021,
+          "pct": 10.872,
+          "wilson95": [
+            9.107,
+            12.93
+          ]
+        },
+        "infected_hosts_caught": "2/5",
+        "normal_fpr_test_part": {
+          "k": 3645,
+          "n": 4161,
+          "pct": 87.599,
+          "wilson95": [
+            86.563,
+            88.566
+          ]
+        },
+        "normal_hosts_alerted": "9/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 104,
+              "n": 943,
+              "pct": 11.029,
+              "wilson95": [
+                9.185,
+                13.188
+              ]
+            },
+            "fpr": {
+              "k": 2462,
+              "n": 2737,
+              "pct": 89.953,
+              "wilson95": [
+                88.77,
+                91.023
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 7,
+              "n": 58,
+              "pct": 12.069,
+              "wilson95": [
+                5.971,
+                22.88
+              ]
+            },
+            "fpr": {
+              "k": 878,
+              "n": 1047,
+              "pct": 83.859,
+              "wilson95": [
+                81.507,
+                85.963
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 305,
+              "n": 377,
+              "pct": 80.902,
+              "wilson95": [
+                76.63,
+                84.55
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 128,
+        "n": 52749,
+        "pct": 0.243,
+        "wilson95": [
+          0.204,
+          0.288
+        ]
+      }
+    },
+    "v11m+beacon2 [site]": {
+      "lab21": {
+        "benign_fpr_test_part": {
+          "k": 1762,
+          "n": 52009,
+          "pct": 3.388,
+          "wilson95": [
+            3.236,
+            3.547
+          ]
+        },
+        "lab_steps_caught": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_fpr_test_part": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        }
+      },
+      "ctu13": {
+        "botnet_flow_recall": {
+          "k": 2,
+          "n": 1021,
+          "pct": 0.196,
+          "wilson95": [
+            0.054,
+            0.711
+          ]
+        },
+        "botnet_flow_recall_test_part": {
+          "k": 2,
+          "n": 984,
+          "pct": 0.203,
+          "wilson95": [
+            0.056,
+            0.738
+          ]
+        },
+        "infected_hosts_caught": "1/5",
+        "normal_fpr_test_part": {
+          "k": 358,
+          "n": 4161,
+          "pct": 8.604,
+          "wilson95": [
+            7.789,
+            9.494
+          ]
+        },
+        "normal_hosts_alerted": "8/9",
+        "per_scenario": {
+          "s05": {
+            "recall": {
+              "k": 0,
+              "n": 943,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                0.406
+              ]
+            },
+            "fpr": {
+              "k": 45,
+              "n": 2737,
+              "pct": 1.644,
+              "wilson95": [
+                1.231,
+                2.193
+              ]
+            }
+          },
+          "s07": {
+            "recall": {
+              "k": 2,
+              "n": 58,
+              "pct": 3.448,
+              "wilson95": [
+                0.951,
+                11.729
+              ]
+            },
+            "fpr": {
+              "k": 302,
+              "n": 1047,
+              "pct": 28.844,
+              "wilson95": [
+                26.181,
+                31.662
+              ]
+            }
+          },
+          "s11": {
+            "recall": {
+              "k": 0,
+              "n": 20,
+              "pct": 0.0,
+              "wilson95": [
+                0.0,
+                16.113
+              ]
+            },
+            "fpr": {
+              "k": 11,
+              "n": 377,
+              "pct": 2.918,
+              "wilson95": [
+                1.637,
+                5.149
+              ]
+            }
+          }
+        }
+      },
+      "owner_pooled_fpr": {
+        "k": 1807,
+        "n": 52749,
+        "pct": 3.426,
+        "wilson95": [
+          3.274,
+          3.584
+        ]
+      }
+    }
+  }
+}

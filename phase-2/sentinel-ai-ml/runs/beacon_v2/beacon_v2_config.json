@@ -1,0 +1,143 @@
+{
+  "features": [
+    "w5_n",
+    "w5_ports",
+    "w5_gap_med",
+    "w5_gap_le1",
+    "w5_b_med",
+    "w5_b_zero",
+    "w5_p_med",
+    "w5_dur_med",
+    "w5_h_dsts",
+    "w5_share",
+    "w5_rate",
+    "w5_b_spread",
+    "w5_gap_spread",
+    "w30_n",
+    "w30_ports",
+    "w30_gap_med",
+    "w30_gap_le1",
+    "w30_b_med",
+    "w30_b_zero",
+    "w30_p_med",
+    "w30_dur_med",
+    "w30_h_dsts",
+    "w30_share",
+    "w30_rate",
+    "w30_b_spread",
+    "w30_gap_spread",
+    "w120_n",
+    "w120_ports",
+    "w120_gap_med",
+    "w120_gap_le1",
+    "w120_b_med",
+    "w120_b_zero",
+    "w120_p_med",
+    "w120_dur_med",
+    "w120_h_dsts",
+    "w120_share",
+    "w120_rate",
+    "w120_b_spread",
+    "w120_gap_spread",
+    "w120_persist"
+  ],
+  "windows_s": [
+    300,
+    1800,
+    7200
+  ],
+  "thresholds": {
+    "op1": 0.00013513344420471333,
+    "op5": 4.823153626546204e-05
+  },
+  "threshold_parts": {
+    "op1": {
+      "cicids": 0.00013513344420471333,
+      "cse18": 4.444413274002933e-05,
+      "owner": 4.0603920815319e-05
+    },
+    "op5": {
+      "cicids": 4.823153626546204e-05,
+      "cse18": 3.292344261310833e-05,
+      "owner": 3.088582369716574e-05
+    }
+  },
+  "alert_rule": "score > threshold",
+  "validation_recall_seen_families": {
+    "cicids": {
+      "op1": {
+        "val_pos_recall": null,
+        "n": 0
+      },
+      "op5": {
+        "val_pos_recall": null,
+        "n": 0
+      }
+    },
+    "cse18": {
+      "op1": {
+        "val_pos_recall": 1.0,
+        "n": 15918
+      },
+      "op5": {
+        "val_pos_recall": 1.0,
+        "n": 15918
+      }
+    }
+  },
+  "sets": {
+    "cicids_monday": {
+      "flows": 453589,
+      "pos_used": 0,
+      "neg_used": 120000,
+      "seconds": 26.2
+    },
+    "cicids_tuesday": {
+      "flows": 386796,
+      "pos_used": 0,
+      "neg_used": 120000,
+      "seconds": 16.1
+    },
+    "cicids_wednesday": {
+      "flows": 776992,
+      "pos_used": 0,
+      "neg_used": 120000,
+      "seconds": 33.3
+    },
+    "cicids_thursday": {
+      "flows": 410431,
+      "pos_used": 0,
+      "neg_used": 120000,
+      "seconds": 12.4
+    },
+    "cicids_friday": {
+      "flows": 594624,
+      "pos_used": 736,
+      "neg_used": 120000,
+      "seconds": 22.3
+    },
+    "cse18": {
+      "flows": 431975,
+      "pos_used": 150000,
+      "neg_used": 120000,
+      "seconds": 14.2
+    },
+    "lab21": {
+      "flows": 146466,
+      "pos_used": 0,
+      "neg_used": 71418,
+      "seconds": 6.1
+    },
+    "home23": {
+      "flows": 1767,
+      "pos_used": 0,
+      "neg_used": 884,
+      "seconds": 0.2
+    }
+  },
+  "train_rows": 822357,
+  "validation_rows": 120681,
+  "seed": 20261226,
+  "model_sha256": "315da1542cea7ed4c3386b39dc1a9cf84231a95c61699c5964c1155f2fedfa72",
+  "status": "research (zero-day R2); not deployed"
+}

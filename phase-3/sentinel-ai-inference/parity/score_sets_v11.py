@@ -29,7 +29,8 @@ CACHE = HERE / "_v11_cache"
 CACHE.mkdir(exist_ok=True)
 MODELS = {"v11j": (ML / "runs" / "cicids_v11j_live" / "bundle_all", None),
           "v11n": (ML / "runs" / "cicids_v11n_live" / "bundle_monthu", "op1"),
-          "v11u": (ML / "runs" / "cicids_v11u_live" / "bundle_monthu_local", "op1")}
+          "v11u": (ML / "runs" / "cicids_v11u_live" / "bundle_monthu_local", "op1"),
+          "v11m": (ML / "runs" / "cicids_v11m_live" / "bundle_monthu_multi", "op1")}
 
 
 def context(df):
