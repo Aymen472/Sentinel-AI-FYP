@@ -1,0 +1,5126 @@
+{
+  "design_sets": [
+    "ctu_r2b",
+    "ctu_r3",
+    "ctu_r4",
+    "lab21_train",
+    "home23_train"
+  ],
+  "excluded": [
+    "mal_323_trickster"
+  ],
+  "grid": {
+    "none": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 17939,
+              "n": 38003,
+              "pct": 47.204,
+              "wilson95": [
+                46.703,
+                47.706
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 5832,
+              "n": 22141,
+              "pct": 26.34,
+              "wilson95": [
+                25.764,
+                26.925
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 2541,
+              "n": 4767,
+              "pct": 53.304,
+              "wilson95": [
+                51.886,
+                54.717
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 9566,
+              "n": 11095,
+              "pct": 86.219,
+              "wilson95": [
+                85.565,
+                86.848
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 86372,
+              "n": 165381,
+              "pct": 52.226,
+              "wilson95": [
+                51.985,
+                52.467
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 15223,
+              "n": 29216,
+              "pct": 52.105,
+              "wilson95": [
+                51.532,
+                52.678
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 5089,
+              "n": 45018,
+              "pct": 11.304,
+              "wilson95": [
+                11.015,
+                11.6
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 282,
+              "n": 7617,
+              "pct": 3.702,
+              "wilson95": [
+                3.301,
+                4.15
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 65778,
+              "n": 83530,
+              "pct": 78.748,
+              "wilson95": [
+                78.469,
+                79.024
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 67068,
+              "n": 135823,
+              "pct": 49.379,
+              "wilson95": [
+                49.113,
+                49.645
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 1308,
+              "n": 18773,
+              "pct": 6.967,
+              "wilson95": [
+                6.612,
+                7.341
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 47572,
+              "n": 50957,
+              "pct": 93.357,
+              "wilson95": [
+                93.138,
+                93.57
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 15748,
+              "n": 17863,
+              "pct": 88.16,
+              "wilson95": [
+                87.678,
+                88.625
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 1663,
+              "n": 44051,
+              "pct": 3.775,
+              "wilson95": [
+                3.601,
+                3.957
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 726,
+            "n": 52397,
+            "pct": 1.386,
+            "wilson95": [
+              1.289,
+              1.489
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 557,
+            "n": 47665,
+            "pct": 1.169,
+            "wilson95": [
+              1.076,
+              1.269
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3158,
+        "n": 175277,
+        "pct": 1.802,
+        "wilson95": [
+          1.74,
+          1.865
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.386,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.0,
+      "design_bot_recall": {
+        "k": 171379,
+        "n": 339207,
+        "pct": 50.523,
+        "wilson95": [
+          50.355,
+          50.692
+        ]
+      }
+    },
+    "E2": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 83534,
+              "n": 135823,
+              "pct": 61.502,
+              "wilson95": [
+                61.243,
+                61.761
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 1663,
+              "n": 44051,
+              "pct": 3.775,
+              "wilson95": [
+                3.601,
+                3.957
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 260758,
+        "n": 339207,
+        "pct": 76.873,
+        "wilson95": [
+          76.731,
+          77.014
+        ]
+      }
+    },
+    "E5 B=8 nonstd k_alt=1": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 95542,
+              "n": 135823,
+              "pct": 70.343,
+              "wilson95": [
+                70.1,
+                70.585
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 13671,
+              "n": 44051,
+              "pct": 31.034,
+              "wilson95": [
+                30.604,
+                31.468
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 272766,
+        "n": 339207,
+        "pct": 80.413,
+        "wilson95": [
+          80.279,
+          80.546
+        ]
+      }
+    },
+    "E5 B=8 nonstd k_alt=3": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 91562,
+              "n": 135823,
+              "pct": 67.413,
+              "wilson95": [
+                67.163,
+                67.662
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 9691,
+              "n": 44051,
+              "pct": 22.0,
+              "wilson95": [
+                21.615,
+                22.389
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 268786,
+        "n": 339207,
+        "pct": 79.24,
+        "wilson95": [
+          79.103,
+          79.376
+        ]
+      }
+    },
+    "E5 B=8 any k_alt=1": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 3807,
+            "n": 35560,
+            "pct": 10.706,
+            "wilson95": [
+              10.389,
+              11.031
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 3807,
+            "n": 35560,
+            "pct": 10.706,
+            "wilson95": [
+              10.389,
+              11.031
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.98,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 95544,
+              "n": 135823,
+              "pct": 70.344,
+              "wilson95": [
+                70.101,
+                70.587
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50720,
+              "n": 50957,
+              "pct": 99.535,
+              "wilson95": [
+                99.472,
+                99.59
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 13671,
+              "n": 44051,
+              "pct": 31.034,
+              "wilson95": [
+                30.604,
+                31.468
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 6173,
+        "n": 175277,
+        "pct": 3.522,
+        "wilson95": [
+          3.437,
+          3.609
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 10.706,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.48,
+      "design_bot_recall": {
+        "k": 272768,
+        "n": 339207,
+        "pct": 80.413,
+        "wilson95": [
+          80.28,
+          80.547
+        ]
+      }
+    },
+    "E5 B=8 any k_alt=3": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 3556,
+            "n": 35560,
+            "pct": 10.0,
+            "wilson95": [
+              9.692,
+              10.316
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 3556,
+            "n": 35560,
+            "pct": 10.0,
+            "wilson95": [
+              9.692,
+              10.316
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.98,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 91564,
+              "n": 135823,
+              "pct": 67.414,
+              "wilson95": [
+                67.164,
+                67.663
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50720,
+              "n": 50957,
+              "pct": 99.535,
+              "wilson95": [
+                99.472,
+                99.59
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 9691,
+              "n": 44051,
+              "pct": 22.0,
+              "wilson95": [
+                21.615,
+                22.389
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 5922,
+        "n": 175277,
+        "pct": 3.379,
+        "wilson95": [
+          3.295,
+          3.464
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 10.0,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.48,
+      "design_bot_recall": {
+        "k": 268788,
+        "n": 339207,
+        "pct": 79.24,
+        "wilson95": [
+          79.103,
+          79.376
+        ]
+      }
+    },
+    "E5 B=12 nonstd k_alt=1": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 95525,
+              "n": 135823,
+              "pct": 70.331,
+              "wilson95": [
+                70.087,
+                70.573
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 13654,
+              "n": 44051,
+              "pct": 30.996,
+              "wilson95": [
+                30.566,
+                31.429
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 272749,
+        "n": 339207,
+        "pct": 80.408,
+        "wilson95": [
+          80.274,
+          80.541
+        ]
+      }
+    },
+    "E5 B=12 nonstd k_alt=3": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 91545,
+              "n": 135823,
+              "pct": 67.4,
+              "wilson95": [
+                67.15,
+                67.649
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 9674,
+              "n": 44051,
+              "pct": 21.961,
+              "wilson95": [
+                21.577,
+                22.35
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 268769,
+        "n": 339207,
+        "pct": 79.235,
+        "wilson95": [
+          79.098,
+          79.371
+        ]
+      }
+    },
+    "E5 B=12 any k_alt=1": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 3556,
+            "n": 35560,
+            "pct": 10.0,
+            "wilson95": [
+              9.692,
+              10.316
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 3556,
+            "n": 35560,
+            "pct": 10.0,
+            "wilson95": [
+              9.692,
+              10.316
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.98,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 95527,
+              "n": 135823,
+              "pct": 70.332,
+              "wilson95": [
+                70.088,
+                70.574
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50720,
+              "n": 50957,
+              "pct": 99.535,
+              "wilson95": [
+                99.472,
+                99.59
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 13654,
+              "n": 44051,
+              "pct": 30.996,
+              "wilson95": [
+                30.566,
+                31.429
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 5922,
+        "n": 175277,
+        "pct": 3.379,
+        "wilson95": [
+          3.295,
+          3.464
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 10.0,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.48,
+      "design_bot_recall": {
+        "k": 272751,
+        "n": 339207,
+        "pct": 80.408,
+        "wilson95": [
+          80.275,
+          80.542
+        ]
+      }
+    },
+    "E5 B=12 any k_alt=3": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 3556,
+            "n": 35560,
+            "pct": 10.0,
+            "wilson95": [
+              9.692,
+              10.316
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 3556,
+            "n": 35560,
+            "pct": 10.0,
+            "wilson95": [
+              9.692,
+              10.316
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.98,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 91547,
+              "n": 135823,
+              "pct": 67.402,
+              "wilson95": [
+                67.152,
+                67.65
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50720,
+              "n": 50957,
+              "pct": 99.535,
+              "wilson95": [
+                99.472,
+                99.59
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 9674,
+              "n": 44051,
+              "pct": 21.961,
+              "wilson95": [
+                21.577,
+                22.35
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 5922,
+        "n": 175277,
+        "pct": 3.379,
+        "wilson95": [
+          3.295,
+          3.464
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 10.0,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.48,
+      "design_bot_recall": {
+        "k": 268771,
+        "n": 339207,
+        "pct": 79.235,
+        "wilson95": [
+          79.098,
+          79.371
+        ]
+      }
+    },
+    "E5 B=16 nonstd k_alt=1": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 95509,
+              "n": 135823,
+              "pct": 70.319,
+              "wilson95": [
+                70.075,
+                70.561
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 13638,
+              "n": 44051,
+              "pct": 30.96,
+              "wilson95": [
+                30.53,
+                31.393
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 272733,
+        "n": 339207,
+        "pct": 80.403,
+        "wilson95": [
+          80.269,
+          80.536
+        ]
+      }
+    },
+    "E5 B=16 nonstd k_alt=3": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 886,
+            "n": 35560,
+            "pct": 2.492,
+            "wilson95": [
+              2.335,
+              2.659
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 91510,
+              "n": 135823,
+              "pct": 67.374,
+              "wilson95": [
+                67.125,
+                67.623
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50718,
+              "n": 50957,
+              "pct": 99.531,
+              "wilson95": [
+                99.468,
+                99.587
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 9639,
+              "n": 44051,
+              "pct": 21.881,
+              "wilson95": [
+                21.498,
+                22.27
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 3252,
+        "n": 175277,
+        "pct": 1.855,
+        "wilson95": [
+          1.793,
+          1.92
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 2.492,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.4,
+      "design_bot_recall": {
+        "k": 268734,
+        "n": 339207,
+        "pct": 79.224,
+        "wilson95": [
+          79.087,
+          79.36
+        ]
+      }
+    },
+    "E5 B=16 any k_alt=1": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 2769,
+            "n": 35560,
+            "pct": 7.787,
+            "wilson95": [
+              7.513,
+              8.07
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 2769,
+            "n": 35560,
+            "pct": 7.787,
+            "wilson95": [
+              7.513,
+              8.07
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.98,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 95517,
+              "n": 135823,
+              "pct": 70.325,
+              "wilson95": [
+                70.081,
+                70.567
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50720,
+              "n": 50957,
+              "pct": 99.535,
+              "wilson95": [
+                99.472,
+                99.59
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 13644,
+              "n": 44051,
+              "pct": 30.973,
+              "wilson95": [
+                30.543,
+                31.407
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 5135,
+        "n": 175277,
+        "pct": 2.93,
+        "wilson95": [
+          2.852,
+          3.01
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 7.787,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.48,
+      "design_bot_recall": {
+        "k": 272741,
+        "n": 339207,
+        "pct": 80.405,
+        "wilson95": [
+          80.272,
+          80.539
+        ]
+      }
+    },
+    "E5 B=16 any k_alt=3": {
+      "per_set": {
+        "ctu_r2b": {
+          "benign_flow_fpr": {
+            "k": 2769,
+            "n": 35560,
+            "pct": 7.787,
+            "wilson95": [
+              7.513,
+              8.07
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 2769,
+            "n": 35560,
+            "pct": 7.787,
+            "wilson95": [
+              7.513,
+              8.07
+            ]
+          },
+          "benign_hosts": 102,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.98,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 32625,
+              "n": 38003,
+              "pct": 85.848,
+              "wilson95": [
+                85.494,
+                86.195
+              ]
+            },
+            "hosts": {
+              "bot_s01_neris:147.32.84.165": {
+                "flows": 22141,
+                "caught": true,
+                "minutes_to_first_alert": 2.2
+              },
+              "bot_s06_donbot:147.32.84.165": {
+                "flows": 4767,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s08_qvod:147.32.84.165": {
+                "flows": 11095,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_bot_s01_neris": {
+              "k": 16884,
+              "n": 22141,
+              "pct": 76.257,
+              "wilson95": [
+                75.692,
+                76.813
+              ]
+            },
+            "recall_bot_s06_donbot": {
+              "k": 4725,
+              "n": 4767,
+              "pct": 99.119,
+              "wilson95": [
+                98.811,
+                99.348
+              ]
+            },
+            "recall_bot_s08_qvod": {
+              "k": 11016,
+              "n": 11095,
+              "pct": 99.288,
+              "wilson95": [
+                99.114,
+                99.428
+              ]
+            },
+            "infected_hosts_caught": "3/3"
+          }
+        },
+        "ctu_r3": {
+          "benign_flow_fpr": {
+            "k": 813,
+            "n": 26310,
+            "pct": 3.09,
+            "wilson95": [
+              2.888,
+              3.306
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 812,
+            "n": 26309,
+            "pct": 3.086,
+            "wilson95": [
+              2.884,
+              3.302
+            ]
+          },
+          "benign_hosts": 201,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.5,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 144599,
+              "n": 165381,
+              "pct": 87.434,
+              "wilson95": [
+                87.273,
+                87.593
+              ]
+            },
+            "hosts": {
+              "bot_s02_neris:147.32.84.165": {
+                "flows": 29216,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "bot_s03_rbot:147.32.84.165": {
+                "flows": 45018,
+                "caught": true,
+                "minutes_to_first_alert": 13.6
+              },
+              "bot_s12_nsis:147.32.84.165": {
+                "flows": 3138,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.191": {
+                "flows": 2422,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s12_nsis:147.32.84.192": {
+                "flows": 2060,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "bot_s13_virut:147.32.84.165": {
+                "flows": 83530,
+                "caught": true,
+                "minutes_to_first_alert": 2.1
+              }
+            },
+            "recall_bot_s02_neris": {
+              "k": 26855,
+              "n": 29216,
+              "pct": 91.919,
+              "wilson95": [
+                91.601,
+                92.226
+              ]
+            },
+            "recall_bot_s03_rbot": {
+              "k": 39284,
+              "n": 45018,
+              "pct": 87.263,
+              "wilson95": [
+                86.952,
+                87.568
+              ]
+            },
+            "recall_bot_s12_nsis": {
+              "k": 821,
+              "n": 7617,
+              "pct": 10.779,
+              "wilson95": [
+                10.102,
+                11.495
+              ]
+            },
+            "recall_bot_s13_virut": {
+              "k": 77639,
+              "n": 83530,
+              "pct": 92.947,
+              "wilson95": [
+                92.772,
+                93.119
+              ]
+            },
+            "infected_hosts_caught": "6/6"
+          }
+        },
+        "ctu_r4": {
+          "benign_flow_fpr": {
+            "k": 883,
+            "n": 65032,
+            "pct": 1.358,
+            "wilson95": [
+              1.272,
+              1.45
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 873,
+            "n": 65021,
+            "pct": 1.343,
+            "wilson95": [
+              1.257,
+              1.434
+            ]
+          },
+          "benign_hosts": 287,
+          "benign_hosts_escalated": 1,
+          "benign_hosts_escalated_pct": 0.35,
+          "bots": {
+            "botnet_flow_recall": {
+              "k": 91537,
+              "n": 135823,
+              "pct": 67.394,
+              "wilson95": [
+                67.145,
+                67.643
+              ]
+            },
+            "hosts": {
+              "mal_303_sathurbot:192.168.1.112": {
+                "flows": 18773,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              },
+              "mal_306_artemis:192.168.1.115": {
+                "flows": 50957,
+                "caught": true,
+                "minutes_to_first_alert": 0.7
+              },
+              "mal_313_ursnif:192.168.1.122": {
+                "flows": 17863,
+                "caught": true,
+                "minutes_to_first_alert": 0.1
+              },
+              "mal_320_ccleaner:192.168.1.112": {
+                "flows": 4179,
+                "caught": true,
+                "minutes_to_first_alert": 85.3
+              },
+              "mal_322_dridex:192.168.1.116": {
+                "flows": 44051,
+                "caught": true,
+                "minutes_to_first_alert": 0.0
+              }
+            },
+            "recall_mal_303_sathurbot": {
+              "k": 12623,
+              "n": 18773,
+              "pct": 67.24,
+              "wilson95": [
+                66.565,
+                67.908
+              ]
+            },
+            "recall_mal_306_artemis": {
+              "k": 50720,
+              "n": 50957,
+              "pct": 99.535,
+              "wilson95": [
+                99.472,
+                99.59
+              ]
+            },
+            "recall_mal_313_ursnif": {
+              "k": 17753,
+              "n": 17863,
+              "pct": 99.384,
+              "wilson95": [
+                99.258,
+                99.489
+              ]
+            },
+            "recall_mal_320_ccleaner": {
+              "k": 777,
+              "n": 4179,
+              "pct": 18.593,
+              "wilson95": [
+                17.442,
+                19.801
+              ]
+            },
+            "recall_mal_322_dridex": {
+              "k": 9664,
+              "n": 44051,
+              "pct": 21.938,
+              "wilson95": [
+                21.554,
+                22.327
+              ]
+            },
+            "infected_hosts_caught": "5/5"
+          }
+        },
+        "lab21_train": {
+          "benign_flow_fpr": {
+            "k": 820,
+            "n": 52397,
+            "pct": 1.565,
+            "wilson95": [
+              1.462,
+              1.675
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 651,
+            "n": 47665,
+            "pct": 1.366,
+            "wilson95": [
+              1.265,
+              1.474
+            ]
+          },
+          "benign_hosts": 643,
+          "benign_hosts_escalated": 3,
+          "benign_hosts_escalated_pct": 0.47
+        },
+        "home23_train": {
+          "benign_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "clean_host_flow_fpr": {
+            "k": 30,
+            "n": 722,
+            "pct": 4.155,
+            "wilson95": [
+              2.926,
+              5.87
+            ]
+          },
+          "benign_hosts": 20,
+          "benign_hosts_escalated": 0,
+          "benign_hosts_escalated_pct": 0.0
+        }
+      },
+      "clean_host_flow_fpr": {
+        "k": 5135,
+        "n": 175277,
+        "pct": 2.93,
+        "wilson95": [
+          2.852,
+          3.01
+        ]
+      },
+      "benign_flow_fpr_per_set": {
+        "ctu_r2b": 7.787,
+        "ctu_r3": 3.09,
+        "ctu_r4": 1.358,
+        "lab21_train": 1.565,
+        "home23_train": 4.155
+      },
+      "benign_hosts_escalated_pct": 0.48,
+      "design_bot_recall": {
+        "k": 268761,
+        "n": 339207,
+        "pct": 79.232,
+        "wilson95": [
+          79.095,
+          79.368
+        ]
+      }
+    }
+  },
+  "chosen": "E5 B=8 nonstd k_alt=1",
+  "design_gain_over_E2": true
+}
