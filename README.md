@@ -5,45 +5,54 @@
 
 ---
 
-## Current verified state (2026-12-19): read this first
+## Current verified state (2026-12-26): read this first
 
 *Every number below is copied from the named file. The sections further down are dated history; where a later number replaces an older one, this section wins. The frozen Phase 2 and Phase 4 models are unchanged (SHA-256 `7/7` match the pinned values) and `--mode batch --dry-run` is still `30` scored / `14` alerts. This is an academic prototype assessment, **not** an official NIST CSF 2.0 or ISO/IEC 27001:2022 certification.*
 
 ### Headline numbers
 
+**Note on the files:** the Phase 5 and Phase 6 report files in the public repository are from 20 December. The newer ones describe the security settings of the PC in detail, so they stay on that PC. The numbers below come from the newer ones.
+
 | Area | Current value | Source |
 |---|---|---|
-| Phase 7 verification | `VERIFIED (FYP READY)`: **`18 PASS` / `2 WARN` / `0 FAIL`**, `5/5` core containers healthy, ES cluster `green` | `phase-7\reports\phase7_e2e_evaluation.json` |
-| Overall SOC Security Posture | **`89.4/100`, grade `A`**, risk `MODERATE`, `0` penalty points; ±20% sensitivity on every constant: `88.7`–`90.2`, grade `A` throughout | `phase-6\reports\executive_summary.json` |
-| Posture pillars | Platform `100.0`, Network AI Defense `85.0`, Insider UEBA `88.5`, Compliance `86.8` | same |
+| Phase 7 verification | `VERIFIED (FYP READY)`: **`21 PASS` / `2 WARN` / `0 FAIL`**, run `2026-12-26T01:06:20Z`, `5/5` core containers healthy. Three checks are new (ports closed to the network, v11j file hashes, v11j on recorded lab attacks) and both WARNs are now computed from saved measurements | `phase-7\reports\phase7_e2e_evaluation.json` |
+| Overall SOC Security Posture | **`86.2/100`, grade `A`**, risk `MODERATE`, `0` penalty points; ±20% sensitivity on every constant: `84.9`–`87.4`, grade `A/B`. The value moves with every open alert | `phase-6\reports\executive_summary.json` |
+| Posture pillars | Platform `100.0`, Network AI Defense `74.6`, Insider UEBA `78.5`, Compliance `93.0` | same |
 | Operational Health | `100.0/100` | same |
-| Phase 5 compliance | **`86.8%`** assessed = conservative (NIST CSF 2.0 `86.2%`, ISO/IEC 27001:2022 `88.2%`), evidence coverage `100%`; `20` Compliant / `9` Partially / `0` Non-compliant / `1` N/A | `phase-5\reports\compliance_summary.json` |
-| Phase 2 frozen v4 (deployed) | dev split accuracy `99.26%`, FPR `4.40%`; unseen-day Friday `0%` / `2.14%` recall; CICDDoS2019 Portmap `0.0113%` recall (**unchanged limits**) | `phase-7\reports\phase7_e2e_evaluation.json` |
-| Phase 2 research v11 (final, not deployed) | unseen attack families **`98.4 ± 0.4%`** detected at `0.99%` benign FPR over 5 row splits; Patator `88.9 ± 9.1%`, Botnet `87.2 ± 12.7%`; same capture only | `phase-2\sentinel-ai-ml\runs\generalisation_v11_multisplit\` |
-| Phase 3 replay E2E (CICIDS contract) | `10/10` benign, `10/10` attack, `20/20` in ES; API median `259.83 ms`, flow → ES median `477.38 ms` (p95 `1,372.9 ms`) in the latest run; `140`–`299 ms` flow → ES median in the 11 earlier runs after batch scoring | `phase-7\reports\phase7_e2e_evaluation.json` |
-| Phase 3 throughput (one laptop, i5-8265U) | API, 1 client: `1.5` → **`12.5` flows/s**, median `668.5` → `78.1 ms` after batch scoring; API, 32 clients `87.1` flows/s; receiver with ES writes, 4 clients `1.17` → `9.79` flows/s; bulk `POST /flows` (100 per request) with ES writes `35.3` flows/s | `phase-7\reports\throughput_20261219T054150Z_before.json`, `…055003Z_after.json` |
-| Phase 4 frozen UEBA V3 | SPEDIA 2025 F1 `0.7606` (row CI `0.676`–`0.833`; **per-user block CI `0.541`–`0.913`**, only `11` users), FPR `2.92%`, AUC `0.9206`; V3 F1 `0.9242` (block CI `0.891`–`0.955`, `100` users), AUC `0.9981` | `phase-4\reports\bootstrap_ci.json` |
-| Phase 4 live Windows rules v2 | false alerts `83/163` → **`1/148`** normal user-hours, `5/5` test-attack hours still caught; OTRF attack datasets `3/9` → `7/9`; live operator re-test `4/4` | `phase-4\research\live_rules_v2\REPORT.md`, `phase-4\research\live_session_20261216\REPORT.md` |
+| Phase 5 compliance | **`93.0%`** assessed = conservative (NIST CSF 2.0 `93.8%`, ISO/IEC 27001:2022 `91.2%`), evidence coverage `100%`; `24` Compliant / `5` Partially / `0` Non-compliant / `1` N/A (audit of `2026-12-25`) | `phase-5\reports\compliance_summary.json` |
+| Network model v11j (**decides live alerts since 2026-12-23**) | false alarms `4.90%` on the half of benign Monday CICIDS2017 flows kept for checking (Mon-Thu model; `4.93%` for the live all-days model); `0.435%` on Friday. Unseen in training: DDoS `89.90%`, Botnet **`0/736`**. CSE-CIC-IDS2018: false alarms `6.91%`. Home Wi-Fi, 25 min: `23` of `1,767` flows alerted (`1.30%`); after review `19` ordinary (`1.08%`), `2` linked to a real problem that is now fixed, `2` unexplained | `phase-3\sentinel-ai-inference\parity\v11_calibrate_java.json`, `parity\zero_day_table.json`, `reports\live_capture_20261223.json` |
+| Network model v4 (frozen; second opinion, and decides replay rows) | dev split accuracy `99.26%`, FPR `4.40%` (XGBoost alone was better there: `99.78%`, `1.30%`). On the lab Wi-Fi it alerted on `88.2%` of baseline flows | `phase-7\reports\phase7_e2e_evaluation.json` |
+| Earlier Phase 2 models (not v4) | unseen Friday: `0%` recall (Random Forest trained in time order) and `2.14%` (XGBoost trained without Friday); CICDDoS2019 Portmap `0.0113%` (a separate development model); CSE-CIC-IDS2018 `59.19%` recall at `32.56%` FPR (a separate 78-feature hybrid) | `phase-2\sentinel-ai-ml\reports\MODULE_2_FINAL_REPORT.md` |
+| Phase 2 research v11 (study behind v11j) | unseen attack families **`98.4 ± 0.4%`** detected at `0.99%` benign FPR over 5 row splits; Patator `88.9 ± 9.1%`, Botnet `87.2 ± 12.7%`. Same capture and corrected CSV features only; with the live Java exporter the unseen Botnet result is `0/736` (row above) | `phase-2\sentinel-ai-ml\runs\generalisation_v11_multisplit\` |
+| Phase 3 replay E2E (data path test, decided by v4) | `10/10` benign, `10/10` attack, `20/20` in ES; API median `161.96 ms`, flow → ES median `272.14 ms` in the latest run; `175`–`500 ms` in the passing runs of 23–25 December. The same 20 CICIDS2017 rows every time, so this tests the path, not detection quality | `phase-7\reports\phase7_e2e_evaluation.json` |
+| v11j on recorded lab attacks | attack flows alerted: A1 `4/6`, A2c `42/81`, A3 `36/42`, A5 `362/427`, and A4 (SMB wrong passwords) `0/10`; every step except A4 also raises a `high` alert; `68` of `2108` other flows alerted (`3.226%`) | same, and `phase-3\sentinel-ai-inference\v11j_decision_check.py` |
+| Phase 3 throughput (one laptop, measured 19 December with v4 only) | API, 1 client: `1.5` → **`12.5` flows/s**, median `668.5` → `78.1 ms` after batch scoring; API, 32 clients `87.1` flows/s; receiver with ES writes, 4 clients `1.17` → `9.79` flows/s; bulk `POST /flows` (100 per request) with ES writes `35.3` flows/s | `phase-7\reports\throughput_20261219T054150Z_before.json`, `…055003Z_after.json` |
+| Phase 4 insider model V3 (live, frozen) | synthetic V3 test data: accuracy `97.98%`, F1 `0.9242` (block CI `0.891`–`0.955`, `100` users), AUC `0.9981`. It does **not** transfer to CERT r4.2 (AUC `0.400`) and was not tested on SPEDIA | `phase-4\reports\sentinel_v3_evaluation.json`, `phase-4\research\cert_r42_v1\REPORT.md` |
+| Phase 4, same method trained on SPEDIA 2025 (a separate model, not live) | accuracy `92.51%`, F1 `0.7606` (row CI `0.676`–`0.833`; **per-user block CI `0.541`–`0.913`**, only `11` users), FPR `2.92%`, AUC `0.9206` | `phase-4\reports\spedia_evaluation.json`, `bootstrap_ci.json` |
+| Phase 4 live Windows rules v2 | false alerts from 9 December on: `83/163` → **`1/148`** normal user-hours; over the whole recorded period `154/290` → `33/247` (`13.4%`); `5/5` test-attack hours still caught; OTRF attack datasets `3/9` → `7/9`; live operator re-test `4/4`. Rules 2.2 to 2.4 (data theft, slow theft, USB) are described below | `phase-4\research\live_rules_v2\REPORT.md`, `phase-4\research\live_session_20261216\REPORT.md` |
 | Phase 4 research, CERT r4.2 v4 (not deployed) | ROC AUC `0.994` [0.987, 0.999], PR AUC `0.670`, recall `82.1%` at `0.58%` FPR on held-out users and later months; unseen scenario 2: `0/10` | `phase-4\research\cert_r42_v4\REPORT.md` |
 | Real-time alerting | alert → dashboard client median **`113 ms`** (p95 `163 ms`), `n=10` | `phase-7\reports\sse_latency_20261213T145654Z.json` |
 | Kibana detection rules | **`15`** Sentinel-AI rules (5 added 2026-12-19: attack tool, audit log cleared, audit policy changed, new service, off-hours logon) | `phase-1\Sentinel AI\kibana\detection-rules\` |
-| Backup and restore | daily snapshot `159/159` shards, OneDrive copy SHA-256 `3976/3976`; restore drill `159/159` indices, `654,789` documents, integrity gate `3783/3783` files before restore | `phase-5\docs\evidence\backup_status.json`, `restore_drill.json` |
+| Backup and restore | daily snapshot (25 December: `166/166` shards, copy outside this PC checked by SHA-256 `5,435/5,435`); restore drill (20 December) `161/161` indices, `737,858` documents, integrity gate `4,303/4,303` files before restore | `phase-5\docs\evidence\backup_status.json`, `restore_drill.json` |
 | Vulnerability scan | Trivy on `7` container images + `12` dependency files; critical findings `69` → `24` after new pinned base images (`0` in the project-built images); `ID.RA-01` stays `Partially compliant` | `phase-5\docs\evidence\vulnerability_scan.json` |
 | AI / LLM layer | see *AI and LLM layer* below | `phase-6\reports\` |
 | CNI / ICS check | frozen v4 on public Modbus/TCP captures: **not usable** (threshold as deployed: `99.0%` false alerts; threshold re-set on attack-free captures: `6/20` attacks at `0.29%` FPR) | `docs\CNI_ICS_SCOPE.md`, `phase-3\sentinel-ai-inference\reports\ics_modbus_zero_shot.json` |
 
-**Why the posture rose from `71.5` (C) to `89.4` (A).** Three things happened, and only some of them are better detection:
-1. **Scoring correction:** replayed CICIDS2017 flows and the 30 synthetic `EMP_` sessions are shown but no longer scored; every live alert counts. This alone moved posture `71.5` → `81.8`. It is a correction of what the score measures, **not** a better detector.
-2. **Real fixes:** live insider rules v2 (false alerts `83/163` → `1/148`), automatic 10-minute live insider scoring, and justified closure of the 16 Dec test alerts moved Insider to `88.5`.
-3. **Real controls:** scheduled verified backups, a restore drill, an integrity gate and an asset register moved compliance `79.8%` → `86.8%`.
+**How the posture got here.** `71.5` (C) on 14 December became `81.8` when replayed and synthetic data stopped counting. That is a correction of what the score measures, **not** a better detector. Insider rules v2, justified alert closures and new backup controls raised it to `89.4` (A) on 19 December. Since then compliance rose to `93.0%`. The 23 December live capture removed the 15-point deduction for an old capture, but its open alerts cost Network the maximum of 25 points (`74.6`). Insider is `78.5` (1 open high, 8 open medium (14 closed with justification)).
 
-Network is `85.0`, not `100`, because the last **live** capture is older than 7 days (`−15`). The lab attack test with a second device (scheduled next week) gives a fresh capture.
+### Changes on 2026-12-26
+
+- **Alert severity follows the deciding model.** v11j scores are lower than v4 scores, so with the old limit of `0.90` only `2` of the `3,630` lab attack flows were `high`, and none of the SYN flood. E-mail, dashboard push and playbooks start at `high`. For v11j the limits are now `0.60` (high) and `0.45` (medium); v4 decisions keep `0.90` and `0.75`. The models and the alert threshold did not change.
+  - Lab flows that are now `high`: A1 `3/6`, A2c `26/81`, A3 `32/47`, A5 SYN flood `2,046/3,484`. A4 stays undetected by the network model. The limit was chosen on this capture, so this is not an independent test.
+  - Normal flows that are now `high`: `2,742` of `142,834` on the lab Wi-Fi (`1.92%`; `2,723` of them from one local server), `4` of `1,767` at home (`0.23%`), `62` of `222,625` on Friday (`0.03%`) and `17,958` of `452,922` on Monday (`3.97%`). On the lab network this would have meant an e-mail in every 5-minute window. Source: `phase-3\sentinel-ai-inference\parity\severity_v11j_eval.json`.
+- **Ports 9200 and 8002 are closed to other machines** (bound to `127.0.0.1`, like Kibana and the dashboard). To open them on purpose for a test: `docs\LAB_ATTACK_TEST_RUNBOOK.md`, section 8.
+- **The verification now tests v11j,** and both WARNs are calculated from saved measurements, so they turn into PASS if the targets are ever met.
 
 ### AI and LLM layer (Phase 6)
 
 | Feature | Model | Data path | Measured |
 |---|---|---|---|
-| **Ask Sentinel** chat + **Investigate** agent | Google Gemini (`gemini-3.8-flash`, switches to `gemini-3.5-flash-lite` after `20 s`); local Ollama `qwen2.5:1.5b` when no key or the free quota is used up | fixed **read-only** Elasticsearch tools; user names and IPs masked before any cloud call; counts and numbers are worded by code, not the model | Gemini: `12`-question smoke check with a real key only, **not an accuracy score**. Question routing: `82` questions, `30` → `79` correct on the first run of the new router (development check, same author) |
+| **Ask Sentinel** chat + **Investigate** agent | Google Gemini (`gemini-3.8-flash`, switches to `gemini-3.5-flash-lite` after `20 s`); local Ollama `qwen2.5:1.5b` when no key or the free quota is used up | fixed **read-only** Elasticsearch tools; user names and IPs masked before any cloud call; counts and numbers are worded by code, not the model | Gemini, `46` questions, main answer correct by hand review: `45/46` before the fixes, `46/46` after them (the second run is not blind). `gemini-3.5-flash-lite` gave all answers of the second run. The review was done by an AI assistant; a person should check it too. Question routing: `82` questions, `30` → `79` correct on the first run of the new router (development check, same author) |
 | Alert explainer (Explain button) | local Ollama `qwen2.5:1.5b`, CPU only | local only | `50` alerts: `0%` answers with an unsupported IP, event ID or number; median `31.7 s` (`phase-6\reports\ai_evaluation.md`) |
 | Compliance RAG | BM25 over Phase 5 audit results, policies, evidence and the official NIST CSF 2.0 text (ISO 27001 titles only) | local only | `30` questions, top-3 hit `63.3%` → **`96.7%`**, MRR `0.617` → `0.883` (`phase-6\reports\rag_evaluation.json`) |
 | PDF assessment report AI section | local Ollama | local only | not evaluated separately |
@@ -53,17 +62,20 @@ Network is `85.0`, not `100`, because the last **live** capture is older than 7 
 
 ### Still open (honest limitations)
 
-- **Network generalisation:** frozen v4 still fails on unseen days and other datasets (Friday, Portmap, UNSW-NB15). v11 fixes unseen families **inside** CICIDS2017 only, and is research, not deployed.
-- **Port-number shortcut:** SHAP shows port features as the top reason in `62.7%` of explained alerts.
-- **Live exporter (Phase 3 WARN):** the official Java CICFlowMeter now matches CICIDS2017 verdicts on the full Friday pcap (`100%` of `41,224` matched rows) but only `24/79` features are equal, and a 1-minute benign home Wi-Fi capture alerted on `216/457` flows. The live Wi-Fi path is not presented as production-ready.
-- **Insider rules v2** were designed and tested on this one PC's data; CERT r4.2 is synthetic; slow exfiltration (scenario 2) is not detected.
+- **Network generalisation:** v11j caught `0/736` flows of a Botnet it had never seen, and raised `6.91%` false alarms on another network (CSE-CIC-IDS2018). A study on 25 December did not find a better model, so v11j stays live (`phase-3\sentinel-ai-inference\parity\ZERO_DAY_20261225_REPORT.md`).
+- **Friday is not a fully independent test:** that capture was also used to find which features the exporter calculates differently. `4.90%` (Monday) is the fairer false-alarm figure.
+- **SHAP reasons explain v4,** not the decision of v11j.
+- **Port-number shortcut (v4):** SHAP shows port features as the top reason in `62.7%` of explained alerts.
+- **Flow exporter (Phase 3 WARN):** `55/79` features differ between the official Java CICFlowMeter and the CICIDS2017 training CSV on `41,224` matched Friday flows. The older figure of `35/79` for the live Python exporter comes from a November audit whose measurement file is not in this repository.
+- **Insider rules** were designed and tested on this one PC's data, and CERT r4.2 is synthetic. Slow data theft now has rules, but they are proven only on synthetic data and one announced test; CERT scenario 3 is missed.
 - **MFA (`PR.AA-03`)** covers web access to the dashboard and Kibana only; the ES API, Windows logon and loopback access are not behind MFA.
 - **SOAR-lite** recommends containment but never executes it. **ICS/OT** protocols are out of scope.
 
-### Scheduled and future work
+### Done since 19 December, and future work
 
-- **Scheduled next week:** lab live attack test with group members (port scan, brute force, DoS from a second device; runbook `docs\LAB_ATTACK_TEST_RUNBOOK.md`).
-- **Future work (needs the owner's own action):** BitLocker on the host, a Windows minimum password length policy, and email alerts plus a heartbeat (Gmail App Password and a healthchecks.io URL). The email notifier and heartbeat code already run in dry-run mode.
+- **Lab attack test: done on 21 December** with a second device. v11j alerted in 4 of the 5 attack steps that had attacker traffic (`107/146` attack flows without the SYN flood, `73.3%`; `93.0%` with it). v11j ran as the second opinion that day, not as the decider. The insider rules caught the fifth step, SMB wrong passwords.
+- **Also done:** disk encryption, a minimum password length and real e-mail alerts.
+- **Future work:** a lower false-alarm rate on networks the model has not seen, detection of unseen Botnet traffic, a test of the USB rules with a real drive, and a heartbeat service outside this PC.
 
 ---
 
@@ -117,7 +129,7 @@ Network is `85.0`, not `100`, because the last **live** capture is older than 7 
   - Honest result of a 1-minute home Wi-Fi browsing test: `216/457` flows alerted, the known benign-FPR limitation of the frozen model.
 - **Exporter adapter v1** (`phase-3\sentinel-ai-inference\cicflowmeter_adapter.py`, `parity\cicflowmeter_adapter_eval_friday.json`): rules fitted on Friday Bot pairs, evaluated on held-out PortScan/DDoS + afternoon benign. The `subflow` rule lowers held-out benign FPR from `30.3%` to `21.4%` with recall `100%`; the flag 0/1 rule made it worse and was rejected. Opt-in only (`SENTINEL_CFM_ADAPTER`), default off.
 - **Organisation Policy tab cleaned up:** the earlier demo evaluation (fictional "Sentinel Lab" policy) was archived; the tab is empty until a real policy is uploaded. A clearly labelled **Load SAMPLE policy (demo)** button loads the demo, and its rules and results carry a "SAMPLE / DEMO — not your organisation's policy" badge. Results are shown only for the active policy.
-- **Scheduled next week:** lab attack test with a second device (runbook ready) and email/heartbeat alert delivery.
+- **Planned at that time, now done:** lab attack test with a second device (21 December) and real e-mail alerts.
 
 ## Additions 2026-12-11 to 2026-12-13 (research + SOC features; frozen models unchanged)
 
@@ -268,7 +280,7 @@ Network is `85.0`, not `100`, because the last **live** capture is older than 7 
   - On its own training-day validation split it reaches `99.98%` recall at `1%` FPR. The gap to the held-out days is the generalisation limit, measured.
   - **v5 is not better than v4**, so it is not deployed and v4 stays frozen.
   - v4 scored on the same corrected-extraction rows gets about `100%` recall at about `28–32%` FPR. That reflects extractor shift, not unseen-day skill.
-  - v4's documented figures (dev `99.26%` / `4.40%` FPR, Friday `0%` / `2.14%`, Portmap `0.0113%`) are unchanged.
+  - v4's dev figures (`99.26%` / `4.40%` FPR) are unchanged. The Friday `0%` / `2.14%` and Portmap `0.0113%` results belong to earlier models, not to v4.
 - **v10 unseen-attack-family study (`phase-2\sentinel-ai-ml\runs\generalisation_v10\PHASE2_VERSION_SUMMARY.md`):**
   - Question: does the Hybrid catch an attack family it never saw in training? Each CICIDS2017 family is held out in turn; thresholds come from benign validation flows only.
   - Path from v6 to v10: de-duplication fixed a split leak, then connection-context and destination-side features were added, and finally the scores of two Hybrids were averaged.

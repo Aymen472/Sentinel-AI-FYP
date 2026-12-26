@@ -239,6 +239,21 @@ def evaluate_phase1(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
         rc, _, _ = timed_http("GET", f"{es_url}/{pat}/_count", auth=("elastic", password), verify=str(ca_path), timeout=10)
         index_counts[pat] = int(rc.json().get("count", 0)) if (rc is not None and rc.status_code == 200) else None
 
+    # Services without a login page of their own must not be reachable from other machines
+    bindings: Dict[str, List[str]] = {}
+    for name in ["sentinel-elasticsearch", "sentinel-kibana", "sentinel-compliance", "sentinel-dashboard"]:
+        proc = subprocess.run(["docker", "inspect", "-f", "{{json .NetworkSettings.Ports}}", name], capture_output=True, text=True, timeout=20)
+        ports = json.loads(proc.stdout) if proc.returncode == 0 and proc.stdout.strip() else {}
+        bindings[name] = [f"{b['HostIp']}:{b['HostPort']}" for binds in (ports or {}).values() for b in (binds or [])]
+    local_only = all(binds and all(b.startswith("127.0.0.1:") for b in binds) for binds in bindings.values())
+    add_check(
+        checks,
+        "Phase 1",
+        "ES/Kibana/Compliance/Dashboard Ports on 127.0.0.1 Only",
+        "PASS" if local_only else "FAIL",
+        ", ".join(f"{n.replace('sentinel-', '')}={'/'.join(b) or 'not published'}" for n, b in bindings.items()),
+    )
+
     # 5. Secret hygiene (.gitignore + share zips)
     gi_path = p1_dir / ".gitignore"
     gi_lines = set(gi_path.read_text(encoding="utf-8", errors="ignore").splitlines()) if gi_path.exists() else set()
@@ -278,6 +293,41 @@ PHASE2_PINNED = [
     "phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/xgboost.pkl",
     "phase-2/sentinel-ai-ml/models/xgboost_cicids_dev.pkl",
 ]
+V11J_BUNDLE = "phase-2/sentinel-ai-ml/runs/cicids_v11j_live/bundle_all"
+V11J_PINNED = [f"{V11J_BUNDLE}/{f}" for f in (
+    "dnn_A.keras", "dnn_B.keras", "rf_A.pkl", "rf_B.pkl", "xgb_A.pkl", "xgb_B.pkl", "v11_config.json", "java_calibration.json")]
+PARITY_DIR = PROJECT_ROOT / "phase-3" / "sentinel-ai-inference" / "parity"
+TARGET_RECALL, TARGET_FPR = 0.95, 0.05  # project targets for unseen attacks / unseen networks
+
+
+def generalization_boundary() -> Tuple[str, str]:
+    """PASS only when the saved unseen-data results reach the project targets, otherwise WARN with the measured gap."""
+    try:
+        cal = json.loads((PARITY_DIR / "v11_calibrate_java.json").read_text(encoding="utf-8"))
+        fri = cal["calibration"]["monday"]["bundle_monthu"]["java5"]["friday"]["families"]
+        # DDoS and Botnet are absent from the Mon-Thu training days; PortScan is not, so it does not count as unseen
+        recall = {f: float(fri[f]["recall"]) for f in ("DDoS", "Botnet")}
+        cse = json.loads((PARITY_DIR / "zero_day_table.json").read_text(encoding="utf-8"))["sets"]["cse18"]["v11j"]
+        fpr = float(cse["benign_fpr_all_non_c2"]["pct"]) / 100
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return "FAIL", f"saved unseen-data results unreadable: {type(exc).__name__}: {exc}"
+    ok = min(recall.values()) >= TARGET_RECALL and fpr < TARGET_FPR
+    return ("PASS" if ok else "WARN"), (
+        "v11j saved results on unseen data: recall " + ", ".join(f"{k} {v * 100:.2f}%" for k, v in recall.items())
+        + f" (Mon-Thu model on Friday); false alarms on another network (CSE-CIC-IDS2018) {fpr * 100:.2f}%. "
+        f"Targets: recall >= {TARGET_RECALL * 100:.0f}%, false alarms < {TARGET_FPR * 100:.0f}%.")
+
+
+def exporter_boundary() -> Tuple[str, str]:
+    """PASS only when the official exporter reproduces every training feature in the saved flow-by-flow comparison."""
+    try:
+        d = json.loads((PARITY_DIR / "java_cicflowmeter_parity_v4_friday_full.json").read_text(encoding="utf-8"))
+        differing, total, matched = int(d["features_differing"]), len(d["per_feature"]), int(d["matching"]["matched"])
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return "FAIL", f"saved exporter comparison unreadable: {type(exc).__name__}: {exc}"
+    return ("PASS" if differing == 0 else "WARN"), (
+        f"{differing}/{total} features differ between the official Java CICFlowMeter and the CICIDS2017 training CSV on "
+        f"{matched:,} matched Friday flows (rule: 95% of flows within 1%). The live Python Wi-Fi exporter was not re-measured.")
 
 
 def _comparison_row(name: str, test_m: Dict[str, Any], val_m: Dict[str, Any]) -> Dict[str, Any]:
@@ -319,13 +369,17 @@ def evaluate_phase2(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
         "PASS" if (pinned and matched == len(PHASE2_PINNED)) else "FAIL",
         f"{detail}; dev_acc={round(test_m.get('accuracy', 0)*100, 2)}%, fpr={round(test_m.get('false_positive_rate', 0)*100, 2)}%",
     )
+    v11j = verify_pinned(V11J_PINNED, pinned)
+    v11j_bad = [Path(k).name for k, v in v11j.items() if not v["match"]]
     add_check(
         checks,
         "Phase 2",
-        "Generalization Boundary Logged (Honest Scope)",
-        "WARN",
-        "Dev split passes; unseen-day Friday recall (0% / 2.14%) and CICDDoS2019 Portmap (0.0113% recall) remain documented limitations.",
+        "Live v11j Model SHA-256 Check",
+        "FAIL" if v11j_bad else "PASS",
+        f"{len(v11j) - len(v11j_bad)}/{len(v11j)} bundle files match pinned SHA-256" + (f"; MISMATCH/MISSING: {v11j_bad}" if v11j_bad else ""),
     )
+    status, detail = generalization_boundary()
+    add_check(checks, "Phase 2", "Generalization to Unseen Attacks/Networks (v11j, saved results)", status, detail)
 
     # Model comparison (same grouped test split, thresholds chosen on validation only)
     comparison: List[Dict[str, Any]] = []
@@ -349,7 +403,7 @@ def evaluate_phase2(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     return {
         "artifact_hashes": hashes,
-        "pinned_integrity": integrity,
+        "pinned_integrity": {**integrity, **v11j},
         "hybrid_dev_test": test_m,
         "weights": hyb_res.get("hybrid", {}).get("weights"),
         "threshold": test_m.get("threshold"),
@@ -398,14 +452,31 @@ def evaluate_phase3(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
         ),
         s.get("e2e_median_ms") or wall_ms,
     )
+    # The replay above is decided by v4 (replay rows). This one runs the live decider on a recorded lab attack.
+    t1 = time.perf_counter()
+    try:
+        v_proc = subprocess.run([str(p2_py), str(replay_script.with_name("v11j_decision_check.py"))],
+                                capture_output=True, text=True, timeout=240)
+        v11j = json.loads(v_proc.stdout)
+    except (subprocess.TimeoutExpired, ValueError) as exc:
+        v11j = {"ok": False, "problems": [f"check did not finish: {type(exc).__name__}"]}
+    v_ms = round((time.perf_counter() - t1) * 1000.0, 2)
+    steps = {k: s for k, s in v11j.get("slices", {}).items() if s.get("attack_flows")}
+    normal = v11j.get("normal", {})
     add_check(
         checks,
         "Phase 3",
-        "Live Wi-Fi Exporter Compatibility Gate",
-        "WARN",
-        "Live CICFlowMeter exports seconds vs CICIDS microseconds (35/79 features differ); validated path uses CICIDS-contract flows.",
+        "Live Decider v11j on Recorded Lab Attacks",
+        "PASS" if v11j.get("ok") else "FAIL",
+        "; ".join(v11j.get("problems", []))
+        + ("; " if v11j.get("problems") else "")
+        + ("attack flows alerted (high): " + ", ".join(f"{k} {s['attack_alerts']}/{s['attack_flows']} ({s['attack_high']})" for k, s in steps.items())
+           + f"; normal flows alerted {normal.get('alerts')}/{normal.get('flows')} ({normal.get('rate_pct')}%)" if steps else ""),
+        v_ms,
     )
-    return {"replay_result": parsed, "wall_ms": wall_ms}
+    status, detail = exporter_boundary()
+    add_check(checks, "Phase 3", "Flow Exporter vs Training Features (saved comparison)", status, detail)
+    return {"replay_result": parsed, "wall_ms": wall_ms, "v11j_decision_check": v11j}
 
 
 def evaluate_phase4(checks: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -865,7 +936,7 @@ def render_html_and_pdf(summary: Dict[str, Any], out_png: Path, out_html: Path, 
             ax1.text(0.0, y, f"[{c['status']}] {c['phase']} — {c['check']}" + (f" ({c['latency_ms']} ms)" if c["latency_ms"] is not None else ""), fontsize=8.8, fontweight="bold", color="#0f172a")
             det = c["detail"][:105] + ("..." if len(c["detail"]) > 105 else "")
             ax1.text(0.02, y - 0.018, det, fontsize=7.6, color="#475569")
-            y -= 0.044
+            y -= min(0.044, 0.88 / max(1, len(summary["checks"])))
         pdf.savefig(fig1)
         plt.close(fig1)
 

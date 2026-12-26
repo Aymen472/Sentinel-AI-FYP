@@ -10,7 +10,8 @@ services:
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
 
     ports:
-      - "9200:9200"
+      # Loopback only: other PCs on the network cannot reach it. To open it on purpose (lab test), see docs/LAB_ATTACK_TEST_RUNBOOK.md section 8.
+      - "${SENTINEL_BIND_ADDR:-127.0.0.1}:9200:9200"
 
     volumes:
       - ./elasticsearch/data:/usr/share/elasticsearch/data

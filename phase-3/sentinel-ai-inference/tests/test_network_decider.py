@@ -63,6 +63,20 @@ def test_decider_v4_is_the_old_behaviour():
     assert r["alert"] is True and r["v4_second_opinion"]["role"] == "decision"
 
 
+def test_severity_bands_depend_on_the_decider():
+    def v11(score):
+        return {**SCORED_HIGH, "score": score}
+    # 0.7075 = highest v11j score of the 21 Dec lab SYN flood; with the v4 band (0.90) it was only "low"
+    for score, sev in ((0.7075, "high"), (0.60, "high"), (0.599, "medium"), (0.45, "medium"), (0.449, "low")):
+        assert response("v11j", 0.001, v11(score))["severity"] == sev, score
+    assert response("v11j", 0.99, SCORED_LOW)["severity"] == "none"  # v11j says BENIGN
+    # v4 decisions (fallback, replay, decider=v4) keep the original bands
+    for score, sev in ((0.95, "high"), (0.80, "medium"), (0.70, "low")):
+        assert response("v11j", score, NO_CONTEXT)["severity"] == sev, score
+        assert response("v11j", score, v11(0.1), {"test_run": True})["severity"] == sev, score
+        assert response("v4", score, SCORED_HIGH)["severity"] == sev, score
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

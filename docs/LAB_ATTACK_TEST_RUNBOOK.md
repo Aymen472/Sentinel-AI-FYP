@@ -125,3 +125,23 @@ Stop: har command `Ctrl + C` se ruk jati hai. `timeout 60` wala khud ruk jata ha
   Remove-NetFirewallRule -DisplayName "Sentinel-Lab-Temp-ICMP"
   ```
   Attacker laptop par: `net use * /delete /y` (Windows).
+
+## 8. Ports 9200 aur 8002 jaan boojh kar kholna (sirf agar test ko chahiye)
+Elasticsearch (9200) aur compliance API (8002) ab sirf isi PC se khulte hain (`127.0.0.1`). **Upar wale test A1 se A5 ko in ki zaroorat nahi.**
+Sirf tab kholein jab kisi test mein attacker laptop se inhi ports tak pohanchna ho. 8002 par login nahi hota, is liye test ke foran baad band karein.
+
+Kholna (ek hi PowerShell window mein, project folder se):
+```powershell
+$env:SENTINEL_BIND_ADDR = "0.0.0.0"
+docker compose --project-directory "phase-1\Sentinel AI" up -d elasticsearch
+docker compose --project-directory phase-5 up -d
+```
+Band karna:
+```powershell
+Remove-Item Env:SENTINEL_BIND_ADDR
+docker compose --project-directory "phase-1\Sentinel AI" up -d elasticsearch
+docker compose --project-directory phase-5 up -d
+```
+Jab tak ports khule hain, `verify_all_phases.ps1` ka port check FAIL dega. Ye jaan boojh kar hai.
+
+Elasticsearch dobara shuru hone ke baad apne shards load karne mein 10 se 15 minute le sakta hai. Is dauran cluster `red` rehta hai aur verify `NOT_READY` likh sakta hai. Data theek hota hai, bas intezar karein.
