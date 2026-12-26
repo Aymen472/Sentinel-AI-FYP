@@ -38,3 +38,6 @@ A separate Modbus detector was built and tested on eight public laboratory data 
 `research/modbus-detector/REPORT.md`. It is not part of the live system, so the table above still describes the product.
 Site rules caught most attacks that came from new devices. The ML part did not transfer to new laboratories. In a blind test on
 one unseen laboratory the frozen detector caught only 4 of 27 man-in-the-middle flows.
+
+Version 3 (`research/modbus-detector/v3/REPORT_V3.md`) reads packets directly. In a blind test on a distribution-grid laboratory it
+flagged 964 of 966 ten-second attack windows, but also 149 of 262 normal ones after 30 minutes of learning. It is still not live.

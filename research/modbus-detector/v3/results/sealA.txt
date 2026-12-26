@@ -1,0 +1,46 @@
+{'s': 'S1_industroyer_pv', 'packets': 289825, 'dur': 1861, 'attack_packets': 4332, 'types': {'attacker_traffic': 1437, 'attack_connection': 1336, 'reconnaissance': 940, 'modbus_write': 519, 'reconnaissance_reply': 100}, 'ips': 26}
+{'s': 'S1_industroyer_pv_alt', 'packets': 297464, 'dur': 1864, 'attack_packets': 8650, 'types': {'attacker_traffic': 4941, 'attack_connection': 2197, 'reconnaissance': 946, 'modbus_write': 516, 'reconnaissance_reply': 50}, 'ips': 26}
+{'s': 'S2_industroyer_bss', 'packets': 297075, 'dur': 1838, 'attack_packets': 13102, 'types': {'attack_connection': 6288, 'attacker_traffic': 6116, 'modbus_write': 698}, 'ips': 26}
+{'s': 'S3_arp_spoof_bss_meter_half_values', 'packets': 260029, 'dur': 1885, 'attack_packets': 50542, 'types': {'attacker_traffic': 34588, 'attack_transaction': 12034, 'modbus_rewrite': 2568, 'arp_spoof': 1350, 'reconnaissance': 2}, 'ips': 26}
+{'s': 'S4_arp_spoof_loads_pv_two_phase', 'packets': 208781, 'dur': 1899, 'attack_packets': 66351, 'types': {'attacker_traffic': 40226, 'attack_transaction': 18494, 'arp_spoof': 4858, 'modbus_rewrite': 1731, 'reconnaissance': 940, 'reconnaissance_reply': 102}, 'ips': 26}
+{'s': 'S5_arp_spoof_loads_pv_bss_two_phase', 'packets': 210347, 'dur': 1888, 'attack_packets': 64352, 'types': {'attacker_traffic': 38823, 'attack_transaction': 18415, 'arp_spoof': 4136, 'modbus_rewrite': 1940, 'reconnaissance': 938, 'reconnaissance_reply': 100}, 'ips': 27}
+{'s': 'S6_mqtt_supply_chain_compromise', 'packets': 298706, 'dur': 1937, 'attack_packets': 0, 'types': {}, 'ips': 29}
+{'s': 'S7_mqtt_supply_chain_compromise_alt', 'packets': 92754, 'dur': 1834, 'attack_packets': 0, 'types': {}, 'ips': 36}
+
+== primary
+                                     s  att  caught  normal  false  false_inc  first_attack_w  first_alert_after_s
+0                    S1_industroyer_pv  112     110      74      2          5               0                    0
+1                S1_industroyer_pv_alt  187     187       0      0          0               0                    0
+2                   S2_industroyer_bss  184     184       0      0          0               0                    0
+3   S3_arp_spoof_bss_meter_half_values  189     189       0      0          0               0                    0
+4      S4_arp_spoof_loads_pv_two_phase  143     143      46     34          5               0                    0
+5  S5_arp_spoof_loads_pv_bss_two_phase  151     151      36     26          4               5                    0
+6      S6_mqtt_supply_chain_compromise    0       0      58     39          5              47                    0
+7  S7_mqtt_supply_chain_compromise_alt    0       0      48     48         16              47                    0
+  S1_industroyer_pv ATT {'new_device': 110, 'ttl_changed': 2} FALSE {'new_device': 1, 'ttl_changed': 1}
+  S1_industroyer_pv_alt ATT {'new_device': 187, 'new_service': 32, 'ttl_changed': 4} FALSE {}
+  S2_industroyer_bss ATT {'new_device': 184, 'new_service': 2, 'ttl_changed': 1} FALSE {}
+  S3_arp_spoof_bss_meter_half_values ATT {'broken_modbus': 91, 'mac_conflict': 92, 'new_device': 189, 'new_service': 118, 'ttl_changed': 2} FALSE {}
+  S4_arp_spoof_loads_pv_two_phase ATT {'broken_modbus': 125, 'mac_conflict': 124, 'new_device': 57, 'new_service': 104} FALSE {'broken_modbus': 5, 'new_service': 32, 'ttl_changed': 1}
+  S5_arp_spoof_loads_pv_bss_two_phase ATT {'broken_modbus': 137, 'late_answer': 1, 'mac_conflict': 137, 'new_device': 51, 'new_service': 32} FALSE {'broken_modbus': 1, 'new_device': 1, 'new_service': 26}
+  S6_mqtt_supply_chain_compromise ATT {} FALSE {'new_device': 6, 'new_service': 37, 'ttl_changed': 1}
+  S7_mqtt_supply_chain_compromise_alt ATT {} FALSE {'new_device': 48, 'new_function': 44, 'new_register': 44, 'new_service': 48, 'ttl_changed': 2}
+
+== secondary
+                                     s  att  caught  normal  false  false_inc  first_attack_w  first_alert_after_s
+0                    S1_industroyer_pv  112     110      74      2          5               0                    0
+1                S1_industroyer_pv_alt  187     187       0      0          0               0                    0
+2                   S2_industroyer_bss  184     184       0      0          0               0                    0
+3   S3_arp_spoof_bss_meter_half_values  189     189       0      0          0               0                    0
+4      S4_arp_spoof_loads_pv_two_phase  143     143      46     34          5               0                    0
+5  S5_arp_spoof_loads_pv_bss_two_phase  151     151      32     10          2               5                    0
+6      S6_mqtt_supply_chain_compromise    0       0      12      1          1              47                   10
+7  S7_mqtt_supply_chain_compromise_alt    0       0       2      0          0              47                   40
+  S1_industroyer_pv ATT {'new_device': 110, 'ttl_changed': 2} FALSE {'new_device': 1, 'ttl_changed': 1}
+  S1_industroyer_pv_alt ATT {'new_device': 187, 'new_service': 32, 'ttl_changed': 4} FALSE {}
+  S2_industroyer_bss ATT {'new_device': 184, 'new_service': 2, 'ttl_changed': 1} FALSE {}
+  S3_arp_spoof_bss_meter_half_values ATT {'broken_modbus': 91, 'mac_conflict': 92, 'new_device': 189, 'new_service': 118, 'ttl_changed': 2} FALSE {}
+  S4_arp_spoof_loads_pv_two_phase ATT {'broken_modbus': 125, 'mac_conflict': 124, 'new_device': 57, 'new_service': 104} FALSE {'broken_modbus': 5, 'new_service': 32, 'ttl_changed': 1}
+  S5_arp_spoof_loads_pv_bss_two_phase ATT {'broken_modbus': 137, 'late_answer': 1, 'mac_conflict': 137, 'new_device': 51, 'new_service': 21} FALSE {'broken_modbus': 1, 'new_service': 10}
+  S6_mqtt_supply_chain_compromise ATT {} FALSE {'new_service': 1}
+  S7_mqtt_supply_chain_compromise_alt ATT {} FALSE {}

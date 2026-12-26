@@ -1,6 +1,6 @@
 # Modbus detector (research branch)
 
-Read `REPORT.md` first. This code is not connected to the live system.
+Read `v3/REPORT_V3.md` first (current version), then `REPORT.md` (version 2). This code is not connected to the live system.
 
 - `modbus_detector.py`, `site_baseline.py`: the detector and the packet guard
 - `model/`: frozen LightGBM model (its SHA-256 is checked on load)
@@ -9,4 +9,6 @@ Read `REPORT.md` first. This code is not connected to the live system.
   `elegant_*`, `guard`, `leak`, `check_module`. They expect the data in `/root/data` and write to `/root/work`.
 - Data sets are not included. Sources and terms are in the report.
 
-Tests: `pip install lightgbm pandas numpy pytest`, then `python -m pytest tests` in this folder.
+- `v3/`: current detector. Build the packet reader with `gcc -O2 -o pk3 pk3.c`
+
+Tests: `pip install lightgbm pandas numpy scikit-learn pytest`, then `python -m pytest tests v3` in this folder.
