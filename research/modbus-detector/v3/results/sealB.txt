@@ -1,0 +1,46 @@
+21 ['CL001.1-Baseline']
+                                     k  packets  minutes    mb  windows  primary_false  primary_inc  secondary_false  secondary_inc
+0               CL001.2-BaselineUpdate  4814207     35.0  0.74      210             23            8               23              8
+1              CL002.1-ActiveDirectory  3989178     35.0  0.92      210             30            7               22              6
+2                       CL003.1-Syslog  3974345     35.0  0.92      210             48            7               31              3
+3                       CL003.2-Syslog  4772113     35.0  0.74      210             25            7                9              4
+4                  CL004.1-HostBackups  3975372     35.0  0.92      210             30            9               11              4
+5              CL004.2-FullImageBackup  3728347     35.0  0.93      210             67            9               50              6
+6              CL004.3-DirectoryBackup  3768066     35.0  0.93      210             34           10                8              3
+7        CL005.1-AntivirusRealTimeScan  4762225     35.0  0.74      210             26            6                8              2
+8            CL005.2-AntivirusFullScan  5340498     35.0  0.66      210             33            9                9              4
+9            CL006.1-NessusNetworkScan  5591131     35.0  0.63      210            105           29               99             25
+10     CL006.2-NessusAuthenticatedScan  5484526     35.0  0.64      210            137           30              130             24
+11        CL007.1-OpenAudITNetworkScan  4821973     35.0  0.73      210             62           11               55              5
+12  CL007.2-OpenAudITAuthenticatedNetw  4853123     35.0  0.73      210             69           15               53             11
+13              CL008.1-LeastPrivilege  4783610     35.0  0.74      210             21            8                8              2
+14            CL009.1-BoundaryFirewall  5501909     35.0  0.77      210            210           10              210              7
+15  CL010.1-NetworkPhysicalConnections  4988219     35.0  0.75      210            210           13               60              6
+16         CL010.2-NetworkMACFiltering  4959007     35.0  0.75      210            210           15               38              3
+17      CL011.1-PatchesNetworkHardware  5007279     35.0  0.75      210             33           10                9              3
+18    CL011.2-PatchesServersICSDevices  5497527     35.0  0.77      210            210           11                1              2
+19                CL012.1-CiscoASA5506  4021384     35.0  0.71      210            210           29              210             28
+CL001.2-BaselineUpdate {'new_device': 2, 'new_service': 21, 'ttl_changed': 2} | {'new_device': 2, 'new_service': 21, 'ttl_changed': 2}
+CL002.1-ActiveDirectory {'new_device': 6, 'new_service': 30} | {'new_service': 22}
+CL003.1-Syslog {'new_device': 4, 'new_service': 48} | {'new_service': 31}
+CL003.2-Syslog {'new_device': 3, 'new_service': 23, 'ttl_changed': 1} | {'new_service': 8, 'ttl_changed': 1}
+CL004.1-HostBackups {'mac_conflict': 3, 'new_service': 26, 'ttl_changed': 4} | {'mac_conflict': 3, 'new_service': 8, 'ttl_changed': 3}
+CL004.2-FullImageBackup {'broken_modbus': 1, 'new_function': 44, 'new_service': 29, 'ttl_changed': 1} | {'broken_modbus': 1, 'new_function': 44, 'new_service': 9, 'value_step': 1}
+CL004.3-DirectoryBackup {'mac_conflict': 1, 'new_function': 7, 'new_service': 26, 'ttl_changed': 2} | {'new_service': 8}
+CL005.1-AntivirusRealTimeScan {'new_device': 3, 'new_service': 26} | {'new_service': 8}
+CL005.2-AntivirusFullScan {'new_device': 3, 'new_service': 31, 'ttl_changed': 2} | {'new_device': 1, 'new_service': 8}
+CL006.1-NessusNetworkScan {'mac_conflict': 74, 'new_device': 93, 'new_function': 15, 'new_register': 12, 'new_service': 103, 'ttl_changed': 93} | {'mac_conflict': 72, 'new_device': 33, 'new_function': 12, 'new_register': 12, 'new_service': 99, 'new_status': 1, 'ttl_changed': 92}
+CL006.2-NessusAuthenticatedScan {'mac_conflict': 124, 'new_device': 130, 'new_function': 9, 'new_register': 7, 'new_service': 136, 'ttl_changed': 124} | {'mac_conflict': 121, 'new_device': 38, 'new_function': 7, 'new_register': 7, 'new_service': 129, 'ttl_changed': 124}
+CL007.1-OpenAudITNetworkScan {'new_device': 51, 'new_service': 19, 'ttl_changed': 1} | {'new_device': 49, 'new_service': 8}
+CL007.2-OpenAudITAuthenticatedNetw {'new_device': 57, 'new_function': 1, 'new_service': 28, 'ttl_changed': 1} | {'new_device': 47, 'new_service': 13}
+CL008.1-LeastPrivilege {'high_rate': 2, 'new_device': 5, 'new_service': 17} | {'new_service': 8}
+CL009.1-BoundaryFirewall {'new_device': 210, 'new_service': 27, 'ttl_changed': 2} | {'new_device': 210, 'new_service': 12, 'value_step': 1}
+CL010.1-NetworkPhysicalConnections {'new_device': 210, 'new_service': 75, 'ttl_changed': 2} | {'new_device': 10, 'new_service': 57}
+CL010.2-NetworkMACFiltering {'mac_conflict': 2, 'new_device': 210, 'new_service': 54, 'ttl_changed': 3} | {'new_service': 38}
+CL011.1-PatchesNetworkHardware {'new_device': 5, 'new_service': 31, 'ttl_changed': 2} | {'new_service': 9}
+CL011.2-PatchesServersICSDevices {'new_device': 210, 'new_service': 22, 'ttl_changed': 3} | {'new_service': 1}
+CL012.1-CiscoASA5506 {'mac_conflict': 210, 'new_device': 210, 'new_service': 20, 'ttl_changed': 81} | {'mac_conflict': 210, 'new_device': 1, 'new_service': 9, 'ttl_changed': 210}
+       windows  primary_false  primary_inc  secondary_false  secondary_inc
+scan                                                                      
+False     3360           1420          168              707             91
+True       840            373           85              337             65

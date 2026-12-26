@@ -1,0 +1,15 @@
+SEALED TEST PLAN, part B - written after reading only the documentation, file names and label columns of Data4Cyber. Detector frozen (v3_frozen.txt).
+Data4Cyber (network_tap captures, about 30 minutes each):
+ Primary: learning period = S0 benign baseline only. Tested: S1, S1-alt, S2 (Industroyer-style control), S3, S4, S5 (ARP spoofing, changed meter values), S6, S7 (MQTT broker).
+ Secondary: learning = S0 plus the part of the same capture before its first attack phase, minus 10 seconds.
+ Attack window = 10 s window with at least one packet labelled attack in packet_labels.csv.
+ Normal window = no attack packet and attack_active is False for all its packets. Other windows are not graded.
+ Reported for every scenario: attack windows flagged, normal windows flagged, incidents, delay to the first alert.
+ S6/S7: the manipulated price signal is on MQTT, not Modbus. Reported separately; a miss is reported as a miss.
+Comparison on the same captures: frozen v4 (normal threshold and site threshold) and frozen version 2 (flow detector), both learned on S0. A flow alert marks every window the flow spans.
+NIST robot cell (no attacks): learning = CL001.1 Baseline. Tested: all other experiments. The two scanner experiments (CL006 Nessus, CL007 Open-AudIT) are authorised scans and reported separately.
+One run. No change to the detector afterwards.
+2026-12-26T00:50:15Z
+Addition before any NIST score (file names seen only): the file capture.pcap.gz of each experiment is used (CL004.2/4.3 "__capture" copies and single-host files are not).
+ Secondary NIST run: each experiment is tested after learning from all earlier non-scanner experiments, as if an operator had approved the earlier changes.
+2026-12-26T00:52:26Z

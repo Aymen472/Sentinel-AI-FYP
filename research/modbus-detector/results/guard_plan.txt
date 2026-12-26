@@ -1,0 +1,6 @@
+PACKET GUARD - added AFTER the ELEGANT result, because CICFlowMeter exported no flow at all for ELEGANT's one-packet floods and the MITM keeps the known IPs.
+Two rules, no tunable number, learned from the same attack-free learning periods as the flow detector:
+ R1 a packet comes from an IP address never seen as sender in the learning period
+ R2 a known IP address sends from a network card (MAC) never seen for it in the learning period
+Scored per 10-second window. Fresh data for this step: Coimbra MITM (9 captures) and ping flood captures, not opened until now.
+2026-12-25T20:38:11Z

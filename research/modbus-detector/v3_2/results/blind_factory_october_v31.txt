@@ -1,0 +1,13 @@
+
+# Oct learn short, before attack 0.4 h devices 102 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+a_day2 | attack windows urgent 20 / 81 | normal h 6.3 urgent windows 0 / 2253 (0.00%) incidents 0 review 24 | false {} | review {'ttl_changed': 13, 'new_service': 8, 'new_device': 3} | attacker named by {'new_device': 1, 'scan': 18, 'unknown_at_controller': 3}
+
+# Oct learn long 10.3 h devices 235 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+a_day2 | attack windows urgent 81 / 81 | normal h 6.3 urgent windows 1399 / 2253 (62.09%) incidents 1 review 23 | false {'value_step': (1399, ['192.168.10.61'])} | review {'ttl_changed': 15, 'new_device': 6, 'new_service': 2} | attacker named by {'new_device': 1, 'scan': 18, 'unknown_at_controller': 3}
+
+# Oct learn last 2 h of long 2.0 h devices 87 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+a_day2 | attack windows urgent 81 / 81 | normal h 6.3 urgent windows 1399 / 2253 (62.09%) incidents 1 review 28 | false {'value_step': (1399, ['192.168.10.61'])} | review {'ttl_changed': 19, 'new_device': 6, 'new_service': 3} | attacker named by {'new_device': 1, 'scan': 18, 'unknown_at_controller': 3}
+
+# Oct learn last 30 min of long 0.5 h devices 62 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+a_day2 | attack windows urgent 20 / 81 | normal h 6.3 urgent windows 0 / 2253 (0.00%) incidents 0 review 30 | false {} | review {'ttl_changed': 20, 'new_device': 6, 'new_service': 4} | attacker named by {'new_device': 1, 'scan': 18, 'unknown_at_controller': 3}
+VERSION 3, long, a_day2 | attack windows urgent 81 / 81 | normal h 6.3 urgent windows 2248 / 2253 (99.78%) incidents 110 review 0 | false {'new_device': (2248, ['1.1.1.1', '104.208.16.89', '128.130.57.1', '128.131.4.3']), 'new_service': (1410, ['192.168.10.130', '192.168.10.150', '192.168.10.23', '192.168.10.32']), 'ttl_changed': (27, ['13.107.21.200', '13.107.42.16', '185.125.188.54', '185.125.188.55']), 'value_step': (1399, ['192.168.10.61'])} | review {} | attacker named by {'new_device': 102}

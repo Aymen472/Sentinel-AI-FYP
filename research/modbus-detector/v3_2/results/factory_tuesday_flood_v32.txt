@@ -1,0 +1,13 @@
+['10-24 13:01:10', '10-24 13:01:51'] 7601409 part023 | attack windows urgent 2 / 2 | normal h 0.0 urgent windows 3 / 3 (100.00%) incidents 2 review 14 | false {'flood': (3, ['0.0.0.0']), 'mac_conflict': (1, ['88.221.92.4'])} | review {'new_service': 12, 'value_step': 1, 'ttl_changed': 1} | attacker named by {}
+   urgent in all windows {'flood': 5, 'mac_conflict': 1}
+['10-24 13:01:51', '10-24 13:02:32'] 7595368 part024 | attack windows urgent 3 / 3 | normal h 0.0 urgent windows 2 / 2 (100.00%) incidents 1 review 11 | false {'flood': (2, ['0.0.0.0'])} | review {'new_service': 10, 'value_step': 1} | attacker named by {}
+   urgent in all windows {'flood': 5}
+['10-24 13:02:32', '10-24 13:03:21'] 7781516 part025 | attack windows urgent 2 / 2 | normal h 0.0 urgent windows 3 / 3 (100.00%) incidents 1 review 12 | false {'flood': (3, ['0.0.0.0'])} | review {'new_service': 12} | attacker named by {}
+['10-24 13:06:36', '10-24 13:07:23'] 7830063 part030 | attack windows urgent 2 / 2 | normal h 0.0 urgent windows 3 / 3 (100.00%) incidents 1 review 13 | false {'flood': (3, ['0.0.0.0'])} | review {'new_service': 13} | attacker named by {}
+['10-24 13:11:01', '10-24 13:11:52'] 7950554 part035 | attack windows urgent 3 / 3 | normal h 0.0 urgent windows 3 / 3 (100.00%) incidents 1 review 20 | false {'flood': (3, ['0.0.0.0'])} | review {'new_service': 19, 'value_step': 1} | attacker named by {}
+   urgent in all windows {'flood': 6}
+['10-24 13:17:19', '10-24 13:18:15'] 7926180 part040 | attack windows urgent 1 / 1 | normal h 0.0 urgent windows 5 / 5 (100.00%) incidents 1 review 16 | false {'flood': (5, ['0.0.0.0'])} | review {'new_service': 15, 'value_step': 1} | attacker named by {}
+['10-24 13:21:38', '10-24 13:22:45'] 8188192 part045 | attack windows urgent 2 / 2 | normal h 0.0 urgent windows 5 / 5 (100.00%) incidents 2 review 30 | false {'flood': (5, ['0.0.0.0']), 'mac_conflict': (1, ['35.201.103.21'])} | review {'new_service': 28, 'value_step': 1, 'ttl_changed': 1} | attacker named by {}
+   urgent in all windows {'flood': 7, 'mac_conflict': 1}
+['10-24 13:27:06', '10-24 13:28:17'] 8022993 part050 | attack windows urgent 2 / 2 | normal h 0.0 urgent windows 6 / 6 (100.00%) incidents 1 review 19 | false {'flood': (6, ['0.0.0.0'])} | review {'new_service': 18, 'value_step': 1} | attacker named by {}
+   urgent in all windows {'flood': 8}

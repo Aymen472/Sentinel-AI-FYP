@@ -1,0 +1,7 @@
+VERSION 3 - sealed recordings chosen before any development work. Neither has been downloaded or opened.
+ Sealed A (attacks + normal): Data4Cyber, distribution-grid lab, doi 10.5281/zenodo.24105329, CC BY 4.0. Known so far: scenario names only
+   (S0 benign baseline; S1/S2 Industroyer-style; S3/S4/S5 ARP spoofing with changed meter values; S6/S7 MQTT supply chain).
+ Sealed B (normal operation only, real robot cell): NIST CSMS collaborative robotics, 21 captures. Used for false alerts only.
+ All 8 earlier data sets, ELEGANT included, are now development data. Nothing measured on them counts as a blind result.
+ Order: develop -> freeze code, model and hashes -> write labels/learning-period plan from host lists and documentation -> score once -> report whatever comes out.
+2026-12-26T00:39:29Z

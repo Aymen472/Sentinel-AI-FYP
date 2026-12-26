@@ -1,0 +1,7 @@
+VERSION 3.1 (fewer false alerts) - blind recordings chosen before development. Neither has been downloaded or opened; only catalogue text was read.
+ Blind C: TU Wien Smart Factory (doi 10.48436/ghdc6-45k78, CC BY 4.0), real factory cell, several days. Purpose: false alerts after a learning period of a whole day, and the attack days as far as they are documented.
+ Blind D: ICS Dataset normal/fault/attack 2025 (doi 10.5281/zenodo.17165850, CC BY 4.0). Purpose: false alerts in normal operation and during process faults, and attack detection.
+ Data4Cyber and the NIST robot cell are now development data.
+ If a set has too little Modbus traffic to be usable, that is reported and it is not replaced silently.
+ Order: develop -> freeze -> plan B from documentation and host lists -> score once -> report.
+2026-12-26T03:30:28Z

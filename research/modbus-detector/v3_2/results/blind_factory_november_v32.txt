@@ -1,0 +1,18 @@
+s_day1 starts 2023-11-20  s_day2 starts 2023-11-21 
+
+# Nov learn short, before attack 2.2 h devices 66 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+s_day2 | attack windows urgent 574 / 1853 | normal h 10.5 urgent windows 86 / 3788 (2.27%) incidents 4 review 18 | false {'new_function': (86, ['192.168.10.55']), 'new_register': (86, ['192.168.10.55'])} | review {'ttl_changed': 11, 'new_service': 4, 'new_device': 3} | attacker named by {'new_device': 1}
+
+# Nov learn long 14.7 h devices 1173 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+s_day2 | attack windows urgent 559 / 1853 | normal h 10.5 urgent windows 86 / 3788 (2.27%) incidents 4 review 38 | false {'new_function': (86, ['192.168.10.55']), 'new_register': (86, ['192.168.10.55'])} | review {'ttl_changed': 34, 'new_service': 4} | attacker named by {'new_device': 1}
+
+# Nov learn last 2 h of long 2.0 h devices 101 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+s_day2 | attack windows urgent 573 / 1853 | normal h 10.5 urgent windows 86 / 3788 (2.27%) incidents 4 review 31 | false {'new_function': (86, ['192.168.10.55']), 'new_register': (86, ['192.168.10.55'])} | review {'ttl_changed': 21, 'new_service': 6, 'new_device': 4} | attacker named by {'new_device': 1}
+
+# Nov learn last 30 min of long 0.5 h devices 70 controllers ['192.168.10.61', '192.168.10.62', '192.168.10.63']
+s_day2 | attack windows urgent 573 / 1853 | normal h 10.5 urgent windows 86 / 3788 (2.27%) incidents 4 review 26 | false {'new_function': (86, ['192.168.10.55']), 'new_register': (86, ['192.168.10.55'])} | review {'ttl_changed': 16, 'new_service': 6, 'new_device': 4} | attacker named by {'new_device': 1}
+VERSION 3, long, s_day2 | attack windows urgent 1853 / 1853 | normal h 10.5 urgent windows 271 / 3788 (7.15%) incidents 190 review 0 | false {'new_device': (215, ['1.1.1.1', '104.103.79.144', '104.244.42.129', '104.244.42.2']), 'new_function': (86, ['192.168.10.55']), 'new_register': (86, ['192.168.10.55']), 'new_service': (120, ['128.131.67.19', '192.168.10.130', '192.168.10.139', '192.168.10.150']), 'ttl_changed': (186, ['104.46.162.226', '13.67.191.143', '140.82.113.26', '142.251.37.109'])} | review {} | attacker named by {'new_device': 1537}
+
+real	2m29.180s
+user	2m13.673s
+sys	0m16.111s
