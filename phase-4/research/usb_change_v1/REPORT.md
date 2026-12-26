@@ -81,9 +81,10 @@ On both sets they catch nobody that the behaviour rules miss. Their cost depends
   were designed after looking at that script. 9 of 10 shows that they carry over to other simulated users, not that they would catch a real attacker.
 - 10 insiders are few: the interval for scenario 3 is 60 to 98%.
 - The answers of r5.2 had been on this disk since 12 December (one archive for all releases); they were not opened before the scoring.
-- **Archive check pending.** Only the parts of `r5.2.tar.bz2` that hold logon, device, file and LDAP were fetched first (about 220 MB of 11.1 GB). Every bzip2
-  block CRC and the tar sizes were checked. The published SHA-256 covers the whole archive and is checked when the rest has been downloaded; a
-  mismatch would make the r5.2 results void.
+- **Archive check passed (27 December).** Only the parts of `r5.2.tar.bz2` that hold logon, device, file and LDAP were fetched first (about 220 MB of 11.1 GB);
+  every bzip2 block CRC and the tar sizes were checked. The rest was downloaded later, and the whole archive matches the published SHA-256
+  `9a7fadba71482474e8a2a7dddbf3620d450796d0059526db3362d41096d0f5bf`. The results above stand.
+- The 4 hits of 2.5 in scenario 2 are not better than chance: 24.8% of normal USB users have an alert inside such a window (`../web_mail_v1/REPORT.md`).
 
 ## Run again
 `fetch_r52.py` (probe, need, extract, rest), `events.py`, `study.py tune | design | fresh`, `after.py`, `secondary.py`, `live_25.py`; live code `phase-4/src/usb_visitor.py`.
