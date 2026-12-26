@@ -1,0 +1,596 @@
+{
+  "pre_registration": "ZERO_DAY_ROUNDS.md R5",
+  "chosen": "E5 B=8 nonstd k_alt=1",
+  "labelled": {
+    "mal_339_webcompanion": {
+      "attack": 83859,
+      "benign": 0
+    },
+    "mal_345_cobalt": {
+      "attack": 485,
+      "benign": 0
+    },
+    "mal_347_bitcoinminer": {
+      "attack": 42108,
+      "benign": 0
+    },
+    "mal_349_adload": {
+      "attack": 53,
+      "benign": 0
+    },
+    "mal_350_mansabo": {
+      "attack": 32316,
+      "benign": 0
+    },
+    "mal_351_xmrig": {
+      "attack": 35062,
+      "benign": 0
+    },
+    "normal_07": {
+      "attack": 0,
+      "benign": 2523
+    },
+    "normal_21": {
+      "attack": 0,
+      "benign": 15331
+    },
+    "normal_33": {
+      "attack": 0,
+      "benign": 5492
+    }
+  },
+  "results": {
+    "no escalation": {
+      "ctu_r5": {
+        "benign_flow_fpr": {
+          "k": 805,
+          "n": 20282,
+          "pct": 3.969,
+          "wilson95": [
+            3.709,
+            4.247
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 765,
+          "n": 20076,
+          "pct": 3.811,
+          "wilson95": [
+            3.554,
+            4.084
+          ]
+        },
+        "benign_hosts": 479,
+        "benign_hosts_escalated": 0,
+        "benign_hosts_escalated_pct": 0.0,
+        "botnet_flow_recall": {
+          "k": 2492,
+          "n": 193883,
+          "pct": 1.285,
+          "wilson95": [
+            1.236,
+            1.336
+          ]
+        },
+        "hosts": {
+          "mal_339_webcompanion:192.168.1.119": {
+            "flows": 83859,
+            "caught": true,
+            "minutes_to_first_alert": 2952.5
+          },
+          "mal_345_cobalt:192.168.1.121": {
+            "flows": 485,
+            "caught": true,
+            "minutes_to_first_alert": 52.2
+          },
+          "mal_347_bitcoinminer:192.168.1.126": {
+            "flows": 42108,
+            "caught": true,
+            "minutes_to_first_alert": 3371.8
+          },
+          "mal_349_adload:192.168.1.122": {
+            "flows": 53,
+            "caught": true,
+            "minutes_to_first_alert": 2532.5
+          },
+          "mal_350_mansabo:192.168.1.126": {
+            "flows": 32316,
+            "caught": true,
+            "minutes_to_first_alert": 251.4
+          },
+          "mal_351_xmrig:192.168.1.121": {
+            "flows": 35062,
+            "caught": true,
+            "minutes_to_first_alert": 2600.6
+          }
+        },
+        "recall_mal_339_webcompanion": {
+          "k": 1007,
+          "n": 83859,
+          "pct": 1.201,
+          "wilson95": [
+            1.129,
+            1.277
+          ]
+        },
+        "recall_mal_345_cobalt": {
+          "k": 93,
+          "n": 485,
+          "pct": 19.175,
+          "wilson95": [
+            15.919,
+            22.916
+          ]
+        },
+        "recall_mal_347_bitcoinminer": {
+          "k": 1007,
+          "n": 42108,
+          "pct": 2.391,
+          "wilson95": [
+            2.25,
+            2.542
+          ]
+        },
+        "recall_mal_349_adload": {
+          "k": 24,
+          "n": 53,
+          "pct": 45.283,
+          "wilson95": [
+            32.657,
+            58.546
+          ]
+        },
+        "recall_mal_350_mansabo": {
+          "k": 337,
+          "n": 32316,
+          "pct": 1.043,
+          "wilson95": [
+            0.938,
+            1.16
+          ]
+        },
+        "recall_mal_351_xmrig": {
+          "k": 24,
+          "n": 35062,
+          "pct": 0.068,
+          "wilson95": [
+            0.046,
+            0.102
+          ]
+        },
+        "infected_hosts_caught": "6/6"
+      },
+      "lab21": {
+        "benign_flow_fpr": {
+          "k": 1762,
+          "n": 52009,
+          "pct": 3.388,
+          "wilson95": [
+            3.236,
+            3.547
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 1336,
+          "n": 47229,
+          "pct": 2.829,
+          "wilson95": [
+            2.683,
+            2.982
+          ]
+        },
+        "benign_hosts": 549,
+        "benign_hosts_escalated": 0,
+        "benign_hosts_escalated_pct": 0.0,
+        "lab_steps": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_flow_fpr": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        },
+        "benign_hosts": 18,
+        "benign_hosts_escalated": 0,
+        "benign_hosts_escalated_pct": 0.0
+      },
+      "owner_pooled_fpr": {
+        "k": 1807,
+        "n": 52749,
+        "pct": 3.426,
+        "wilson95": [
+          3.274,
+          3.584
+        ]
+      },
+      "finish_line_flow_level": false
+    },
+    "E2 (R3)": {
+      "ctu_r5": {
+        "benign_flow_fpr": {
+          "k": 901,
+          "n": 20282,
+          "pct": 4.442,
+          "wilson95": [
+            4.167,
+            4.735
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 861,
+          "n": 20076,
+          "pct": 4.289,
+          "wilson95": [
+            4.017,
+            4.578
+          ]
+        },
+        "benign_hosts": 479,
+        "benign_hosts_escalated": 5,
+        "benign_hosts_escalated_pct": 1.04,
+        "botnet_flow_recall": {
+          "k": 2773,
+          "n": 193883,
+          "pct": 1.43,
+          "wilson95": [
+            1.378,
+            1.484
+          ]
+        },
+        "hosts": {
+          "mal_339_webcompanion:192.168.1.119": {
+            "flows": 83859,
+            "caught": true,
+            "minutes_to_first_alert": 2952.5
+          },
+          "mal_345_cobalt:192.168.1.121": {
+            "flows": 485,
+            "caught": true,
+            "minutes_to_first_alert": 52.2
+          },
+          "mal_347_bitcoinminer:192.168.1.126": {
+            "flows": 42108,
+            "caught": true,
+            "minutes_to_first_alert": 3371.8
+          },
+          "mal_349_adload:192.168.1.122": {
+            "flows": 53,
+            "caught": true,
+            "minutes_to_first_alert": 2532.5
+          },
+          "mal_350_mansabo:192.168.1.126": {
+            "flows": 32316,
+            "caught": true,
+            "minutes_to_first_alert": 251.4
+          },
+          "mal_351_xmrig:192.168.1.121": {
+            "flows": 35062,
+            "caught": true,
+            "minutes_to_first_alert": 2600.6
+          }
+        },
+        "recall_mal_339_webcompanion": {
+          "k": 1016,
+          "n": 83859,
+          "pct": 1.212,
+          "wilson95": [
+            1.14,
+            1.288
+          ]
+        },
+        "recall_mal_345_cobalt": {
+          "k": 365,
+          "n": 485,
+          "pct": 75.258,
+          "wilson95": [
+            71.229,
+            78.89
+          ]
+        },
+        "recall_mal_347_bitcoinminer": {
+          "k": 1007,
+          "n": 42108,
+          "pct": 2.391,
+          "wilson95": [
+            2.25,
+            2.542
+          ]
+        },
+        "recall_mal_349_adload": {
+          "k": 24,
+          "n": 53,
+          "pct": 45.283,
+          "wilson95": [
+            32.657,
+            58.546
+          ]
+        },
+        "recall_mal_350_mansabo": {
+          "k": 337,
+          "n": 32316,
+          "pct": 1.043,
+          "wilson95": [
+            0.938,
+            1.16
+          ]
+        },
+        "recall_mal_351_xmrig": {
+          "k": 24,
+          "n": 35062,
+          "pct": 0.068,
+          "wilson95": [
+            0.046,
+            0.102
+          ]
+        },
+        "infected_hosts_caught": "6/6"
+      },
+      "lab21": {
+        "benign_flow_fpr": {
+          "k": 1980,
+          "n": 52009,
+          "pct": 3.807,
+          "wilson95": [
+            3.646,
+            3.975
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 1554,
+          "n": 47229,
+          "pct": 3.29,
+          "wilson95": [
+            3.133,
+            3.455
+          ]
+        },
+        "benign_hosts": 549,
+        "benign_hosts_escalated": 10,
+        "benign_hosts_escalated_pct": 1.82,
+        "lab_steps": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_flow_fpr": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        },
+        "benign_hosts": 18,
+        "benign_hosts_escalated": 0,
+        "benign_hosts_escalated_pct": 0.0
+      },
+      "owner_pooled_fpr": {
+        "k": 2025,
+        "n": 52749,
+        "pct": 3.839,
+        "wilson95": [
+          3.678,
+          4.006
+        ]
+      },
+      "finish_line_flow_level": false
+    },
+    "E5 B=8 nonstd k_alt=1": {
+      "ctu_r5": {
+        "benign_flow_fpr": {
+          "k": 901,
+          "n": 20282,
+          "pct": 4.442,
+          "wilson95": [
+            4.167,
+            4.735
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 861,
+          "n": 20076,
+          "pct": 4.289,
+          "wilson95": [
+            4.017,
+            4.578
+          ]
+        },
+        "benign_hosts": 479,
+        "benign_hosts_escalated": 5,
+        "benign_hosts_escalated_pct": 1.04,
+        "botnet_flow_recall": {
+          "k": 2971,
+          "n": 193883,
+          "pct": 1.532,
+          "wilson95": [
+            1.479,
+            1.588
+          ]
+        },
+        "hosts": {
+          "mal_339_webcompanion:192.168.1.119": {
+            "flows": 83859,
+            "caught": true,
+            "minutes_to_first_alert": 2952.5
+          },
+          "mal_345_cobalt:192.168.1.121": {
+            "flows": 485,
+            "caught": true,
+            "minutes_to_first_alert": 52.2
+          },
+          "mal_347_bitcoinminer:192.168.1.126": {
+            "flows": 42108,
+            "caught": true,
+            "minutes_to_first_alert": 3371.8
+          },
+          "mal_349_adload:192.168.1.122": {
+            "flows": 53,
+            "caught": true,
+            "minutes_to_first_alert": 2532.5
+          },
+          "mal_350_mansabo:192.168.1.126": {
+            "flows": 32316,
+            "caught": true,
+            "minutes_to_first_alert": 251.4
+          },
+          "mal_351_xmrig:192.168.1.121": {
+            "flows": 35062,
+            "caught": true,
+            "minutes_to_first_alert": 2600.6
+          }
+        },
+        "recall_mal_339_webcompanion": {
+          "k": 1016,
+          "n": 83859,
+          "pct": 1.212,
+          "wilson95": [
+            1.14,
+            1.288
+          ]
+        },
+        "recall_mal_345_cobalt": {
+          "k": 365,
+          "n": 485,
+          "pct": 75.258,
+          "wilson95": [
+            71.229,
+            78.89
+          ]
+        },
+        "recall_mal_347_bitcoinminer": {
+          "k": 1110,
+          "n": 42108,
+          "pct": 2.636,
+          "wilson95": [
+            2.487,
+            2.793
+          ]
+        },
+        "recall_mal_349_adload": {
+          "k": 24,
+          "n": 53,
+          "pct": 45.283,
+          "wilson95": [
+            32.657,
+            58.546
+          ]
+        },
+        "recall_mal_350_mansabo": {
+          "k": 432,
+          "n": 32316,
+          "pct": 1.337,
+          "wilson95": [
+            1.217,
+            1.468
+          ]
+        },
+        "recall_mal_351_xmrig": {
+          "k": 24,
+          "n": 35062,
+          "pct": 0.068,
+          "wilson95": [
+            0.046,
+            0.102
+          ]
+        },
+        "infected_hosts_caught": "6/6"
+      },
+      "lab21": {
+        "benign_flow_fpr": {
+          "k": 4134,
+          "n": 52009,
+          "pct": 7.949,
+          "wilson95": [
+            7.719,
+            8.184
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 1554,
+          "n": 47229,
+          "pct": 3.29,
+          "wilson95": [
+            3.133,
+            3.455
+          ]
+        },
+        "benign_hosts": 549,
+        "benign_hosts_escalated": 10,
+        "benign_hosts_escalated_pct": 1.82,
+        "lab_steps": [
+          "A1",
+          "A2c",
+          "A3",
+          "A4",
+          "A5"
+        ]
+      },
+      "home23": {
+        "benign_flow_fpr": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        },
+        "clean_host_flow_fpr": {
+          "k": 45,
+          "n": 740,
+          "pct": 6.081,
+          "wilson95": [
+            4.576,
+            8.04
+          ]
+        },
+        "benign_hosts": 18,
+        "benign_hosts_escalated": 0,
+        "benign_hosts_escalated_pct": 0.0
+      },
+      "owner_pooled_fpr": {
+        "k": 4179,
+        "n": 52749,
+        "pct": 7.922,
+        "wilson95": [
+          7.695,
+          8.156
+        ]
+      },
+      "finish_line_flow_level": false
+    }
+  }
+}

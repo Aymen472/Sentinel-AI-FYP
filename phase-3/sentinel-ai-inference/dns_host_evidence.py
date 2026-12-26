@@ -35,8 +35,12 @@ def dns_records(pcap: Path, out_csv: Path) -> pd.DataFrame:
                "-e", "dns.qry.name", "-e", "dns.a"]
         tmp = out_csv.with_suffix(".part")
         with open(tmp, "w", encoding="utf-8") as fh:
-            subprocess.run(cmd, stdout=fh, stderr=subprocess.DEVNULL, check=True,
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            r = subprocess.run(cmd, stdout=fh, stderr=subprocess.PIPE, text=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        # A capture whose last packet is cut short (as published) still gives every complete packet; any other
+        # tshark error is fatal.
+        if r.returncode != 0 and "cut short in the middle of a packet" not in (r.stderr or ""):
+            raise subprocess.CalledProcessError(r.returncode, cmd, stderr=r.stderr)
         tmp.replace(out_csv)
     df = pd.read_csv(out_csv, sep="|", header=None, names=["t", "client", "rcode", "qname", "answers"],
                      dtype=str, keep_default_na=False, quoting=3)
