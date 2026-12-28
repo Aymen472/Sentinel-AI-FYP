@@ -58,6 +58,7 @@ INSIDER_REASON_MAP: List[Dict[str, Any]] = [
     {"keywords": ["data upload or protected-folder packing"], "id": "T1567", "name": "Exfiltration Over Web Service (or T1560 Archive Collected Data)", "tactic": "Exfiltration", "confidence": "approximate"},
     {"keywords": ["protected files read, then sent or packed"], "id": "T1567", "name": "Exfiltration Over Web Service (or T1560 Archive Collected Data)", "tactic": "Exfiltration", "confidence": "approximate"},
     {"keywords": ["protected files read, then written to usb"], "id": "T1052.001", "name": "Exfiltration Over Physical Medium: Exfiltration over USB", "tactic": "Exfiltration", "confidence": "approximate"},
+    {"keywords": ["protected file attached or uploaded", "protected file opened or uploaded"], "id": "T1567", "name": "Exfiltration Over Web Service", "tactic": "Exfiltration", "confidence": "approximate"},
     {"keywords": ["bait file opened", "protected files opened around it"], "id": "T1005", "name": "Data from Local System", "tactic": "Collection", "confidence": "approximate"},
     {"keywords": ["unusual commands against own past"], "id": "T1059", "name": "Command and Scripting Interpreter", "tactic": "Execution", "confidence": "approximate"},
     {"keywords": ["unusual time against own past"], "id": "T1078", "name": "Valid Accounts (off-hours use)", "tactic": "Defense Evasion", "confidence": "approximate"},

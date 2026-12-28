@@ -31,6 +31,7 @@ class Access(NamedTuple):
     when: datetime
     kind: str   # read | usb | command
     name: str   # file, empty for a command
+    program: str = ""  # full path of the program, lower case
 
 
 def _time(text: str) -> datetime:
@@ -58,14 +59,15 @@ def accesses(events: Iterable[Dict[str, Any]], folders: List[str], actor: Callab
             continue
         seen.add((host, str(rec)))
         hit = file_kind(ev, folders)
-        if hit and str((wl.get("event_data") or {}).get("ProcessName") or "").lower() in _INDEXER:
+        program = str((wl.get("event_data") or {}).get("ProcessName") or "").lower()
+        if hit and program in _INDEXER:
             continue
         if not hit and str(wl.get("event_id") or "") == "4688" and is_exfil_command(_cmdline(ev), folders):
             hit = ("command", "")
         if hit:
             name = actor(ev)
             if not is_service_identity(name):
-                out.append(Access(f"{host}\\{name}", _time(ev["@timestamp"]), *hit))
+                out.append(Access(f"{host}\\{name}", _time(ev["@timestamp"]), *hit, program))
     return sorted(out, key=lambda a: a.when)
 
 
