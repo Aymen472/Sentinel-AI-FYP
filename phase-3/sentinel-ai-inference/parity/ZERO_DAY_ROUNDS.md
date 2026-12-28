@@ -631,3 +631,11 @@ What it shows:
 - Live switch rule (better on the unseen set AND on the owner network): the owner side shows no difference because
   SB never scored there, so the rule is not met. R7 is not switched live. A shadow (log-only) run on the live
   network would be the way to get owner evidence.
+
+**R7 shadow (29 Dec 2026).** `r7_shadow.py` runs inside the live combo decider as SHADOW only: it writes what R7 would
+add to `reports/r7_shadow_log.jsonl` and never changes a live alert (checked on the Hancitor test capture through
+`ComboDecider`: 9,510 flows, decisions identical with the shadow on and off; about 1.2 ms per flow). Off switch:
+`SENTINEL_R7_SHADOW=0`. Replay/verify rows (test_run) are skipped. Live flows reach Phase 3 only from captures the
+owner runs; the 25-minute capture is too short for R7 (16 active windows, at least 4 h per host), so
+`scripts/live_capture_hours.ps1` (admin, default 6 h, pktmon multi-file so nothing is overwritten) is the way to get
+owner evidence. Until such a capture is scored, R7 has no owner-network result.

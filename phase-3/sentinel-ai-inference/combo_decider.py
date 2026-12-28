@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 import beacon_v2 as B2
+import r7_shadow
 from v11_shadow import V11Shadow, _ts_seconds
 
 HERE = Path(__file__).resolve().parent
@@ -97,7 +98,7 @@ class BeaconHostState:
 
 
 class ComboDecider:
-    def __init__(self, phase2_dir: Path, calibration: Path = CALIBRATION) -> None:
+    def __init__(self, phase2_dir: Path, calibration: Path = CALIBRATION, r7_shadow_on: bool = False) -> None:
         cal = json.loads(Path(calibration).read_text(encoding="utf-8"))
         self.cal = cal
         self.v11m = V11Shadow(phase2_dir / cal["v11m_bundle"])
@@ -109,13 +110,23 @@ class ComboDecider:
         self.buf: "OrderedDict[str, BeaconHostState]" = OrderedDict()
         self.esc: "OrderedDict[str, _HostEscalation]" = OrderedDict()
         self.counts = {"scored": 0, "base_alerts": 0, "escalated_alerts": 0, "hosts_escalated": 0}
+        # R7 self-baseline as SHADOW (29 Dec 2026): logs what it would add, never changes `alert`.
+        # Off: SENTINEL_R7_SHADOW=0 and restart.
+        self.r7 = None
+        self.r7_error: Optional[str] = None
+        if r7_shadow_on and r7_shadow.enabled():  # only the live API (app.py) turns it on
+            try:
+                self.r7 = r7_shadow.R7Shadow()
+            except Exception as exc:  # the shadow must never stop the live decider
+                self.r7_error = str(exc)[:300]
 
     def info(self) -> Dict[str, Any]:
         return {"loaded": True, "v11m_bundle": self.cal["v11m_bundle"], "beacon_v2_run": self.cal["beacon_v2_run"],
                 "thresholds": self.thr, "calibration": self.cal.get("source"),
                 "escalation": {"k": ESC_K, "share": ESC_FRAC, "window_s": ESC_WINDOW_S, "hold_s": ESC_HOLD_S},
                 "state_hosts": {"beacon": len(self.buf), "escalation": len(self.esc)},
-                "state_note": "in memory only; empty after a restart", **self.counts}
+                "state_note": "in memory only; empty after a restart", **self.counts,
+                "r7_shadow": self.r7.info() if self.r7 is not None else {"enabled": False, "error": self.r7_error}}
 
     # ---- beacon v2 -------------------------------------------------------------------------------------------
     def _beacon_scores(self, rows, metas, ts) -> np.ndarray:
@@ -203,4 +214,9 @@ class ComboDecider:
                         "beacon_v2_score": round(sb, 8), "beacon_v2_threshold": self.thr["beacon2"],
                         "low_thresholds": {"v11m": self.thr["v11m_low"], "beacon_v2": self.thr["beacon2_low"]},
                         **e})
+        if self.r7 is not None:
+            try:
+                self.r7.observe(rows, metas, ts)
+            except Exception as exc:  # shadow only: never touches the decisions above
+                self.r7_error = str(exc)[:300]
         return out

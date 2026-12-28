@@ -1,0 +1,28 @@
+{
+  "source": "parity/zero_day_r7_design.json (frozen R7 design, main c52aa38); test result ZERO_DAY_ROUNDS.md R7 outcome",
+  "L": 16,
+  "budget": 0.02,
+  "threshold": 7.295570065956822,
+  "floor": {
+    "log_n": 0.25015410471857696,
+    "log_peers": 0.15670394951298006,
+    "log_dports": 0.11754021219920475,
+    "peer_entropy": 0.1679800197797323,
+    "port_entropy": 0.10097986689659601,
+    "top_peer_share": 0.0280095032963925,
+    "top_port_share": 0.025966343921352497,
+    "udp_share": 0.02579064545913999,
+    "nonstd_share": 0.040062446196606934,
+    "dns_share": 0.02738790097563555,
+    "zero_payload_share": 0.00896522761057591,
+    "small_share": 0.033577419598376616,
+    "public_share": 0.026023565411564517,
+    "mean_log_dur": 0.14689217718831651,
+    "mean_log_bytes": 0.10978101642026471,
+    "log_out_in": 0.5242372005046593,
+    "iat_cv": 0.20394866141659732,
+    "persist_max": 0.03081835900379172,
+    "persist_mean": 0.017265909424766367,
+    "new_peer_share": 0.04188902719813975
+  }
+}

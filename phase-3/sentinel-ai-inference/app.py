@@ -183,7 +183,7 @@ class Phase3Predictor:
         self.combo_error: Optional[str] = _COMBO_IMPORT_ERROR
         if self.decider == "v11m_combo" and ComboDecider is not None:
             try:
-                self.combo = ComboDecider(phase2_dir)
+                self.combo = ComboDecider(phase2_dir, r7_shadow_on=True)  # R7 shadow: logs only
                 self.combo_error = None
             except Exception as exc:  # bundle or calibration missing: v11j / v4 keep working
                 self.combo_error = str(exc)

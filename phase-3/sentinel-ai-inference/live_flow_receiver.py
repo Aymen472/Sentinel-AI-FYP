@@ -132,6 +132,7 @@ def flow_meta(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"src_ip": pick("source_ip", "src_ip", "Src IP", "Source IP"),
             "dst_ip": pick("destination_ip", "dst_ip", "Dst IP", "Destination IP"),
             "timestamp": pick("flow_start", "Timestamp", "timestamp") or time.time(),
+            "protocol": pick("protocol", "Protocol"),  # for the R7 shadow host windows (r7_shadow.py)
             "test_run": bool(payload.get("test_run", False))}  # replay/test rows are decided by v4 (app.py)
 
 

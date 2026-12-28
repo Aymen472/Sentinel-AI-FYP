@@ -5,3 +5,6 @@ __pycache__/
 *.pcap
 *.pcapng
 .ipynb_checkpoints/
+reports/r7_shadow_log.jsonl
+reports/r7_shadow_state.json
+reports/r7_shadow_state.tmp
