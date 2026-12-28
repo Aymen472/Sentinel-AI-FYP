@@ -30,6 +30,7 @@ Rules for every round:
 | R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
 | R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
 | R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
+| R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -639,3 +640,61 @@ add to `reports/r7_shadow_log.jsonl` and never changes a live alert (checked on 
 owner runs; the 25-minute capture is too short for R7 (16 active windows, at least 4 h per host), so
 `scripts/live_capture_hours.ps1` (admin, default 6 h, pktmon multi-file so nothing is overwritten) is the way to get
 owner evidence. Until such a capture is scored, R7 has no owner-network result.
+
+## R8 pre-registration (written 29 Dec 2026, before any R8 download, design run or scoring)
+
+**New idea class (26 Dec amendment, "multi-dataset training on now-seen sets"): a supervised FLOW model trained on
+the study's own seen malware.** Every earlier flow model (v11j/v11m) was trained on CICIDS2017 attacks only; R5-R7
+showed that families unlike those are hardly seen. Since R2b, 27 Stratosphere/CTU malware captures of 23 families
+have become SEEN. R8 trains on them. R6 (host windows) failed because unseen benign networks looked malicious; R8 uses
+per-site calibration (each network's own first 25% of benign flows sets its threshold, exactly as the live combo) and
+judges every design choice on held-out captures.
+- Features: every numeric Java CICFlowMeter column except Flow ID, Src IP, Src Port, Dst IP, Dst Port, Timestamp and
+  Label (Protocol kept). No address or port number is a feature.
+- Model FM: XGBoost (400 trees, depth 6, learning rate 0.1, subsample 0.8, colsample 0.8, fixed seed 20261229). At most
+  30,000 flows per capture (seeded sample); each capture weighted equally and both classes the same total weight.
+- Training data (all SEEN): malware = flows to or from the labelled host of R2b, R3, R4 (without 323 Trickster, invalid
+  label), R5 and R6 malware captures; benign = the R2b-R6 CTU-Normal captures (their first 25% only, the rest is
+  held for FPR), the owner's lab 21 Dec and home 23 Dec TRAIN halves (lab attack flows left out), CSE-2018 hosts that
+  never talk to the bot C2, and a seeded 30,000-flow sample of CICIDS2017 Monday. The owner's TEST halves are never used
+  for training, design or calibration.
+- Variants scored: no escalation, **E2** (live rule), **E2+SB** (R7 frozen), **E2+FM** (E2 OR FM alert) and
+  **E2+SB+FM**. FM alerts do not feed the E2 escalation (kept separate so the live rule is unchanged).
+- FM threshold, per site as in the live combo: the score that at most a budget B of the site's calibration flows (its
+  first 25% benign) exceed; malware captures (no benign part) use the median threshold of the Normal sites of the same
+  set; the owner uses the higher of its lab and home TRAIN-half thresholds. B is chosen from {0.5%, 1%, 2%}.
+- Design rule (`zero_day_r8_table.py design`, SEEN data only): leave-one-capture-out. Each seen malware capture and each
+  seen benign site in turn is left out of training, FM is retrained without it and scored on it. Allowed B: every
+  held-out benign site under 5% flow FPR with E2+FM, or not above E2 alone where E2 alone is already at or over 5% (the
+  R7 amendment, now written before the run). Chosen B: highest pooled held-out malware-flow recall. Capture-clustered
+  bootstrap 95% intervals (2000 resamples) for the design numbers. If no B is allowed, R8 fails at design and the test
+  set stays unscored. The final FM is then trained once on all design data, its SHA-256 written, and frozen.
+- Known risks stated now: CTU malware and many CTU-Normal captures come from the same lab, so FM could learn the lab
+  rather than the malware; the held-out-site check and the owner network are the guard. Flow models were weak across
+  families before (R4-R5); R8 may fail the same way.
+
+**R8 final test data.** Selection rule fixed before downloading any of them (the index and README pages were read on
+29 Dec for sizes, family names and hosts only; no traffic file was opened):
+- Malware: Stratosphere CTU-Malware-Capture-Botnet-250 to 302 (just before R4's range), in number order, every capture
+  with one main pcap of 15-600 MB, a specific family name in the README, and a family not used in any earlier round or
+  earlier in this list (TrickBot counts as Trickster, R4; Dridex R4; Artemis R4; HPEMOTET counts as Emotet). Result:
+  **262 Sennoma** (2017-05-15_win16.pcap, 261 MB, host 192.168.1.126), **264-1 Emotet** (2017-06-24_win3.pcap, 83 MB, host
+  192.168.1.113), **270 WannaCry** (2017-06-24_win9.pcap, 444 MB, host 192.168.1.119), **274 Razy** (2017-04-24_win13.pcap,
+  20 MB, host 192.168.1.123). Skipped: 251/257/260/263 Dridex, 261-x/265-267/273 TrickBot, 264-2/268/269/271/272-1/276-x/
+  279 Emotet again, 272-3 over 600 MB, 275 Artemis, 277 Trickster, 278 no name, the rest under 15 MB, 300/301 too large.
+- Normal: unused CTU-Normal captures with one main pcap of 15 MB-2 GB (the 900 MB cap of R6 is raised because no other
+  unused Normal capture qualifies), in number order, skipping DNS-only or filtered captures and any capture whose main
+  pcap has the same date and file name as a used capture (CTU-Normal-31 = 2017-05-01_normal.pcap like Normal-30):
+  **CTU-Normal-22** (2017-05-02_kali-normal.pcap, 1.6 GB, host 192.168.1.191) and **CTU-Normal-32** (2017-05-02_normal.pcap,
+  822 MB, host 10.0.2.15; its DNS-only files are cuts of the same capture and are not used). Only two qualify; both are
+  Kali Linux HTTPS browsing, so the unseen benign evidence is narrow (stated now).
+- Labels: malware = flows to or from the README's infected host; Normal = flows to or from the README's normal host.
+- Same checks as R6/R7 before scoring: SHA-256 and truncation (committed after download), payload, host check (the
+  README host must be the busiest private host with public traffic; a failing capture is replaced by the next eligible
+  capture in number order, written here before scoring). Java conversion at 1200m heap (byte-identical to 2g, R7); on
+  an out-of-memory stop that capture is converted at 2g.
+
+**Metrics:** as R7 (malware flows pooled and per capture with flow Wilson and capture-bootstrap 95% intervals, hosts
+caught with Wilson intervals and minutes to first alert, Normal FPR and escalated hosts, owner FPR on the TEST halves,
+lab steps A1-A5) for all five variants. **Finish line** unchanged. A live switch needs a gain on the unseen set AND on
+the owner network (owner FPR under 5% with A1-A5), and a report first.
