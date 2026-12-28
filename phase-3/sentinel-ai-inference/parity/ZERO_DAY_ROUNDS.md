@@ -29,6 +29,7 @@ Rules for every round:
 | R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
 | R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
 | R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
+| R7 (28 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -535,3 +536,34 @@ CTU-Normal-21 5.0%.
 - Next idea class (R7), to be pre-registered before any run: either a far larger and more varied benign window corpus
   (many normal networks) or a per-host self-baseline (each host compared only with its own past), so that an unseen
   network is not judged against other networks.
+
+## R7 pre-registration (written 28 Dec 2026, before any R7 design run or scoring)
+
+**New idea class: per-host self-baseline** (`zero_day_r7_table.py`). R6 showed that a model trained across networks
+calls any unseen benign network malicious. R7 compares each host only with ITSELF; no model is trained.
+- Windows and features: the R6 15-minute host windows (`host_window.py`, 20 features, with the `extra_local` fix).
+- Learning period: a host's first L active windows (L in {4, 8, 16} = 1, 2 or 4 hours of activity) are its baseline.
+  Every later window gets the score max_f |x_f - median_f| / max(1.4826 MAD_f, floor_f), with floor_f = 10% of the
+  feature's standard deviation over all SEEN benign windows. Windows in the learning period never alert.
+- Variant scored: **E2+SB** = E2 (live combo rule, per-site calibration as R3-R6) OR the flow's local host has a
+  score at or above the SB threshold in that bin. Compared with E2 alone and no escalation. SB alerts are up to 15
+  minutes late (raised at bin end); minutes to first alert are reported with that delay.
+- Threshold: for budget B in {0.2%, 0.5%, 1%, 2%}, the highest score so that at most B of SEEN benign flows (each
+  benign network weighted equally: CTU normals of R2b-R5, owner lab/home TRAIN halves, CICIDS2017 Monday, CSE-2018
+  benign hosts) fall in alerted windows.
+- Choice rule (SEEN data only, `design`, committed before the test captures are converted): allowed (L, B) = every
+  seen benign site (CTU normal capture, owner TRAIN half) under 5% flow FPR with E2+SB; chosen = highest pooled seen
+  malware-flow recall (tie: lower FPR). There is no leave-one-out because nothing is trained, so the seen numbers are
+  in-sample for the threshold; only the R7 test counts.
+- If nothing is allowed, R7 fails at design and the test set stays unscored again.
+
+**Limits stated before any number.** (1) Most Stratosphere captures start with the host already infected, so the
+learning windows contain malware; SB can then only see changes inside the infection, and a host that is infected from
+its first window can look "normal" to itself. (2) The owner captures are short: at most 10 windows per lab host and 3
+per home host, so with L >= 4 SB scores few or no owner windows; a low owner FPR there says little about SB. A real
+deployment learns from weeks of history, which no capture here has.
+
+**R7 final test data:** exactly the R6 final test set and rules (section R6: captures, labels, busiest-private-host rule
+for 353 and the three Normal captures, truncation/SHA-256 11e5684, payload and host checks, replacement rule). They
+were downloaded and hashed in R6 but never converted, scored or looked at. Metrics and finish line as in R5/R6; a live
+switch needs a gain on the unseen set AND owner FPR under 5% with A1-A5, and a report to the owner first.
