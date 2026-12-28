@@ -55,6 +55,7 @@ phase-2/sentinel-ai-ml/runs/cicids_hybrid_v4/models/
 # 6. Phase 4 heavy raw SPEDIA archives (keep small models, baselines & reports)
 phase-4/data/raw/
 phase-4/data/spedia*/
+phase-4/data/clue_lds/
 
 # 7. OS / IDE temporary files
 .DS_Store
