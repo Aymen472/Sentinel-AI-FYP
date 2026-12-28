@@ -1,0 +1,48 @@
+{
+ "announced_utc": "2026-12-28T12:47:06+00:00",
+ "control": {
+  "files": 3,
+  "first_read_utc": "2026-12-28T12:47:06+00:00",
+  "last_read_utc": "2026-12-28T12:47:12+00:00",
+  "scheduled_run_after_utc": "2026-12-28T12:54:34+00:00",
+  "bait_alerts": 0,
+  "chain_alerts": 0
+ },
+ "bait": {
+  "files": 1,
+  "read_utc": "2026-12-28T12:54:46+00:00",
+  "alert_ingested_utc": "2026-12-28T13:04:43+00:00",
+  "seconds_after_last_action": 597,
+  "risk_score": 85.0,
+  "severity": "high",
+  "reasons": [
+   "Bait file opened (Event 4663: 1 decoy file(s) that nobody needs)"
+  ],
+  "rules_version": "live-rules-2.6",
+  "attack_ids": [
+   "T1005"
+  ]
+ },
+ "chain": {
+  "files": 3,
+  "first_read_utc": "2026-12-28T14:00:05+00:00",
+  "last_read_utc": "2026-12-28T14:00:11+00:00",
+  "upload_utc": "2026-12-28T14:00:11+00:00",
+  "curl_exit": 0,
+  "bytes_received_locally": 1360,
+  "alert_ingested_utc": "2026-12-28T14:04:43+00:00",
+  "seconds_after_last_action": 272,
+  "risk_score": 80.0,
+  "severity": "high",
+  "reasons": [
+   "Protected files read, then sent or packed by a command (Events 4663, 4688)",
+   "Protected files opened around it: 3 different files"
+  ],
+  "rules_version": "live-rules-2.6",
+  "attack_ids": [
+   "T1567",
+   "T1005"
+  ]
+ },
+ "ended_utc": "2026-12-28T14:04:57+00:00"
+}
