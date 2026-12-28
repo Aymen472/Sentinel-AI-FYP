@@ -32,7 +32,7 @@ Rules for every round:
 | R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
 | R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (8b3bff1) | design failed in both runs (no budget keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.6-79.5% vs E2 59.5%); test set NOT scored, stays unseen |
 | R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (1f2f319) | design failed (one run): no (B, k) keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.5-84.6% vs E2 59.5%; test set NOT scored, stays unseen |
-| R10 (29 Dec) | the R8 test set (never converted or scored) | yes (this commit) | pending |
+| R10 (29 Dec) | the R8 test set (converted and scored once in R10) | yes (6041c0e) | design passed (B=0.5%); test: malware 0.06% to 25.4%, normal FPR 2.26% to 1.73%, owner 3.84% to 2.52%, but A1/A2c missed: not live |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -816,3 +816,31 @@ pooled false alarms and CTU-Normal-21 is no longer the worst site. Losses stated
 0.6% (v11m caught it, FM does not); Simda (0.06%), Hancitor (0.3%) and BitcoinMiner (3.1%) stay missed. Final FM trained
 once on all design data: `_r10_cache/final_fm.pkl`, SHA-256 d0a18f0425ff020cc35b6317c037d016b37b6ae5f2418d62716104be72afe040.
 The R8 test set is still unconverted; it is converted and scored once next (`zero_day_r6_supervisor.py r10`).
+
+## R10 outcome (29 Dec 2026): the unseen R8 test set, converted and scored ONCE with the frozen design
+
+Test set: Sennoma (668 malware flows), Emotet (109,002), WannaCry (2,338), Razy (7,069); CTU-Normal-22 (106,739 benign
+flows) and CTU-Normal-32 (87,685); plus the owner TEST halves. Java 1200m heap, as pre-registered.
+
+| Variant | Malware flows (capture bootstrap 95%) | Mean over captures | Sennoma / Emotet / WannaCry / Razy | Normal FPR (95%) | Normal hosts with any alert | Owner FPR (lab / home) | Lab steps |
+|---|---|---|---|---|---|---|---|
+| E2 (live rule) | 0.06% (0.01-1.9) | 0.9% | 1.3 / 0.005 / 2.1 / 0.17% | 2.26% (1.67-2.96) | 421 of 1770 | 3.84% (3.81 / 6.08) | A1, A2c, A3, A4, A5 |
+| E2+SB (R7) | 1.66% (0.1-57.3) | 20.8% | 9.4 / 0.05 / 71.0 / 2.9% | 2.26% | 421 | 3.84% | all five |
+| **R10** | **25.4% (19.9-85.4)** | **38.9%** | 24.3 / 21.3 / 18.6 / 91.2% | **1.73% (1.19-2.37)** | **152** | **2.52% (2.48 / 5.27)** | **A3, A4, A5 only** |
+| R10+SB | 26.8% (21.4-89.8) | 56.5% | 29.8 / 21.4 / 83.3 / 91.7% | 1.73% | 152 | 2.52% | A3, A4, A5 only |
+
+All four infected hosts are alerted under every variant (Wilson 95% 51-100%, n=4).
+
+What this shows, stated plainly:
+- On four malware families never seen in any round, R10 lifts malware-flow recall from 0.06% to 25.4% (capture mean
+  0.9% to 38.9%) while LOWERING false alarms on both unseen normal networks (2.26% to 1.73%) and on the owner network
+  (3.84% to 2.52%), with far fewer benign hosts alerted (421 to 152).
+- **R10 misses lab steps A1 and A2c**, which the live rule catches (v11m caught them). The pre-registration requires
+  A1-A5 at test, so **R10 does not meet the live-switch condition and is NOT switched live.**
+- Still far from the finish line (> 95% recall): 25.4% pooled, dominated by Emotet (109k flows, 21.3%).
+- The owner home capture stays above 5% under every variant (R10 5.27%, live 6.08%; 884 flows, small).
+- Minutes to first alert are 0 for R10 because FM alerts single flows from the capture start; this is not a timing claim
+  about the malware's first action.
+
+Next idea class this points to (for a new pre-registration, not an amendment): keep v11m only for the CICIDS-style
+attacks that FM misses (A1/A2c) without adding back its false alarms, e.g. v11m at a much lower budget beside FM.
