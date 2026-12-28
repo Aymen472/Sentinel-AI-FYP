@@ -68,6 +68,7 @@ def prep(name):
         normals = list(d["normals"])
     np.savez_compressed(CACHE / f"{name}.npz", X=X[keep], att=att[keep], sites=sites[keep],
                         cal=np.asarray(d["cal"], bool)[keep], test=np.asarray(d["test"], bool)[keep], e2=e2[keep],
+                        src=np.asarray(d["src"]).astype(str)[keep], secs=np.asarray(d["secs"], float)[keep],
                         normals=np.array(normals), bots=np.array([b for b in d["bots"] if b not in EXCLUDE]),
                         feats=np.array(F))
     print("prep", name, int(keep.sum()), "flows", int(att[keep].sum()), "malware", flush=True)

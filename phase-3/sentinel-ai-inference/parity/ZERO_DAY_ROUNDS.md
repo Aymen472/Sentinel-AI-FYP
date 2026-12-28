@@ -31,6 +31,7 @@ Rules for every round:
 | R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
 | R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
 | R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (8b3bff1) | design failed in both runs (no budget keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.6-79.5% vs E2 59.5%); test set NOT scored, stays unseen |
+| R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -737,3 +738,28 @@ site where the live rule itself is above 5%.
   converted or scored; they remain unseen and may serve as the next round's test set, re-pre-registered with that
   round's design frozen first (as R7 reused R6's).
 - The final FM was trained in neither run (it is only trained when a budget is chosen). Nothing goes live.
+
+## R9 pre-registration (written 29 Dec 2026, before any R9 design run; the R8 test set is still unconverted)
+
+**New idea class: host corroboration of the multi-family flow model.** R8 showed that FM finds families the live rule
+misses on held-out sets, but its scattered single-flow false alarms push one network (CTU-Normal-21) up at every budget.
+Malware repeats itself on its host; most benign false alarms are isolated. R9 counts an FM alert only when its host
+repeats it.
+- FM: exactly the R8 recipe (features, XGBoost settings, seed 20261229, 30,000-flow cap, equal capture weights, same
+  training data, per-site thresholds at budget B; malware captures use the median Normal threshold; owner uses the
+  higher of lab and home TRAIN-half thresholds).
+- **FMc(B, k):** an FM flow alert from source address h at time t counts only if h has at least k FM flow alerts in the
+  30 minutes up to t (causal, the flow itself included). k from {3, 10, 30}, B from {0.5%, 1%, 2%, 5%}: 12 settings.
+  FMc alerts do not feed the E2 escalation.
+- Design (`zero_day_r9_table.py design`, SEEN data only): the R8 leave-one-SET-out folds (R2b, R3, R4, R5, R6, owner),
+  the R8 rule (every held-out benign site under 5% flow FPR with E2+FMc, or not above E2 alone where E2 is at or over
+  5%), chosen = highest pooled held-out malware recall (tie: lower pooled FPR), capture-clustered bootstrap 95%
+  intervals. **One run, no amendment:** if no setting passes, R9 fails at design and the test set stays unscored.
+  The final FM is trained once on all design data, its SHA-256 written, and frozen with the chosen (B, k).
+- Known limits stated now: corroboration delays the first alert until k alerts exist; a quiet malware host with few
+  flows (Hancitor, Simda) cannot be helped by it; FM keeps the R8 risk of learning the lab.
+
+**R9 final test data:** the R8 test set, unchanged and still never converted or scored: Stratosphere 262 Sennoma,
+264-1 Emotet, 270 WannaCry, 274 Razy, CTU-Normal-22, CTU-Normal-32, with the R8 labels, checks and Java setting.
+**Metrics:** as R8, variants no escalation, E2, E2+SB (R7 frozen), E2+FMc, E2+SB+FMc. Finish line and live-switch rule
+unchanged.
