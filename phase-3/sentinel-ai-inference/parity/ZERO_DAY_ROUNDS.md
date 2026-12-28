@@ -28,6 +28,7 @@ Rules for every round:
 | R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
 | R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
 | R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
+| R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -451,3 +452,53 @@ What this means:
   detector is a botnet/C2 detector; it is not a general malware detector.
 - Counting: R4 and R5 are two rounds in a row without gain. Under the owner's 26 Dec amendment the study does not stop;
   the next round (R6) must use a genuinely different idea class.
+
+## R6 pre-registration (written 28 Dec 2026, before any R6 download, design run or scoring)
+
+**New idea class (owner's 26 Dec amendment): a supervised host-window model.** R2-R5 used flow models trained on
+CICIDS2017 (+ CSE-2018 benign) with host rules on top. R5 showed that families unlike the training botnets are almost
+not seen. R6 learns host *behaviour* per 15-minute window instead, from many families and networks.
+- Features (`host_window.py`): per local (private, unicast) host and 15-minute bin, 20 shares and counts: flows, peers,
+  ports, peer/port entropy, top-peer and top-port share, UDP, DNS, non-standard-port (not 53/80/123/443), zero-payload,
+  small-flow and public-peer shares, mean log duration and bytes, out/in bytes, inter-arrival CV, and causal 6-hour
+  persistence of the window's peers. No IP address or port number is a feature. Protocol-0 artefact rows are dropped.
+- Model: XGBoost (300 trees, depth 4, fixed seed 20261228); each capture/network weighted equally, both classes the same
+  total weight (`zero_day_r6_table.py`).
+- Training data (all SEEN): R2b, R3, R4 (without 323 Trickster, invalid label), R5 malware and CTU-Normal captures;
+  CSE-2018 bot victims (windows with a C2 flow = malware; other victim windows left out; other hosts = benign);
+  CICIDS2017 Monday hosts (benign); the owner's lab 21 Dec and home 23 Dec TRAIN halves (benign; windows with a lab
+  attack flow left out). The owner's TEST halves are never used for training or design.
+- Variant scored: **E2+HW** = E2 (the live combo rule, per-site calibration exactly as R3-R5) OR the flow's local host
+  has a window score at or above the HW threshold in the flow's bin. Compared with E2 alone and no escalation.
+- HW threshold: the highest score so that at most a budget B of benign flows (each benign network weighted equally)
+  fall in alerted windows of the training data. B is chosen from {0.2%, 0.5%, 1%, 2%} by
+  `zero_day_r6_table.py design` on SEEN data only: leave-one-capture-out (each R2b-R5 capture and each owner TRAIN half
+  held out in turn); allowed B = every held-out benign site under 5% flow FPR with E2+HW; chosen = highest pooled
+  malware-flow recall. The chosen B and the design numbers are committed before any R6 test flow exists. The final model
+  is then trained once on all design data and frozen.
+- Known limit, stated now: the HW part alerts at the end of a 15-minute bin, so it is up to 15 minutes late.
+
+**R6 final test data.** Selection rule fixed before downloading any of them:
+- From Stratosphere CTU-Malware-Capture-Botnet-352-1 onward (index checked 352-419 on 28 Dec), in number order, every
+  capture that has one main pcap of 15-600 MB (helper pcaps under 2 MB are ignored), a specific family name in the README
+  (not empty, "100 malware", or a generic engine label such as "Trojan:Win32/Wacatac.B!ml" or "Trojan/Miner/CoinMiner"),
+  and a family not used in an earlier round or earlier in this list.
+- Result: 352 CoinStealer (2018-05-04_win19.pcap, host 192.168.1.129), 353 Simda (2018-05-07_capture.pcap, README names
+  no host), 364 HtBot/Proxyback (2018-05-08_capture-win-20.pcap, host 192.168.1.130), 371 Trojan.Dynamer
+  (2017-2-20_win10.pcap, host 192.168.1.120), 409 Hancitor (2021-11-15_win4.pcap, host 192.168.1.114). Only five
+  qualify (373 is HtBot again; 354/355/369/372 are over 600 MB; 400 is a generic engine label; the rest are under 15 MB or
+  unnamed).
+- Normal: unused CTU-Normal captures with one main pcap of 15-900 MB, in number order, skipping any whose pcap has the
+  same date and file name as a used capture (CTU-Normal-12 = 2013-12-17_capture1 like Normal-7): CTU-Normal-14
+  (Windows 7, home ISP, 403 MB), -18 (Windows 7, Facebook chat, 16 MB), -30 (Kali Linux, top-500 HTTPS sites, 833 MB).
+- Labels: malware = flows to or from the README's infected host; Normal = flows to or from the README's normal host.
+  Where the README names no host (353, all three Normal), the labelled host is the busiest private host with flows to
+  public addresses (Protocol-0 rows ignored), decided by the supervisor before scoring and written to the log.
+- Same checks as R5 before scoring: truncation and SHA-256 (committed after download), payload, and the host check (a
+  README-named host must be the busiest private host with public traffic; a failing capture is replaced by the next
+  eligible capture in number order, recorded here before scoring).
+
+**Metrics:** as in R5 (malware flows pooled and per capture, hosts caught and minutes to first alert, Normal FPR and
+escalated hosts, owner FPR on the TEST halves, lab steps A1-A5) for no escalation, E2 and E2+HW. **Finish line**
+unchanged. A live switch needs a gain on the unseen set AND owner FPR under 5% with A1-A5, and a report to the owner
+first.
