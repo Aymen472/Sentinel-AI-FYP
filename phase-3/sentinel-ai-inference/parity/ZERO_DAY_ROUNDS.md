@@ -31,7 +31,7 @@ Rules for every round:
 | R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
 | R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
 | R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (8b3bff1) | design failed in both runs (no budget keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.6-79.5% vs E2 59.5%); test set NOT scored, stays unseen |
-| R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (this commit) | pending |
+| R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (1f2f319) | design failed (one run): no (B, k) keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.5-84.6% vs E2 59.5%; test set NOT scored, stays unseen |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -763,3 +763,18 @@ repeats it.
 264-1 Emotet, 270 WannaCry, 274 Razy, CTU-Normal-22, CTU-Normal-32, with the R8 labels, checks and Java setting.
 **Metrics:** as R8, variants no escalation, E2, E2+SB (R7 frozen), E2+FMc, E2+SB+FMc. Finish line and live-switch rule
 unchanged.
+
+## R9 outcome (29 Dec 2026): the design rule rejects all 12 settings in the single run; the test set was not scored
+
+Held-out sets (leave-one-SET-out), E2+FMc vs E2 alone (59.5% malware flows, capture mean 49.8%):
+- B=0.5%: k=3 73.2% (FPR 2.80%), k=10 72.9% (2.77%), k=30 69.5% (2.63%); worst site CTU-Normal-21 5.72 / 5.59 / 5.28%
+  against 5.003% for E2 alone.
+- B=1%: 77.8 / 77.4 / 74.4%, worst Normal-07 6.05 / 5.82% or Normal-21 5.54%.
+- B=2%: 78.6 / 77.9 / 74.8%, worst Normal-07 about 12-13%. B=5%: 84.6 / 83.1 / 78.7%, owner lab about 35%.
+Host corroboration removes some isolated false alarms (Normal-21 5.72% to 5.28% as k rises at B=0.5%) but not all:
+benign hosts there repeat their FM alerts too. No amendment (pre-registered). R9 fails at design; the R8 test set
+stays unconverted and unseen.
+
+What R8 and R9 together show: a flow model trained on many seen families adds 10-25 points of held-out malware recall,
+but always adds some false alarms; CTU-Normal-21, where the live rule alone is already 5.003%, rejects any addition.
+Under the current rule, an added detector can only pass if it adds no false alarm at all on such a network.
