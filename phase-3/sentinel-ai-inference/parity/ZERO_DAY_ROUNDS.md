@@ -30,7 +30,7 @@ Rules for every round:
 | R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
 | R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
 | R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
-| R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (this commit) | pending |
+| R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (8b3bff1) | design failed in both runs (no budget keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.6-79.5% vs E2 59.5%); test set NOT scored, stays unseen |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -722,3 +722,18 @@ extended downward with 0.1% and 0.2% (the grid R6/R7 already used started at 0.2
 same rule (every held-out benign site under 5%, or not above E2 where E2 is at or over 5%), same choice (highest pooled
 held-out malware recall). This is a second look at seen data and is reported as such; if no budget passes, R8 fails at
 design and the test set stays unscored.
+
+## R8 outcome (29 Dec 2026): the design rule rejects every budget in both runs; the R8 test set was not scored
+
+Run 2 (budgets 0.1%, 0.2%, 0.5%, 1%, 2%; held-out sets): pooled malware flows with E2+FM 69.6 / 71.3 / 73.7 / 78.5 /
+79.5% vs 59.5% for E2 alone (capture mean 66.9-77.6% vs 49.8%); pooled benign FPR 2.45-4.09%. Even at 0.1% FM adds 0.5
+points on CTU-Normal-21 (5.51% vs 5.003% for E2 alone), so no budget is allowed. CTU-Normal-21 is the one seen benign
+site where the live rule itself is above 5%.
+- What it shows: training on many seen families clearly helps on held-out sets of OTHER families (Mansabo, XMRig,
+  WebCompanion, Dridex, NSIS, Sathurbot), but every budget costs some false alarms on every network, and the rule allows
+  none where the live rule is already over 5%. Simda, Hancitor and BitcoinMiner stay unseen by FM.
+- No third look: amending again after two runs would be tuning on the design result. R8 is recorded as failed at design.
+- The R8 test captures (262, 264-1, 270, 274, Normal-22, Normal-32) were being downloaded (SHA-256 written to sha256.json as each finished) but were never
+  converted or scored; they remain unseen and may serve as the next round's test set, re-pre-registered with that
+  round's design frozen first (as R7 reused R6's).
+- The final FM was trained in neither run (it is only trained when a budget is chosen). Nothing goes live.
