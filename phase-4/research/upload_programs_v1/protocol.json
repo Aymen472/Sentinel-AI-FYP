@@ -25,5 +25,18 @@
     "recorded": "every 4663 event of each step per program, and the alert that the normal 10-minute job wrote"
   },
   "decision": "The rule stays live only if control is quiet and upload gives a high alert. If the view step gives no medium alert or the download step gives an alert, that is reported; a change of the rule then needs a dated addition to this file and a repeated test of that step",
-  "honesty": ["one test per case on one PC is not a detection rate", "false-alarm rate in daily use is unknown", "for a type the browser can show, view and upload are expected to look the same", "copying the file out of the folder first, or renaming the program, evades the rule", "nothing is blocked"]
+  "honesty": [
+    "one test per case on one PC is not a detection rate",
+    "false-alarm rate in daily use is unknown",
+    "for a type the browser can show, view and upload are expected to look the same",
+    "copying the file out of the folder first, or renaming the program, evades the rule",
+    "nothing is blocked"
+  ],
+  "additions": [
+    {
+      "utc": "2026-12-28T14:42Z",
+      "before": "replay and live test",
+      "change": "Opening a subfolder is logged with the same access bit as reading a file. Names that are folders on this PC when the job runs are ignored. The later test step (download) also shows the listing of the test subfolder in the browser; expected: no alert"
+    }
+  ]
 }
