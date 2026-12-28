@@ -1,0 +1,45 @@
+{
+  "name": "real_file_use_v1: false alarms of the live file rules on real people, and candidate rules 2.6",
+  "written_before": "any count per user, any alert rate and any detection rate on CLUE-LDS was computed. Seen before: the publisher's description and, on the first weeks of the partly downloaded file (July and August 2017), the field names, event types, one example per type, number of accounts, and logins per clock hour",
+  "data": {"name": "CLUE-LDS (Cloud-based User Entity Behavior Analytics Log Data Set)", "source": "https://zenodo.org/record/7119953", "file": "clue.zip", "size": "635.1 MB", "md5": "9e318370f96b68077667e9cdc05f26a5", "licence": "CC BY 4.0", "labels": "none; the publisher does not mark attacks. Normal use is ASSUMED"},
+  "frozen_models": "phase-4/models is only read; no model is used in this study",
+  "counterpart_of_a_protected_file_read": {
+    "event": "type file_accessed with params.path; user = uid with uidType name (accounts shown only as an IP address are public-link visitors and are left out)",
+    "different_file": "distinct lower-case path per user; a path that is the parent folder of another path in the same set is dropped, and the root folder is dropped, as in data_theft_signals._files_only",
+    "difference_to_live": "a cloud store is not a Windows protected folder: every file counts here, sync clients open files without the person, and saving a file also opens it. This is a hard test, not the same situation"
+  },
+  "time_zone": "Europe/Vienna with summer time (publisher is Austrian; an assumption). Hours and days are local. The repeated hour in autumn is one hour",
+  "service_like_accounts": "fixed rule, independent of file counts: an account that opens files in 18 or more different clock hours of one local day on at least 3 days AND on at least 10% of its active days. Left out of the main result, as SYSTEM and service identities are in live scoring; the result with them included is reported too",
+  "split": "sha256(uid) as utf-8, first byte even = half A, odd = half B. Half B is counted per user-day only after the freeze file is committed, and scored once",
+  "false_alarm": {
+    "unit": "active user-day = local day with at least one counted file_accessed of a person account; alert = at least one file rule (hour, day, week) fires that day",
+    "target": "at most 0.5% of active user-days, all file rules together",
+    "also": "alerts per 1000 users per working day: alert user-days on Monday to Friday divided by the sum over those days of accounts between their first and last active day; share of users with at least one alert; first 10 active days apart",
+    "walk_forward": "every day is judged with the same user's earlier days only, from the first day on; no warm-up days are left out"
+  },
+  "simulated_theft": {
+    "why": "the data has no attacks, so detection is on SIMULATED theft added to real behaviour",
+    "sampling": "every person account of the half gets each type once, on one random active day of its own (numpy default_rng(20261228), users in sorted order); result = share of accounts. Also split by fewer than 10 or at least 10 earlier active days",
+    "files": "unique files this user never opened, all different, not folders",
+    "types": {
+      "bulk_30": "30 files in one clock hour (random hour 9 to 17)", "bulk_100": "100 files in one clock hour (random hour 9 to 17)",
+      "slow_6h": "10 files an hour in 6 consecutive hours (start 9 to 12)",
+      "slow_15": "15 files a day on 10 consecutive working days", "slow_25": "25 files a day on 10 consecutive working days", "slow_40": "40 files a day on 10 consecutive working days"
+    },
+    "daily_spread": "files of slow_15, slow_25 and slow_40 are spread as evenly as possible over 8 clock hours from 9; the start day moves to Monday when it falls on a weekend",
+    "caught": "at least one alert on an attack day, judged with real plus added files; delay in attack days from the start (0 = first day)",
+    "caught_by_the_attack": "reported too: the same among accounts whose attack days have no alert without the added files, so chance alerts are not credited"
+  },
+  "live_rules_unchanged": "rules as deployed (live-rules-2.3 part of 2.5): hour 20; slow count of the day 40; 7 days 60 with 5 new; own limit 1.5 x highest earlier quiet value after 10 days, at most 3 x. Re-implemented on hashed paths for speed; a test compares it with slow_theft.judge_files",
+  "candidates_developed_on_half_A_only": {
+    "count": ["all distinct files", "only files this user did not open in the 30 days before that day"],
+    "horizons": "one clock hour, one local day, 7 local days; alert when a count reaches its limit",
+    "limit": "clip(k x q-quantile of the user's own last 60 active days, floor, cap); fewer than 10 earlier active days: a fixed cold limit",
+    "grid": {"q": [0.9, 1.0], "k": [1.5, 2, 3], "floor (hour, day, week) = m x (20, 40, 60)": [1, 1.5, 2, 3], "cap = c x floor": [3, 5, 10], "cold limit = s x floor": [1, 2, 3, 5]},
+    "working_days": "history is counted in ACTIVE days, so weekends and holidays do not lower a limit",
+    "choice": "among settings with at most 0.40% false alarms on half A (margin for half B) and bulk_30 and bulk_100 each at most 5 points below the live rules: highest mean detection over the 6 types; ties: lower false alarms, then smaller cap. When none qualifies, more ideas may be tried on half A; every idea tried is listed in the report",
+    "freeze": "freeze.json with sha256 is committed before half B is scored"
+  },
+  "go_live_as_2_6": "only if on half B EITHER (a) false alarms at most 0.5% AND detection of every type at least that of the live rules AND false alarms not higher than theirs, OR (b) the live rules are above 0.5% and the new rules are at most 0.5% and bulk_30 and bulk_100 are each at most 5 points below the live rules. Point estimates decide; 95% intervals from 2000 bootstrap samples of users are reported. A hard upper limit is mandatory",
+  "honesty": ["cloud storage is not a Windows protected folder", "normal is assumed, not labelled", "theft is simulated", "one organisation's data", "a failed target is reported as failed and changes nothing live"]
+}
