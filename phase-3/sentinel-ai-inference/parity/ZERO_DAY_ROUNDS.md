@@ -28,7 +28,7 @@ Rules for every round:
 | R3 (26 Dec) | CTU-13 bot pcaps scenarios 2, 3, 12, 13 + CTU-Normal-23/28 (below) | yes (bea12b7) | Not met. v11m+beacon v2, per-site, with host escalation: 87.4% bot flows / 3.09% Normal FPR (owner 3.84%, A1-A5); without escalation 52.2% / 3.09%. 6/6 infected hosts caught, first alert within 0-14 min. Gain over R2b: yes. Now SEEN. |
 | R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
 | R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
-| R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (this commit) | pending |
+| R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -502,3 +502,36 @@ not seen. R6 learns host *behaviour* per 15-minute window instead, from many fam
 escalated hosts, owner FPR on the TEST halves, lab steps A1-A5) for no escalation, E2 and E2+HW. **Finish line**
 unchanged. A live switch needs a gain on the unseen set AND owner FPR under 5% with A1-A5, and a report to the owner
 first.
+
+**R6 fix (2026-12-28, after the first prep, before any design number).** The first prep of R2b gave 0 malware windows:
+CTU-13 bot hosts are the university's public 147.32.84.x addresses, and `host_window.endpoint_rows` kept only private
+hosts. The labelled host of every CTU capture is now also a local host (`extra_local`); nothing else changes, and all
+R6 test hosts are private 192.168.1.x / README-less busiest private hosts, so the test path is unaffected. The R2b cache
+was deleted and rebuilt.
+
+## R6 outcome (28 Dec 2026): the design rule rejects every budget; the R6 test set was not scored
+
+`zero_day_r6_table.py design` (leave-one-capture-out on SEEN data, `zero_day_r6_design.json`) found no budget that
+keeps every held-out benign site under 5% flow FPR, so by the pre-registered rule the HW part is not used and there is
+nothing new to test. The eight R6 test captures were downloaded and hashed (11e5684) but never converted or scored:
+they stay unseen and can serve a later round.
+
+| Budget B | Malware flows, E2+HW (pooled held-out) | Malware flows, E2 alone | Benign flow FPR, E2+HW | Benign FPR, E2 alone |
+|---|---|---|---|---|
+| 0.2% | 89.7% | 49.8% | 21.5% | 2.2% |
+| 0.5% | 92.0% | 49.8% | 22.5% | 2.2% |
+| 1% | 93.7% | 49.8% | 23.6% | 2.2% |
+| 2% | 94.1% | 49.8% | 24.2% | 2.2% |
+
+At B = 0.2%, the held-out benign sites that break the rule are: owner lab TRAIN half 59.3% (E2 alone 1.6%),
+CTU-Normal-7 98.1% (2.7%), CTU-Normal-33 93.1% (3.5%), CTU-Normal-26 22.2%, owner home TRAIN half 8.0% (4.2%),
+CTU-Normal-21 5.0%.
+- Reading: the window model separates the malware captures very well (most held-out malware captures 85-100%), but
+  any benign network it has not seen looks "malicious" to it. The cause is probably too little benign diversity:
+  2,461 benign windows from 15 networks against 11,441 malware windows. With so few benign windows, a model can learn
+  "this kind of network" instead of "this behaviour". This is a reading of the numbers, not a tested cause.
+- The high design recall must NOT be quoted as a result: it comes with 21-24% benign FPR and fails the rule.
+- Live system unchanged (v11m_combo with E2).
+- Next idea class (R7), to be pre-registered before any run: either a far larger and more varied benign window corpus
+  (many normal networks) or a per-host self-baseline (each host compared only with its own past), so that an unseen
+  network is not judged against other networks.

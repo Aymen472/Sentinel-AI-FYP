@@ -24,6 +24,16 @@ class HostWindowTest(unittest.TestCase):
         self.assertEqual(sorted(r["host"]), ["10.0.0.5", "10.0.0.5", "10.0.0.9"])
         self.assertNotIn(2, set(r["flow"]))
 
+    def test_extra_local_public_host(self):
+        f = pd.DataFrame([("147.32.84.165", "8.8.8.8", 53, 17, 10, 50, 80)],
+                         columns=["src", "dst", "dport", "proto", "t", "fb", "bb"])
+        args = (f["src"], f["dst"], f["dport"], f["proto"], f["t"], f["fb"], f["bb"], np.ones(1), np.ones(1),
+                np.full(1, 1e6))
+        self.assertTrue(H.endpoint_rows(*args).empty)
+        r = H.endpoint_rows(*args, extra_local={"147.32.84.165"})
+        self.assertEqual(list(r["host"]), ["147.32.84.165"])
+        self.assertEqual(float(r["out"].iloc[0]), 50.0)
+
     def test_shares_and_direction(self):
         r = _rows([("10.0.0.5", "8.8.8.8", 53, 17, 10, 50, 80), ("10.0.0.5", "1.1.1.1", 4444, 6, 20, 100, 0)])
         f = H.window_features(r).loc[("10.0.0.5", 0)]
