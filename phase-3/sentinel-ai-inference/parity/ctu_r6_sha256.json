@@ -1,0 +1,58 @@
+{
+  "mal_352_coinstealer": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-352-1/2018-05-04_win19.pcap",
+    "bytes": 573121517,
+    "sha256": "dc2d57401727df5df4b053ae56a088b99ab24fd74b714373275981c95fa8b58c",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_353_simda": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-353-1/2018-05-07_capture.pcap",
+    "bytes": 32459260,
+    "sha256": "cb51116eaa61181a6d34614cd958ea9febbb1d66072e4190b99e04f9985e0af3",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_364_htbot": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-364-1/2018-05-08_capture-win-20.pcap",
+    "bytes": 573204932,
+    "sha256": "bad78e8d3afc8e583fa375e88960399e1c444f50aaa0b1dc4911428d7df65c1e",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_371_dynamer": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-371-1/2017-2-20_win10.pcap",
+    "bytes": 486426306,
+    "sha256": "90d92f951142297c440311cf311168f41bdbb928439e184fe6cd74fbf2e0b968",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_409_hancitor": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-409-1/2021-11-15_win4.pcap",
+    "bytes": 19981154,
+    "sha256": "f35b3ebec89fe8f3b97cae6348b2b518c7400bcdfeaadf51d540862ee21d3d54",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_14": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-14/2017-07-23_capture-winFull.pcap",
+    "bytes": 422654303,
+    "sha256": "76317977dd5eeea4af1f9cc1ebf2fa6887d241e03cf7c8eeffd3bbcdea9db7f9",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "normal_18": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-18/2017-09-05_capture-win4.pcap",
+    "bytes": 16753738,
+    "sha256": "e09df1ac62d9753ed2360373915427432292192dc06e20572e45716a2932c8ce",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_30": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-30/2017-05-01_normal.pcap",
+    "bytes": 872945153,
+    "sha256": "28ea56fbba088bb17fd3c6ef18c2afb421d3f9d3fb6c2f3724d5a59872723d4f",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  }
+}
