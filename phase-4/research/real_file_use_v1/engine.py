@@ -31,46 +31,68 @@ def files_only(s: set, parent: dict) -> set:
     return s - {parent[x] for x in s}
 
 
-def judge_live(by_day: dict, parent: dict, rows: dict, days) -> None:
-    """Add rows[day] = (slow day count, slow week count, bulk hour, fired) for the given days in order; earlier rows must exist."""
+def judge_live(by_day: dict, parent: dict, rows: dict, days, cache=None) -> None:
+    """Add rows[day] = (slow day count, slow week count, bulk hour, fired) for the given days in order. rows may only hold days
+    before the first of them. cache keeps per-day sets between calls with the same by_day."""
+    cache = {} if cache is None else cache
+
+    def day_sets(d):  # (slow files, all files, a bulk hour)
+        if d not in cache:
+            slow, whole, bulk = set(), set(), False
+            for s in by_day[d].values():
+                whole |= s
+                if len(files_only(s, parent)) < HOUR:
+                    slow |= s
+                else:
+                    bulk = True
+            cache[d] = (slow, whole, bulk)
+        return cache[d]
+    quiet = [r for r in rows.values() if not r[3] and not r[2]]
+    top = [max((r[0] for r in quiet), default=None), max((r[1] for r in quiet), default=None)]
     for day in days:
-        hours = by_day[day]
-        slow = _slow(hours, parent)
-        n_day, bulk = len(files_only(slow, parent)), any(len(files_only(s, parent)) >= HOUR for s in hours.values())
-        before = [r for d, r in rows.items() if d < day]
-        quiet = [r for r in before if not r[3] and not r[2]]
-        lim_d, lim_w = own_limit(DAY, [r[0] for r in quiet], len(before)), own_limit(WEEK, [r[1] for r in quiet], len(before))
+        slow, _, bulk = day_sets(day)
+        lim_d, lim_w = (own_limit(fixed, [] if t is None else [t], len(rows)) for fixed, t in ((DAY, top[0]), (WEEK, top[1])))
         week, seen = set(slow), set()
         for d in range(day - WEEK_DAYS + 1, day):
             if d in by_day:
-                seen = seen.union(*by_day[d].values())
+                other, whole, _ = day_sets(d)
+                seen |= whole
                 if d not in rows or rows[d][3] != "day":
-                    week |= _slow(by_day[d], parent)
-        n_week, new = len(files_only(week, parent)), len(files_only(slow, parent) - seen)
-        rows[day] = (n_day, n_week, bulk, "day" if n_day >= lim_d else ("week" if n_week >= lim_w and new >= MIN_NEW_TODAY else None))
+                    week |= other
+        n_day, n_week, new = len(files_only(slow, parent)), len(files_only(week, parent)), len(files_only(slow, parent) - seen)
+        fired = "day" if n_day >= lim_d else ("week" if n_week >= lim_w and new >= MIN_NEW_TODAY else None)
+        rows[day] = (n_day, n_week, bulk, fired)
+        if not fired and not bulk:
+            top = [n_day if top[0] is None else max(top[0], n_day), n_week if top[1] is None else max(top[1], n_week)]
 
 
-def _slow(hours: dict, parent: dict) -> set:
-    return set().union(*(s for s in hours.values() if len(files_only(s, parent)) < HOUR))
+class Counts:
+    """FEATURES of one user. Added theft files are new, unique and no folders, so they simply add to every count."""
 
+    def __init__(self, by_day: dict, parent: dict):
+        self.by_day, self.parent, self.hours, self.new, self.whole = by_day, parent, {}, {}, {}
+        last = {}
+        for d in sorted(by_day):
+            per_hour, whole = {}, set()
+            for h, s in by_day[d].items():
+                f = files_only(s, parent)
+                per_hour[h] = (len(f), sum(last.get(x, -10**9) < d - NEW_DAYS for x in f))
+                whole |= s
+            self.hours[d], self.whole[d] = per_hour, whole
+            self.new[d] = {x for x in files_only(whole, parent) if last.get(x, -10**9) < d - NEW_DAYS}
+            last.update(dict.fromkeys(whole, d))
 
-def counts(by_day: dict, parent: dict, days, last_open=None) -> list:
-    """FEATURES for each of the given days."""
-    out, new_of = [], {}
-
-    def new(d):  # new files of a day per hour, and in the whole day
-        if d not in new_of:
-            old = set().union(*(s for b in range(d - NEW_DAYS, d) if b in by_day for s in by_day[b].values()))
-            new_of[d] = (max(len(files_only(s, parent) - old) for s in by_day[d].values()),
-                         files_only(set().union(*by_day[d].values()), parent) - old)
-        return new_of[d]
-    for d in days:
-        back = [b for b in range(d - WEEK_DAYS + 1, d + 1) if b in by_day]
-        whole = set().union(*by_day[d].values())
-        out.append((max(len(files_only(s, parent)) for s in by_day[d].values()), len(files_only(whole, parent)),
-                    len(files_only(set().union(*(s for b in back for s in by_day[b].values())), parent)),
-                    new(d)[0], len(new(d)[1]), len(set().union(*(new(b)[1] for b in back)))))
-    return out
+    def row(self, d: int, added: dict = {}) -> tuple:
+        """added[day][clock hour] = number of theft files."""
+        real, extra = self.hours.get(d, {}), added.get(d, {})
+        hour = [max((real.get(h, (0, 0))[i] + extra.get(h, 0) for h in {*real, *extra}), default=0) for i in (0, 1)]
+        n_day = sum(extra.values())
+        back = range(d - WEEK_DAYS + 1, d + 1)
+        n_week = sum(sum(added[b].values()) for b in back if b in added)
+        days = [b for b in back if b in self.whole]
+        return (hour[0], len(files_only(self.whole.get(d, set()), self.parent)) + n_day,
+                len(files_only(set().union(*(self.whole[b] for b in days)), self.parent)) + n_week,
+                hour[1], len(self.new.get(d, ())) + n_day, len(set().union(*(self.new[b] for b in days))) + n_week)
 
 
 def load(path: Path):

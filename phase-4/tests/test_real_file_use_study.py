@@ -39,7 +39,24 @@ class SameAsLive(unittest.TestCase):
 
     def test_new_counts(self):
         f, p = {10: {240: {1, 2}}, 12: {288: {2, 3}, 289: {4}}, 50: {1200: {1}}}, {1: 0, 2: 0, 3: 0, 4: 0}
-        self.assertEqual(en.counts(f, p, [10, 12, 50]), [(2, 2, 2, 2, 2, 2), (2, 3, 4, 1, 2, 4), (1, 1, 1, 1, 1, 1)])
+        c = en.Counts(f, p)
+        self.assertEqual([c.row(d) for d in (10, 12, 50)], [(2, 2, 2, 2, 2, 2), (2, 3, 4, 1, 2, 4), (1, 1, 1, 1, 1, 1)])
+
+    def test_added_files_equal_real_new_files(self):
+        r = random.Random(3)
+        for _ in range(30):
+            by_day = {d: {d * 24 + h: {r.randint(1, 40) for _ in range(r.randint(1, 15))} for h in r.sample(range(24), 3)}
+                      for d in r.sample(range(100, 130), 12)}
+            parent, added, full, k = {x: 0 for x in range(1, 41)}, {}, {d: dict(h) for d, h in by_day.items()}, -2
+            for d in range(110, 114):
+                added[d] = {d * 24 + h: r.randint(1, 9) for h in (9, 10)}
+                for h, n in added[d].items():
+                    full.setdefault(d, {})[h] = full.get(d, {}).get(h, set()) | set(range(k - n, k))
+                    parent.update(dict.fromkeys(range(k - n, k), -1))
+                    k -= n
+            a, b = en.Counts(by_day, parent), en.Counts(full, parent)
+            for d in sorted(full):
+                self.assertEqual(a.row(d, added), b.row(d))
 
 
 if __name__ == "__main__":
