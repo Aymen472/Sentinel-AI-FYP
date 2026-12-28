@@ -801,3 +801,18 @@ rule does with v11m. Because v11m's alerts are removed, total alerts can fall as
 
 **R10 final test data:** the R8 test set, unchanged and still never converted or scored, with the R8 labels, checks
 and Java setting. **Metrics:** as R8; variants no escalation, E2 (live), E2+SB (R7 frozen), R10, R10+SB.
+
+**R10 design (29 Dec 2026, single run, seen data only): B=0.5% chosen.** Held-out sets (leave-one-SET-out), R10 vs the
+live rule recomputed on the same flows:
+
+| B | Allowed | Malware flows R10 vs E2 | Capture mean R10 vs E2 | Benign FPR R10 vs E2 | Worst site |
+|---|---|---|---|---|---|
+| 0.2% | yes | 84.0% vs 59.5% | 76.0% vs 49.8% | 1.30% vs 2.28% | Normal-07 3.21% |
+| 0.5% | yes (chosen) | 84.5% vs 59.5% | 77.0% vs 49.8% | 1.61% vs 2.28% | Normal-07 4.08% (E2 2.66%) |
+| 1% | no | 84.8% vs 59.5% | 78.0% vs 49.8% | 2.11% vs 2.28% | Normal-07 5.41% |
+
+Capture bootstrap 95% at 0.5%: malware 58.5-96.9% (E2 28.6-74.8%), benign FPR 1.35-1.87%. Replacing v11m LOWERS the
+pooled false alarms and CTU-Normal-21 is no longer the worst site. Losses stated now: Dynamer falls from 91.2% (E2) to
+0.6% (v11m caught it, FM does not); Simda (0.06%), Hancitor (0.3%) and BitcoinMiner (3.1%) stay missed. Final FM trained
+once on all design data: `_r10_cache/final_fm.pkl`, SHA-256 d0a18f0425ff020cc35b6317c037d016b37b6ae5f2418d62716104be72afe040.
+The R8 test set is still unconverted; it is converted and scored once next (`zero_day_r6_supervisor.py r10`).
