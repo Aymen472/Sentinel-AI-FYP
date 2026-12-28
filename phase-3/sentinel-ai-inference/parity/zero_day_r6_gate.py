@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ctypes
 import subprocess
+import os
 import sys
 import time
 from datetime import datetime
@@ -15,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LOG = HERE / "zero_day_r6_gate.log"
 PY = sys.executable.replace("pythonw.exe", "python.exe")
-MIN_MB = 2500
+MIN_MB = int(os.environ.get("ZD_MIN_MB", "2500"))
 HOLD = HERE / "zero_day_r6_gate.HOLD"  # while this file exists, no step starts (coordination with the CNI test)
 CORE = {"sentinel-dashboard", "sentinel-compliance", "sentinel-elasticsearch", "sentinel-kibana", "sentinel-authelia",
         "sentinel-mfa-proxy", "sentinel-logstash"}

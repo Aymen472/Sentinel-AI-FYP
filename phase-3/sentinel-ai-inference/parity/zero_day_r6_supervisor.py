@@ -13,6 +13,7 @@ import ipaddress
 import json
 import msvcrt
 import subprocess
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -31,6 +32,9 @@ PCAPS = R2.ML / "data" / "ctu_r6"
 # R7 reuses the never-scored R6 test set (ZERO_DAY_ROUNDS.md R7): "python zero_day_r6_supervisor.py r7"
 ROUND = sys.argv[1] if len(sys.argv) > 1 else "r6"
 OUT = Z.R6_FLOWS
+# exporter memory setting (28 Dec 2026): 1200m heap gave a byte-identical CSV to 2g on mal_364_htbot
+JHEAP = os.environ.get("ZD_JHEAP", "2g")
+JMEM = os.environ.get("ZD_JMEM", "2600m")
 
 
 def _private_host(x: str) -> bool:
@@ -74,8 +78,8 @@ def main():
         G.wait_ok(f"java_{key}")
         name = f"zd6-{key.replace('_', '-')}"
         subprocess.run(["docker", "rm", "-f", "-v", name], capture_output=True, creationflags=R2.NO_WINDOW)
-        ok = R2.run("java", ["docker", "run", "--name", name, "--network", "none", "--memory", "2600m",
-                             "-e", "JAVA_TOOL_OPTIONS=-Xmx2g", "-v", f"{p}:/in/x.pcap:ro", "-v", "/fout",
+        ok = R2.run("java", ["docker", "run", "--name", name, "--network", "none", "--memory", JMEM,
+                             "-e", f"JAVA_TOOL_OPTIONS=-Xmx{JHEAP}", "-v", f"{p}:/in/x.pcap:ro", "-v", "/fout",
                              "--entrypoint", "sh", "sentinel-cicflowmeter:98a5eba", "-c",
                              "cp /in/x.pcap /fout/in.pcap && java -Djava.library.path=/opt/cfm/lib/native "
                              "-cp '/opt/cfm/lib/*' cic.cs.unb.ca.ifm.Cmd /fout/in.pcap /fout; s=$?; "
