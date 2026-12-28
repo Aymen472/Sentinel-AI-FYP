@@ -1,0 +1,298 @@
+{
+ "main": {
+  "service_like_accounts": 4,
+  "live": {
+   "accounts": 144,
+   "user_days": 16243,
+   "alert_days": 2767,
+   "false_alarm_pct": 17.035,
+   "per_1000_users_per_working_day": 60.013,
+   "bulk_30": 100.0,
+   "bulk_100": 100.0,
+   "slow_6h": 95.833,
+   "slow_15": 70.833,
+   "slow_25": 70.833,
+   "slow_40": 100.0,
+   "first_10_days_pct": 18.493,
+   "later_days_pct": 16.937,
+   "accounts_with_an_alert_pct": 56.944,
+   "share_of_alerts_from_top_5pct_accounts": 47.235,
+   "bulk_30_detail": {
+    "caught_by_the_attack_pct": 100.0,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 100.0,
+    "median_delay_days": 0.0
+   },
+   "bulk_100_detail": {
+    "caught_by_the_attack_pct": 100.0,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 100.0,
+    "median_delay_days": 0.0
+   },
+   "slow_6h_detail": {
+    "caught_by_the_attack_pct": 95.489,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 90.625,
+    "median_delay_days": 0.0
+   },
+   "slow_15_detail": {
+    "caught_by_the_attack_pct": 62.162,
+    "under_10_days_history_pct": 93.59,
+    "10_or_more_pct": 43.939,
+    "median_delay_days": 3.0
+   },
+   "slow_25_detail": {
+    "caught_by_the_attack_pct": 63.793,
+    "under_10_days_history_pct": 94.805,
+    "10_or_more_pct": 43.284,
+    "median_delay_days": 2.0
+   },
+   "slow_40_detail": {
+    "caught_by_the_attack_pct": 100.0,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 100.0,
+    "median_delay_days": 0.0
+   },
+   "ci95": {
+    "false_alarm_pct": [
+     12.503,
+     22.861
+    ],
+    "per_1000_users_per_working_day": [
+     40.04,
+     84.786
+    ],
+    "bulk_30": [
+     100.0,
+     100.0
+    ],
+    "bulk_100": [
+     100.0,
+     100.0
+    ],
+    "slow_6h": [
+     92.361,
+     98.611
+    ],
+    "slow_15": [
+     63.194,
+     78.472
+    ],
+    "slow_25": [
+     63.194,
+     78.472
+    ],
+    "slow_40": [
+     100.0,
+     100.0
+    ]
+   },
+   "alert_days_by_rule": {
+    "hour": 2676,
+    "day": 66,
+    "week": 25
+   }
+  },
+  "new": {
+   "accounts": 144,
+   "user_days": 16243,
+   "alert_days": 2033,
+   "false_alarm_pct": 12.516,
+   "per_1000_users_per_working_day": 44.878,
+   "bulk_30": 86.806,
+   "bulk_100": 91.667,
+   "slow_6h": 89.583,
+   "slow_15": 79.861,
+   "slow_25": 82.639,
+   "slow_40": 88.194,
+   "first_10_days_pct": 29.648,
+   "later_days_pct": 11.366,
+   "accounts_with_an_alert_pct": 56.944,
+   "share_of_alerts_from_top_5pct_accounts": 41.171,
+   "bulk_30_detail": {
+    "caught_by_the_attack_pct": 85.606,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 68.333,
+    "median_delay_days": 0.0
+   },
+   "bulk_100_detail": {
+    "caught_by_the_attack_pct": 91.045,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 80.645,
+    "median_delay_days": 0.0
+   },
+   "slow_6h_detail": {
+    "caught_by_the_attack_pct": 88.372,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 76.562,
+    "median_delay_days": 0.0
+   },
+   "slow_15_detail": {
+    "caught_by_the_attack_pct": 75.0,
+    "under_10_days_history_pct": 97.436,
+    "10_or_more_pct": 59.091,
+    "median_delay_days": 3.0
+   },
+   "slow_25_detail": {
+    "caught_by_the_attack_pct": 79.167,
+    "under_10_days_history_pct": 98.701,
+    "10_or_more_pct": 64.179,
+    "median_delay_days": 2.0
+   },
+   "slow_40_detail": {
+    "caught_by_the_attack_pct": 85.593,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 74.242,
+    "median_delay_days": 0.0
+   },
+   "ci95": {
+    "false_alarm_pct": [
+     11.106,
+     13.914
+    ],
+    "per_1000_users_per_working_day": [
+     33.692,
+     56.521
+    ],
+    "bulk_30": [
+     81.25,
+     92.361
+    ],
+    "bulk_100": [
+     86.806,
+     95.833
+    ],
+    "slow_6h": [
+     84.028,
+     94.444
+    ],
+    "slow_15": [
+     73.611,
+     86.111
+    ],
+    "slow_25": [
+     76.389,
+     88.212
+    ],
+    "slow_40": [
+     83.333,
+     93.056
+    ]
+   }
+  }
+ },
+ "service_like_included": {
+  "service_like_accounts": 4,
+  "live": {
+   "accounts": 148,
+   "user_days": 17332,
+   "alert_days": 3079,
+   "false_alarm_pct": 17.765,
+   "per_1000_users_per_working_day": 62.106,
+   "bulk_30": 100.0,
+   "bulk_100": 100.0,
+   "slow_6h": 95.27,
+   "slow_15": 70.946,
+   "slow_25": 70.27,
+   "slow_40": 100.0,
+   "first_10_days_pct": 19.021,
+   "later_days_pct": 17.683,
+   "accounts_with_an_alert_pct": 58.108,
+   "share_of_alerts_from_top_5pct_accounts": 44.527,
+   "bulk_30_detail": {
+    "caught_by_the_attack_pct": 100.0,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 100.0,
+    "median_delay_days": 0.0
+   },
+   "bulk_100_detail": {
+    "caught_by_the_attack_pct": 100.0,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 100.0,
+    "median_delay_days": 0.0
+   },
+   "slow_6h_detail": {
+    "caught_by_the_attack_pct": 94.815,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 89.706,
+    "median_delay_days": 0.0
+   },
+   "slow_15_detail": {
+    "caught_by_the_attack_pct": 61.607,
+    "under_10_days_history_pct": 93.671,
+    "10_or_more_pct": 44.928,
+    "median_delay_days": 3.0
+   },
+   "slow_25_detail": {
+    "caught_by_the_attack_pct": 62.712,
+    "under_10_days_history_pct": 94.805,
+    "10_or_more_pct": 43.662,
+    "median_delay_days": 2.0
+   },
+   "slow_40_detail": {
+    "caught_by_the_attack_pct": 100.0,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 100.0,
+    "median_delay_days": 0.0
+   },
+   "alert_days_by_rule": {
+    "hour": 2981,
+    "day": 72,
+    "week": 26
+   }
+  },
+  "new": {
+   "accounts": 148,
+   "user_days": 17332,
+   "alert_days": 2120,
+   "false_alarm_pct": 12.232,
+   "per_1000_users_per_working_day": 44.002,
+   "bulk_30": 87.162,
+   "bulk_100": 91.892,
+   "slow_6h": 89.189,
+   "slow_15": 79.73,
+   "slow_25": 82.432,
+   "slow_40": 88.514,
+   "first_10_days_pct": 29.473,
+   "later_days_pct": 11.106,
+   "accounts_with_an_alert_pct": 58.108,
+   "share_of_alerts_from_top_5pct_accounts": 39.481,
+   "bulk_30_detail": {
+    "caught_by_the_attack_pct": 85.926,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 69.841,
+    "median_delay_days": 0.0
+   },
+   "bulk_100_detail": {
+    "caught_by_the_attack_pct": 91.304,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 81.818,
+    "median_delay_days": 0.0
+   },
+   "slow_6h_detail": {
+    "caught_by_the_attack_pct": 87.97,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 76.471,
+    "median_delay_days": 0.0
+   },
+   "slow_15_detail": {
+    "caught_by_the_attack_pct": 74.79,
+    "under_10_days_history_pct": 97.468,
+    "10_or_more_pct": 59.42,
+    "median_delay_days": 3.0
+   },
+   "slow_25_detail": {
+    "caught_by_the_attack_pct": 78.689,
+    "under_10_days_history_pct": 98.701,
+    "10_or_more_pct": 64.789,
+    "median_delay_days": 2.0
+   },
+   "slow_40_detail": {
+    "caught_by_the_attack_pct": 85.95,
+    "under_10_days_history_pct": 100.0,
+    "10_or_more_pct": 75.362,
+    "median_delay_days": 0.0
+   }
+  }
+ }
+}

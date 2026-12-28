@@ -1,0 +1,55 @@
+{
+ "accounts": 123,
+ "alert_days": 4705,
+ "alert_days_by_rule_pct": {
+  "hour": 97.7,
+  "day": 1.3,
+  "week": 1.0
+ },
+ "share_of_alert_days_from": {
+  "top 1 accounts": 14.8,
+  "top 2 accounts": 27.3,
+  "top 12 accounts": 83.7
+ },
+ "own_rate_of_the_median_account_pct": 4.0,
+ "mean_of_account_rates_pct": 13.2,
+ "accounts_without_alert_pct": 43.9,
+ "accounts_at_or_below_half_percent": 45.5,
+ "rate_monday_to_friday_pct": 28.0,
+ "rate_weekend_pct": 38.5,
+ "user_days_on_weekends_pct": 10.9,
+ "hours_with_20_or_more_files": {
+  "count": 10015,
+  "between_07_and_19_pct": 66.5,
+  "between_00_and_05_pct": 9.7,
+  "median_files": 87.0,
+  "with_20_or_more_different_files_in_one_minute_pct": 85.6,
+  "all_files_in_at_most_2_folders_pct": 52.2,
+  "by_local_hour": [
+   315,
+   30,
+   300,
+   28,
+   296,
+   1042,
+   344,
+   414,
+   1231,
+   707,
+   806,
+   344,
+   753,
+   304,
+   690,
+   244,
+   590,
+   140,
+   435,
+   107,
+   388,
+   92,
+   366,
+   49
+  ]
+ }
+}
