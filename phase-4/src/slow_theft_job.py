@@ -7,7 +7,8 @@
                                             Exit 3 = time is up, the next run continues.
 Both also judge USB plug-ins (6416) against the user's own past (usb_behaviour.py) and look for a visiting account that uses USB
 on this PC (usb_visitor.py; sign-ins of the last 90 days are read again, nothing is stored). Rules 2.6 (bait_files.py): a bait file
-was opened, or protected files were read and then sent, packed or copied to USB.
+was opened, or protected files were read and then sent, packed or copied to USB. Rules 2.7 (upload_programs.py): a browser,
+messenger, mail or cloud sync program read a protected file.
 
 Local files in data/live_baseline (git-ignored, counts only, no file names): file_days.jsonl, profile_days.jsonl, usb_days.jsonl,
 refresh_state.json.
@@ -30,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_elk_pipeline as pipe  # noqa: E402
 import bait_files as bf  # noqa: E402
 import slow_theft as st  # noqa: E402
+import upload_programs as up  # noqa: E402
 import usb_behaviour as ub  # noqa: E402
 import usb_visitor as uv  # noqa: E402
 from data_theft_signals import is_usb_connect, watched_folders  # noqa: E402
@@ -194,19 +196,21 @@ def bait_accesses(start: datetime, end: datetime, host: str, auth, ca) -> List[b
 
 
 def bait_alerts(days: List[date], now: datetime, host: str, auth, ca) -> List[Tuple[str, Dict[str, Any]]]:
-    """Rules 2.6 for the given local days."""
+    """Rules 2.6 and 2.7 for the given local days."""
     if not days:
         return []
     acc = bait_accesses(midnight(min(days)) - bf.CHAIN_BEFORE, now, host, auth, ca)
     mine = lambda r: r["when"].astimezone().date() in days  # noqa: E731
-    bait = {k: r for k, r in bf.judge_bait(acc, bf.load_baits()).items() if mine(r)}
+    baits = bf.load_baits()
+    bait = {k: r for k, r in bf.judge_bait(acc, baits).items() if mine(r)}
+    sent = {k: r for k, r in up.judge(acc, up.load_groups(), baits, os.path.isdir).items() if mine(r)}
     chain = {k: r for k, r in bf.judge_chain(acc).items() if mine(r)}
     if chain:
         ids = {k: bf.hourly_id(*k) for k in chain}
         r = pipe.requests.post(f"{ES}/{INDEX}/_mget", json={"ids": sorted(ids.values())}, auth=auth, verify=str(ca), timeout=30)
         found = {d["_id"]: d["_source"] for d in r.json().get("docs", []) if d.get("found")} if r.status_code == 200 else {}
         chain = {k: v for k, v in chain.items() if not bf.covers_chain(found.get(ids[k]))}
-    return bf.alerts(ROLE, bait, chain)
+    return bf.alerts(ROLE, bait, chain) + up.alerts(ROLE, sent)
 
 
 def write(alerts: List[Tuple[str, Dict[str, Any]]], auth, ca, dry_run: bool) -> Dict[str, Any]:
@@ -246,7 +250,7 @@ def score(now: datetime, host: str, dry_run: bool) -> Dict[str, Any]:
     baits = bait_alerts(days, now, host, auth, ca)
     alerts += visits + baits
     return {"mode": "slow-theft", "events": n, "days": counts, "usb": usb, "usb_visitor": len(visits),
-            "bait_or_chain": len(baits), "bait_files": sum(not b["to"] for b in bf.load_baits()), **write(alerts, auth, ca, dry_run)}
+            "bait_or_chain": sum(not i.startswith("live-upload-") for i, _ in baits), "upload_programs": sum(i.startswith("live-upload-") for i, _ in baits), "bait_files": sum(not b["to"] for b in bf.load_baits()), **write(alerts, auth, ca, dry_run)}
 
 
 def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[str, Any]:
