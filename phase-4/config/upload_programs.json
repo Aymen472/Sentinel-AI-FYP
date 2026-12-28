@@ -1,0 +1,21 @@
+{
+  "_comment": "Programs that send files out. One read of a protected file by one of them is an alert (rules 2.7, src/upload_programs.py). Exact file names of the programs, lower case. 'shows': file types the program also opens only to display them, so a read may be a view and gives a medium alert at most.",
+  "groups": {
+    "browser": {
+      "programs": ["chrome.exe", "msedge.exe", "msedgewebview2.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "chromium.exe", "arc.exe", "iexplore.exe"],
+      "shows": ["pdf", "png", "jpg", "jpeg", "jfif", "gif", "webp", "svg", "bmp", "ico", "avif", "txt", "log", "md", "json", "xml", "htm", "html", "xhtml", "mht", "mhtml", "css", "js", "mp4", "webm", "mp3", "ogg", "wav", "m4a", "flac"]
+    },
+    "messenger": {
+      "programs": ["ms-teams.exe", "teams.exe", "slack.exe", "discord.exe", "telegram.exe", "whatsapp.exe", "whatsapp.root.exe", "signal.exe", "zoom.exe", "skype.exe", "viber.exe", "wechat.exe", "weixin.exe"],
+      "shows": []
+    },
+    "mail program": {
+      "programs": ["outlook.exe", "olk.exe", "hxoutlook.exe", "hxtsr.exe", "thunderbird.exe", "mailclient.exe", "mailspring.exe"],
+      "shows": ["msg", "eml", "pst", "ost", "ics", "vcf"]
+    },
+    "cloud sync program": {
+      "programs": ["onedrive.exe", "googledrivefs.exe", "dropbox.exe", "megasync.exe", "box.exe", "iclouddrive.exe", "nextcloud.exe", "pcloud.exe"],
+      "shows": []
+    }
+  }
+}

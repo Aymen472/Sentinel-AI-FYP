@@ -1,0 +1,29 @@
+{
+  "name": "upload_programs_v1 (live insider rules 2.7)",
+  "written_before": "any stored event was replayed with this rule and before the live test. Known beforehand: a count of stored 4663 events per program (392 events, all with a program path; no read by a browser, messenger, mail or cloud sync program)",
+  "frozen_models": "phase-4/models is only read; the rule sits beside the model",
+  "protected_read": "as in rules 2.6: Event 4663, File System, read bit, inside a folder of config/watched_folders.json. SYSTEM, service identities and Windows Search are ignored",
+  "programs": "config/upload_programs.json: browser, messenger, mail program, cloud sync program. Compared with the exact file name at the end of ProcessName, in any folder",
+  "rule": {
+    "alert": "ONE read of a protected file by a listed program",
+    "cannot_be_shown": "a file type the program does not display (docx, xlsx, zip, no extension, ...): risk 80, high, 'attached or uploaded'",
+    "can_be_shown": "a file type in the program's 'shows' list: risk 50, medium, 'opened or uploaded'",
+    "several": "3 or more different files of one kind within 10 minutes: 90 instead of 80, 65 instead of 50. Files that can be shown never give more than medium",
+    "ignored": "unfinished downloads (.crdownload, .part, .partial, .tmp, .download); active bait files, because one read of them is already a high alert of rules 2.6",
+    "document": "one per user and clock hour (UTC), with the highest risk of that hour",
+    "attack_technique": "T1567 Exfiltration Over Web Service, confidence approximate"
+  },
+  "measure": {
+    "replay": "all stored 4663 events since 2026-12-23T15:00Z, announced tests apart",
+    "live_test": [
+      "control: PowerShell reads one fake docx. No alert of this rule after one full scheduled run",
+      "view: one fake pdf is only shown in a browser window. Expected: medium",
+      "upload: one fake docx is chosen in a file input and sent to a page on 127.0.0.1. Expected: high",
+      "download, in a later clock hour: the browser saves one fake docx from 127.0.0.1 INTO the protected folder. This is normal work; expected: no alert"
+    ],
+    "browser": "installed Chromium browser, normal window, new temporary profile, every host name except 127.0.0.1 blocked. The file input is filled over the DevTools protocol, not through the Windows file dialog",
+    "recorded": "every 4663 event of each step per program, and the alert that the normal 10-minute job wrote"
+  },
+  "decision": "The rule stays live only if control is quiet and upload gives a high alert. If the view step gives no medium alert or the download step gives an alert, that is reported; a change of the rule then needs a dated addition to this file and a repeated test of that step",
+  "honesty": ["one test per case on one PC is not a detection rate", "false-alarm rate in daily use is unknown", "for a type the browser can show, view and upload are expected to look the same", "copying the file out of the folder first, or renaming the program, evades the rule", "nothing is blocked"]
+}
