@@ -703,17 +703,17 @@
   }
  },
  "this_pc": {
-  "made_utc": "2026-12-28T14:05:40+00:00",
+  "made_utc": "2026-12-28T16:05:20+00:00",
   "since_utc": "2026-12-23T15:14:00+00:00",
-  "announced_tests_left_out": 4,
+  "announced_tests_left_out": 7,
   "history_ends_utc": "2026-12-27T18:00:00+00:00",
   "active_user_hours": 61,
   "active_user_days": 6,
-  "events_4663": 392,
+  "events_4663": 403,
   "file_activity": {
    "read": {
     "user_days_with_files": 2,
-    "hours_with_files": 2,
+    "hours_with_files": 3,
     "most_files_in_one_day": 1
    },
    "usb": {
@@ -752,6 +752,13 @@
    "of": 61,
    "rate": 0.0,
    "upper_95": 0.0492
+  },
+  "upload_program_rule": {
+   "alerts": 0,
+   "of": 61,
+   "rate": 0.0,
+   "upper_95": 0.0492,
+   "high": 0
   },
   "day_read_rule": {
    "alerts": 0,

@@ -1,0 +1,23 @@
+{
+ "replay": {
+  "until_utc": "2026-12-28T14:42:56+00:00",
+  "events_4663": 392,
+  "all_read": true,
+  "without_program_name": 0,
+  "announced_tests": {
+   "protected_reads_by_program": {
+    "python.exe": 18,
+    "powershell.exe": 60,
+    "curl.exe": 2,
+    "pythonw.exe": 45
+   },
+   "alerts_2_7": 0
+  },
+  "all_other_time": {
+   "protected_reads_by_program": {
+    "find.exe": 79
+   },
+   "alerts_2_7": 0
+  }
+ }
+}
