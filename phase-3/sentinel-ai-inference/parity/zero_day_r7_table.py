@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE.parent))
 import host_window as H  # noqa: E402
 import zero_day_r6_table as R6  # noqa: E402
 import zero_day_sets as Z  # noqa: E402
-from zero_day_r2_table import rate  # noqa: E402
+from zero_day_r2_table import rate, wilson  # noqa: E402
 
 LS = [4, 8, 16]
 BUDGETS = [0.002, 0.005, 0.01, 0.02]
@@ -159,6 +159,27 @@ def _train_only(s):
     return s
 
 
+def _boot(groups, seed=0, reps=2000):
+    """Cluster bootstrap over captures: resample whole captures, pooled k/n; 95% percentile CI."""
+    g = [(k, n) for k, n in groups if n]
+    if not g:
+        return None
+    rng, k, n = np.random.default_rng(seed), np.array([x[0] for x in g]), np.array([x[1] for x in g])
+    idx = rng.integers(0, len(g), (reps, len(g)))
+    v = 100 * k[idx].sum(1) / n[idx].sum(1)
+    return {"captures": len(g), "ci95": [round(float(np.percentile(v, 2.5)), 3), round(float(np.percentile(v, 97.5)), 3)]}
+
+
+def _add_cis(r, d, al):
+    r["benign_hosts_escalated_wilson95"] = wilson(r["benign_hosts_escalated"], r["benign_hosts"])
+    test = d["test"]
+    r["benign_flow_fpr_capture_bootstrap"] = _boot([((al & test & (d["sites"] == s)).sum(), (test & (d["sites"] == s)).sum())
+                                                    for s in sorted(set(d["sites"][test]))])
+    if d.get("bots"):
+        r["botnet_recall_capture_bootstrap"] = _boot([((al & d["att"] & (d["sites"] == s)).sum(),
+                                                       (d["att"] & (d["sites"] == s)).sum()) for s in d["bots"]])
+
+
 def test():
     dz = json.loads((HERE / "zero_day_r7_design.json").read_text(encoding="utf-8"))
     c = dz["chosen"]
@@ -194,8 +215,11 @@ def test():
                 al = al | sb
                 hosts = set(hosts) | {(s, x) for s, x in zip(d["sites"][sb], d["src"][sb])}
             row[n] = R3.benign_cost(d, al, hosts)
+            _add_cis(row[n], d, al)  # CI reporting only (added 28 Dec after the design freeze; no design change)
             if n == "ctu_r6":
                 row[n].update(R3.bot_metrics(d, al))
+                k_, n_ = (int(x) for x in row[n]["infected_hosts_caught"].split("/"))
+                row[n]["infected_hosts_caught_wilson95"] = wilson(k_, n_)
                 row[n]["live_minutes_to_first_alert"] = R6._live_minutes(d, al, sb_only)
                 row[n]["sb_only_alert_flows"] = int(sb_only.sum())
             if n == "lab21":
@@ -226,5 +250,49 @@ def test():
     print("\n".join(lines))
 
 
+def robust():
+    """Design-stage robustness check, added 28 Dec 2026 BEFORE the R7 test is scored; changes nothing in the frozen
+    design. (1) Leave-one-network-out: for the chosen L and budget, the threshold is recomputed without one seen benign
+    network and that network's flow FPR is measured with it. (2) Capture-clustered bootstrap (2000 resamples, 10 seeds)
+    of the seen pooled malware recall and benign FPR. The design has no random step, so seeds only vary the bootstrap."""
+    dz = json.loads((HERE / "zero_day_r7_design.json").read_text(encoding="utf-8"))
+    c = dz["chosen"]
+    L, b, thr0 = dz["grid"][c]["L"], dz["grid"][c]["budget"], dz["grid"][c]["thr"]
+    floor = np.array([dz["floor"][f] for f in H.FEATURES])
+    sets = {n: R6.load_cache(n) for n in R6.DESIGN_SETS}
+    flow_sets = {n: v for n, v in sets.items() if n != "cicids_monday" and n != "cse18"}
+    thr_scored = _scored({n: (_train_only(v) if n in ("lab21", "home23") else v) for n, v in sets.items()},
+                         L, floor) + [(n, sets[n]["windows"], sb_scores(sets[n]["windows"], L, floor), None, None,
+                                       None) for n in ("cicids_monday", "cse18")]
+    scored = {x[0]: x for x in _scored(flow_sets, L, floor)}
+    lono = {}
+    for gname, (g, W, sc, rows, fl, fmask) in scored.items():
+        ben = fl["test"] & fmask
+        if not ben.any():
+            continue
+        t = sb_thr([x for x in thr_scored if x[0] != gname], b)
+        al = fl["e2"] | (_flow_alert(sc, rows, len(fl["att"]), t) & fmask)
+        r = rate((al & ben).sum(), ben.sum())
+        e2 = rate((fl["e2"] & ben).sum(), ben.sum())
+        lono[gname] = {"thr_without_it": round(t, 3), "fpr": r, "e2_fpr": e2,
+                       "passes_rule": bool(r["pct"] < 5 or r["pct"] <= e2["pct"]),
+                       "scored_windows_share": round(float(sc.notna().mean()), 4)}
+        print("LONO", gname, round(t, 2), r["pct"], "E2", e2["pct"], flush=True)
+    per = dz["grid"][c]["per_group"]
+    mal = [(v["malware"]["k"], v["malware"]["n"]) for v in per.values() if v["malware"]]
+    e2m = [(v["e2_malware"]["k"], v["e2_malware"]["n"]) for v in per.values() if v["e2_malware"]]
+    fpr = [(v["fpr"]["k"], v["fpr"]["n"]) for v in per.values() if v["fpr"]]
+    boot = {"E2+SB malware": [_boot(mal, seed) for seed in range(10)], "E2 malware": [_boot(e2m, seed) for seed in range(10)],
+            "E2+SB benign FPR": [_boot(fpr, seed) for seed in range(10)]}
+    res = {"chosen": c, "thr_frozen": thr0, "leave_one_network_out": lono,
+           "lono_all_pass": all(v["passes_rule"] for v in lono.values()),
+           "lono_thr_range": [min(v["thr_without_it"] for v in lono.values()), max(v["thr_without_it"] for v in lono.values())],
+           "capture_bootstrap_10_seeds": boot}
+    (HERE / "zero_day_r7_robust.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    for k, v in boot.items():
+        print(k, [x["ci95"] for x in v][:3], "...")
+    print("lono_all_pass", res["lono_all_pass"], "thr range", res["lono_thr_range"])
+
+
 if __name__ == "__main__":
-    {"design": design, "test": test}[sys.argv[1]]()
+    {"design": design, "test": test, "robust": robust}[sys.argv[1]]()
