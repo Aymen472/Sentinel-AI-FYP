@@ -57,6 +57,9 @@ phase-4/data/raw/
 phase-4/data/spedia*/
 phase-4/data/clue_lds/
 
+# Names of the bait files (insider rules 2.6): private
+phase-4/config/*.local.json
+
 # 7. OS / IDE temporary files
 .DS_Store
 Thumbs.db

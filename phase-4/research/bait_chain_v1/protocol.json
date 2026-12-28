@@ -1,0 +1,15 @@
+{
+  "name": "bait_chain_v1 (live insider rules 2.6)",
+  "written_before": "any stored event was replayed with these rules and before the live test",
+  "frozen_models": "phase-4/models is only read; the rules sit beside the model",
+  "protected_read": "Event 4663, File System, read bit, inside a folder of config/watched_folders.json, as in rules 2.2. SYSTEM and service identities are ignored; so is Windows Search, by the full path of its programs in System32",
+  "bait_rule": {"alert": "ONE read of an active bait file by a person account", "risk": 85, "severity": "high", "document": "one per user and clock hour (UTC)", "active": "from the end of its creation until its removal; both are done by src/bait_files_admin.py, which only writes and deletes and never opens a bait file for reading"},
+  "chain_rule": {"reads": "at least 3 different protected files", "window": "from 60 minutes before until 5 minutes after the action (the tool itself reads the files after it was started)", "action": "an upload command or a command that packs or copies a protected folder (is_exfil_command, Event 4688), or a file written to USB storage (Event 4663), by the same user", "risk": 80, "severity": "high", "document": "one per user and clock hour (UTC) of the action", "not_repeated": "no chain alert when the hourly document of that user and hour is already high and already names both the protected reads and the upload or USB copy"},
+  "bait_files": {"number": 5, "names_and_content": "random and invented; names are kept only in config/bait_files.local.json, which git ignores"},
+  "measure": {
+    "replay": "all stored 4663 events since 2026-12-23T15:14Z: person reads of protected files, announced tests apart. Chances for a bait rule, not hits, because no bait file existed then",
+    "calculation": "chance to hit at least one of k bait files when m of N files are picked at random without repeats: 1 - C(N-k, m) / C(N, m). A calculation, not a measurement",
+    "live_test": ["3 normal fake files are opened: no bait alert and no chain alert may follow (control, one full scheduled run later)", "one bait file is opened: a high alert must come from the normal 10-minute job", "3 fake files are opened and one is sent with curl to a listener on 127.0.0.1: a high chain alert must come from the normal job"]
+  },
+  "honesty": ["false-alarm rate in daily use is not known yet", "one PC, one person", "a person who knows the bait files, or reads this public code, can avoid them", "nothing is blocked"]
+}
