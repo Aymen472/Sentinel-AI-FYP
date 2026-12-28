@@ -29,7 +29,7 @@ Rules for every round:
 | R4 (26 Dec) | Stratosphere malware 303/306/313/320/322/323 + CTU-Normal-25/27/29 (below) | yes (91921fc) | Not met; new idea (E3, DNS evidence) FAILED: 54.4% malware flows but 26.7% Normal FPR and owner 10.1%. E2 (live combo rule) on this unseen set: 50.3% malware flows / 1.36% Normal FPR (owner 3.84%, A1-A5), 6/6 hosts but first alert after 85 min (CCleaner) and 48 h (Trickster). No gain over R3 with an allowed FPR: first no-gain round. Now SEEN. |
 | R5 (26-27 Dec) | Stratosphere malware 339/345/347/349/350/351 + CTU-Normal-7/21/33 (below) | yes (6be46df; SHA-256 ddb3f1c; host-check fix 0eb8e3f) | Not met; new idea (E5, hidden-channel evidence) FAILED: 1.53% malware flows vs 1.43% for E2, and owner lab FPR 7.9% (E2 3.8%). E2 (live combo rule) on this unseen set: only 1.43% malware flows at 4.44% Normal FPR; 6/6 hosts flagged but first alert after 4-56 h on 4 of 6. Adware, P2P adware and coin miners are almost not seen. Second no-gain round; under the 26 Dec amendment the study goes on with a different idea class. Now SEEN. |
 | R6 (28 Dec) | Stratosphere malware 352/353/364/371/409 + CTU-Normal-14/18/30 (below) | yes (2aac6e1) | design failed (no budget allowed); test set NOT scored, stays unseen |
-| R7 (28 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (this commit) | pending |
+| R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -599,3 +599,35 @@ a free-RAM gate of 1600 MB instead of 2g / 2600m / 2500 MB. Proof first: `mal_36
 converted again at 1200m. Both CSVs have 31,633 lines and the same SHA-256 (byte-identical). If Java runs out of memory
 on a larger capture, the supervisor stops and that capture goes back to the 2g setting. Captures 352, 353, 364 and 371
 were converted at 2g.
+
+## R7 outcome (29 Dec 2026, single scoring of the test set)
+
+Scored once by `zero_day_r6_supervisor.py r7` (frozen design: L=16 windows, budget 2%, threshold 7.30). Hosts by the
+pre-registered rule; all four README hosts matched the busiest host. 518,245 malware flows in 5 captures, 67,235
+benign flows in 3 Normal captures (47,949 in the TEST part), owner lab 52,009 and home 740 TEST-half flows.
+
+| Variant | Malware flows (Wilson 95%) | Capture bootstrap 95% | Per capture 352 / 353 / 364 / 371 / 409 | Infected hosts (Wilson 95%) | Normal FPR (capture bootstrap 95%) | Normal hosts escalated (Wilson 95%) | Owner FPR | Lab steps |
+|---|---|---|---|---|---|---|---|---|
+| no escalation | 60.14% (60.00-60.27) | 0.9-69.5 | 70.2 / 0.7 / 3.5 / 48.0 / 0.04 | 5/5 (56.6-100) | 2.770% (2.13-3.54) | 0/342 (0-1.1) | 3.43% | A1-A5 |
+| E2 (live rule) | 69.77% (69.64-69.89) | 0.9-80.6 | 77.7 / 0.7 / 3.5 / 91.2 / 0.04 | 5/5 (56.6-100) | 2.776% (2.13-3.59) | 6/342 (0.8-3.8) | 3.84% | A1-A5 |
+| E2+SB (R7) | 70.99% (70.86-71.11) | 6.3-86.6 | 78.1 / 0.7 / 29.4 / 92.4 / 93.3 | 5/5 (56.6-100) | 2.778% (2.30-3.59) | 6/342 (0.8-3.8) | 3.84% | A1-A5 |
+
+What it shows:
+- SB adds 25,234 alert flows that E2 misses. The pooled flow gain is small (+1.2 points) because Coinstealer carries
+  80% of all malware flows; the mean over captures rises from 34.6% (E2) to 58.8% (E2+SB). Hancitor, a slow and
+  quiet host (2,524 flows), goes from 0.04% to 93.3%. On Dynamer the first live alert comes after 6.2 h instead of
+  5.1 days.
+- Simda (353) stays at 0.7%: its capture is shorter than the 16-window learning period (0% of windows scored).
+- False alarms: one extra benign flow in the Normal captures, no extra escalated host. This is WEAK evidence: SB
+  scored 0% of windows on Normal-14, 44% on Normal-18, 4.5% on Normal-30, and 0% of the owner lab and home windows
+  (the owner captures are shorter than 4 h per host). The owner FPR is therefore the live rule's, not a test of SB.
+- Home alone is 6.08% (45 of 740 flows) for every variant, including no escalation; the owner rule is on the pooled
+  owner FPR (3.84%), as in all earlier rounds.
+- Infected-from-start captures: the host learns its baseline while already infected. SB still caught Hancitor,
+  HTBot (part) and Dynamer, because their behaviour changed after the first 4 h; a bot that behaves the same from the
+  first minute would be invisible to SB.
+- Finish line (>95% malware flows, <5% FPR, owner <5%, A1-A5): NOT met. Gain over E2 on this unseen set: yes on
+  flows and on 3 of 5 captures, with no measured FPR cost; the FPR side is untested on the owner network.
+- Live switch rule (better on the unseen set AND on the owner network): the owner side shows no difference because
+  SB never scored there, so the rule is not met. R7 is not switched live. A shadow (log-only) run on the live
+  network would be the way to get owner evidence.
