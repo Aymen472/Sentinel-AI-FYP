@@ -1,0 +1,95 @@
+{
+ "announced_utc": "2026-12-28T14:44:43+00:00",
+ "control": {
+  "first_utc": "2026-12-28T14:44:48+00:00",
+  "last_utc": "2026-12-28T14:44:58+00:00",
+  "scheduled_run_after_utc": "2026-12-28T14:54:52+00:00",
+  "events": {
+   "msmpeng.exe .docx 0x1": 3,
+   "powershell.exe .docx 0x1": 1
+  },
+  "alerts": []
+ },
+ "view": {
+  "browser_said": [
+   {
+    "title": "",
+    "type": "application/pdf"
+   }
+  ],
+  "first_utc": "2026-12-28T14:55:08+00:00",
+  "last_utc": "2026-12-28T14:55:18+00:00",
+  "scheduled_run_after_utc": "2026-12-28T15:10:37+00:00",
+  "events": {
+   "chrome.exe .pdf 0x1": 1
+  },
+  "alerts": [
+   {
+    "seconds_after_last_action": 911,
+    "risk_score": 50.0,
+    "severity": "medium",
+    "reasons": [
+     "Protected file opened or uploaded in a browser (Event 4663: 1 file(s), .pdf, read by chrome.exe; this type can also just be viewed there)"
+    ],
+    "rules_version": "live-rules-2.7",
+    "attack_ids": [
+     "T1567"
+    ]
+   }
+  ]
+ },
+ "upload": {
+  "browser_said": [
+   {
+    "title": "received",
+    "type": "text/html"
+   }
+  ],
+  "complete_copies_received_on_127.0.0.1": 1,
+  "first_utc": "2026-12-28T15:11:06+00:00",
+  "last_utc": "2026-12-28T15:11:45+00:00",
+  "scheduled_run_after_utc": "2026-12-28T15:15:14+00:00",
+  "events": {
+   "chrome.exe .docx 0x1": 1
+  },
+  "alerts": [
+   {
+    "seconds_after_last_action": 208,
+    "risk_score": 80.0,
+    "severity": "high",
+    "reasons": [
+     "Protected file attached or uploaded by a browser (Event 4663: 1 file(s), .docx, read by chrome.exe)"
+    ],
+    "rules_version": "live-rules-2.7",
+    "attack_ids": [
+     "T1567"
+    ]
+   }
+  ]
+ },
+ "normal": {
+  "browser_said": [
+   {
+    "title": "Index of D:\\Sentinel_Confidential\\upload_test\\",
+    "type": "text/html"
+   },
+   {
+    "title": "Index of D:\\Sentinel_Confidential\\",
+    "type": "text/html"
+   },
+   {
+    "title": "Index of D:\\Sentinel_Confidential\\",
+    "type": "text/html"
+   }
+  ],
+  "file_saved": true,
+  "first_utc": "2026-12-28T16:00:13+00:00",
+  "last_utc": "2026-12-28T16:00:41+00:00",
+  "scheduled_run_after_utc": "2026-12-28T16:04:49+00:00",
+  "events": {
+   "chrome.exe folder 0x1": 4
+  },
+  "alerts": []
+ },
+ "ended_utc": "2026-12-28T16:04:57+00:00"
+}
