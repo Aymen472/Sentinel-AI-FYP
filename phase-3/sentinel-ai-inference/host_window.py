@@ -52,8 +52,10 @@ def _entropy(g: pd.DataFrame, key: list[str], col: str) -> pd.Series:
     return (-(p * np.log2(p))).groupby(level=list(range(len(key)))).sum()
 
 
-def endpoint_rows(src, dst, dport, proto, secs, fwd_bytes, bwd_bytes, fwd_pkts, bwd_pkts, dur) -> pd.DataFrame:
-    """One row per (flow, local endpoint). `flow` is the flow's position in the inputs."""
+def endpoint_rows(src, dst, dport, proto, secs, fwd_bytes, bwd_bytes, fwd_pkts, bwd_pkts, dur,
+                  extra_local=()) -> pd.DataFrame:
+    """One row per (flow, local endpoint). `flow` is the flow's position in the inputs. `extra_local`: addresses that
+    are hosts of the monitored network although not private (CTU-13: the university's 147.32.84.x bot hosts)."""
     src = np.asarray(src, dtype=object).astype(str)
     dst = np.asarray(dst, dtype=object).astype(str)
     base = pd.DataFrame({
@@ -67,8 +69,9 @@ def endpoint_rows(src, dst, dport, proto, secs, fwd_bytes, bwd_bytes, fwd_pkts, 
         "dur": pd.to_numeric(pd.Series(dur), errors="coerce").fillna(0).clip(lower=0),
     })
     keep = (base["proto"] != 0) & base["t"].notna()  # Protocol 0 rows are non-IP frames misread by CICFlowMeter
-    ls = np.array([_local(x) for x in src]) & keep.to_numpy()
-    ld = np.array([_local(x) for x in dst]) & keep.to_numpy()
+    ex = set(extra_local)
+    ls = np.array([_local(x) or x in ex for x in src]) & keep.to_numpy()
+    ld = np.array([_local(x) or x in ex for x in dst]) & keep.to_numpy()
     a = base[ls].assign(host=src[ls], peer=dst[ls], out=base["fb"][ls], inn=base["bb"][ls])
     b = base[ld].assign(host=dst[ld], peer=src[ld], out=base["bb"][ld], inn=base["fb"][ld])
     rows = pd.concat([a, b], ignore_index=True)

@@ -59,7 +59,29 @@ R5 = {"mal_339_webcompanion": ("192.168.1.119", "attack"), "mal_345_cobalt": ("1
       "mal_350_mansabo": ("192.168.1.126", "attack"), "mal_351_xmrig": ("192.168.1.121", "attack"),
       "normal_07": ("10.0.0.46", "benign"), "normal_21": ("192.168.1.191", "benign"),
       "normal_33": ("10.0.2.15", "benign")}
-PCAP_DIRS = {"ctu_r2b": "ctu13_r2b", "ctu_r3": "ctu13_r3", "ctu_r4": "ctu_r4", "ctu_r5": "ctu_r5"}
+# R6 pre-registered final test (ZERO_DAY_ROUNDS.md R6). None = the README names no host: the labelled host is the
+# busiest private host with flows to public addresses, written by zero_day_r6_supervisor.py to ctu_r6_hosts.json and
+# committed before any R6 scoring.
+R6_FLOWS = HERE / "java_cfm_out_ctu_r6"
+R6_README = {"mal_352_coinstealer": ("192.168.1.129", "attack"), "mal_353_simda": (None, "attack"),
+             "mal_364_htbot": ("192.168.1.130", "attack"), "mal_371_dynamer": ("192.168.1.120", "attack"),
+             "mal_409_hancitor": ("192.168.1.114", "attack"), "normal_14": (None, "benign"),
+             "normal_18": (None, "benign"), "normal_30": (None, "benign")}
+R6_HOSTS_FILE = HERE / "ctu_r6_hosts.json"
+
+
+def _r6():
+    if not R6_HOSTS_FILE.exists():
+        return None
+    j = json.loads(R6_HOSTS_FILE.read_text(encoding="utf-8"))
+    return {k: (h or j[k], kind) for k, (h, kind) in R6_README.items()}
+
+
+R6 = _r6()
+CTU_SPECS = {"ctu_r2b": (R2B, R2B_FLOWS), "ctu_r3": (R3, R3_FLOWS), "ctu_r4": (R4, R4_FLOWS), "ctu_r5": (R5, R5_FLOWS)}
+if R6 is not None:
+    CTU_SPECS["ctu_r6"] = (R6, R6_FLOWS)
+PCAP_DIRS = {"ctu_r2b": "ctu13_r2b", "ctu_r3": "ctu13_r3", "ctu_r4": "ctu_r4", "ctu_r5": "ctu_r5", "ctu_r6": "ctu_r6"}
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)
@@ -132,10 +154,9 @@ def load(name: str, usecols=USECOLS) -> pd.DataFrame:
         df = pd.concat(parts, ignore_index=True)
         attack, benign = df.pop("attack").to_numpy(), df.pop("benign").to_numpy()
         half = np.full(len(df), "", dtype=object)
-    elif name in ("ctu_r2b", "ctu_r3", "ctu_r4", "ctu_r5"):
+    elif name in CTU_SPECS:
         parts = []
-        spec, folder = {"ctu_r2b": (R2B, R2B_FLOWS), "ctu_r3": (R3, R3_FLOWS), "ctu_r4": (R4, R4_FLOWS),
-                        "ctu_r5": (R5, R5_FLOWS)}[name]
+        spec, folder = CTU_SPECS[name]
         for key, (host, kind) in spec.items():
             x = pd.read_csv(folder / f"{key}.pcap_Flow.csv", low_memory=False, usecols=usecols)
             x.columns = x.columns.str.strip()

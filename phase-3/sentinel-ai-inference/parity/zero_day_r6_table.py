@@ -8,6 +8,9 @@ CTU-Normal, CSE-2018 bot victims, CICIDS2017 Monday benign hosts, the owner's TR
   python zero_day_r6_table.py prep SET   -> caches window features, labels and per-flow E2 alerts for one set
   python zero_day_r6_table.py design     -> leave-one-capture-out on SEEN data; chooses the window budget;
                                             writes zero_day_r6_design.json. Never reads an R6 test capture.
+  python zero_day_r6_table.py test       -> trains the final model ONCE on all design data with the committed budget,
+                                            saves it (_r6_cache/final_model.pkl, SHA-256 in the table), scores
+                                            ctu_r6 + owner lab21 / home23 TEST halves; writes zero_day_r6_table.json/.md
 Flow alert (variant "E2+HW") = E2 (live combo rule, per-site calibration as in R3-R5) OR the flow's local host has a
 window score at or above the HW threshold in the flow's 15-minute bin. A live system would raise the HW part at the
 end of the bin, so HW alerts arrive up to 15 minutes late.
@@ -40,17 +43,21 @@ SEED = 20261228
 
 
 def _spec(name):
-    return {"ctu_r2b": Z.R2B, "ctu_r3": Z.R3, "ctu_r4": Z.R4, "ctu_r5": Z.R5}[name]
+    return Z.CTU_SPECS[name][0]
+
+
+def _flows_dir(name):
+    return Z.CTU_SPECS[name][1]
 
 
 def _secs(t: pd.Series) -> np.ndarray:
     return (t.astype("int64") / 1e9).where(t.notna(), np.nan).to_numpy(dtype="float64")
 
 
-def _windows(df: pd.DataFrame, secs: np.ndarray):
+def _windows(df: pd.DataFrame, secs: np.ndarray, extra_local=()):
     rows = H.endpoint_rows(df["Src IP"], df["Dst IP"], df["Dst Port"], df["Protocol"], secs,
                            df["Total Length of Fwd Packet"], df["Total Length of Bwd Packet"], df["Total Fwd Packet"],
-                           df["Total Bwd packets"], df["Flow Duration"])
+                           df["Total Bwd packets"], df["Flow Duration"], extra_local=extra_local)
     return rows, H.window_features(rows)
 
 
@@ -81,16 +88,17 @@ def _e2(name, half=None):
 def prep(name):
     CACHE.mkdir(exist_ok=True)
     out = {"name": name}
-    if name in CTU_SETS:
+    if name in CTU_SETS + ("ctu_r6",):
         spec = _spec(name)
         parts = []
         for key, (host, kind) in spec.items():
-            df = pd.read_csv(getattr(Z, {"ctu_r2b": "R2B_FLOWS", "ctu_r3": "R3_FLOWS", "ctu_r4": "R4_FLOWS",
-                                         "ctu_r5": "R5_FLOWS"}[name]) / f"{key}.pcap_Flow.csv",
+            df = pd.read_csv(_flows_dir(name) / f"{key}.pcap_Flow.csv",
                              low_memory=False, usecols=lambda c: c.strip() in FLOW_COLS)
             df.columns = df.columns.str.strip()
-            rows, f = _windows(df, _secs(Z.start_time(df["Timestamp"])))
             hs = set(host.split(","))
+            # fix 2026-12-28 (before any design result): CTU-13 hosts are public 147.32.84.x addresses; the labelled
+            # host is always a host of the monitored network
+            rows, f = _windows(df, _secs(Z.start_time(df["Timestamp"])), extra_local=hs)
             lab = np.where([h in hs for h in f.index.get_level_values(0)], 1 if kind == "attack" else 0, -1)
             parts.append(f.assign(label=lab, group=f"{name}:{key}", set=name, half=""))
             del df, rows
@@ -126,16 +134,15 @@ def prep(name):
         del df, rows, hosts
     else:
         raise KeyError(name)
-    if name in CTU_SETS:
+    if name in CTU_SETS + ("ctu_r6",):
         # flow -> window rows for the flow-level metrics (rebuilt from the same files, all captures of the set)
         rr = []
         off = 0
         for key in _spec(name):
-            df = pd.read_csv(getattr(Z, {"ctu_r2b": "R2B_FLOWS", "ctu_r3": "R3_FLOWS", "ctu_r4": "R4_FLOWS",
-                                         "ctu_r5": "R5_FLOWS"}[name]) / f"{key}.pcap_Flow.csv",
+            df = pd.read_csv(_flows_dir(name) / f"{key}.pcap_Flow.csv",
                              low_memory=False, usecols=lambda c: c.strip() in FLOW_COLS)
             df.columns = df.columns.str.strip()
-            rows, _ = _windows(df, _secs(Z.start_time(df["Timestamp"])))
+            rows, _ = _windows(df, _secs(Z.start_time(df["Timestamp"])), extra_local=set(_spec(name)[key][0].split(",")))
             rr.append(rows[["flow", "host", "bin"]].assign(flow=rows["flow"] + off, key=key))
             off += len(df)
             del df
@@ -195,11 +202,18 @@ def _flow_metrics(fl, al):
     return r
 
 
-def design():
-    sets = {n: load_cache(n) for n in CTU_SETS + ("lab21", "home23", "cicids_monday", "cse18")}
-    W = pd.concat([s["windows"] for s in sets.values()])
+DESIGN_SETS = CTU_SETS + ("lab21", "home23", "cicids_monday", "cse18")
+
+
+def design_windows(sets):
+    W = pd.concat([sets[n]["windows"] for n in DESIGN_SETS])
     W = W[~W["group"].isin([f"ctu_r4:{k}" for k in EXCLUDE])]
-    W = W[~((W["set"].isin(["lab21", "home23"])) & (W["half"] != "train"))]  # owner: TRAIN half only
+    return W[~((W["set"].isin(["lab21", "home23"])) & (W["half"] != "train"))]  # owner: TRAIN half only
+
+
+def design():
+    sets = {n: load_cache(n) for n in DESIGN_SETS}
+    W = design_windows(sets)
     res = {"design_data": sorted(W["group"].unique().tolist()), "excluded": sorted(EXCLUDE), "budgets": BUDGETS,
            "windows": {str(k): int(v) for k, v in W["label"].value_counts().items()}, "folds": {}}
     held = sorted(g for g in W["group"].unique() if g.startswith("ctu_")) + ["lab21", "home23"]
@@ -256,5 +270,103 @@ def design():
     (HERE / "zero_day_r6_design.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
 
+def _live_minutes(d, al, hw_only):
+    """Minutes from a host's first malware flow to its first alert, with HW-only alerts counted at the END of their
+    15-minute bin (when a live system could raise them)."""
+    spec = _spec(d["name"])
+    eff = np.where(hw_only, (np.floor(d["secs"] / H.BIN_S) + 1) * H.BIN_S, d["secs"])
+    out = {}
+    for s in d["bots"]:
+        m = d["sites"] == s
+        for h in spec[s][0].split(","):
+            hm = m & ((d["src"] == h) | (d["dst"] == h)) & d["att"]
+            fa = eff[hm & al]
+            out[f"{s}:{h}"] = round((np.nanmin(fa) - np.nanmin(d["secs"][hm])) / 60, 1) if len(fa) else None
+    return out
+
+
+def test():
+    import hashlib
+    import zero_day_r3_table as R3
+    import zero_day_r5_table as R5
+    R5.evidence = lambda d, name: {}
+    dz = json.loads((HERE / "zero_day_r6_design.json").read_text(encoding="utf-8"))
+    b = dz["chosen_budget"]
+    res = {"pre_registration": "ZERO_DAY_ROUNDS.md R6", "chosen_budget": b,
+           "design_gain_over_E2": dz["design_gain_over_E2"], "results": {}}
+    hwd = {}
+    if b is not None:
+        W = design_windows({n: load_cache(n) for n in DESIGN_SETS})
+        m = train(W)
+        thr = window_thr(m, W, b)
+        blob = pickle.dumps({"model": m, "thr": thr, "budget": b, "features": H.FEATURES})
+        (CACHE / "final_model.pkl").write_bytes(blob)
+        res["final_model"] = {"thr": thr, "sha256": hashlib.sha256(blob).hexdigest(),
+                              "train_windows": {str(k): int(v) for k, v in W["label"].value_counts().items()}}
+        del W
+        gc.collect()
+        for n in ("ctu_r6", "lab21", "home23"):
+            c = load_cache(n)
+            nf = len(c["flows"]["main"]["att"]) if n == "ctu_r6" else len(c["flows"]["test"]["att"])
+            hw = hw_flow_alert(m, thr, c["windows"], c["rows"], nf)
+            r = c["rows"]
+            fl_host = pd.DataFrame({"flow": r["flow"].to_numpy(), "host": r["host"].to_numpy()})
+            hwd[n] = (hw, fl_host)
+            del c
+    sets = {n: R5.setup(n) for n in ("ctu_r6", "lab21", "home23")}
+    res["labelled"] = {k: {"attack": int((sets["ctu_r6"]["att"] & (sets["ctu_r6"]["sites"] == k)).sum()),
+                           "benign": int((sets["ctu_r6"]["df"]["benign"].to_numpy()
+                                          & (sets["ctu_r6"]["sites"] == k)).sum())} for k in Z.R6}
+    variants = ["no escalation", "E2 (live rule)"] + (["E2+HW"] if b is not None else [])
+    for tag in variants:
+        row = {}
+        for n, d in sets.items():
+            if tag == "no escalation":
+                al, hosts = R5.run(d, "none")
+                hw_only = np.zeros(len(al), bool)
+            else:
+                al, hosts = R5.run(d, "E2")
+                hw_only = np.zeros(len(al), bool)
+                if tag == "E2+HW":
+                    hw, fh = hwd[n]
+                    assert len(hw) == len(al), (n, len(hw), len(al))
+                    hw_only = hw & ~al
+                    al = al | hw
+                    hit = fh[hw[fh["flow"].to_numpy()]]
+                    sites = d["sites"]
+                    hosts = set(hosts) | {(sites[f], h) for f, h in zip(hit["flow"], hit["host"])}
+            row[n] = R3.benign_cost(d, al, hosts)
+            if n == "ctu_r6":
+                row[n].update(R3.bot_metrics(d, al))
+                row[n]["live_minutes_to_first_alert"] = _live_minutes(d, al, hw_only)
+                row[n]["hw_only_alert_flows"] = int(hw_only.sum())
+            if n == "lab21":
+                row[n]["lab_steps"] = R3.lab_steps(d, al)
+        l, h = row["lab21"]["benign_flow_fpr"], row["home23"]["benign_flow_fpr"]
+        row["owner_pooled_fpr"] = rate(l["k"] + h["k"], l["n"] + h["n"])
+        c = row["ctu_r6"]
+        row["finish_line_flow_level"] = bool(c["botnet_flow_recall"]["pct"] > 95 and c["benign_flow_fpr"]["pct"] < 5
+                                             and row["owner_pooled_fpr"]["pct"] < 5 and len(row["lab21"]["lab_steps"]) == 5)
+        res["results"][tag] = row
+        print(tag, c["botnet_flow_recall"]["pct"], c["benign_flow_fpr"]["pct"], row["owner_pooled_fpr"]["pct"],
+              row["lab21"]["lab_steps"], flush=True)
+    (HERE / "zero_day_r6_table.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    pc = lambda r: "-" if r is None or r.get("pct") is None else f"{r['pct']}%"  # noqa: E731
+    bots = sets["ctu_r6"]["bots"]
+    lines = ["| Variant | Malware flows caught | per capture (" + " / ".join(x.split("_")[1] for x in bots) + ") | "
+             "Infected hosts | Minutes to first alert (live) | Normal FPR | Normal hosts escalated | Owner FPR | "
+             "Lab hosts escalated | Lab steps |", "|" + "---|" * 10]
+    for k, r in res["results"].items():
+        c = r["ctu_r6"]
+        mins = list(c["live_minutes_to_first_alert"].values())
+        lines.append(f"| {k} | {pc(c['botnet_flow_recall'])} | {' / '.join(pc(c['recall_' + x]) for x in bots)} | "
+                     f"{c['infected_hosts_caught']} | {', '.join('-' if v is None else str(v) for v in mins)} | "
+                     f"{pc(c['benign_flow_fpr'])} | {c['benign_hosts_escalated']}/{c['benign_hosts']} | "
+                     f"{pc(r['owner_pooled_fpr'])} | {r['lab21']['benign_hosts_escalated']}/{r['lab21']['benign_hosts']} | "
+                     f"{', '.join(r['lab21']['lab_steps'])} |")
+    (HERE / "zero_day_r6_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 if __name__ == "__main__":
-    {"prep": lambda: prep(sys.argv[2]), "design": design}[sys.argv[1]]()
+    {"prep": lambda: prep(sys.argv[2]), "design": design, "test": test}[sys.argv[1]]()

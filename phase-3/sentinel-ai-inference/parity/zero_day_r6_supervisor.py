@@ -1,0 +1,142 @@
+"""Unattended zero-day round 6 test (start with pythonw.exe AFTER zero_day_r6_design.json is committed). Resumable.
+Every heavy step waits for the zero_day_r6_gate conditions (AC, >= 2.5 GB RAM, no CNI test, no HOLD file).
+  1. Java CICFlowMeter on the eight R6 pcaps (in-container copy; heap 2g) -> java_cfm_out_ctu_r6/<key>.pcap_Flow.csv
+  2. payload check (stops if any capture has no payload bytes)
+  3. host check: a README-named host must be the busiest private host with flows to public addresses (Protocol-0
+     rows ignored); where the README names no host, that busiest host becomes the label and is written to
+     ctu_r6_hosts.json. The supervisor then STOPS ("HOSTS_WRITTEN") so the file is committed before any scoring;
+     run it again afterwards.
+  4. v11 + beacon v2 scores for ctu_r6, prep ctu_r6 windows, then zero_day_r6_table.py test (scored once)
+Log: zero_day_r6_supervisor.log
+"""
+import ipaddress
+import json
+import msvcrt
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import zero_day_r2_supervisor as R2  # noqa: E402
+import zero_day_r6_gate as G  # noqa: E402
+import zero_day_sets as Z  # noqa: E402
+sys.path.insert(0, str(HERE.parent))
+from dns_host_evidence import _public  # noqa: E402
+
+PCAPS = R2.ML / "data" / "ctu_r6"
+OUT = Z.R6_FLOWS
+
+
+def _private_host(x: str) -> bool:
+    try:
+        a = ipaddress.ip_address(x)
+    except ValueError:
+        return False
+    return a.is_private and not a.is_multicast and not a.is_unspecified
+
+
+def log(m):
+    with open(HERE / "zero_day_r6_supervisor.log", "a", encoding="utf-8") as f:
+        f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {m}\n")
+
+
+R2.log = log
+G.log = log
+
+
+def step(name, args):
+    G.wait_ok(name)
+    return R2.run(name, args, HERE)
+
+
+def main():
+    lock = open(HERE / "zero_day_r6_supervisor.lock", "w")
+    try:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        sys.exit(0)
+    log("supervisor started")
+    if not (HERE / "zero_day_r6_design.json").exists():
+        log("STOP: zero_day_r6_design.json missing (design must be committed first)")
+        return
+    OUT.mkdir(exist_ok=True)
+    for key in Z.R6_README:
+        p, dst = PCAPS / f"{key}.pcap", OUT / f"{key}.pcap_Flow.csv"
+        if Path(str(dst) + ".done").exists():
+            continue
+        G.wait_ok(f"java_{key}")
+        name = f"zd6-{key.replace('_', '-')}"
+        subprocess.run(["docker", "rm", "-f", "-v", name], capture_output=True, creationflags=R2.NO_WINDOW)
+        ok = R2.run("java", ["docker", "run", "--name", name, "--network", "none", "--memory", "2600m",
+                             "-e", "JAVA_TOOL_OPTIONS=-Xmx2g", "-v", f"{p}:/in/x.pcap:ro", "-v", "/fout",
+                             "--entrypoint", "sh", "sentinel-cicflowmeter:98a5eba", "-c",
+                             "cp /in/x.pcap /fout/in.pcap && java -Djava.library.path=/opt/cfm/lib/native "
+                             "-cp '/opt/cfm/lib/*' cic.cs.unb.ca.ifm.Cmd /fout/in.pcap /fout; s=$?; "
+                             "rm -f /fout/in.pcap; exit $s"], HERE)
+        ok = ok and subprocess.run(["docker", "cp", f"{name}:/fout/in.pcap_Flow.csv", str(dst)],
+                                   creationflags=R2.NO_WINDOW).returncode == 0
+        subprocess.run(["docker", "rm", "-v", name], capture_output=True, creationflags=R2.NO_WINDOW)
+        if not ok:
+            log(f"STOP: Java failed on {key}")
+            return
+        Path(str(dst) + ".done").write_text(datetime.now().isoformat(), encoding="utf-8")
+    bad = []
+    for key in Z.R6_README:
+        d = pd.read_csv(OUT / f"{key}.pcap_Flow.csv", usecols=lambda c: c.strip() in
+                        ("Total Length of Fwd Packet", "Total Length of Bwd Packet"))
+        nz = float((d.sum(axis=1) > 0).mean())
+        log(f"payload check {key}: {len(d)} flows, non-zero payload share {nz:.3f}")
+        if nz == 0:
+            bad.append(key)
+    if bad:
+        log(f"STOP: captures with no payload bytes {bad}")
+        return
+    found = {}
+    for key, (host, kind) in Z.R6_README.items():
+        d = pd.read_csv(OUT / f"{key}.pcap_Flow.csv", usecols=lambda c: c.strip() in ("Src IP", "Dst IP", "Protocol"))
+        d.columns = d.columns.str.strip()
+        d = d[(d["Protocol"] != 0) & d["Src IP"].astype(str).map(_private_host)]
+        pub = d[[_public(x) for x in d["Dst IP"].astype(str)]]
+        top = pub["Src IP"].astype(str).value_counts()
+        busiest = top.index[0] if len(top) else None
+        second = f"{top.index[1]} ({int(top.iloc[1])})" if len(top) > 1 else "-"
+        log(f"host check {key}: README host {host}, busiest public-traffic host {busiest} "
+            f"({int(top.iloc[0]) if len(top) else 0} flows; next {second})")
+        if host is None:
+            if busiest is None:
+                bad.append(key)
+            found[key] = busiest
+        elif busiest != host:
+            bad.append(key)
+    if bad:
+        log(f"STOP: host check failed in {bad}; apply the R6 replacement rule")
+        return
+    if not Z.R6_HOSTS_FILE.exists():
+        Z.R6_HOSTS_FILE.write_text(json.dumps(found, indent=2), encoding="utf-8")
+        log(f"HOSTS_WRITTEN {found}: commit ctu_r6_hosts.json, then run the supervisor again")
+        return
+    if json.loads(Z.R6_HOSTS_FILE.read_text(encoding="utf-8")) != found:
+        log("STOP: ctu_r6_hosts.json differs from the host check")
+        return
+    if not step("score_r6", [R2.PY, HERE / "score_sets_v11.py", "ctu_r6"]):
+        log("STOP: score_r6 failed")
+        return
+    if not step("b2_r6", [R2.PY, HERE / "beacon_v2_score.py", "ctu_r6"]):
+        log("STOP: b2_r6 failed")
+        return
+    if not (HERE / "_r6_cache" / "ctu_r6.pkl").exists() and not step(
+            "prep_r6", [R2.PY, HERE / "zero_day_r6_table.py", "prep", "ctu_r6"]):
+        log("STOP: prep ctu_r6 failed")
+        return
+    if not step("table_r6", [R2.PY, HERE / "zero_day_r6_table.py", "test"]):
+        log("STOP: table_r6 failed")
+        return
+    log("ZERO_DAY_R6_DONE")
+
+
+if __name__ == "__main__":
+    main()
