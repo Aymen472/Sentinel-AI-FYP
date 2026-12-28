@@ -28,6 +28,8 @@ sys.path.insert(0, str(HERE.parent))
 from dns_host_evidence import _public  # noqa: E402
 
 PCAPS = R2.ML / "data" / "ctu_r6"
+# R7 reuses the never-scored R6 test set (ZERO_DAY_ROUNDS.md R7): "python zero_day_r6_supervisor.py r7"
+ROUND = sys.argv[1] if len(sys.argv) > 1 else "r6"
 OUT = Z.R6_FLOWS
 
 
@@ -60,8 +62,9 @@ def main():
     except OSError:
         sys.exit(0)
     log("supervisor started")
-    if not (HERE / "zero_day_r6_design.json").exists():
-        log("STOP: zero_day_r6_design.json missing (design must be committed first)")
+    log(f"round {ROUND}")
+    if not (HERE / f"zero_day_{ROUND}_design.json").exists():
+        log(f"STOP: zero_day_{ROUND}_design.json missing (design must be committed first)")
         return
     OUT.mkdir(exist_ok=True)
     for key in Z.R6_README:
@@ -132,10 +135,10 @@ def main():
             "prep_r6", [R2.PY, HERE / "zero_day_r6_table.py", "prep", "ctu_r6"]):
         log("STOP: prep ctu_r6 failed")
         return
-    if not step("table_r6", [R2.PY, HERE / "zero_day_r6_table.py", "test"]):
-        log("STOP: table_r6 failed")
+    if not step(f"table_{ROUND}", [R2.PY, HERE / f"zero_day_{ROUND}_table.py", "test"]):
+        log(f"STOP: table_{ROUND} failed")
         return
-    log("ZERO_DAY_R6_DONE")
+    log(f"ZERO_DAY_{ROUND.upper()}_DONE")
 
 
 if __name__ == "__main__":
