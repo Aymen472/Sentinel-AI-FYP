@@ -1,14 +1,14 @@
 {
   "control_id": "PR.AA-03",
   "evidence": "Automated MFA web-access test (Authelia TOTP behind Caddy)",
-  "generated_utc": "2026-12-06T17:12:13.038007+00:00",
+  "generated_utc": "2026-12-26T01:07:20.226948+00:00",
   "verdict": "PASS",
   "scope": "Web access to the SOC dashboard (soc.sentinel.lab) and Kibana (kibana.sentinel.lab) through the 443 proxy.",
   "not_covered": [
-    "Elasticsearch API on 9200 (password / service accounts only)",
+    "Elasticsearch API on 9200 (this PC only; password / service accounts, no TOTP)",
     "Windows logon and local admin accounts",
     "local software on this PC can still reach 127.0.0.1:5601 / :8080 directly (break-glass)",
-    "Phase 5 API on 8002 (not behind the proxy)"
+    "Phase 5 API on 8002 (this PC only; no login)"
   ],
   "throwaway_user_removed": true,
   "checks": [
@@ -73,9 +73,9 @@
       "detail": "HTTP 200 from Kibana"
     },
     {
-      "check": "5601/8080 published on 127.0.0.1 only (remote access only via 443 proxy)",
+      "check": "5601/8080/9200/8002 published on 127.0.0.1 only (remote access only via 443 proxy)",
       "result": "PASS",
-      "detail": "{\"sentinel-kibana\": [\"127.0.0.1:5601\"], \"sentinel-dashboard\": [\"127.0.0.1:8080\"], \"sentinel-mfa-proxy\": [\"0.0.0.0:443\"]}"
+      "detail": "{\"sentinel-kibana\": [\"127.0.0.1:5601\"], \"sentinel-dashboard\": [\"127.0.0.1:8080\"], \"sentinel-elasticsearch\": [\"127.0.0.1:9200\"], \"sentinel-compliance\": [\"127.0.0.1:8002\"], \"sentinel-mfa-proxy\": [\"0.0.0.0:443\"]}"
     }
   ]
 }

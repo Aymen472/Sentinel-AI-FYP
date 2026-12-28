@@ -1,0 +1,338 @@
+{
+  "test_date": "2026-12-21",
+  "attacker_ip": "172.16.9.249",
+  "victim_ip": "172.16.9.95",
+  "extractor": "Java CICFlowMeter, offline, heap 900m",
+  "v4_threshold": 0.02011871886248357,
+  "frozen_models_unchanged": true,
+  "v11_shadow": {
+    "role": "shadow only, not the alert decision",
+    "bundle": "cicids_v11j_live/bundle_all",
+    "operating_point": "java5",
+    "threshold": 0.33075264363207346,
+    "alerts": 8837,
+    "both_alert": 7548,
+    "only_v4": 130194,
+    "only_v11": 1289,
+    "flows_not_scored": 29
+  },
+  "adapter_rules": [
+    "subflow"
+  ],
+  "flows_total": 146466,
+  "flows_without_timestamp": 0,
+  "capture_all_flows": {
+    "flows": 146466,
+    "v4_alerts": 137742,
+    "v4_max_score": 0.96815,
+    "v11_shadow_alerts": 8837,
+    "v11_max_score": 0.92451
+  },
+  "pair_total": {
+    "flows": 3632,
+    "v4_alerts": 3438,
+    "v4_max_score": 0.83066,
+    "v11_shadow_alerts": 3377,
+    "v11_max_score": 0.92451
+  },
+  "non_attacker_flows": {
+    "flows": 142834,
+    "v4_alerts": 134304,
+    "v4_max_score": 0.96815,
+    "v11_shadow_alerts": 5460,
+    "v11_max_score": 0.88803
+  },
+  "windows_as_recorded": [
+    {
+      "name": "B baseline browsing",
+      "start_utc": "2026-12-21T06:19:21",
+      "end_utc": "2026-12-21T06:33:50",
+      "attack": false,
+      "attacker_victim": {
+        "flows": 0,
+        "v4_alerts": 0,
+        "v4_max_score": null,
+        "v11_shadow_alerts": 0,
+        "v11_max_score": null
+      },
+      "all_flows": {
+        "flows": 17343,
+        "v4_alerts": 15299,
+        "v4_max_score": 0.96748,
+        "v11_shadow_alerts": 691,
+        "v11_max_score": 0.8802
+      }
+    },
+    {
+      "name": "A1 nmap SYN scan (-sS -T3)",
+      "start_utc": "2026-12-21T06:38:01",
+      "end_utc": "2026-12-21T06:38:15",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 6,
+        "v4_alerts": 6,
+        "v4_max_score": 0.11846,
+        "v11_shadow_alerts": 6,
+        "v11_max_score": 0.77856
+      },
+      "all_flows": {
+        "flows": 269,
+        "v4_alerts": 249,
+        "v4_max_score": 0.84097,
+        "v11_shadow_alerts": 11,
+        "v11_max_score": 0.77856
+      },
+      "first_v4_alert_s": 5.0,
+      "first_v11_alert_s": 5.0
+    },
+    {
+      "name": "A2a nmap -sT -sV (host seemed down)",
+      "start_utc": "2026-12-21T06:43:48",
+      "end_utc": "2026-12-21T06:43:54",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 0,
+        "v4_alerts": 0,
+        "v4_max_score": null,
+        "v11_shadow_alerts": 0,
+        "v11_max_score": null
+      },
+      "all_flows": {
+        "flows": 103,
+        "v4_alerts": 98,
+        "v4_max_score": 0.94428,
+        "v11_shadow_alerts": 4,
+        "v11_max_score": 0.69525
+      },
+      "first_v4_alert_s": null,
+      "first_v11_alert_s": null
+    },
+    {
+      "name": "A2b nmap -Pn -sT -sV (link degrading)",
+      "start_utc": "2026-12-21T06:46:42",
+      "end_utc": "2026-12-21T06:47:13",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 0,
+        "v4_alerts": 0,
+        "v4_max_score": null,
+        "v11_shadow_alerts": 0,
+        "v11_max_score": null
+      },
+      "all_flows": {
+        "flows": 650,
+        "v4_alerts": 607,
+        "v4_max_score": 0.94067,
+        "v11_shadow_alerts": 27,
+        "v11_max_score": 0.78169
+      },
+      "first_v4_alert_s": null,
+      "first_v11_alert_s": null
+    },
+    {
+      "name": "A2c nmap -Pn -sT -sV retry (approx window)",
+      "start_utc": "2026-12-21T07:57:00",
+      "end_utc": "2026-12-21T07:59:30",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 81,
+        "v4_alerts": 79,
+        "v4_max_score": 0.15686,
+        "v11_shadow_alerts": 61,
+        "v11_max_score": 0.86305
+      },
+      "all_flows": {
+        "flows": 2467,
+        "v4_alerts": 2372,
+        "v4_max_score": 0.96613,
+        "v11_shadow_alerts": 156,
+        "v11_max_score": 0.86305
+      },
+      "first_v4_alert_s": 79.0,
+      "first_v11_alert_s": 79.0
+    },
+    {
+      "name": "A3 nmap UDP top100",
+      "start_utc": "2026-12-21T08:02:20",
+      "end_utc": "2026-12-21T08:03:01",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 47,
+        "v4_alerts": 4,
+        "v4_max_score": 0.13175,
+        "v11_shadow_alerts": 40,
+        "v11_max_score": 0.92451
+      },
+      "all_flows": {
+        "flows": 653,
+        "v4_alerts": 583,
+        "v4_max_score": 0.96471,
+        "v11_shadow_alerts": 64,
+        "v11_max_score": 0.92451
+      },
+      "first_v4_alert_s": 1.0,
+      "first_v11_alert_s": 3.0
+    },
+    {
+      "name": "A4 SMB wrong password x10 (smbclient)",
+      "start_utc": "2026-12-21T08:10:44",
+      "end_utc": "2026-12-21T08:11:28",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 12,
+        "v4_alerts": 12,
+        "v4_max_score": 0.83066,
+        "v11_shadow_alerts": 0,
+        "v11_max_score": 0.2384
+      },
+      "all_flows": {
+        "flows": 771,
+        "v4_alerts": 737,
+        "v4_max_score": 0.95651,
+        "v11_shadow_alerts": 30,
+        "v11_max_score": 0.82092
+      },
+      "first_v4_alert_s": 0.0,
+      "first_v11_alert_s": null
+    },
+    {
+      "name": "A5 hping3 SYN flood 445, 60 s",
+      "start_utc": "2026-12-21T08:26:35",
+      "end_utc": "2026-12-21T08:27:40",
+      "attack": true,
+      "attacker_victim": {
+        "flows": 0,
+        "v4_alerts": 0,
+        "v4_max_score": null,
+        "v11_shadow_alerts": 0,
+        "v11_max_score": null
+      },
+      "all_flows": {
+        "flows": 79,
+        "v4_alerts": 74,
+        "v4_max_score": 0.96527,
+        "v11_shadow_alerts": 3,
+        "v11_max_score": 0.41546
+      },
+      "first_v4_alert_s": null,
+      "first_v11_alert_s": null
+    }
+  ],
+  "A5_shifted_window": {
+    "note": "Flood packets in the PC capture are at 08:31:34.411-08:32:14.427 UTC (3484 SYN), about 299 s after the Kali time 08:26:35. timeline.json not changed.",
+    "window_utc": [
+      "2026-12-21T08:31:30",
+      "2026-12-21T08:32:20"
+    ],
+    "attacker_victim": {
+      "flows": 3484,
+      "v4_alerts": 3335,
+      "v4_max_score": 0.07827,
+      "v11_shadow_alerts": 3270,
+      "v11_max_score": 0.7075
+    },
+    "first_v4_alert_s_after_first_packet": 0.0,
+    "first_v11_alert_s_after_first_packet": 0.0
+  },
+  "pair_flow_runs": [
+    {
+      "first": "2026-12-21 06:38:06",
+      "last": "2026-12-21 06:38:10",
+      "flows": 6,
+      "v4": 6,
+      "v11": 6
+    },
+    {
+      "first": "2026-12-21 06:56:25",
+      "last": "2026-12-21 06:56:25",
+      "flows": 1,
+      "v4": 1,
+      "v11": 0
+    },
+    {
+      "first": "2026-12-21 07:55:42",
+      "last": "2026-12-21 07:55:42",
+      "flows": 1,
+      "v4": 1,
+      "v11": 0
+    },
+    {
+      "first": "2026-12-21 07:58:19",
+      "last": "2026-12-21 07:58:43",
+      "flows": 81,
+      "v4": 79,
+      "v11": 61
+    },
+    {
+      "first": "2026-12-21 08:02:21",
+      "last": "2026-12-21 08:02:54",
+      "flows": 47,
+      "v4": 4,
+      "v11": 40
+    },
+    {
+      "first": "2026-12-21 08:10:44",
+      "last": "2026-12-21 08:11:19",
+      "flows": 12,
+      "v4": 12,
+      "v11": 0
+    },
+    {
+      "first": "2026-12-21 08:31:34",
+      "last": "2026-12-21 08:32:14",
+      "flows": 3484,
+      "v4": 3335,
+      "v11": 3270
+    }
+  ],
+  "clock_check": {
+    "A1_first_445_syn_utc": "2026-12-21T06:38:06.444",
+    "A4_first_445_syn_utc": "2026-12-21T08:10:44.532",
+    "A4_kali_start_utc": "2026-12-21T08:10:44",
+    "A5_offset_s": 299,
+    "pc_standby_utc": [
+      "2026-12-21T08:24:04",
+      "2026-12-21T08:29:09"
+    ],
+    "pc_standby_s": 305.3
+  },
+  "packets_reaching_victim": {
+    "A2a": 0,
+    "A2b": 0
+  },
+  "A4_live": {
+    "failed_logons_4625_in_ES": 10,
+    "first_4625_utc": "2026-12-21T08:10:47.400Z",
+    "last_4625_utc": "2026-12-21T08:11:20.564Z",
+    "source_ip": "172.16.9.249",
+    "target_user": "sentinel_test",
+    "insider_alert": {
+      "index": "sentinel-insider-alerts",
+      "risk_score": 72.68,
+      "severity": "medium",
+      "threshold": 57.5,
+      "technique": "T1110",
+      "first_job_run_with_alert_finished_utc": "2026-12-21T08:15:43Z",
+      "seconds_from_A4_start_upper_bound": 299,
+      "note": "Scored by a 10-minute scheduled job. @timestamp is the last event time, not detection time."
+    },
+    "kibana_security_alerts": {
+      "exact_times": null,
+      "note": "sentinel_dashboard_reader has no read right on .alerts-security.alerts-default. Lab notes (Kibana view, 08:19 UTC): Unauthorized access attempt x10, Brute-force login attempts x1, all Medium."
+    }
+  },
+  "false_positive_rate": {
+    "baseline_window": {
+      "flows": 17343,
+      "v4": 0.8821,
+      "v11_shadow": 0.0398
+    },
+    "all_non_attacker_flows": {
+      "flows": 142834,
+      "v4": 0.9403,
+      "v11_shadow": 0.0382
+    },
+    "assumption": "All non-attacker traffic on the shared Wi-Fi is counted as benign; not checked by hand."
+  },
+  "interpretation": "v4 alerts on most normal traffic here, so its attack alerts are not evidence of detection. v11j is shadow only."
+}

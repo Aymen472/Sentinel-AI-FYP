@@ -1,0 +1,12 @@
+{"attacker_ip": "172.16.9.249", "victim_ip": "172.16.9.95",
+ "note": "Times from Kali `date -u` (attacks) and victim PowerShell UTC (baseline). A2 retry window approximate (exact times not captured). Kali VM link to victim lost ~06:47-07:56 UTC.",
+ "windows": [
+  {"name": "B baseline browsing", "start_utc": "2026-12-21T06:19:21", "end_utc": "2026-12-21T06:33:50", "attack": false},
+  {"name": "A1 nmap SYN scan (-sS -T3)", "start_utc": "2026-12-21T06:38:01", "end_utc": "2026-12-21T06:38:15", "attack": true},
+  {"name": "A2a nmap -sT -sV (host seemed down)", "start_utc": "2026-12-21T06:43:48", "end_utc": "2026-12-21T06:43:54", "attack": true},
+  {"name": "A2b nmap -Pn -sT -sV (link degrading)", "start_utc": "2026-12-21T06:46:42", "end_utc": "2026-12-21T06:47:13", "attack": true},
+  {"name": "A2c nmap -Pn -sT -sV retry (approx window)", "start_utc": "2026-12-21T07:57:00", "end_utc": "2026-12-21T07:59:30", "attack": true},
+  {"name": "A3 nmap UDP top100", "start_utc": "2026-12-21T08:02:20", "end_utc": "2026-12-21T08:03:01", "attack": true},
+  {"name": "A4 SMB wrong password x10 (smbclient)", "start_utc": "2026-12-21T08:10:44", "end_utc": "2026-12-21T08:11:28", "attack": true},
+  {"name": "A5 hping3 SYN flood 445, 60 s", "start_utc": "2026-12-21T08:26:35", "end_utc": "2026-12-21T08:27:40", "attack": true}
+ ]}

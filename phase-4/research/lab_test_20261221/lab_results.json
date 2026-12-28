@@ -1,0 +1,86 @@
+{
+  "attacks_detected": 4,
+  "attacks_total": 7,
+  "windows": [
+    {
+      "name": "B baseline browsing",
+      "attack": false,
+      "flows_all": 17343,
+      "alerts_all": 15299,
+      "flows_attacker_victim": 0,
+      "alerts_attacker_victim": 0,
+      "false_positive_rate_all": 0.8821
+    },
+    {
+      "name": "A1 nmap SYN scan (-sS -T3)",
+      "attack": true,
+      "flows_all": 269,
+      "alerts_all": 249,
+      "flows_attacker_victim": 6,
+      "alerts_attacker_victim": 6,
+      "detected": true,
+      "seconds_to_first_alert": 5.0
+    },
+    {
+      "name": "A2a nmap -sT -sV (host seemed down)",
+      "attack": true,
+      "flows_all": 103,
+      "alerts_all": 98,
+      "flows_attacker_victim": 0,
+      "alerts_attacker_victim": 0,
+      "detected": false,
+      "seconds_to_first_alert": null
+    },
+    {
+      "name": "A2b nmap -Pn -sT -sV (link degrading)",
+      "attack": true,
+      "flows_all": 650,
+      "alerts_all": 607,
+      "flows_attacker_victim": 0,
+      "alerts_attacker_victim": 0,
+      "detected": false,
+      "seconds_to_first_alert": null
+    },
+    {
+      "name": "A2c nmap -Pn -sT -sV retry (approx window)",
+      "attack": true,
+      "flows_all": 2467,
+      "alerts_all": 2372,
+      "flows_attacker_victim": 81,
+      "alerts_attacker_victim": 79,
+      "detected": true,
+      "seconds_to_first_alert": 79.0
+    },
+    {
+      "name": "A3 nmap UDP top100",
+      "attack": true,
+      "flows_all": 653,
+      "alerts_all": 583,
+      "flows_attacker_victim": 47,
+      "alerts_attacker_victim": 4,
+      "detected": true,
+      "seconds_to_first_alert": 1.0
+    },
+    {
+      "name": "A4 SMB wrong password x10 (smbclient)",
+      "attack": true,
+      "flows_all": 771,
+      "alerts_all": 737,
+      "flows_attacker_victim": 12,
+      "alerts_attacker_victim": 12,
+      "detected": true,
+      "seconds_to_first_alert": 0.0
+    },
+    {
+      "name": "A5 hping3 SYN flood 445, 60 s",
+      "attack": true,
+      "flows_all": 79,
+      "alerts_all": 74,
+      "flows_attacker_victim": 0,
+      "alerts_attacker_victim": 0,
+      "detected": false,
+      "seconds_to_first_alert": null
+    }
+  ],
+  "source": "D:\\lab_20261221\\scored\\lab_eth_scored.csv"
+}

@@ -1,0 +1,17 @@
+Lab attack test 2026-12-21
+victim 172.16.9.95 (DESKTOP-839O98J, Wi-Fi, /22, gw 172.16.8.1)
+attacker 172.16.9.249 (Kali VirtualBox VM, bridged to host Wi-Fi wlp0)
+verify before test: PASS=18 WARN=2 FAIL=0
+firewall temp rules: Sentinel-Lab-Temp-SMB, Sentinel-Lab-Temp-ICMP (remote 172.16.9.249)
+pktmon capture start UTC 2026-12-21T06:18:13 -> D:\lab_20261221\lab.etl
+B baseline start UTC 2026-12-21T06:19:21
+B baseline end UTC ~2026-12-21T06:33:50 (user said done at 06:33:53, no exact end)
+A1 nmap -sS -T3: 06:38:01-06:38:10 UTC; open ports seen 443,445,8002,9200 (note: 9200/8002/443 reachable from LAN)
+A2 attempt 1 (nmap -sT -sV, no sudo): 06:43:48-06:43:49 UTC, host seemed down, 0 ports scanned (only discovery probes)
+A2 attempt 2 (nmap -Pn -sT -sV top1000, no sudo): 06:46:42-06:47:08 UTC; all 1000 filtered (828 no-response, 172 host-unreach) - 445 not open this time
+07:57 UTC: Kali link lost ~06:47-07:56 (ARP unreachable both ways, Wi-Fi bridge); restored after nmcli restart, ping 0% loss, same IP 172.16.9.249. A2 to be redone.
+A2 retry (sudo nmap -Pn -sT -sV top1000): ~07:57-07:59 UTC (exact times not sent yet), open 443,445
+A3 nmap -Pn -sU top100: 08:02:20-08:02:56 UTC, all 100 open|filtered
+A4 smbclient 10x sentinel_test%wrongpass: 08:10:44-08:11:23 UTC, 10x NT_STATUS_LOGON_FAILURE
+A4 live check 08:19 UTC Kibana last 15 min: Unauthorized access attempt x10, Brute-force login attempts x1, Insider threat (UEBA V3) x1, all Medium. Exact alert timestamps to pull later.
+A5 hping3 -S -p 445 -i u10000 timeout 60: ~08:26:35-08:27:35 UTC, 4783 sent, 3483 SYN-ACK received, 28% loss
