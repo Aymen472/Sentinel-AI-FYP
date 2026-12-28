@@ -1,0 +1,44 @@
+{
+ "written_before": "half B was scored in any way",
+ "half_A": {
+  "live_rules": {
+   "accounts": 123,
+   "user_days": 16133,
+   "false_alarm_pct": 29.164,
+   "bulk_30": 100.0,
+   "bulk_100": 100.0
+  },
+  "protocol_grid": "0 of 576 settings qualify; lowest false alarms 4.389%",
+  "second_idea": "files the user created, wrote or renamed left out, caps up to 100 x floor: 0 of 576 qualify; lowest false alarms 1.469%"
+ },
+ "go_live": "NO, whatever half B shows: no setting met the half A condition. The live file rules stay unchanged",
+ "half_B": "scored once: the unchanged live rules, and one research-only rule set for comparison",
+ "rules": {
+  "count": "new",
+  "q": 0.9,
+  "k": 1.5,
+  "m": 1,
+  "c": 10,
+  "s": 1
+ },
+ "rules_meaning": "count files not opened in the last 30 days; limit 1.5 x the 90th percentile of the own last 60 active days, between 20/40/60 and 200/400/600 (hour, day, 7 days); 20/40/60 before 10 active days",
+ "why_this_one": "picked by hand on half A as the setting that about halves the false alarms and still catches 100 files in an hour for at least 95% of accounts; it fails the target and the bulk_30 condition",
+ "rules_on_half_A": {
+  "count": "new",
+  "q": 0.9,
+  "k": 1.5,
+  "m": 1,
+  "c": 10,
+  "s": 1,
+  "ok": false,
+  "mean_detection": 87.534,
+  "false_alarm_pct": 13.463,
+  "per_1000_users_per_working_day": 51.195,
+  "bulk_30": 86.179,
+  "bulk_100": 95.935,
+  "slow_6h": 89.431,
+  "slow_15": 78.049,
+  "slow_25": 86.179,
+  "slow_40": 89.431
+ }
+}
