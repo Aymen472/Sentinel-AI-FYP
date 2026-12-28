@@ -707,3 +707,18 @@ R4, R5, R6 and the owner (lab and home TRAIN halves together). In each fold, eac
 gets its threshold from its own first 25% and its FPR from the rest; held-out malware uses the median of its set's
 Normal thresholds. CSE-2018 and CICIDS Monday have no flow-level E2 result, so they are training data only (never a
 held-out site). Everything else in the R8 pre-registration is unchanged.
+
+**R8 design run 1 (29 Dec 2026, seen data only): no budget allowed.** Held-out sets, E2+FM vs E2: pooled malware flows
+73.7% vs 59.5% at B=0.5% (capture mean 71.7% vs 49.8%; capture bootstrap 95% 56.7-84.9% vs 28.6-74.8%), 78.5% at 1%,
+79.5% at 2%; pooled benign FPR 2.87% / 3.35% / 4.09% (E2 alone 2.6%). At B=0.5% every held-out benign site passes
+except CTU-Normal-21: 6.03% vs 5.003% for E2 alone (FM adds 1.03 points). At 1% Normal-07 (6.05%) and Normal-21 fail,
+at 2% also home (5.54%) and others. FM adds about 1-2x its budget on held-out sites (calibration drift). Big held-out
+gains: Mansabo 1.0% to 68.7%, XMRig 0.1% to 97.7%, WebCompanion 1.2% to 53.1%, Dridex 3.8% to 56.9%, NSIS 10.8% to 79.3%;
+no gain on Simda, Hancitor, BitcoinMiner. Run 1 kept as `zero_day_r8_design_run1.json`. The R8 test set was NOT
+converted or scored.
+
+**R8 design amendment 2 (29 Dec 2026, after run 1, seen data only, before any test conversion).** The budget grid is
+extended downward with 0.1% and 0.2% (the grid R6/R7 already used started at 0.2%); nothing else changes: same folds,
+same rule (every held-out benign site under 5%, or not above E2 where E2 is at or over 5%), same choice (highest pooled
+held-out malware recall). This is a second look at seen data and is reported as such; if no budget passes, R8 fails at
+design and the test set stays unscored.

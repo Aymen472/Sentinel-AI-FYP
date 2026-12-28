@@ -27,7 +27,7 @@ from zero_day_r2_table import rate, wilson  # noqa: E402
 CACHE = HERE / "_r8_cache"
 SEED = 20261229
 CAP = 30000
-BUDGETS = [0.005, 0.01, 0.02]
+BUDGETS = [0.001, 0.002, 0.005, 0.01, 0.02]  # 0.1% and 0.2% added by amendment 2 (after run 1)
 EXCLUDE = {"mal_323_trickster"}
 CTU = ("ctu_r2b", "ctu_r3", "ctu_r4", "ctu_r5", "ctu_r6")
 OWNER = ("lab21", "home23")
