@@ -567,3 +567,10 @@ deployment learns from weeks of history, which no capture here has.
 for 353 and the three Normal captures, truncation/SHA-256 11e5684, payload and host checks, replacement rule). They
 were downloaded and hashed in R6 but never converted, scored or looked at. Metrics and finish line as in R5/R6; a live
 switch needs a gain on the unseen set AND owner FPR under 5% with A1-A5, and a report to the owner first.
+
+**R7 design-rule amendment (28 Dec 2026, after the first design run, before any R7 test capture was converted).**
+The first run allowed nothing: in every (L, B) the only site at or over 5% was CTU-Normal-21 at 5.003%, which is
+exactly E2 alone there (0% of its windows get past learning, so SB adds nothing). The rule could not be met by any
+variant, including the live rule itself. Amended rule: every seen benign site under 5% flow FPR with E2+SB, OR, where
+E2 alone is already at or over 5%, E2+SB not above E2 alone. Everything else is unchanged. This changes a choice on
+SEEN data only; the test captures are still untouched. Both runs are kept (`zero_day_r7_design_run1.log`).
