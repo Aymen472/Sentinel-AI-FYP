@@ -1,0 +1,175 @@
+{
+ "replay": {
+  "until_utc": "2026-12-28T12:46:45+00:00",
+  "announced_tests": {
+   "events_read": 116,
+   "different_files_per_hour": {
+    "2026-12-23T15Z": 30,
+    "2026-12-25T19Z": 15,
+    "2026-12-25T20Z": 15,
+    "2026-12-25T21Z": 15
+   },
+   "hours_with_reads": 4,
+   "chain_alerts": 1,
+   "send_commands_near_reads": 3,
+   "usb_writes": 0
+  },
+  "all_other_time": {
+   "events_read": 79,
+   "different_files_per_hour": {
+    "2026-12-26T09Z": 1,
+    "2026-12-28T12Z": 75
+   },
+   "hours_with_reads": 2,
+   "chain_alerts": 0,
+   "send_commands_near_reads": 0,
+   "usb_writes": 0
+  }
+ },
+ "chance": [
+  {
+   "files_in_folder": 80,
+   "bait_files": 5,
+   "taken": 1,
+   "chance_pct": 6.2
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 5,
+   "taken": 3,
+   "chance_pct": 17.8
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 5,
+   "taken": 5,
+   "chance_pct": 28.2
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 5,
+   "taken": 10,
+   "chance_pct": 49.7
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 5,
+   "taken": 20,
+   "chance_pct": 77.3
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 5,
+   "taken": 40,
+   "chance_pct": 97.3
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 10,
+   "taken": 1,
+   "chance_pct": 12.5
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 10,
+   "taken": 3,
+   "chance_pct": 33.4
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 10,
+   "taken": 5,
+   "chance_pct": 49.7
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 10,
+   "taken": 10,
+   "chance_pct": 75.9
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 10,
+   "taken": 20,
+   "chance_pct": 95.4
+  },
+  {
+   "files_in_folder": 80,
+   "bait_files": 10,
+   "taken": 40,
+   "chance_pct": 99.9
+  },
+  {
+   "files_in_folder": 200,
+   "bait_files": 5,
+   "taken": 1,
+   "chance_pct": 2.5
+  },
+  {
+   "files_in_folder": 200,
+   "bait_files": 5,
+   "taken": 3,
+   "chance_pct": 7.4
+  },
+  {
+   "files_in_folder": 200,
+   "bait_files": 5,
+   "taken": 5,
+   "chance_pct": 12.0
+  },
+  {
+   "files_in_folder": 200,
+   "bait_files": 5,
+   "taken": 10,
+   "chance_pct": 22.8
+  },
+  {
+   "files_in_folder": 200,
+   "bait_files": 5,
+   "taken": 20,
+   "chance_pct": 41.3
+  },
+  {
+   "files_in_folder": 200,
+   "bait_files": 5,
+   "taken": 40,
+   "chance_pct": 67.6
+  },
+  {
+   "files_in_folder": 1000,
+   "bait_files": 5,
+   "taken": 1,
+   "chance_pct": 0.5
+  },
+  {
+   "files_in_folder": 1000,
+   "bait_files": 5,
+   "taken": 3,
+   "chance_pct": 1.5
+  },
+  {
+   "files_in_folder": 1000,
+   "bait_files": 5,
+   "taken": 5,
+   "chance_pct": 2.5
+  },
+  {
+   "files_in_folder": 1000,
+   "bait_files": 5,
+   "taken": 10,
+   "chance_pct": 4.9
+  },
+  {
+   "files_in_folder": 1000,
+   "bait_files": 5,
+   "taken": 20,
+   "chance_pct": 9.6
+  },
+  {
+   "files_in_folder": 1000,
+   "bait_files": 5,
+   "taken": 40,
+   "chance_pct": 18.5
+  }
+ ]
+}

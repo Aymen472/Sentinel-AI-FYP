@@ -703,18 +703,18 @@
   }
  },
  "this_pc": {
-  "made_utc": "2026-12-25T22:41:07+00:00",
+  "made_utc": "2026-12-28T14:05:40+00:00",
   "since_utc": "2026-12-23T15:14:00+00:00",
-  "announced_tests_left_out": 2,
-  "history_ends_utc": "2026-12-25T18:00:00+00:00",
-  "active_user_hours": 16,
-  "active_user_days": 4,
-  "events_4663": 304,
+  "announced_tests_left_out": 4,
+  "history_ends_utc": "2026-12-27T18:00:00+00:00",
+  "active_user_hours": 61,
+  "active_user_days": 6,
+  "events_4663": 392,
   "file_activity": {
    "read": {
-    "user_days_with_files": 0,
-    "hours_with_files": 0,
-    "most_files_in_one_day": 0
+    "user_days_with_files": 2,
+    "hours_with_files": 2,
+    "most_files_in_one_day": 1
    },
    "usb": {
     "user_days_with_files": 0,
@@ -723,53 +723,66 @@
    }
   },
   "hourly_file_rule": {
-   "alerts": 0,
-   "of": 16,
-   "rate": 0.0,
-   "upper_95": 0.1875
+   "alerts": 1,
+   "of": 61,
+   "rate": 0.0164,
+   "upper_95": 0.0754
   },
   "hourly_usb_rule": {
    "alerts": 0,
-   "of": 16,
+   "of": 61,
    "rate": 0.0,
-   "upper_95": 0.1875
+   "upper_95": 0.0492
   },
   "upload_command_rule": {
    "alerts": 0,
-   "of": 16,
+   "of": 61,
    "rate": 0.0,
-   "upper_95": 0.1875
+   "upper_95": 0.0492
+  },
+  "bait_files_since_utc": "2026-12-28T12:46:45+00:00",
+  "bait_rule": {
+   "alerts": 0,
+   "of": 0,
+   "rate": null,
+   "upper_95": null
+  },
+  "chain_rule": {
+   "alerts": 0,
+   "of": 61,
+   "rate": 0.0,
+   "upper_95": 0.0492
   },
   "day_read_rule": {
    "alerts": 0,
-   "of": 4,
+   "of": 6,
    "rate": 0.0,
-   "upper_95": 0.75
+   "upper_95": 0.5
   },
   "day_usb_rule": {
    "alerts": 0,
-   "of": 4,
+   "of": 6,
    "rate": 0.0,
-   "upper_95": 0.75
+   "upper_95": 0.5
   },
   "week_read_rule": {
    "alerts": 0,
-   "of": 4,
+   "of": 6,
    "rate": 0.0,
-   "upper_95": 0.75
+   "upper_95": 0.5
   },
   "week_usb_rule": {
    "alerts": 0,
-   "of": 4,
+   "of": 6,
    "rate": 0.0,
-   "upper_95": 0.75
+   "upper_95": 0.5
   },
   "profile_days": {
-   "active_days": 29,
+   "active_days": 31,
    "alerts": 0,
-   "of": 15,
+   "of": 17,
    "rate": 0.0,
-   "upper_95": 0.2,
+   "upper_95": 0.1765,
    "one_group_only": 3,
    "groups_seen": {
     "commands": 3
@@ -779,9 +792,9 @@
   },
   "profile_weeks": {
    "alerts": 0,
-   "of": 0,
-   "rate": null,
-   "upper_95": null
+   "of": 1,
+   "rate": 0.0,
+   "upper_95": 1.0
   }
  }
 }

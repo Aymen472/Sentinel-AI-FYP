@@ -1,4 +1,4 @@
-"""False alarms of the file, USB, upload and own-past rules on this PC, walk-forward (each day judged with earlier days only).
+"""False alarms of the file, USB, upload, own-past, bait and chain rules on this PC, walk-forward (each day judged with earlier days only).
 
   python false_alarm_report.py        re-run at any time; the "this_pc" part of results.json is replaced (counts only)
 
@@ -17,6 +17,7 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
+import bait_files as bf  # noqa: E402
 import build_live_baseline as blb  # noqa: E402
 import live_rules as lr  # noqa: E402
 import slow_theft as st  # noqa: E402
@@ -65,6 +66,12 @@ def main():
     days = {(r["user"], r["date"]) for r in since}
     upload = sum(r["signals"].get("exfil_commands", 0) > 0 for r in since)
 
+    # ---- rules 2.6: bait files (only since the first one exists) and read-then-send chain
+    baits = bf.load_baits()
+    bait_from = min((datetime.fromisoformat(b["from"]) for b in baits), default=None)
+    acc = [a for a in job.bait_accesses(START, now, host, auth, ca) if not announced(a.when)]
+    bait_hours = [r for r in since if bait_from and datetime.fromisoformat(r["window"]) + timedelta(hours=1) > bait_from]
+
     # ---- own-past profile: all days since 30 Nov
     theft, profile = {}, {"days": [], "weeks": []}
     values = st.day_values(hist)
@@ -79,6 +86,8 @@ def main():
         "active_user_hours": len(since), "active_user_days": len(days), "events_4663": n_events, "file_activity": activity,
         "hourly_file_rule": rate(hourly["read"], len(since)), "hourly_usb_rule": rate(hourly["usb"], len(since)),
         "upload_command_rule": rate(upload, len(since)),
+        "bait_files_since_utc": bait_from.isoformat(timespec="seconds") if bait_from else None,
+        "bait_rule": rate(len(bf.judge_bait(acc, baits)), len(bait_hours)), "chain_rule": rate(len(bf.judge_chain(acc)), len(since)),
         **{f"{w}_{k}_rule": rate(sum(r["kind"] == k and r["fired"] == w for r in rows), len(days)) for w in ("day", "week") for k in st.KINDS},
         "profile_days": {"active_days": sum(len(v) for v in values.values()), **rate(sum(p["alert"] for p in profile["days"]), len(profile["days"])),
                          "one_group_only": sum(len(p["groups"]) == 1 for p in profile["days"]),
