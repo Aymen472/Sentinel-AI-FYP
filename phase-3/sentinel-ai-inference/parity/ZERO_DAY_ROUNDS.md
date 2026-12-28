@@ -645,8 +645,8 @@ owner evidence. Until such a capture is scored, R7 has no owner-network result.
 
 **New idea class (26 Dec amendment, "multi-dataset training on now-seen sets"): a supervised FLOW model trained on
 the study's own seen malware.** Every earlier flow model (v11j/v11m) was trained on CICIDS2017 attacks only; R5-R7
-showed that families unlike those are hardly seen. Since R2b, 27 Stratosphere/CTU malware captures of 23 families
-have become SEEN. R8 trains on them. R6 (host windows) failed because unseen benign networks looked malicious; R8 uses
+showed that families unlike those are hardly seen. Since R2b, 23 Stratosphere/CTU malware captures of 22 families
+(corrected 29 Dec before any design run; the first text said 27 and 23 by a counting slip) have become SEEN. R8 trains on them. R6 (host windows) failed because unseen benign networks looked malicious; R8 uses
 per-site calibration (each network's own first 25% of benign flows sets its threshold, exactly as the live combo) and
 judges every design choice on held-out captures.
 - Features: every numeric Java CICFlowMeter column except Flow ID, Src IP, Src Port, Dst IP, Dst Port, Timestamp and
@@ -698,3 +698,12 @@ judges every design choice on held-out captures.
 caught with Wilson intervals and minutes to first alert, Normal FPR and escalated hosts, owner FPR on the TEST halves,
 lab steps A1-A5) for all five variants. **Finish line** unchanged. A live switch needs a gain on the unseen set AND on
 the owner network (owner FPR under 5% with A1-A5), and a report first.
+
+**R8 design amendment (29 Dec 2026, before any R8 design run or test download finished; stricter, not looser).**
+Leave-one-capture-out would score a held-out malware capture with a threshold taken from Normal sites whose
+calibration flows were in that fold's training data (scores too low, recall too high). The design therefore holds out
+a whole SET per fold, exactly as the test will look (new malware + new Normal sites never trained on): folds R2b, R3,
+R4, R5, R6 and the owner (lab and home TRAIN halves together). In each fold, each held-out Normal site and owner site
+gets its threshold from its own first 25% and its FPR from the rest; held-out malware uses the median of its set's
+Normal thresholds. CSE-2018 and CICIDS Monday have no flow-level E2 result, so they are training data only (never a
+held-out site). Everything else in the R8 pre-registration is unchanged.
