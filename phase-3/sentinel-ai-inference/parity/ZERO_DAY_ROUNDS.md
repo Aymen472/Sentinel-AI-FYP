@@ -32,6 +32,7 @@ Rules for every round:
 | R7 (28-29 Dec) | the same eight R6 captures (never converted or scored in R6) | yes (3f3d34f; design c52aa38; hosts 0562dba) | Not met. E2+SB (per-host self-baseline) 71.0% malware flows vs E2 (live rule) 69.8%, Normal FPR 2.778% vs 2.776%, owner 3.84% both, A1-A5 both. Per capture E2+SB catches more on 3 of 5 (HTBot 3.5% to 29.4%, Hancitor 0.04% to 93.3%, Dynamer 91.2% to 92.4%; first alert on Dynamer after 6.2 h instead of 5.1 days). Small gain, not a finish-line result; SB never scored the owner captures. Now SEEN. |
 | R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (8b3bff1) | design failed in both runs (no budget keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.6-79.5% vs E2 59.5%); test set NOT scored, stays unseen |
 | R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (1f2f319) | design failed (one run): no (B, k) keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.5-84.6% vs E2 59.5%; test set NOT scored, stays unseen |
+| R10 (29 Dec) | the R8 test set (never converted or scored) | yes (this commit) | pending |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -778,3 +779,25 @@ stays unconverted and unseen.
 What R8 and R9 together show: a flow model trained on many seen families adds 10-25 points of held-out malware recall,
 but always adds some false alarms; CTU-Normal-21, where the live rule alone is already 5.003%, rejects any addition.
 Under the current rule, an added detector can only pass if it adds no false alarm at all on such a network.
+
+## R10 pre-registration (written 29 Dec 2026, before any R10 design run; the R8 test set is still unconverted)
+
+**New idea class: replace, do not add.** R8 and R9 added a multi-family flow model (FM) on top of the live rule, so
+every setting could only raise false alarms, and CTU-Normal-21 (live rule alone 5.003%) rejects any rise. R10 puts FM
+IN PLACE OF v11m inside the live rule: base = FM alert OR beacon v2 alert; low = FM at the 20% low budget OR beacon v2
+low; then the same E2 escalation (k=20 base alerts in 30 min, share >= 30%, 2 h hold), per site, exactly as the live
+rule does with v11m. Because v11m's alerts are removed, total alerts can fall as well as rise.
+- FM: exactly the R8 recipe and training data; per-site thresholds (Normal sites from their first 25%; malware
+  captures use the median of their set's Normal thresholds; owner the higher of lab and home TRAIN-half thresholds).
+  Beacon v2 and all E2 settings unchanged (live budgets).
+- Grid: FM base budget B from {0.2%, 0.5%, 1%} (v11m's live budget is 1%). Variant **R10 = E2 with FM instead of
+  v11m**, compared with E2 (live, v11m).
+- Design (`zero_day_r10_table.py design`, SEEN data only): the R8 leave-one-SET-out folds and rule (every held-out
+  benign site under 5% flow FPR, or not above the live rule where the live rule is at or over 5%), chosen = highest
+  pooled held-out malware recall. **One run, no amendment;** if nothing passes, R10 fails at design and the test set
+  stays unscored. Final FM trained once on all design data, SHA-256 written, frozen.
+- Known limits now: losing v11m may lose CICIDS-like attacks (the owner lab steps A1-A5 must still be caught at test,
+  as always); FM keeps the R8 risk of learning the lab.
+
+**R10 final test data:** the R8 test set, unchanged and still never converted or scored, with the R8 labels, checks
+and Java setting. **Metrics:** as R8; variants no escalation, E2 (live), E2+SB (R7 frozen), R10, R10+SB.

@@ -56,6 +56,12 @@ def prep(name):
     F = feats()
     d = R5.setup(name, half="train" if name in OWNER else "test")
     e2, _ = R5.run(d, "E2")
+    parts = R5.PARTS
+    R5.PARTS = ["beacon2"]  # R10: beacon v2 base/low alone (live budgets), so FM can replace v11m
+    b2_base, b2_low = R5.base_low(d)
+    R5.PARTS = ["v11m"]
+    vm_base, vm_low = R5.base_low(d)
+    R5.PARTS = parts
     X, df = _X(name, F)
     assert len(X) == len(d["df"]), (len(X), len(d["df"]))
     sites = np.asarray(d["sites"]).astype(str)
@@ -69,6 +75,7 @@ def prep(name):
     np.savez_compressed(CACHE / f"{name}.npz", X=X[keep], att=att[keep], sites=sites[keep],
                         cal=np.asarray(d["cal"], bool)[keep], test=np.asarray(d["test"], bool)[keep], e2=e2[keep],
                         src=np.asarray(d["src"]).astype(str)[keep], secs=np.asarray(d["secs"], float)[keep],
+                        b2_base=b2_base[keep], b2_low=b2_low[keep], vm_base=vm_base[keep], vm_low=vm_low[keep],
                         normals=np.array(normals), bots=np.array([b for b in d["bots"] if b not in EXCLUDE]),
                         feats=np.array(F))
     print("prep", name, int(keep.sum()), "flows", int(att[keep].sum()), "malware", flush=True)
