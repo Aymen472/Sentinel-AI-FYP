@@ -82,6 +82,13 @@ CTU_SPECS = {"ctu_r2b": (R2B, R2B_FLOWS), "ctu_r3": (R3, R3_FLOWS), "ctu_r4": (R
 if R6 is not None:
     CTU_SPECS["ctu_r6"] = (R6, R6_FLOWS)
 PCAP_DIRS = {"ctu_r2b": "ctu13_r2b", "ctu_r3": "ctu13_r3", "ctu_r4": "ctu_r4", "ctu_r5": "ctu_r5", "ctu_r6": "ctu_r6"}
+# R8 pre-registered final test (ZERO_DAY_ROUNDS.md R8): every README names its host
+R8_FLOWS = HERE / "java_cfm_out_ctu_r8"
+R8 = {"mal_262_sennoma": ("192.168.1.126", "attack"), "mal_264_emotet": ("192.168.1.113", "attack"),
+      "mal_270_wannacry": ("192.168.1.119", "attack"), "mal_274_razy": ("192.168.1.123", "attack"),
+      "normal_22": ("192.168.1.191", "benign"), "normal_32": ("10.0.2.15", "benign")}
+CTU_SPECS["ctu_r8"] = (R8, R8_FLOWS)
+PCAP_DIRS["ctu_r8"] = "ctu_r8"
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)

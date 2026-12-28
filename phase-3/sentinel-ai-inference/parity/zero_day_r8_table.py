@@ -221,6 +221,111 @@ def design():
     (HERE / "zero_day_r8_design.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
 
+def test():
+    """The R8 unseen set (ctu_r8) and the owner TEST halves, scored once with the frozen design."""
+    import zero_day_r3_table as R3
+    import zero_day_r5_table as R5
+    import zero_day_r6_table as R6
+    import zero_day_r7_table as R7
+    import host_window as H
+    R5.evidence = lambda d, n: {}
+    dz = json.loads((HERE / "zero_day_r8_design.json").read_text(encoding="utf-8"))
+    c = dz["chosen"]
+    assert c is not None, "R8 failed at design: the test set stays unscored"
+    b = float(c)
+    p = CACHE / "final_fm.pkl"
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == dz["final_model_sha256"], "final FM changed"
+    with open(p, "rb") as fh:
+        model = pickle.load(fh)
+    F = dz["features"]
+    res = {"pre_registration": "ZERO_DAY_ROUNDS.md R8", "budget": b, "results": {}}
+    # owner FM threshold: the higher of the lab and home TRAIN-half calibration thresholds
+    own = {n: _load(n) for n in OWNER}
+    thr_own = max(_thr(model.predict_proba(own[n]["X"][own[n]["cal"]])[:, 1], b) for n in OWNER)
+    res["owner_fm_threshold"] = thr_own
+    # R7 frozen SB
+    r7 = json.loads((HERE / "zero_day_r7_design.json").read_text(encoding="utf-8"))
+    L, thr_sb = r7["grid"][r7["chosen"]]["L"], r7["grid"][r7["chosen"]]["thr"]
+    floor = np.array([r7["floor"][f] for f in H.FEATURES])
+    sbsets = {n: R6.load_cache(n) for n in ("ctu_r8",) + OWNER}
+    sbd = {}
+    for g, W, sc, rows, fl, fmask in R7._scored(sbsets, L, floor, with_test=True):
+        name = g.split(":")[0]
+        x = R7._flow_alert(sc, rows, len(fl["att"]), thr_sb) & fmask
+        sbd[name] = sbd.get(name, np.zeros(len(fl["att"]), bool)) | x
+        res.setdefault("sb_scored_windows_share", {})[g] = round(float(sc.notna().mean()), 4)
+    del sbsets
+    sets = {n: R5.setup(n) for n in ("ctu_r8",) + OWNER}
+    fm = {}
+    for n, d in sets.items():
+        X, df = _X(n, F)
+        assert len(X) == len(d["df"])
+        pr = model.predict_proba(X)[:, 1]
+        if n in OWNER:
+            fm[n] = pr >= thr_own
+        else:
+            thrs = {k: _thr(pr[(d["sites"] == k) & d["cal"]], b) for k in d["normals"]}
+            med = float(np.median(list(thrs.values())))
+            fm[n] = np.array([pr[i] >= thrs.get(k, med) for i, k in enumerate(d["sites"])])
+            res["fm_thresholds"] = {**thrs, "malware_median": med}
+        del X, df
+    ct = sets["ctu_r8"]
+    res["labelled"] = {k: {"attack": int((ct["att"] & (ct["sites"] == k)).sum()),
+                           "benign": int((ct["df"]["benign"].to_numpy() & (ct["sites"] == k)).sum())} for k in Z.R8}
+    for tag in ["no escalation", "E2 (live rule)", "E2+SB", "E2+FM", "E2+SB+FM"]:
+        row = {}
+        for n, d in sets.items():
+            al, hosts = R5.run(d, "none" if tag == "no escalation" else "E2")
+            late = np.zeros(len(al), bool)
+            if "SB" in tag:
+                sb = sbd[n]
+                assert len(sb) == len(al)
+                late = sb & ~al
+                al = al | sb
+                hosts = set(hosts) | {(s_, x) for s_, x in zip(d["sites"][sb], d["src"][sb])}
+            if "FM" in tag:
+                late = late & ~fm[n]
+                al = al | fm[n]
+            row[n] = R3.benign_cost(d, al, hosts)
+            R7._add_cis(row[n], d, al)
+            test_m = d["test"] & np.array([x not in d["bad_hosts"] for x in d["src"]])
+            anyh = {(s_, x) for s_, x in zip(d["sites"][al & test_m], d["src"][al & test_m])}
+            row[n]["benign_hosts_any_alert"] = len(anyh)
+            if n == "ctu_r8":
+                row[n].update(R3.bot_metrics(d, al))
+                k_, n_ = (int(x) for x in row[n]["infected_hosts_caught"].split("/"))
+                row[n]["infected_hosts_caught_wilson95"] = wilson(k_, n_)
+                row[n]["live_minutes_to_first_alert"] = R6._live_minutes(d, al, late)
+            if n == "lab21":
+                row[n]["lab_steps"] = R3.lab_steps(d, al)
+        l_, h_ = row["lab21"]["benign_flow_fpr"], row["home23"]["benign_flow_fpr"]
+        row["owner_pooled_fpr"] = rate(l_["k"] + h_["k"], l_["n"] + h_["n"])
+        cc = row["ctu_r8"]
+        row["capture_mean_recall"] = round(float(np.mean([cc["recall_" + x]["pct"] for x in ct["bots"]])), 3)
+        row["finish_line_flow_level"] = bool(cc["botnet_flow_recall"]["pct"] > 95 and cc["benign_flow_fpr"]["pct"] < 5
+                                             and row["owner_pooled_fpr"]["pct"] < 5 and len(row["lab21"]["lab_steps"]) == 5)
+        res["results"][tag] = row
+        print(tag, cc["botnet_flow_recall"]["pct"], row["capture_mean_recall"], cc["benign_flow_fpr"]["pct"],
+              row["owner_pooled_fpr"]["pct"], row["lab21"]["lab_steps"], flush=True)
+    (HERE / "zero_day_r8_table.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    pc = lambda r: "-" if r is None or r.get("pct") is None else f"{r['pct']}%"  # noqa: E731
+    bots = ct["bots"]
+    lines = ["| Variant | Malware flows (capture bootstrap 95%) | Mean over captures | per capture (" +
+             " / ".join(x.split("_")[2] for x in bots) + ") | Infected hosts | Minutes to first alert | Normal FPR "
+             "(capture bootstrap 95%) | Normal hosts escalated / any alert | Owner FPR | Lab steps |", "|" + "---|" * 10]
+    for k, r in res["results"].items():
+        cc = r["ctu_r8"]
+        mins = list(cc["live_minutes_to_first_alert"].values())
+        bb, fb = cc.get("botnet_recall_capture_bootstrap") or {}, cc.get("benign_flow_fpr_capture_bootstrap") or {}
+        lines.append(f"| {k} | {pc(cc['botnet_flow_recall'])} ({bb.get('ci95')}) | {r['capture_mean_recall']}% | "
+                     f"{' / '.join(pc(cc['recall_' + x]) for x in bots)} | {cc['infected_hosts_caught']} | "
+                     f"{', '.join('-' if v is None else str(v) for v in mins)} | {pc(cc['benign_flow_fpr'])} "
+                     f"({fb.get('ci95')}) | {cc['benign_hosts_escalated']} / {cc['benign_hosts_any_alert']} of "
+                     f"{cc['benign_hosts']} | {pc(r['owner_pooled_fpr'])} | {', '.join(r['lab21']['lab_steps'])} |")
+    (HERE / "zero_day_r8_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "prep":
@@ -229,4 +334,4 @@ if __name__ == "__main__":
     elif cmd == "prep_extra":
         prep_extra()
     else:
-        {"design": design}[cmd]()
+        {"design": design, "test": test}[cmd]()

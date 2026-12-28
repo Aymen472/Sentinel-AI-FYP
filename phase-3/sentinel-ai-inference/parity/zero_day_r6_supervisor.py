@@ -28,10 +28,14 @@ import zero_day_sets as Z  # noqa: E402
 sys.path.insert(0, str(HERE.parent))
 from dns_host_evidence import _public  # noqa: E402
 
-PCAPS = R2.ML / "data" / "ctu_r6"
 # R7 reuses the never-scored R6 test set (ZERO_DAY_ROUNDS.md R7): "python zero_day_r6_supervisor.py r7"
+# R8 has its own test set (ZERO_DAY_ROUNDS.md R8): "python zero_day_r6_supervisor.py r8"
 ROUND = sys.argv[1] if len(sys.argv) > 1 else "r6"
-OUT = Z.R6_FLOWS
+TS = "ctu_r8" if ROUND == "r8" else "ctu_r6"
+PCAPS = R2.ML / "data" / TS
+OUT = Z.R8_FLOWS if ROUND == "r8" else Z.R6_FLOWS
+README = Z.R8 if ROUND == "r8" else Z.R6_README
+HOSTS_FILE = None if ROUND == "r8" else Z.R6_HOSTS_FILE
 # exporter memory setting (28 Dec 2026): 1200m heap gave a byte-identical CSV to 2g on mal_364_htbot
 JHEAP = os.environ.get("ZD_JHEAP", "2g")
 JMEM = os.environ.get("ZD_JMEM", "2600m")
@@ -71,7 +75,7 @@ def main():
         log(f"STOP: zero_day_{ROUND}_design.json missing (design must be committed first)")
         return
     OUT.mkdir(exist_ok=True)
-    for key in Z.R6_README:
+    for key in README:
         p, dst = PCAPS / f"{key}.pcap", OUT / f"{key}.pcap_Flow.csv"
         if Path(str(dst) + ".done").exists():
             continue
@@ -92,7 +96,7 @@ def main():
             return
         Path(str(dst) + ".done").write_text(datetime.now().isoformat(), encoding="utf-8")
     bad = []
-    for key in Z.R6_README:
+    for key in README:
         d = pd.read_csv(OUT / f"{key}.pcap_Flow.csv", usecols=lambda c: c.strip() in
                         ("Total Length of Fwd Packet", "Total Length of Bwd Packet"))
         nz = float((d.sum(axis=1) > 0).mean())
@@ -103,7 +107,7 @@ def main():
         log(f"STOP: captures with no payload bytes {bad}")
         return
     found = {}
-    for key, (host, kind) in Z.R6_README.items():
+    for key, (host, kind) in README.items():
         d = pd.read_csv(OUT / f"{key}.pcap_Flow.csv", usecols=lambda c: c.strip() in ("Src IP", "Dst IP", "Protocol"))
         d.columns = d.columns.str.strip()
         d = d[(d["Protocol"] != 0) & d["Src IP"].astype(str).map(_private_host)]
@@ -122,21 +126,23 @@ def main():
     if bad:
         log(f"STOP: host check failed in {bad}; apply the R6 replacement rule")
         return
-    if not Z.R6_HOSTS_FILE.exists():
+    if HOSTS_FILE is None:
+        pass
+    elif not Z.R6_HOSTS_FILE.exists():
         Z.R6_HOSTS_FILE.write_text(json.dumps(found, indent=2), encoding="utf-8")
         log(f"HOSTS_WRITTEN {found}: commit ctu_r6_hosts.json, then run the supervisor again")
         return
-    if json.loads(Z.R6_HOSTS_FILE.read_text(encoding="utf-8")) != found:
+    if HOSTS_FILE is not None and json.loads(Z.R6_HOSTS_FILE.read_text(encoding="utf-8")) != found:
         log("STOP: ctu_r6_hosts.json differs from the host check")
         return
-    if not step("score_r6", [R2.PY, HERE / "score_sets_v11.py", "ctu_r6"]):
+    if not step(f"score_{TS}", [R2.PY, HERE / "score_sets_v11.py", TS]):
         log("STOP: score_r6 failed")
         return
-    if not step("b2_r6", [R2.PY, HERE / "beacon_v2_score.py", "ctu_r6"]):
+    if not step(f"b2_{TS}", [R2.PY, HERE / "beacon_v2_score.py", TS]):
         log("STOP: b2_r6 failed")
         return
-    if not (HERE / "_r6_cache" / "ctu_r6.pkl").exists() and not step(
-            "prep_r6", [R2.PY, HERE / "zero_day_r6_table.py", "prep", "ctu_r6"]):
+    if not (HERE / "_r6_cache" / f"{TS}.pkl").exists() and not step(
+            f"prep_{TS}", [R2.PY, HERE / "zero_day_r6_table.py", "prep", TS]):
         log("STOP: prep ctu_r6 failed")
         return
     if not step(f"table_{ROUND}", [R2.PY, HERE / f"zero_day_{ROUND}_table.py", "test"]):
