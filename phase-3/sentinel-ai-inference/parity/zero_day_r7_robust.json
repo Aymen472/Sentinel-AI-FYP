@@ -1,0 +1,528 @@
+{
+  "chosen": "L=16 B=0.02",
+  "thr_frozen": 7.295570065956822,
+  "leave_one_network_out": {
+    "ctu_r2b:normal_20": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 441,
+        "n": 17156,
+        "pct": 2.571,
+        "wilson95": [
+          2.344,
+          2.818
+        ]
+      },
+      "e2_fpr": {
+        "k": 441,
+        "n": 17156,
+        "pct": 2.571,
+        "wilson95": [
+          2.344,
+          2.818
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r2b:normal_24": {
+      "thr_without_it": 7.732,
+      "fpr": {
+        "k": 67,
+        "n": 5442,
+        "pct": 1.231,
+        "wilson95": [
+          0.971,
+          1.56
+        ]
+      },
+      "e2_fpr": {
+        "k": 67,
+        "n": 5442,
+        "pct": 1.231,
+        "wilson95": [
+          0.971,
+          1.56
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.1026
+    },
+    "ctu_r2b:normal_26": {
+      "thr_without_it": 7.732,
+      "fpr": {
+        "k": 378,
+        "n": 12962,
+        "pct": 2.916,
+        "wilson95": [
+          2.64,
+          3.22
+        ]
+      },
+      "e2_fpr": {
+        "k": 378,
+        "n": 12962,
+        "pct": 2.916,
+        "wilson95": [
+          2.64,
+          3.22
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.3226
+    },
+    "ctu_r3:normal_23": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 602,
+        "n": 16962,
+        "pct": 3.549,
+        "wilson95": [
+          3.281,
+          3.838
+        ]
+      },
+      "e2_fpr": {
+        "k": 602,
+        "n": 16962,
+        "pct": 3.549,
+        "wilson95": [
+          3.281,
+          3.838
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r3:normal_28": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 211,
+        "n": 9348,
+        "pct": 2.257,
+        "wilson95": [
+          1.975,
+          2.578
+        ]
+      },
+      "e2_fpr": {
+        "k": 211,
+        "n": 9348,
+        "pct": 2.257,
+        "wilson95": [
+          1.975,
+          2.578
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r4:normal_25": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 33,
+        "n": 5474,
+        "pct": 0.603,
+        "wilson95": [
+          0.43,
+          0.845
+        ]
+      },
+      "e2_fpr": {
+        "k": 33,
+        "n": 5474,
+        "pct": 0.603,
+        "wilson95": [
+          0.43,
+          0.845
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r4:normal_27": {
+      "thr_without_it": 7.732,
+      "fpr": {
+        "k": 390,
+        "n": 31655,
+        "pct": 1.232,
+        "wilson95": [
+          1.116,
+          1.36
+        ]
+      },
+      "e2_fpr": {
+        "k": 390,
+        "n": 31655,
+        "pct": 1.232,
+        "wilson95": [
+          1.116,
+          1.36
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.05
+    },
+    "ctu_r4:normal_29": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 460,
+        "n": 27903,
+        "pct": 1.649,
+        "wilson95": [
+          1.506,
+          1.805
+        ]
+      },
+      "e2_fpr": {
+        "k": 460,
+        "n": 27903,
+        "pct": 1.649,
+        "wilson95": [
+          1.506,
+          1.805
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r5:normal_07": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 58,
+        "n": 2182,
+        "pct": 2.658,
+        "wilson95": [
+          2.062,
+          3.421
+        ]
+      },
+      "e2_fpr": {
+        "k": 58,
+        "n": 2182,
+        "pct": 2.658,
+        "wilson95": [
+          2.062,
+          3.421
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r5:normal_21": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 694,
+        "n": 13871,
+        "pct": 5.003,
+        "wilson95": [
+          4.653,
+          5.379
+        ]
+      },
+      "e2_fpr": {
+        "k": 694,
+        "n": 13871,
+        "pct": 5.003,
+        "wilson95": [
+          4.653,
+          5.379
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "ctu_r5:normal_33": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 149,
+        "n": 4229,
+        "pct": 3.523,
+        "wilson95": [
+          3.008,
+          4.122
+        ]
+      },
+      "e2_fpr": {
+        "k": 149,
+        "n": 4229,
+        "pct": 3.523,
+        "wilson95": [
+          3.008,
+          4.122
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "lab21": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 820,
+        "n": 52397,
+        "pct": 1.565,
+        "wilson95": [
+          1.462,
+          1.675
+        ]
+      },
+      "e2_fpr": {
+        "k": 820,
+        "n": 52397,
+        "pct": 1.565,
+        "wilson95": [
+          1.462,
+          1.675
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    },
+    "home23": {
+      "thr_without_it": 7.296,
+      "fpr": {
+        "k": 30,
+        "n": 722,
+        "pct": 4.155,
+        "wilson95": [
+          2.926,
+          5.87
+        ]
+      },
+      "e2_fpr": {
+        "k": 30,
+        "n": 722,
+        "pct": 4.155,
+        "wilson95": [
+          2.926,
+          5.87
+        ]
+      },
+      "passes_rule": true,
+      "scored_windows_share": 0.0
+    }
+  },
+  "lono_all_pass": true,
+  "lono_thr_range": [
+    7.296,
+    7.732
+  ],
+  "capture_bootstrap_10_seeds": {
+    "E2+SB malware": [
+      {
+        "captures": 19,
+        "ci95": [
+          50.425,
+          89.554
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          48.107,
+          89.322
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          48.467,
+          89.297
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          46.535,
+          89.188
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          47.521,
+          90.366
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          46.853,
+          89.095
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          48.387,
+          90.189
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          47.222,
+          89.4
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          46.914,
+          89.83
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          48.227,
+          88.878
+        ]
+      }
+    ],
+    "E2 malware": [
+      {
+        "captures": 19,
+        "ci95": [
+          22.227,
+          78.018
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          23.675,
+          76.979
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          23.778,
+          78.03
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          21.907,
+          77.395
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          23.027,
+          77.227
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          24.798,
+          76.404
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          22.915,
+          77.904
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          23.036,
+          75.953
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          23.117,
+          76.44
+        ]
+      },
+      {
+        "captures": 19,
+        "ci95": [
+          23.732,
+          76.439
+        ]
+      }
+    ],
+    "E2+SB benign FPR": [
+      {
+        "captures": 13,
+        "ci95": [
+          1.654,
+          3.013
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.669,
+          3.034
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.656,
+          3.129
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.676,
+          3.049
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.653,
+          3.038
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.633,
+          2.999
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.649,
+          3.09
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.658,
+          3.026
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.638,
+          3.045
+        ]
+      },
+      {
+        "captures": 13,
+        "ci95": [
+          1.664,
+          3.092
+        ]
+      }
+    ]
+  }
+}

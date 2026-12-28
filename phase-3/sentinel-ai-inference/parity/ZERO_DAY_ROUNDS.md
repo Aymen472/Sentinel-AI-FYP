@@ -574,3 +574,21 @@ exactly E2 alone there (0% of its windows get past learning, so SB adds nothing)
 variant, including the live rule itself. Amended rule: every seen benign site under 5% flow FPR with E2+SB, OR, where
 E2 alone is already at or over 5%, E2+SB not above E2 alone. Everything else is unchanged. This changes a choice on
 SEEN data only; the test captures are still untouched. Both runs are kept (`zero_day_r7_design_run1.log`).
+
+**R7 added checks (28 Dec 2026, written before the R7 test is scored; the frozen design, L=16, budget 2% and threshold
+7.3 are NOT changed).** At the owner's wish for more certainty: (1) design-stage leave-one-network-out: for the chosen
+L and budget, the threshold is recomputed without each seen benign network in turn and that network's flow FPR is
+measured with it (`zero_day_r7_table.py robust`, output `zero_day_r7_robust.json`); (2) a capture-clustered bootstrap
+(2000 resamples, 10 seeds) of the seen pooled numbers. The design has no random step, so seeds vary only the bootstrap.
+(3) The test table adds, next to the existing flow-level Wilson 95% intervals, host-level Wilson intervals (infected
+hosts caught, benign hosts escalated) and capture-clustered bootstrap intervals for botnet recall and benign FPR.
+Flow-level Wilson intervals are too narrow because flows of one host are not independent; the host and capture
+intervals are the ones to quote. Whatever (1) shows is reported; it cannot change the design after the fact.
+
+**R7 added-check results (seen data only, before the test).** Leave-one-network-out: all 13 seen benign networks pass
+the rule with the threshold recomputed without them (threshold range 7.30-7.73, frozen 7.30), and SB adds no false
+alarm on any of them. This is WEAK evidence: in 10 of the 13 networks no window gets past the 16-window learning period
+(scored share 0%), and the largest share is 32% (Normal-26). Capture-clustered bootstrap, 95% intervals over 10 seeds:
+E2+SB seen malware recall about 48-90% (pooled 72.3%), E2 alone about 22-78% (pooled 49.8%), E2+SB seen benign FPR about
+1.7-3.1% (pooled 2.16%). The malware intervals are wide because a few captures carry most flows; the gain over E2 is
+real on seen data but its size is uncertain. The R7 test is still unscored.
