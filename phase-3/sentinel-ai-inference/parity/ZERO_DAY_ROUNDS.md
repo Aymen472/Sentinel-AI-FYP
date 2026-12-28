@@ -592,3 +592,10 @@ alarm on any of them. This is WEAK evidence: in 10 of the 13 networks no window 
 E2+SB seen malware recall about 48-90% (pooled 72.3%), E2 alone about 22-78% (pooled 49.8%), E2+SB seen benign FPR about
 1.7-3.1% (pooled 2.16%). The malware intervals are wide because a few captures carry most flows; the gain over E2 is
 real on seen data but its size is uncertain. The R7 test is still unscored.
+
+**R7 exporter memory setting (28 Dec 2026, before the test is scored; not a design change).** The laptop had only
+1.1-1.5 GB free, so the remaining R7 test captures are converted with a Java heap of 1200m (container limit 1600m) and
+a free-RAM gate of 1600 MB instead of 2g / 2600m / 2500 MB. Proof first: `mal_364_htbot` (already converted at 2g) was
+converted again at 1200m. Both CSVs have 31,633 lines and the same SHA-256 (byte-identical). If Java runs out of memory
+on a larger capture, the supervisor stops and that capture goes back to the 2g setting. Captures 352, 353, 364 and 371
+were converted at 2g.
