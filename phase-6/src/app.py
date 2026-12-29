@@ -24,6 +24,7 @@ from aggregator import _es_request, discover_paths, load_elastic_credentials  # 
 from alert_stream import INGEST_HEADER, AlertWatcher, check_ingest  # noqa: E402
 from notifier import Notifier  # noqa: E402
 from playbooks import CaseManager, CaseStore, load_playbooks  # noqa: E402
+import cni_client  # noqa: E402  (industrial detector on the simulated plant, read-only, never scored)
 
 # Professional Cybersecurity Assessment & AI Auditing Report (time-range PDF). Optional: if its PDF library is
 # missing the endpoint answers 503 and the rest of the dashboard keeps working.
@@ -522,6 +523,7 @@ DASHBOARD_HTML = r"""<!doctype html>
     <div class="tabs">
       <button class="tab active" onclick="showTab('overview', this)">Overview & CNI Nodes</button>
       <button class="tab" onclick="showTab('phase3', this)">Phase 3: Network AI</button>
+      <button class="tab" onclick="showTab('cni', this); loadCni();">Industrial (CNI)</button>
       <button class="tab" onclick="showTab('phase4', this)">Phase 4: Insider UEBA</button>
       <button class="tab" onclick="showTab('phase5', this)">Phase 5: Compliance</button>
       <button class="tab" onclick="showTab('platform', this)">Phases 1–2: Platform & ML</button>
@@ -566,6 +568,19 @@ DASHBOARD_HTML = r"""<!doctype html>
       <div class="card">
         <h2>Recent Network Attack Alerts <span class="prov-tag">LATEST 15</span></h2>
         <table id="p3AlertsTable"></table>
+      </div>
+    </div>
+
+    <div id="tab-cni" class="tab-pane hidden">
+      <div class="card">
+        <h2>Industrial Modbus Detector <span class="prov-tag">v3.6 · SIMULATED WATER PLANT</span> <span class="prov-tag">not in the posture score</span></h2>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
+          The detector runs live on real Modbus/TCP packets of a <b>simulated</b> plant in a sealed container. It does not watch this PC's network or a real site.
+          Attacks shown here are test scenarios started on the plant screen. They show that the detector works live; they do not measure its accuracy.
+          <a href="http://127.0.0.1:8095" target="_blank" rel="noopener" style="color:#38bdf8;">Open the plant screen</a> (only on this PC).
+        </div>
+        <div id="cniState" style="font-size:13px;margin-bottom:10px;">Loading…</div>
+        <table id="cniAlerts"></table>
       </div>
     </div>
 
@@ -1570,6 +1585,26 @@ async function caseAction(id, action, actionId) {
   const out = await policyFetch('/api/cases/' + encodeURIComponent(id), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   if (out) loadCases();
 }
+async function loadCni() {
+  const state = document.getElementById('cniState'), table = document.getElementById('cniAlerts');
+  let d;
+  try { d = await (await fetch('/api/cni')).json(); } catch (e) { d = {state: 'offline'}; }
+  const when = t => t ? new Date(t * 1000).toLocaleString() : '-';
+  const line = {
+    watching: 'Watching live. Judged up to ' + when(d.judged_until) + '.',
+    learning: 'Learning the normal traffic: ' + Math.round((d.learn_progress || 0) * 100) + '%. No alerts until this ends.',
+    stale: 'NOT WATCHING: the detector has stopped answering with new results.',
+    offline: 'OFFLINE: the plant container is not running (docker compose project sentinel-cni-lab).',
+    invalid: 'NOT WATCHING: unexpected answer from the detector.'}[d.state] || 'Unknown state.';
+  const good = d.state === 'watching';
+  state.innerHTML = `<b style="color:${good ? '#4ade80' : '#fbbf24'};">${esc(line)}</b>` + (d.urgent === undefined ? '' :
+    ` ${esc(d.urgent)} urgent, ${esc(d.review)} to check, ${esc(d.packets_last_hour)} packets in memory.`);
+  const rows = (d.alerts || []).map(a => `<tr><td>${esc(when(a.first))}</td><td><span class="sev sev-${a.level === 'urgent' ? 'high' : 'low'}">${a.level === 'urgent' ? 'URGENT' : 'CHECK'}</span></td>
+    <td>${esc(a.meaning)}</td><td>${esc(a.address)}${a.device ? ' (' + esc(a.device) + ')' : ''}</td></tr>`).join('');
+  table.innerHTML = '<tr><th>Time</th><th>Level</th><th>What the detector saw</th><th>Device (simulated)</th></tr>' +
+    (rows || '<tr><td colspan="4" style="color:#94a3b8;">No alerts.</td></tr>');
+}
+setInterval(() => { if (!document.getElementById('tab-cni').classList.contains('hidden')) loadCni(); }, 5000);
 setInterval(() => loadCases(true), 15000);
 loadCases();
 
@@ -1697,6 +1732,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             aid = str(parse_qs(parsed.query).get("id", [""])[0])[:32]
             job = alert_investigator.status(aid) if alert_investigator else None
             self._send_json(200 if job else 404, job or {"error": "no investigation for this alert"})
+            return
+
+        if path == "/api/cni":
+            self._send_json(200, cni_client.status())
             return
 
         if path == "/api/ai/status":
