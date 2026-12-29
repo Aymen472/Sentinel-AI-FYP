@@ -22,10 +22,10 @@ CA = P1 / "elasticsearch" / "config" / "certs" / "kibana" / "elasticsearch-ca.pe
 
 # Privileges derived from the ES calls each component makes (see docs in README "Least privilege").
 ROLES: Dict[str, dict] = {
-    # Logstash output: index docs into sentinel-auth-* / sentinel-windows-*, install its template.
+    # Logstash output: index docs into sentinel-auth-* / sentinel-windows-* / sentinel-sysmon-*, install its template.
     "sentinel_logstash_writer": {
         "cluster": ["monitor", "manage_index_templates"],
-        "indices": [{"names": ["sentinel-auth-*", "sentinel-windows-*"],
+        "indices": [{"names": ["sentinel-auth-*", "sentinel-windows-*", "sentinel-sysmon-*"],
                      "privileges": ["create_index", "index", "view_index_metadata", "auto_configure"]}],
     },
     # Phase 3 receiver: POST sentinel-ml-alerts/_doc; replay test: _refresh + _search of its batch.

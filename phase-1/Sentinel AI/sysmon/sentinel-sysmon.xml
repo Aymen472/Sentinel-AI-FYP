@@ -1,0 +1,383 @@
+<!--
+  Sentinel-AI Sysmon configuration: process creation (1), network connection (3), DNS query (22). Nothing else is logged,
+  apart from Sysmon's own service state (4), config change (16) and error (255) events.
+
+  The ProcessCreate and DnsQuery exclusions come from sysmon-config, source version 74, by SwiftOnSecurity
+  (https://github.com/SwiftOnSecurity/sysmon-config), licence CC BY 4.0. Changes by Sentinel-AI:
+    - every other event type is switched off
+    - NetworkConnect logs all outgoing connections except loopback (the baseline logs only selected programs)
+    - 194 DNS exclusions kept; not excluded any more: .hotmail.com, .live.com, .live.net, .trafficmanager.net, .windows.com, outlook.office365.com
+    - children of svchost.exe are no longer excluded
+    - SHA256 and IMPHASH only
+  An excluded name or program is a blind spot: malware that uses an excluded domain leaves no Event 22, only Event 3.
+-->
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>sha256,IMPHASH</HashAlgorithms>
+  <EventFiltering>
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <CommandLine condition="begin with"> "C:\Windows\system32\wermgr.exe" "-queuereporting_svc" </CommandLine>
+        <CommandLine condition="begin with">C:\Windows\system32\DllHost.exe /Processid</CommandLine>
+        <CommandLine condition="begin with">C:\Windows\system32\wbem\wmiprvse.exe -Embedding</CommandLine>
+        <CommandLine condition="begin with">C:\Windows\system32\wbem\wmiprvse.exe -secured -Embedding</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\wermgr.exe -upload</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\SearchIndexer.exe /Embedding</CommandLine>
+        <CommandLine condition="is">C:\windows\system32\wermgr.exe -queuereporting</CommandLine>
+        <CommandLine condition="is">\??\C:\Windows\system32\autochk.exe *</CommandLine>
+        <CommandLine condition="is">\SystemRoot\System32\smss.exe</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\RuntimeBroker.exe -Embedding</CommandLine>
+        <Image condition="is">C:\Program Files (x86)\Common Files\microsoft shared\ink\TabTip32.exe</Image>
+        <Image condition="is">C:\Windows\System32\TokenBrokerCookies.exe</Image>
+        <Image condition="is">C:\Windows\System32\plasrv.exe</Image>
+        <Image condition="is">C:\Windows\System32\wifitask.exe</Image>
+        <Image condition="is">C:\Windows\system32\CompatTelRunner.exe</Image>
+        <Image condition="is">C:\Windows\system32\PrintIsolationHost.exe</Image>
+        <Image condition="is">C:\Windows\system32\SppExtComObj.Exe</Image>
+        <Image condition="is">C:\Windows\system32\audiodg.exe</Image>
+        <Image condition="is">C:\Windows\system32\conhost.exe</Image>
+        <Image condition="is">C:\Windows\system32\mobsync.exe</Image>
+        <Image condition="is">C:\Windows\system32\musNotification.exe</Image>
+        <Image condition="is">C:\Windows\system32\musNotificationUx.exe</Image>
+        <Image condition="is">C:\Windows\system32\powercfg.exe</Image>
+        <Image condition="is">C:\Windows\system32\sndVol.exe</Image>
+        <Image condition="is">C:\Windows\system32\sppsvc.exe</Image>
+        <Image condition="is">C:\Windows\system32\wbem\WmiApSrv.exe</Image>
+        <IntegrityLevel condition="is">AppContainer</IntegrityLevel>
+        <ParentCommandLine condition="begin with">%%SystemRoot%%\system32\csrss.exe ObjectDirectory=\Windows</ParentCommandLine>
+        <ParentCommandLine condition="is">C:\windows\system32\wermgr.exe -queuereporting</ParentCommandLine>
+        <CommandLine condition="is">C:\WINDOWS\system32\devicecensus.exe UserCxt</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\usocoreworker.exe -Embedding</CommandLine>
+        <ParentImage condition="is">C:\Windows\system32\SearchIndexer.exe</ParentImage>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k appmodel -s StateRepository</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k appmodel -p -s camsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k appmodel</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k appmodel -p -s tiledatamodelsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k camera -s FrameServer</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k dcomlaunch -s LSM</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k dcomlaunch -s PlugPlay</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k defragsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k devicesflow -s DevicesFlowUserSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k imgsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localService -s EventSystem</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localService -s bthserv</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k LocalService -p -s BthAvctpSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localService -s nsi</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localService -s w32Time</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceAndNoImpersonation</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceAndNoImpersonation -p</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNetworkRestricted -s Dhcp</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNetworkRestricted -s EventLog</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNetworkRestricted -s TimeBrokerSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNetworkRestricted -s WFDSConMgrSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -s BTAGService</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s NcbService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNetworkRestricted</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceAndNoImpersonation -s SensrSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceAndNoImpersonation -p -s SSDPSRV</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNoNetwork</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -p -s WPDBusEnum</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -p -s fhsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s DeviceAssociationService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s NcbService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s SensorService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s TabletInputService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s UmRdpService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s WPDBusEnum</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -p -s NgcSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceNetworkRestricted -p -s NgcCtnrSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localServiceAndNoImpersonation -s SCardSvr</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -p -s wuauserv</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\svchost.exe -k netsvcs -p -s SessionEnv</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted -s WdiSystemHost</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\svchost.exe -k localSystemNetworkRestricted -p -s WdiSystemHost</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k localSystemNetworkRestricted</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -p -s wlidsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -p -s ncaSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s BDESVC</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\svchost.exe -k netsvcs -p -s BDESVC</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -p -s BITS</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s BITS</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s CertPropSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s DsmSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -p -s Appinfo</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s Gpsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s ProfSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s SENS</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s SessionEnv</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s Themes</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs -s Winmgmt</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k netsvcs</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService -p -s DoSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService -s Dnscache</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService -s LanmanWorkstation</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService -s NlaSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService -s TermService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkService -p</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k networkServiceNetworkRestricted</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k rPCSS</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k secsvcs</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k swprv</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k unistackSvcGroup</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k utcsvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k wbioSvcGroup</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k werSvcGroup</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k wusvcs -p -s WaaSMedicSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\System32\svchost.exe -k wsappx -p -s ClipSVC</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k wsappx -p -s AppXSvc</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k wsappx -s ClipSVC</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\svchost.exe -k wsappx</CommandLine>
+        <CommandLine condition="is">C:\Windows\system32\deviceenroller.exe /c /AutoEnrollMDM</CommandLine>
+        <CommandLine condition="begin with">"C:\Program Files (x86)\Microsoft\Edge Dev\Application\msedge.exe" --type=</CommandLine>
+        <CommandLine condition="begin with">C:\Windows\Microsoft.NET\Framework\v4.0.30319\ngen.exe</CommandLine>
+        <CommandLine condition="begin with">C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319\Ngen.exe</CommandLine>
+        <CommandLine condition="begin with">C:\Windows\Microsoft.NET\Framework\v4.0.30319\ngentask.exe</CommandLine>
+        <CommandLine condition="begin with">C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319\ngentask.exe</CommandLine>
+        <Image condition="is">C:\Windows\Microsoft.NET\Framework64\v4.0.30319\mscorsvw.exe</Image>
+        <Image condition="is">C:\Windows\Microsoft.NET\Framework\v4.0.30319\mscorsvw.exe</Image>
+        <Image condition="is">C:\Windows\Microsoft.Net\Framework64\v3.0\WPF\PresentationFontCache.exe</Image>
+        <ParentCommandLine condition="begin with">C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngentask.exe</ParentCommandLine>
+        <ParentImage condition="is">C:\Windows\Microsoft.NET\Framework64\v4.0.30319\mscorsvw.exe</ParentImage>
+        <ParentImage condition="is">C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngentask.exe</ParentImage>
+        <ParentImage condition="is">C:\Windows\Microsoft.NET\Framework\v4.0.30319\mscorsvw.exe</ParentImage>
+        <ParentImage condition="is">C:\Windows\Microsoft.NET\Framework\v4.0.30319\ngentask.exe</ParentImage>
+        <Image condition="is">C:\Program Files\Microsoft Office\Office16\MSOSYNC.EXE</Image>
+        <Image condition="is">C:\Program Files (x86)\Microsoft Office\Office16\MSOSYNC.EXE</Image>
+        <Image condition="is">C:\Program Files\Common Files\Microsoft Shared\OfficeSoftwareProtectionPlatform\OSPPSVC.EXE</Image>
+        <Image condition="is">C:\Program Files\Microsoft Office\Office16\msoia.exe</Image>
+        <Image condition="is">C:\Program Files (x86)\Microsoft Office\root\Office16\officebackgroundtaskhandler.exe</Image>
+        <Image condition="is">C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeC2RClient.exe</Image>
+        <ParentImage condition="is">C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeClickToRun.exe</ParentImage>
+        <ParentImage condition="is">C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeC2RClient.exe</ParentImage>
+        <Image condition="is">C:\Program Files\Windows Media Player\wmpnscfg.exe</Image>
+        <CommandLine condition="begin with">"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" --type=</CommandLine>
+        <CommandLine condition="begin with">"C:\Program Files\Google\Chrome\Application\chrome.exe" --type=</CommandLine>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Initiated condition="is">true</Initiated>
+      </NetworkConnect>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <DestinationIp condition="begin with">127.</DestinationIp>
+        <DestinationIp condition="is">::1</DestinationIp>
+        <DestinationIp condition="is">0:0:0:0:0:0:0:1</DestinationIp>
+      </NetworkConnect>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.arpa.</QueryName>
+        <QueryName condition="end with">.arpa</QueryName>
+        <QueryName condition="end with">.msftncsi.com</QueryName>
+        <QueryName condition="is">..localmachine</QueryName>
+        <QueryName condition="is">localhost</QueryName>
+        <QueryName condition="end with">-pushp.svc.ms</QueryName>
+        <QueryName condition="end with">.b-msedge.net</QueryName>
+        <QueryName condition="end with">.bing.com</QueryName>
+        <QueryName condition="end with">.s-microsoft.com</QueryName>
+        <QueryName condition="end with">.microsoft.com</QueryName>
+        <QueryName condition="end with">.microsoftonline.com</QueryName>
+        <QueryName condition="end with">.microsoftstore.com</QueryName>
+        <QueryName condition="end with">.ms-acdc.office.com</QueryName>
+        <QueryName condition="end with">.msedge.net</QueryName>
+        <QueryName condition="end with">.msn.com</QueryName>
+        <QueryName condition="end with">.msocdn.com</QueryName>
+        <QueryName condition="end with">.skype.com</QueryName>
+        <QueryName condition="end with">.skype.net</QueryName>
+        <QueryName condition="end with">.windows.net.nsatc.net</QueryName>
+        <QueryName condition="end with">.windowsupdate.com</QueryName>
+        <QueryName condition="end with">.xboxlive.com</QueryName>
+        <QueryName condition="is">login.windows.net</QueryName>
+        <Image condition="begin with">C:\ProgramData\Microsoft\Windows Defender\Platform\</Image>
+        <QueryName condition="end with">.activedirectory.windowsazure.com</QueryName>
+        <QueryName condition="end with">.aria.microsoft.com</QueryName>
+        <QueryName condition="end with">.msauth.net</QueryName>
+        <QueryName condition="end with">.msftauth.net</QueryName>
+        <QueryName condition="end with">.office.net</QueryName>
+        <QueryName condition="end with">.opinsights.azure.com</QueryName>
+        <QueryName condition="end with">.res.office365.com</QueryName>
+        <QueryName condition="is">acdc-direct.office.com</QueryName>
+        <QueryName condition="is">atm-fp-direct.office.com</QueryName>
+        <QueryName condition="is">loki.delve.office.com</QueryName>
+        <QueryName condition="is">management.azure.com</QueryName>
+        <QueryName condition="is">messaging.office.com</QueryName>
+        <QueryName condition="is">portal.azure.com</QueryName>
+        <QueryName condition="is">protection.outlook.com</QueryName>
+        <QueryName condition="is">substrate.office.com</QueryName>
+        <QueryName condition="end with">.measure.office.com</QueryName>
+        <QueryName condition="end with">.adobe.com</QueryName>
+        <QueryName condition="end with">.adobe.io</QueryName>
+        <QueryName condition="end with">.mozaws.net</QueryName>
+        <QueryName condition="end with">.mozilla.com</QueryName>
+        <QueryName condition="end with">.mozilla.net</QueryName>
+        <QueryName condition="end with">.mozilla.org</QueryName>
+        <QueryName condition="end with">.spotify.com</QueryName>
+        <QueryName condition="end with">.spotify.map.fastly.net</QueryName>
+        <QueryName condition="end with">.wbx2.com</QueryName>
+        <QueryName condition="end with">.webex.com</QueryName>
+        <QueryName condition="is">clients1.google.com</QueryName>
+        <QueryName condition="is">clients2.google.com</QueryName>
+        <QueryName condition="is">clients3.google.com</QueryName>
+        <QueryName condition="is">clients4.google.com</QueryName>
+        <QueryName condition="is">clients5.google.com</QueryName>
+        <QueryName condition="is">clients6.google.com</QueryName>
+        <QueryName condition="is">safebrowsing.googleapis.com</QueryName>
+        <QueryName condition="end with">.akadns.net</QueryName>
+        <QueryName condition="end with">.netflix.com</QueryName>
+        <QueryName condition="end with">aspnetcdn.com</QueryName>
+        <QueryName condition="is">ajax.googleapis.com</QueryName>
+        <QueryName condition="is">cdnjs.cloudflare.com</QueryName>
+        <QueryName condition="is">fonts.googleapis.com</QueryName>
+        <QueryName condition="end with">.typekit.net</QueryName>
+        <QueryName condition="end with">.stackassets.com</QueryName>
+        <QueryName condition="end with">.steamcontent.com</QueryName>
+        <QueryName condition="is">play.google.com</QueryName>
+        <QueryName condition="is">content-autofill.googleapis.com</QueryName>
+        <QueryName condition="end with">.disqus.com</QueryName>
+        <QueryName condition="end with">.fontawesome.com</QueryName>
+        <QueryName condition="is">disqus.com</QueryName>
+        <QueryName condition="end with">.1rx.io</QueryName>
+        <QueryName condition="end with">.2mdn.net</QueryName>
+        <QueryName condition="end with">.3lift.com</QueryName>
+        <QueryName condition="end with">.adadvisor.net</QueryName>
+        <QueryName condition="end with">.adap.tv</QueryName>
+        <QueryName condition="end with">.addthis.com</QueryName>
+        <QueryName condition="end with">.adform.net</QueryName>
+        <QueryName condition="end with">.adnxs.com</QueryName>
+        <QueryName condition="end with">.adroll.com</QueryName>
+        <QueryName condition="end with">.adrta.com</QueryName>
+        <QueryName condition="end with">.adsafeprotected.com</QueryName>
+        <QueryName condition="end with">.adsrvr.org</QueryName>
+        <QueryName condition="end with">.adsymptotic.com</QueryName>
+        <QueryName condition="end with">.advertising.com</QueryName>
+        <QueryName condition="end with">.agkn.com</QueryName>
+        <QueryName condition="end with">.amazon-adsystem.com</QueryName>
+        <QueryName condition="end with">.analytics.yahoo.com</QueryName>
+        <QueryName condition="end with">.aol.com</QueryName>
+        <QueryName condition="end with">.betrad.com</QueryName>
+        <QueryName condition="end with">.bidswitch.net</QueryName>
+        <QueryName condition="end with">.casalemedia.com</QueryName>
+        <QueryName condition="end with">.chartbeat.net</QueryName>
+        <QueryName condition="end with">.cnn.com</QueryName>
+        <QueryName condition="end with">.convertro.com</QueryName>
+        <QueryName condition="end with">.criteo.com</QueryName>
+        <QueryName condition="end with">.criteo.net</QueryName>
+        <QueryName condition="end with">.crwdcntrl.net</QueryName>
+        <QueryName condition="end with">.demdex.net</QueryName>
+        <QueryName condition="end with">.domdex.com</QueryName>
+        <QueryName condition="end with">.dotomi.com</QueryName>
+        <QueryName condition="end with">.doubleclick.net</QueryName>
+        <QueryName condition="end with">.doubleverify.com</QueryName>
+        <QueryName condition="end with">.emxdgt.com</QueryName>
+        <QueryName condition="end with">.everesttech.net</QueryName>
+        <QueryName condition="end with">.exelator.com</QueryName>
+        <QueryName condition="end with">.google-analytics.com</QueryName>
+        <QueryName condition="end with">.googleadservices.com</QueryName>
+        <QueryName condition="end with">.googlesyndication.com</QueryName>
+        <QueryName condition="end with">.googletagmanager.com</QueryName>
+        <QueryName condition="end with">.googlevideo.com</QueryName>
+        <QueryName condition="end with">.gstatic.com</QueryName>
+        <QueryName condition="end with">.gvt1.com</QueryName>
+        <QueryName condition="end with">.gvt2.com</QueryName>
+        <QueryName condition="end with">.ib-ibi.com</QueryName>
+        <QueryName condition="end with">.jivox.com</QueryName>
+        <QueryName condition="end with">.krxd.net</QueryName>
+        <QueryName condition="end with">.lijit.com</QueryName>
+        <QueryName condition="end with">.mathtag.com</QueryName>
+        <QueryName condition="end with">.moatads.com</QueryName>
+        <QueryName condition="end with">.moatpixel.com</QueryName>
+        <QueryName condition="end with">.mookie1.com</QueryName>
+        <QueryName condition="end with">.myvisualiq.net</QueryName>
+        <QueryName condition="end with">.netmng.com</QueryName>
+        <QueryName condition="end with">.nexac.com</QueryName>
+        <QueryName condition="end with">.openx.net</QueryName>
+        <QueryName condition="end with">.optimizely.com</QueryName>
+        <QueryName condition="end with">.outbrain.com</QueryName>
+        <QueryName condition="end with">.pardot.com</QueryName>
+        <QueryName condition="end with">.phx.gbl</QueryName>
+        <QueryName condition="end with">.pinterest.com</QueryName>
+        <QueryName condition="end with">.pubmatic.com</QueryName>
+        <QueryName condition="end with">.quantcount.com</QueryName>
+        <QueryName condition="end with">.quantserve.com</QueryName>
+        <QueryName condition="end with">.revsci.net</QueryName>
+        <QueryName condition="end with">.rfihub.net</QueryName>
+        <QueryName condition="end with">.rlcdn.com</QueryName>
+        <QueryName condition="end with">.rubiconproject.com</QueryName>
+        <QueryName condition="end with">.scdn.co</QueryName>
+        <QueryName condition="end with">.scorecardresearch.com</QueryName>
+        <QueryName condition="end with">.serving-sys.com</QueryName>
+        <QueryName condition="end with">.sharethrough.com</QueryName>
+        <QueryName condition="end with">.simpli.fi</QueryName>
+        <QueryName condition="end with">.sitescout.com</QueryName>
+        <QueryName condition="end with">.smartadserver.com</QueryName>
+        <QueryName condition="end with">.snapads.com</QueryName>
+        <QueryName condition="end with">.spotxchange.com</QueryName>
+        <QueryName condition="end with">.taboola.com</QueryName>
+        <QueryName condition="end with">.taboola.map.fastly.net</QueryName>
+        <QueryName condition="end with">.tapad.com</QueryName>
+        <QueryName condition="end with">.tidaltv.com</QueryName>
+        <QueryName condition="end with">.tremorhub.com</QueryName>
+        <QueryName condition="end with">.tribalfusion.com</QueryName>
+        <QueryName condition="end with">.turn.com</QueryName>
+        <QueryName condition="end with">.twimg.com</QueryName>
+        <QueryName condition="end with">.tynt.com</QueryName>
+        <QueryName condition="end with">.w55c.net</QueryName>
+        <QueryName condition="end with">.ytimg.com</QueryName>
+        <QueryName condition="end with">.zorosrv.com</QueryName>
+        <QueryName condition="is">1rx.io</QueryName>
+        <QueryName condition="is">adservice.google.com</QueryName>
+        <QueryName condition="is">ampcid.google.com</QueryName>
+        <QueryName condition="is">clientservices.googleapis.com</QueryName>
+        <QueryName condition="is">googleadapis.l.google.com</QueryName>
+        <QueryName condition="is">imasdk.googleapis.com</QueryName>
+        <QueryName condition="is">l.google.com</QueryName>
+        <QueryName condition="is">ml314.com</QueryName>
+        <QueryName condition="is">mtalk.google.com</QueryName>
+        <QueryName condition="is">update.googleapis.com</QueryName>
+        <QueryName condition="is">www.googletagservices.com</QueryName>
+        <QueryName condition="end with">.pscp.tv</QueryName>
+        <QueryName condition="end with">.amazontrust.com</QueryName>
+        <QueryName condition="end with">.digicert.com</QueryName>
+        <QueryName condition="end with">.globalsign.com</QueryName>
+        <QueryName condition="end with">.globalsign.net</QueryName>
+        <QueryName condition="end with">.intel.com</QueryName>
+        <QueryName condition="end with">.symcb.com</QueryName>
+        <QueryName condition="end with">.symcd.com</QueryName>
+        <QueryName condition="end with">.thawte.com</QueryName>
+        <QueryName condition="end with">.usertrust.com</QueryName>
+        <QueryName condition="end with">.verisign.com</QueryName>
+        <QueryName condition="end with">ocsp.identrust.com</QueryName>
+        <QueryName condition="end with">pki.goog</QueryName>
+        <QueryName condition="is">msocsp.com</QueryName>
+        <QueryName condition="is">ocsp.comodoca.com</QueryName>
+        <QueryName condition="is">ocsp.entrust.net</QueryName>
+        <QueryName condition="is">ocsp.godaddy.com</QueryName>
+        <QueryName condition="is">ocsp.int-x3.letsencrypt.org</QueryName>
+        <QueryName condition="is">ocsp.msocsp.com</QueryName>
+        <QueryName condition="end with">amazontrust.com</QueryName>
+        <QueryName condition="is">ocsp.sectigo.com</QueryName>
+        <QueryName condition="is">pki-goog.l.google.com</QueryName>
+        <QueryName condition="is">ocsp.verisign.com</QueryName>
+        <QueryName condition="is">status.rapidssl.com</QueryName>
+        <QueryName condition="is">status.thawte.com</QueryName>
+      </DnsQuery>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or"><FileCreateTime onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ProcessTerminate onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><DriverLoad onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ImageLoad onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><CreateRemoteThread onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><RawAccessRead onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ProcessAccess onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><FileCreate onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><RegistryEvent onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><FileCreateStreamHash onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><PipeEvent onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><WmiEvent onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><FileDelete onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ClipboardChange onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ProcessTampering onmatch="include" /></RuleGroup>
+  </EventFiltering>
+</Sysmon>

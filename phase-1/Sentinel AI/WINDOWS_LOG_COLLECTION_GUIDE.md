@@ -8,6 +8,7 @@ This setup uses Winlogbeat to continuously send selected Windows Event Logs to t
 - System
 - Application
 - Windows PowerShell
+- Sysmon (optional, separate index `sentinel-sysmon-*`; see `docs/SYSMON_RUNBOOK.md`)
 
 The Logstash output index is:
 
