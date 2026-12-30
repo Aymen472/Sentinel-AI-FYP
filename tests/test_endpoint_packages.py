@@ -14,7 +14,7 @@ class TestEndpointPackages(unittest.TestCase):
             t = p.read_text(encoding="utf-8")
             self.assertNotIn("BEGIN ", t.replace("BEGIN CERTIFICATE", ""), p.name)
             self.assertNotRegex(t.lower(), r"password\s*[:=]\s*\S", p.name)
-            self.assertLessEqual(set(re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", t)), {"192.168.1.20", "127.0.0.1", "2.5.29.17"}, p.name)  # the last one is a certificate field, not an address
+            self.assertLessEqual(set(re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", t)), {"192.0.2.10", "127.0.0.1", "2.5.29.17"}, p.name)  # the last one is a certificate field, not an address
 
     def test_certificate_is_always_checked(self):
         for p in ROOT.rglob("*.template.yml"):

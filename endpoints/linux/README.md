@@ -16,7 +16,7 @@ Written for Ubuntu, Debian, Kali, Fedora and RHEL with systemd (64-bit Intel/AMD
        ./install.sh --test
 
    If it does not find the Sentinel-AI computer, add its address (`ipconfig` there shows it) here and in step 5:
-   `--server 192.168.1.20`
+   `--server 192.0.2.10`
 
 5. Install:
 

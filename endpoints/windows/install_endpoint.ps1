@@ -1,7 +1,7 @@
 # Adds this Windows computer to Sentinel-AI. Run as Administrator from the unpacked package folder.
 #   .\install_endpoint.ps1 -TestOnly             only check the settings and the encrypted connection; changes nothing
 #   .\install_endpoint.ps1                       install
-#   .\install_endpoint.ps1 -Address 192.168.1.20 when the name of the Sentinel-AI computer is not found in the network
+#   .\install_endpoint.ps1 -Address 192.0.2.10 when the name of the Sentinel-AI computer is not found in the network
 #   .\install_endpoint.ps1 -Uninstall            remove everything that this script added
 # It sends Windows logs only. It opens no port on this computer and holds no password.
 param([string]$Address, [switch]$TestOnly, [switch]$Uninstall)
@@ -12,7 +12,7 @@ $data = Join-Path $env:ProgramData "Sentinel-AI Endpoint"
 $hostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
 $mark = "# added by Sentinel-AI"
 $server = (Get-Content "$PSScriptRoot\server.txt" -Raw).Trim()   # the name in the server's certificate; it is always checked
-if ($Address -and -not ($Address -as [Net.IPAddress])) { throw "-Address needs an address like 192.168.1.20" }
+if ($Address -and -not ($Address -as [Net.IPAddress])) { throw "-Address needs an address like 192.0.2.10" }
 
 function New-Config([string]$Folder, [string]$DataFolder) {
     (Get-Content "$PSScriptRoot\winlogbeat.template.yml" -Raw).Replace("@SERVER@", $server).

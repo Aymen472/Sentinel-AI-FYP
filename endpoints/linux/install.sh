@@ -19,7 +19,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 stop() { echo "STOPPED: $*" >&2; exit 1; }
-case "$SERVER" in *[!0-9.]*) echo "--server needs an address like 192.168.1.20" >&2; exit 2 ;; esac
+case "$SERVER" in *[!0-9.]*) echo "--server needs an address like 192.0.2.10" >&2; exit 2 ;; esac
 NAME=$(tr -d '\r\n ' < "$HERE/server.txt")  # the name in the server's certificate; it is always checked
 MARK="# added by Sentinel-AI"
 

@@ -7,7 +7,7 @@ Tested so far: the package and the connection check, on one PC. A full installat
 3. Check the connection first (changes nothing):
      powershell -ExecutionPolicy Bypass -File .\install_endpoint.ps1 -TestOnly
    If the Sentinel-AI computer is not found, add its network address here and in step 4 ("ipconfig" there shows it):
-     -Address 192.168.1.20
+     -Address 192.0.2.10
 4. Install:
      powershell -ExecutionPolicy Bypass -File .\install_endpoint.ps1
 

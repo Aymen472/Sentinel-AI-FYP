@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "phase-3" / "sentinel-ai-inference"))
 import outgoing_volume as ov  # noqa: E402
 
-PC, WEB, WEB2, T = "192.168.1.4", "8.8.8.8", "1.1.1.1", 1_800_000_000 // 3600 * 3600
+PC, WEB, WEB2, T = "10.0.0.4", "8.8.8.8", "1.1.1.1", 1_800_000_000 // 3600 * 3600
 
 
 def frame(src, dst):
@@ -47,7 +47,7 @@ class TestOutgoingVolume(unittest.TestCase):
         self.assertEqual(self.v.check(T + 60), [])
 
     def test_inside_traffic_and_other_protocols_are_quiet(self):
-        self.send(900, dst="192.168.1.9")
+        self.send(900, dst="10.0.0.9")
         self.v.add(T, 900 * ov.MB, b"\0" * 12 + b"\x86\xdd" + b"\0" * 60)
         self.v.add(T, 900 * ov.MB, b"\0" * 20)
         self.assertEqual(self.v.check(T + 60), [])
