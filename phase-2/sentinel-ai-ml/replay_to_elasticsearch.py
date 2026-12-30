@@ -1,6 +1,6 @@
 import getpass
 import json
-import warnings
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,7 +8,6 @@ import joblib
 import numpy as np
 import pandas as pd
 import requests
-import urllib3
 
 
 MODEL_FILE = Path(
@@ -19,12 +18,30 @@ FEATURE_FILE = Path(
 )
 INPUT_FILE = Path("data/cicids_dev.csv")
 
-ELASTICSEARCH_URL = "https://localhost:9200"
+ELASTICSEARCH_URL = "https://127.0.0.1:9200"
 ELASTICSEARCH_USER = "elastic"
 INDEX_NAME = "sentinel-ml-alerts"
 THRESHOLD = 0.60
 ROWS_TO_SEND = 100
 BULK_BATCH_SIZE = 10
+DEFAULT_CA_FILE = (
+    Path(__file__).resolve().parents[2]
+    / "phase-1" / "Sentinel AI" / "elasticsearch" / "config"
+    / "certs" / "kibana" / "elasticsearch-ca.pem"
+)
+
+
+def ca_file():
+    """The project's CA certificate. The server certificate is always
+    checked against it; there is no unverified fallback."""
+    path = Path(os.environ.get("ES_CA_PATH", "").strip() or DEFAULT_CA_FILE)
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Elasticsearch CA certificate was not found: {path}. "
+            "Start Phase 1 first, or set ES_CA_PATH to "
+            "elasticsearch-ca.pem."
+        )
+    return str(path)
 
 
 def main():
@@ -37,6 +54,8 @@ def main():
         raise FileNotFoundError(
             f"Input CSV was not found: {INPUT_FILE}"
         )
+
+    ca_path = ca_file()
 
     password = getpass.getpass(
         "Enter Elasticsearch password (input stays hidden): "
@@ -137,17 +156,9 @@ def main():
 
         events.append(event)
 
-    urllib3.disable_warnings(
-        urllib3.exceptions.InsecureRequestWarning
-    )
-    warnings.filterwarnings(
-        "ignore",
-        message="Unverified HTTPS request",
-    )
-
     session = requests.Session()
     session.auth = (ELASTICSEARCH_USER, password)
-    session.verify = False  # Local development certificate
+    session.verify = ca_path
 
     sent = 0
 
