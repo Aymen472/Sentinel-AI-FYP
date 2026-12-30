@@ -47,6 +47,11 @@ EXPECT = {
         [("sentinel-executive-reports", "index"), ("sentinel-ml-alerts", "read")],
         [("sentinel-ml-alerts", "index"), ("sentinel-insider-alerts", "index")],
     ),
+    "SENTINEL_DB_ES": (
+        [("sentinel-db-alerts", "index"), ("sentinel-db-access-x", "index")],
+        [("sentinel-ml-alerts", "index"), ("sentinel-ml-alerts", "read"), ("sentinel-insider-alerts", "index"),
+         ("sentinel-db-alerts", "delete_index"), ("cluster", "monitor"), ("cluster", "manage_security")],
+    ),
 }
 
 

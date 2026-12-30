@@ -1,0 +1,45 @@
+# Sentinel-AI test database: PostgreSQL with MADE-UP citizen records, used to show database access monitoring.
+# It holds no real data. Reachable from this PC only. Start: python db-monitor/setup_db.py
+services:
+  sentinel-testdb:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    container_name: sentinel-testdb
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      - POSTGRES_DB=citizens_demo
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    secrets: [postgres_password]
+    # auto_explain is part of PostgreSQL. With log_analyze it records the real number of rows each query returned.
+    command: >
+      postgres
+      -c shared_buffers=32MB -c max_connections=20 -c max_parallel_workers_per_gather=0
+      -c timezone=UTC -c log_timezone=UTC
+      -c logging_collector=on -c log_destination=jsonlog -c log_directory=/logs -c log_file_mode=0644
+      -c log_filename=db-%Y%m%d.log -c log_rotation_age=1d -c log_rotation_size=0
+      -c log_connections=on -c log_disconnections=on -c log_statement=all -c log_min_error_statement=error
+      -c log_parameter_max_length=0 -c log_parameter_max_length_on_error=0
+      -c shared_preload_libraries=auto_explain -c auto_explain.log_min_duration=0 -c auto_explain.log_analyze=on
+      -c auto_explain.log_timing=off -c auto_explain.log_format=json -c auto_explain.log_parameter_max_length=0
+    volumes:
+      - testdb-data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./logs:/logs
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U postgres -d citizens_demo"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+
+volumes:
+  testdb-data:
+    name: sentinel_testdb_data

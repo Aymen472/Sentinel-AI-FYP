@@ -25,6 +25,7 @@ from alert_stream import INGEST_HEADER, AlertWatcher, check_ingest  # noqa: E402
 from notifier import Notifier  # noqa: E402
 from playbooks import CaseManager, CaseStore, load_playbooks  # noqa: E402
 import cni_client  # noqa: E402  (industrial detector on the simulated plant, read-only, never scored)
+import db_demo_client  # noqa: E402  (citizen database demo, made-up data, read-only, never scored)
 
 # Professional Cybersecurity Assessment & AI Auditing Report (time-range PDF). Optional: if its PDF library is
 # missing the endpoint answers 503 and the rest of the dashboard keeps working.
@@ -524,6 +525,7 @@ DASHBOARD_HTML = r"""<!doctype html>
       <button class="tab active" onclick="showTab('overview', this)">Overview & CNI Nodes</button>
       <button class="tab" onclick="showTab('phase3', this)">Phase 3: Network AI</button>
       <button class="tab" onclick="showTab('cni', this); loadCni();">Industrial (CNI)</button>
+      <button class="tab" onclick="showTab('dbdemo', this); loadDbDemo();">Citizen Database (demo)</button>
       <button class="tab" onclick="showTab('phase4', this)">Phase 4: Insider UEBA</button>
       <button class="tab" onclick="showTab('phase5', this)">Phase 5: Compliance</button>
       <button class="tab" onclick="showTab('platform', this)">Phases 1–2: Platform & ML</button>
@@ -581,6 +583,18 @@ DASHBOARD_HTML = r"""<!doctype html>
         </div>
         <div id="cniState" style="font-size:13px;margin-bottom:10px;">Loading…</div>
         <table id="cniAlerts"></table>
+      </div>
+    </div>
+
+    <div id="tab-dbdemo" class="tab-pane hidden">
+      <div class="card">
+        <h2>Citizen Database Access Monitoring <span class="prov-tag">DEMO · MADE-UP DATA</span> <span class="prov-tag">not in the posture score</span></h2>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
+          A test PostgreSQL database on this PC with 5,000 <b>made-up</b> people. It is not NADRA and holds no real person's data.
+          The alerts come from demo activity that we start ourselves. They show that the 7 rules work, not that anybody was attacked.
+        </div>
+        <div id="dbDemoState" style="font-size:13px;margin-bottom:10px;">Loading…</div>
+        <table id="dbDemoAlerts"></table>
       </div>
     </div>
 
@@ -1604,6 +1618,19 @@ async function loadCni() {
   table.innerHTML = '<tr><th>Time</th><th>Level</th><th>What the detector saw</th><th>Device (simulated)</th></tr>' +
     (rows || '<tr><td colspan="4" style="color:#94a3b8;">No alerts.</td></tr>');
 }
+async function loadDbDemo() {
+  const state = document.getElementById('dbDemoState'), table = document.getElementById('dbDemoAlerts');
+  let d;
+  try { d = await (await fetch('/api/db-demo')).json(); } catch (e) { d = {available: false}; }
+  const when = t => t ? new Date(t).toLocaleString() : '-';
+  state.innerHTML = d.available
+    ? `<b>${esc(d.events)}</b> database events recorded, newest ${esc(when(d.last_event))}. <b>${esc(d.alert_count)}</b> demo alerts, ${esc((d.rules_fired || []).length)} of ${esc(d.rules_total)} rules have fired.`
+    : '<b style="color:#fbbf24;">The demo records cannot be read right now.</b>';
+  const rows = (d.alerts || []).map(a => `<tr><td>${esc(when(a.time))}</td><td><span class="sev sev-${['critical', 'high', 'medium', 'low'].includes(a.severity) ? a.severity : 'low'}">${esc(a.severity)}</span></td>
+    <td>${esc(a.title)}</td><td><code>${esc(a.user)}</code></td><td>${esc(a.reason)}<div style="font-size:11px;color:#94a3b8;">${esc(a.statement)}</div></td><td>${esc(a.advice)}</td></tr>`).join('');
+  table.innerHTML = '<tr><th>Time</th><th>Level</th><th>What happened</th><th>Demo account</th><th>Details</th><th>Advice</th></tr>' +
+    (rows || '<tr><td colspan="6" style="color:#94a3b8;">No alerts.</td></tr>');
+}
 setInterval(() => { if (!document.getElementById('tab-cni').classList.contains('hidden')) loadCni(); }, 5000);
 setInterval(() => loadCases(true), 15000);
 loadCases();
@@ -1736,6 +1763,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/cni":
             self._send_json(200, cni_client.status())
+            return
+
+        if path == "/api/db-demo":
+            es, auth, ca = _es_context()
+            self._send_json(200, db_demo_client.status(lambda p, body: _es_request("POST", es, p, auth, ca, payload=body)))
             return
 
         if path == "/api/ai/status":

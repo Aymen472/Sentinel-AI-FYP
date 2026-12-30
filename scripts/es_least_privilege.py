@@ -68,6 +68,12 @@ ROLES: Dict[str, dict] = {
              "privileges": ["create_index", "index", "auto_configure"]},
         ],
     },
+    # db-monitor/db_monitor.py (demo database): only its own two indices. "index" lets a repeated run overwrite its own document.
+    "sentinel_db_monitor": {
+        "cluster": [],
+        "indices": [{"names": ["sentinel-db-access-*", "sentinel-db-alerts*"],
+                     "privileges": ["create_index", "index", "read", "view_index_metadata", "auto_configure"]}],
+    },
 }
 
 # user name -> (role, .env user var, .env password var)
@@ -78,6 +84,7 @@ USERS = {
     "sentinel_compliance": ("sentinel_compliance", "SENTINEL_COMPLIANCE_ES_USER", "SENTINEL_COMPLIANCE_ES_PASSWORD"),
     "sentinel_dashboard_reader": ("sentinel_dashboard_reader", "SENTINEL_DASHBOARD_ES_USER", "SENTINEL_DASHBOARD_ES_PASSWORD"),
     "sentinel_report_writer": ("sentinel_report_writer", "SENTINEL_REPORT_ES_USER", "SENTINEL_REPORT_ES_PASSWORD"),
+    "sentinel_db_monitor": ("sentinel_db_monitor", "SENTINEL_DB_ES_USER", "SENTINEL_DB_ES_PASSWORD"),
 }
 
 
@@ -94,13 +101,15 @@ def parse_env(path: Path) -> Dict[str, str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--es-url", default="https://127.0.0.1:9200")
+    ap.add_argument("--only", choices=sorted(USERS), help="create or update this one account and leave the others alone")
     args = ap.parse_args()
     env = parse_env(ENV)
     admin = ("elastic", env["ELASTIC_PASSWORD"])
     es = args.es_url.rstrip("/")
 
+    users = {u: v for u, v in USERS.items() if args.only in (None, u)}
     new_lines = []
-    for user, (_, uvar, pvar) in USERS.items():
+    for user, (_, uvar, pvar) in users.items():
         if uvar not in env:
             new_lines.append(f"{uvar}={user}")
             env[uvar] = user
@@ -115,11 +124,11 @@ def main() -> None:
         text += "# Least-privilege service accounts (scripts/es_least_privilege.py)\n" + "\n".join(new_lines) + "\n"
         ENV.write_text(text, encoding="utf-8")
 
-    for role, body in ROLES.items():
+    for role, body in ((r, b) for r, b in ROLES.items() if r in {v[0] for v in users.values()}):
         r = requests.put(f"{es}/_security/role/{role}", json=body, auth=admin, verify=str(CA), timeout=15)
         r.raise_for_status()
         print(f"role {role}: {r.json().get('role', {})}")
-    for user, (role, uvar, pvar) in USERS.items():
+    for user, (role, uvar, pvar) in users.items():
         body = {"password": env[pvar], "roles": [role], "full_name": f"Sentinel-AI service account ({role})",
                 "metadata": {"managed_by": "scripts/es_least_privilege.py"}}
         r = requests.put(f"{es}/_security/user/{env[uvar]}", json=body, auth=admin, verify=str(CA), timeout=15)

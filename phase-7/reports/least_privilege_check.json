@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-12T07:52:24.549506+00:00",
+  "generated_utc": "2026-12-30T13:00:32.095358+00:00",
   "overall": "PASS",
   "results": {
     "LOGSTASH_ES": {
@@ -103,6 +103,25 @@
       "must_not_have": {
         "sentinel-ml-alerts:index": false,
         "sentinel-insider-alerts:index": false
+      }
+    },
+    "SENTINEL_DB_ES": {
+      "user": "sentinel_db_monitor",
+      "roles": [
+        "sentinel_db_monitor"
+      ],
+      "status": "PASS",
+      "must_have": {
+        "sentinel-db-alerts:index": true,
+        "sentinel-db-access-x:index": true
+      },
+      "must_not_have": {
+        "sentinel-ml-alerts:index": false,
+        "sentinel-ml-alerts:read": false,
+        "sentinel-insider-alerts:index": false,
+        "sentinel-db-alerts:delete_index": false,
+        "cluster:monitor": false,
+        "cluster:manage_security": false
       }
     },
     "dashboard_write_denied": {

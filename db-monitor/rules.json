@@ -1,0 +1,15 @@
+{
+  "timezone_offset_hours": 5,
+  "protected_tables": ["citizens", "biometric_refs"],
+  "service_accounts": ["demo_service"],
+  "ignored_accounts": [],
+  "rules": {
+    "bulk_read":         {"enabled": true, "rows": 200, "minutes": 10, "severity": "high", "risk": 85},
+    "table_export":      {"enabled": true, "severity": "critical", "risk": 95},
+    "odd_hours":         {"enabled": true, "from_hour": 8, "to_hour": 20, "weekend_days": [5, 6], "severity": "medium", "risk": 60},
+    "failed_logins":     {"enabled": true, "count": 5, "minutes": 5, "severity": "high", "risk": 75},
+    "denied_access":     {"enabled": true, "count": 3, "minutes": 10, "severity": "high", "risk": 70},
+    "permission_change": {"enabled": true, "severity": "high", "risk": 75},
+    "log_settings":      {"enabled": true, "severity": "critical", "risk": 95}
+  }
+}
