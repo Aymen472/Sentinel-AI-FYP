@@ -24,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 USERS = HERE / "authelia" / "users_database.yml"
-IMAGE = "authelia/authelia:4.38"
+IMAGE = "authelia/authelia:4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54"  # same as docker-compose.yml
 CONTAINER = "sentinel-authelia"
 _USER_RE = re.compile(r"^[a-z][a-z0-9._-]{1,31}$")
 

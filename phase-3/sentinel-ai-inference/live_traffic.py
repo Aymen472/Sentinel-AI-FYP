@@ -51,7 +51,7 @@ DATASET = "live_capture"
 LOCK_PORT = 48001  # bound on loopback while running, so a second copy exits at once
 BATCH = 200         # flows per scoring request
 MAX_WAITING = 6    # slices waiting in memory for the summariser; above this new slices are dropped (and counted)
-IMAGE = "sentinel-cicflowmeter:98a5eba"  # built from cicflowmeter-docker/Dockerfile
+IMAGE = "sentinel-cicflowmeter:98a5eba-slim"  # built from cicflowmeter-docker/Dockerfile.slim
 SUMMARISE = ["docker", "run", "--rm", "-i", "--network", "none", "--memory", "700m", "--tmpfs", "/work", "-e", "TZ=UTC",
              "--user", "65534:65534", "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
              "-e", "JAVA_TOOL_OPTIONS=-Xmx384m", "--entrypoint", "sh", IMAGE, "-c",

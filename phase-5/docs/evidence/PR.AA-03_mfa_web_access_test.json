@@ -1,7 +1,7 @@
 {
   "control_id": "PR.AA-03",
   "evidence": "Automated MFA web-access test (Authelia TOTP behind Caddy)",
-  "generated_utc": "2026-12-26T01:07:20.226948+00:00",
+  "generated_utc": "2026-12-30T13:54:26.763303+00:00",
   "verdict": "PASS",
   "scope": "Web access to the SOC dashboard (soc.sentinel.lab) and Kibana (kibana.sentinel.lab) through the 443 proxy.",
   "not_covered": [

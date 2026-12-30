@@ -41,7 +41,7 @@ staged = stage / (name + ".pcap")  # the tool needs a .pcap extension; pcapng co
 if not staged.exists():
     shutil.copyfile(pcap, staged)
 cmd = ["docker", "run", "--rm", "--network", "none", "--memory", "2600m", "-e", f"JAVA_TOOL_OPTIONS=-Xmx{a.heap}",
-       "-v", f"{stage}:/in:ro", "-v", f"{out}:/out", "sentinel-cicflowmeter:98a5eba", f"/in/{name}.pcap", "/out"]
+       "-v", f"{stage}:/in:ro", "-v", f"{out}:/out", "sentinel-cicflowmeter:98a5eba-slim", f"/in/{name}.pcap", "/out"]
 subprocess.run(cmd, check=True)
 flow_csv = out / f"{name}.pcap_Flow.csv"
 

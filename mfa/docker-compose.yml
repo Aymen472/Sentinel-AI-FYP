@@ -4,7 +4,8 @@
 # Run order: make_proxy_cert.py -> init_secrets.py -> manage_users.py add -> docker compose up -d
 services:
   authelia:
-    image: authelia/authelia:4.38
+    # 4.39 changes the database (schema 15 to 29) and 4.38 cannot open it afterwards: to go back, restore the db backup too
+    image: authelia/authelia:4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
     container_name: sentinel-authelia
     environment:
       - TZ=UTC
@@ -21,7 +22,7 @@ services:
       - sentinel_elk
 
   caddy:
-    image: caddy:2.8
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
     container_name: sentinel-mfa-proxy
     depends_on:
       - authelia
@@ -31,6 +32,12 @@ services:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
       - ./data/caddy:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "-w", "3", "127.0.0.1", "443"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
     networks:
       - sentinel_elk
