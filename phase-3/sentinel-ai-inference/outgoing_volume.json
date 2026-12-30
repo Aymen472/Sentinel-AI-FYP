@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "trusted_destinations": [],
+  "mb_per_destination": 100,
+  "mb_all_destinations": 500,
+  "times_usual": 3
+}

@@ -8,6 +8,7 @@
              and start times, so v11m_combo decides and v4 stays the second opinion, exactly as for every other live flow.
              Nothing here changes a verdict.
   rules      network_rules.py counts scans, floods and repeated logins in the same packets (settings: network_rules.json).
+  uploads    outgoing_volume.py counts bytes sent to the internet. Test stage: alerts go to live_spool/upload_alerts.jsonl only.
 
   python live_traffic.py --list                      adapters Npcap can see
   python live_traffic.py --minutes 5 --dry-run       supervised test: real traffic is scored, NOTHING is written to the database
@@ -16,7 +17,7 @@ Status: live_spool/status.json    Log: live_spool/live_traffic.log
 A connection is summarised when it has ended (FIN/RST), been silent, or reached 2 minutes (CICFlowMeter's own flow limit),
 so results arrive one to two minutes after the traffic. This is near-live, not packet-by-packet detection.
 Connection grouping and capture come from the group member's repository (Umair1103/Sentinel-AI, commit b0b8500). Left out on
-purpose: the hotspot, the "is it unusual here" second check, Suricata/Zeek and the upload counter.
+purpose: the hotspot, the "is it unusual here" second check and Suricata/Zeek.
 """
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from live_flow_receiver import ReceiverState, find_phase1_dir, resolve_es_auth_and_ca  # noqa: E402
 import network_rules  # noqa: E402
+import outgoing_volume  # noqa: E402
 
 SPOOL = HERE / "live_spool"
 STATUS, LOG = SPOOL / "status.json", SPOOL / "live_traffic.log"
@@ -282,7 +284,8 @@ def feed_rules(state: ReceiverState, findings: "queue.Queue") -> None:
 
 
 def capture(wanted: str, seconds: int, max_mb: int, slices: "queue.Queue", stop: threading.Event, deadline: float,
-            findings: "queue.Queue", rule_config: Optional[Dict[str, Any]]) -> None:
+            findings: "queue.Queue", rule_config: Optional[Dict[str, Any]],
+            volume: Optional[outgoing_volume.OutgoingVolume] = None, dry_run: bool = True) -> None:
     """Until `stop` or the deadline (time.monotonic(), inf = none). Everything still open at the deadline is handed over."""
     pcap = load_pcap()
     done = lambda: stop.is_set() or time.monotonic() >= deadline  # noqa: E731
@@ -308,6 +311,8 @@ def capture(wanted: str, seconds: int, max_mb: int, slices: "queue.Queue", stop:
                         h = C.string_at(hdr, 16)
                         frame = C.string_at(data, struct.unpack_from("<I", h, 8)[0])
                         conns.add(h, frame)
+                        if volume:
+                            volume.add(struct.unpack_from("<I", h)[0], struct.unpack_from("<I", h, 12)[0], frame)
                         if rules:
                             rules.add(struct.unpack_from("<I", h)[0] + struct.unpack_from("<I", h, 4)[0] / 1e6, frame)
                         n_packets += 1
@@ -318,6 +323,15 @@ def capture(wanted: str, seconds: int, max_mb: int, slices: "queue.Queue", stop:
                 full = conns.bytes >= limit
                 pcap_bytes = conns.release(time.time(), limit if full else 0, everything=done() or rc < 0)
                 note(packets=n_packets)
+                if volume:
+                    try:
+                        for f in volume.check(time.time()):
+                            outgoing_volume.write_alert(f, a["name"], dry_run)
+                            note(upload_alerts=1)
+                            log(f"upload {f['source_ip']}: {f['reason']}")
+                        volume.save()
+                    except Exception as exc:  # the upload counter must not stop the capture
+                        note(last_error=f"upload counter: {exc}"[:300])
                 if pcap_bytes:
                     try:
                         slices.put_nowait((name, pcap_bytes))
@@ -458,12 +472,14 @@ def main() -> int:
         log(f"network rules are off: network_rules.json cannot be used ({exc})")
     if rule_config and not rule_config.get("enabled", True):
         rule_config = None
-    note(rules="on" if rule_config else "off")
+    volume = outgoing_volume.start(log)
+    note(rules="on" if rule_config else "off", upload_counter="on" if volume else "off")
     stop, slices, findings = threading.Event(), queue.Queue(maxsize=MAX_WAITING), queue.Queue()
     threading.Thread(target=feed, args=(state, slices), daemon=True).start()
     threading.Thread(target=feed_rules, args=(state, findings), daemon=True).start()
     try:
-        capture(a.iface, a.seconds, a.max_mb, slices, stop, time.monotonic() + a.minutes * 60 if a.minutes else float("inf"), findings, rule_config)
+        capture(a.iface, a.seconds, a.max_mb, slices, stop, time.monotonic() + a.minutes * 60 if a.minutes else float("inf"), findings, rule_config,
+                volume, a.dry_run)
         slices.join()
         findings.join()
     except KeyboardInterrupt:

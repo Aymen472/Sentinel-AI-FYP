@@ -21,7 +21,13 @@ SNAP = 128  # the rules read headers only
 
 
 def packets(path):
-    """(time, first bytes of the Ethernet frame). Little-endian pcapng or pcap; other link types are refused."""
+    """(time, first bytes of the Ethernet frame)."""
+    for ts, frame, _ in sized_packets(path):
+        yield ts, frame
+
+
+def sized_packets(path):
+    """(time, first bytes of the Ethernet frame, length on the wire). Little-endian pcapng or pcap; other link types are refused."""
     with open(path, "rb", buffering=BUF) as f:
         magic = f.read(4)
         if magic == b"\xd4\xc3\xb2\xa1" or magic == b"\x4d\x3c\xb2\xa1":
@@ -33,9 +39,9 @@ def packets(path):
                 h = f.read(16)
                 if len(h) < 16:
                     return
-                s, u, n, _ = struct.unpack("<IIII", h)
+                s, u, n, wire = struct.unpack("<IIII", h)
                 d = f.read(n)
-                yield s + u / div, d[:SNAP]
+                yield s + u / div, d[:SNAP], wire
         if magic != b"\x0a\x0d\x0d\x0a":
             raise SystemExit("not a pcap or pcapng file")
         f.seek(0)
@@ -50,8 +56,8 @@ def packets(path):
             if len(body) < size - 8:
                 return
             if kind == 6:  # enhanced packet block
-                i, hi, lo, cap = unpack("<IIII", body[:16])
-                yield ((hi << 32) | lo) * res[i], body[20:20 + min(cap, SNAP)]
+                i, hi, lo, cap, wire = unpack("<IIIII", body[:20])
+                yield ((hi << 32) | lo) * res[i], body[20:20 + min(cap, SNAP)], wire
             elif kind == 0x0A0D0D0A:
                 if body[:4] != b"\x4d\x3c\x2b\x1a":
                     raise SystemExit("big-endian pcapng is not supported")

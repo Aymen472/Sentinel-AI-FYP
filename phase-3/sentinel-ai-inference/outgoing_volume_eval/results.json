@@ -1,0 +1,76 @@
+[
+ {
+  "recording": "home",
+  "packets": 190497,
+  "hours": 0.42,
+  "computers_that_uploaded": 1,
+  "most_mb_to_one_address_in_an_hour": 10.9,
+  "most_mb_to_all_addresses_in_an_hour": 20.5,
+  "alerts": [],
+  "replay_seconds": 2
+ },
+ {
+  "recording": "monday",
+  "packets": 11709971,
+  "hours": 8.09,
+  "computers_that_uploaded": 13,
+  "most_mb_to_one_address_in_an_hour": 3.2,
+  "most_mb_to_all_addresses_in_an_hour": 7.9,
+  "alerts": [],
+  "replay_seconds": 339
+ },
+ {
+  "recording": "tuesday",
+  "packets": 11551954,
+  "hours": 8.12,
+  "computers_that_uploaded": 13,
+  "most_mb_to_one_address_in_an_hour": 4.4,
+  "most_mb_to_all_addresses_in_an_hour": 12.2,
+  "alerts": [],
+  "replay_seconds": 317
+ },
+ {
+  "recording": "wednesday",
+  "packets": 13788878,
+  "hours": 8.46,
+  "computers_that_uploaded": 13,
+  "most_mb_to_one_address_in_an_hour": 4.7,
+  "most_mb_to_all_addresses_in_an_hour": 10.4,
+  "alerts": [],
+  "replay_seconds": 331
+ },
+ {
+  "recording": "thursday",
+  "packets": 9322025,
+  "hours": 8.1,
+  "computers_that_uploaded": 13,
+  "most_mb_to_one_address_in_an_hour": 15.1,
+  "most_mb_to_all_addresses_in_an_hour": 15.4,
+  "alerts": [],
+  "replay_seconds": 261
+ },
+ {
+  "recording": "friday",
+  "packets": 9997874,
+  "hours": 8.05,
+  "computers_that_uploaded": 13,
+  "most_mb_to_one_address_in_an_hour": 1.5,
+  "most_mb_to_all_addresses_in_an_hour": 5.7,
+  "alerts": [],
+  "replay_seconds": 286
+ },
+ {
+  "recording": "lab",
+  "packets": 3464433,
+  "hours": 2.37,
+  "computers_that_uploaded": 1,
+  "most_mb_to_one_address_in_an_hour": 164.6,
+  "most_mb_to_all_addresses_in_an_hour": 236.3,
+  "alerts": [
+   {
+    "mb": 164
+   }
+  ],
+  "replay_seconds": 38
+ }
+]
