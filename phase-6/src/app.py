@@ -310,6 +310,16 @@ def get_snapshot(force_refresh: bool = False) -> Tuple[Dict[str, Any], bool]:
     return snap, False
 
 
+# The page at "/" is static/dashboard.html with its own CSS and JavaScript. Only these files are served from that folder.
+STATIC_DIR = SRC_DIR / "static"
+PAGE_FILES = {
+    "/": ("dashboard.html", "text/html; charset=utf-8"),
+    "/static/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
+    "/static/dashboard.js": ("dashboard.js", "application/javascript; charset=utf-8"),
+    "/static/console.js": ("console.js", "application/javascript; charset=utf-8"),
+}
+
+# The earlier single page, kept at /classic
 DASHBOARD_HTML = r"""<!doctype html>
 <html lang="en">
 <head>
@@ -1709,7 +1719,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
-        if path == "/":
+        if path in PAGE_FILES:
+            name, ctype = PAGE_FILES[path]
+            self._send_bytes(200, ctype, (STATIC_DIR / name).read_bytes(), {"Cache-Control": "no-cache"})
+            return
+
+        if path == "/classic":
             self._send_bytes(200, "text/html; charset=utf-8", DASHBOARD_HTML.encode("utf-8"))
             return
 

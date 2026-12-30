@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<title>Sentinel-AI Security Console</title>
+<script>try { const t = localStorage.getItem('sentinelTheme'); if (t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="/static/dashboard.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-alerts" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+  <symbol id="i-endpoints" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></symbol>
+  <symbol id="i-compliance" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-reports" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-cases" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="1.500"/><path d="M9 7V4h6v3M3 13h18"/></symbol>
+  <symbol id="i-verification" viewBox="0 0 24 24"><path d="M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M11 6.500h9M11 12.500h9M11 18.500h9"/></symbol>
+  <symbol id="i-industrial" viewBox="0 0 24 24"><path d="M3 20V10l6 4v-4l6 4V5h5v15zM8 17h.5M12 17h.5M16 17h.5"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn" id="navToggle" aria-label="Show or hide menu labels" aria-expanded="true"><svg class="ic"><use href="#i-menu"/></svg></button>
+  <div class="brand">Sentinel-AI</div>
+  <form class="search" id="globalSearch" role="search">
+    <label class="sr" for="gq">Search alerts</label>
+    <input id="gq" type="search" placeholder="Search alerts by address, computer, user or type" autocomplete="off" />
+  </form>
+  <div class="status-strip" id="statusStrip" role="status" aria-label="System status">Checking the system…</div>
+  <button class="new-count hidden" id="newCount" onclick="seenAll()">0 new alerts</button>
+  <span class="live-pill" id="livePill" title="Live alert feed">● connecting…</span>
+  <button class="btn" id="btnAlerts" onclick="enableAlerts()" title="Allow desktop pop-ups and a sound for new high alerts">Turn on pop-ups</button>
+  <button class="btn" id="themeBtn">Light theme</button>
+</header>
+
+<nav class="side" id="side" aria-label="Main">
+  <a href="#home" data-view="home"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+  <a href="#alerts" data-view="alerts"><svg class="ic"><use href="#i-alerts"/></svg><span>Alerts</span><b class="nav-n hidden" id="navAlerts"></b></a>
+  <a href="#cases" data-view="cases"><svg class="ic"><use href="#i-cases"/></svg><span>Cases</span><b class="nav-n hidden" id="caseCountTab"></b></a>
+  <hr />
+  <a href="#network" data-view="network"><svg class="ic"><use href="#i-network"/></svg><span>Network</span></a>
+  <a href="#industrial" data-view="industrial"><svg class="ic"><use href="#i-industrial"/></svg><span>Industrial (CNI)</span></a>
+  <a href="#dbdemo" data-view="dbdemo"><svg class="ic"><use href="#i-database"/></svg><span>Citizen database (demo)</span></a>
+  <a href="#endpoints" data-view="endpoints"><svg class="ic"><use href="#i-endpoints"/></svg><span>Endpoints</span></a>
+  <a href="#users" data-view="users"><svg class="ic"><use href="#i-users"/></svg><span>Users</span></a>
+  <hr />
+  <a href="#compliance" data-view="compliance"><svg class="ic"><use href="#i-compliance"/></svg><span>Compliance</span></a>
+  <a href="#reports" data-view="reports"><svg class="ic"><use href="#i-reports"/></svg><span>Reports</span></a>
+  <a href="#verification" data-view="verification"><svg class="ic"><use href="#i-verification"/></svg><span>Verification</span></a>
+  <a class="side-ext" href="https://localhost:5601/app/dashboards#/view/sentinel-ai-unified-executive-v1" target="_blank" rel="noopener"><span>Open Kibana</span></a>
+  <a class="side-ext" href="http://127.0.0.1:8002/report" target="_blank" rel="noopener"><span>Open audit service</span></a>
+  <a class="side-ext" href="/classic"><span>Classic page</span></a>
+  <button class="btn side-theme" onclick="$('themeBtn').click()">Switch theme</button>
+</nav>
+
+<div id="toastWrap" aria-live="assertive"></div>
+
+<main id="main" tabindex="-1">
+
+<section class="view" id="view-home" aria-labelledby="h-home">
+  <div class="lead">
+    <div><h1 id="h-home">Loading…</h1><p id="homeSub" class="sub"></p></div>
+    <a class="btn btn-primary" id="homeAction" href="#alerts">Review alerts</a>
+  </div>
+  <div class="home-top">
+    <div class="card score" id="homeScore"><div class="skel" style="height:140px"></div></div>
+    <a class="card count" href="#alerts"><span class="k">Open high alerts</span><span class="v" id="cntHigh">–</span><span class="m" id="cntHighM"></span></a>
+    <a class="card count" href="#endpoints"><span class="k">Computers without logs</span><span class="v" id="cntOff">–</span><span class="m" id="cntOffM"></span></a>
+    <a class="card count" href="#compliance"><span class="k">Compliance gaps</span><span class="v" id="cntGap">–</span><span class="m" id="cntGapM"></span></a>
+  </div>
+  <div class="cols-2-1">
+   <div>
+    <div class="card flush">
+      <div class="card-h"><h2>Newest high alerts</h2><a href="#alerts">All alerts</a></div>
+      <div class="tw"><table id="homeAlerts"></table></div>
+    </div>
+    <div class="card" id="liveCard">
+      <div class="card-h in"><h2>Live feed</h2><span class="m">High and critical alerts as they arrive. <span id="lastAuto"></span></span></div>
+      <ul id="liveList"><li class="m">Waiting for new high or critical alerts.</li></ul>
+    </div>
+   </div>
+   <div>
+    <div class="card flush">
+      <div class="card-h"><h2>Monitored computers</h2><a href="#endpoints">Details</a></div>
+      <ul class="rows" id="homeHosts"></ul>
+    </div>
+    <div class="card">
+      <div class="card-h in"><h2>What to improve next</h2></div>
+      <div id="recList"></div>
+    </div>
+   </div>
+  </div>
+  <details class="card more"><summary>How the score is worked out</summary>
+    <div class="hero-whole" id="heroWhole"></div>
+    <div class="kpis" id="kpiGrid"></div>
+    <div class="notice" id="provenanceNotice"></div>
+  </details>
+  <details class="card more"><summary>Charts and module health</summary>
+    <div class="donuts-row" id="svgDonuts"></div>
+    <img id="chartImg" class="chart-img" src="/report/chart.png" alt="Overview charts from the executive report" loading="lazy" />
+    <h3>Module health</h3>
+    <div class="tw"><table id="moduleTable"></table></div>
+  </details>
+</section>
+
+<section class="view hidden" id="view-alerts" aria-labelledby="h-alerts">
+  <div class="lead"><div><h1 id="h-alerts">Alerts</h1><p class="sub" id="alertsSub"></p></div>
+    <div class="seg" role="group" aria-label="Alerts view"><button aria-pressed="true" data-asub="list">List</button><button aria-pressed="false" data-asub="attack">Attack techniques</button></div></div>
+  <div id="alertsList">
+    <div class="filters" id="alertFilters">
+      <label>Search<input type="search" id="fq" autocomplete="off" /></label>
+      <label>Severity<select id="fSev"><option value="">All</option><option value="hc">Critical and high</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="info">Info</option></select></label>
+      <label>Source<select id="fSrc"><option value="">All</option><option value="NETWORK AI">Network</option><option value="INSIDER UEBA">Users</option><option value="COMPLIANCE">Compliance</option><option value="CNI HOST">Computers</option></select></label>
+      <label>Status<select id="fSt"><option value="active">Open and investigating</option><option value="">All</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="false_positive">False positive</option></select></label>
+      <label>Data<select id="fData"><option value="">Live and test</option><option value="live">Live only</option><option value="test">Test runs only</option></select></label>
+      <label>Rows<select id="fDen"><option value="">Comfortable</option><option value="dense">Compact</option></select></label>
+      <button class="btn" id="fClear">Clear filters</button>
+      <span class="m" id="feedBadge" role="status"></span>
+    </div>
+    <div class="split" id="alertSplit">
+      <div class="card flush tw tall"><table id="alertTable" class="pick"></table></div>
+      <aside class="drawer hidden" id="drawer" aria-label="Alert details" tabindex="-1"></aside>
+    </div>
+    <div id="alertsStream" hidden></div>
+  </div>
+  <div id="alertsAttack" class="hidden">
+    <div class="card"><h2>Attack techniques seen (MITRE ATT&amp;CK)</h2><p class="m" id="attackSummary"></p><div class="tw"><table id="attackTable"></table></div></div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-network" aria-labelledby="h-network">
+  <div class="lead"><div><h1 id="h-network">Network</h1><p class="sub" id="netSub"></p></div></div>
+  <div class="cols-2"><div class="card"><h2>Attacks by type</h2><div id="p3Threats"></div></div><div class="card"><h2>Connections checked</h2><div id="p3Bars"></div></div></div>
+  <div class="card"><h2>Which model decides</h2><p class="m" id="p3V11"></p></div>
+  <div class="card"><h2>Recent network alerts</h2><div class="tw tall"><table id="p3AlertsTable"></table></div></div>
+</section>
+
+<section class="view hidden" id="view-industrial" aria-labelledby="h-industrial">
+  <div class="lead"><div><h1 id="h-industrial">Industrial (CNI)</h1><p class="sub">Industrial Modbus detector v3.6 on a <b>simulated</b> water plant. Not part of the security score.</p></div>
+    <a class="btn" href="http://127.0.0.1:8095" target="_blank" rel="noopener">Open the plant screen</a></div>
+  <div class="card">
+    <p class="m">The detector runs live on real Modbus/TCP packets of a <b>simulated</b> plant in a sealed container. It does not watch this PC's network or a real site.
+      Attacks shown here are test scenarios started on the plant screen. They show that the detector works live; they do not measure its accuracy. The plant screen opens only on this PC.</p>
+    <div id="cniState">Loading…</div>
+    <div class="tw"><table id="cniAlerts"></table></div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-dbdemo" aria-labelledby="h-dbdemo">
+  <div class="lead"><div><h1 id="h-dbdemo">Citizen database (demo)</h1><p class="sub">Database access monitoring with <b>made-up</b> data. Not part of the security score.</p></div></div>
+  <div class="card">
+    <p class="m">A test PostgreSQL database on this PC with 5,000 <b>made-up</b> people. It is not NADRA and holds no real person's data.
+      The alerts come from demo activity that we start ourselves. They show that the 7 rules work, not that anybody was attacked.</p>
+    <div id="dbDemoState">Loading…</div>
+    <div class="tw"><table id="dbDemoAlerts"></table></div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-endpoints" aria-labelledby="h-endpoints">
+  <div class="lead"><div><h1 id="h-endpoints">Endpoints</h1><p class="sub" id="epSub"></p></div></div>
+  <div class="card"><h2>Monitored computers</h2><div class="tw"><table id="cniNodesTable"></table></div></div>
+  <details class="card more"><summary>Database and AI model details</summary>
+    <div class="cols-2"><div><h3>Stored records</h3><div class="tw"><table id="p1IndicesTable"></table></div></div><div><h3>Network AI model</h3><div id="p2Gov"></div></div></div>
+  </details>
+</section>
+
+<section class="view hidden" id="view-users" aria-labelledby="h-users">
+  <div class="lead"><div><h1 id="h-users">Users</h1><p class="sub" id="usrSub"></p></div></div>
+  <div class="card"><h2>Users by risk</h2><div class="tw"><table id="p4UsersTable"></table></div></div>
+  <div class="card"><h2>Unusual behaviour</h2><div class="tw tall"><table id="p4AlertsTable"></table></div></div>
+  <details class="card more"><summary>How accurate is the user-behaviour model</summary><div id="p4Benchmarks"></div></details>
+</section>
+
+<section class="view hidden" id="view-compliance" aria-labelledby="h-compliance">
+  <div class="lead"><div><h1 id="h-compliance">Compliance</h1><p class="sub" id="cmpSub"></p></div>
+    <div class="seg" role="group" aria-label="Compliance view"><button aria-pressed="true" data-csub="std">NIST and ISO</button><button aria-pressed="false" data-csub="org">Your own policy</button></div></div>
+  <div id="cmpStd">
+    <div class="cols-2"><div class="card"><h2>Score by framework</h2><div id="p5Frameworks"></div></div><div class="card"><h2>Controls by status</h2><div id="p5Statuses"></div></div></div>
+    <div class="card"><h2>Gaps to close</h2><div class="tw"><table id="p5GapsTable"></table></div></div>
+  </div>
+  <div id="cmpOrg" class="hidden">
+    <div class="card">
+      <h2>Your organisation's policy</h2>
+      <p class="m">Upload your security policy (PDF or DOCX, up to 10 MB). Each rule found stays proposed until an analyst confirms, edits or rejects it. Only confirmed rules are checked. This is separate from the NIST and ISO score.</p>
+      <div class="row-actions">
+        <label class="sr" for="policyFile">Policy file</label><input type="file" id="policyFile" accept=".pdf,.docx" />
+        <button class="btn btn-primary" onclick="uploadPolicy()">Upload policy</button>
+        <button class="btn" onclick="evaluatePolicy()">Check confirmed rules</button>
+        <button class="btn" onclick="loadSamplePolicy()">Load sample policy</button>
+        <span id="policyMsg" class="m" role="status"></span>
+      </div>
+      <div id="policyDoc" class="m"></div>
+      <div class="tw"><table id="policyRules"></table></div>
+    </div>
+    <div class="card"><div class="card-h in"><h2>Results</h2><span class="m" id="policyCounts">Not checked yet</span></div><p id="policySummary" class="m"></p><div class="tw"><table id="policyResults"></table></div></div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-reports" aria-labelledby="h-reports">
+  <div class="lead"><div><h1 id="h-reports">Reports</h1><p class="sub">Security assessment as a PDF for a chosen time range.</p></div></div>
+  <div class="cols-2-1">
+    <div class="card">
+      <h2>Create a report</h2>
+      <div class="filters flat">
+        <label>Time range<select id="rbRange" onchange="rbRangeChanged()">
+          <option value="15m">Last 15 minutes</option><option value="1h">Last hour</option><option value="24h" selected>Last 24 hours</option>
+          <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="custom">Custom</option></select></label>
+        <span id="rbCustom"><label>From<input type="datetime-local" id="rbStart" /></label><label>To<input type="datetime-local" id="rbEnd" /></label></span>
+        <label class="check"><input type="checkbox" id="rbAi" checked /> Include AI explanations (takes longer)</label>
+        <button class="btn btn-primary" id="rbBtn" onclick="createReport()">Create report</button>
+      </div>
+      <div id="rbProg" class="prog hidden">
+        <div class="prog-h"><span id="rbProgT"></span><button class="btn" id="rbCancel">Cancel</button></div>
+        <div class="bar-track" role="progressbar" aria-label="Report progress" aria-valuemin="0" aria-valuemax="100" id="rbBar"><div class="bar-fill" id="rbFill"></div></div>
+      </div>
+      <p id="rbStatus" class="m" role="status"></p>
+    </div>
+    <div class="card"><h2>Executive report</h2><p class="m">Always current, updated every 10 minutes.</p>
+      <div class="row-actions"><a class="btn" href="/report/pdf" target="_blank" rel="noopener">Open PDF</a><a class="btn" href="/report/html" target="_blank" rel="noopener">Open web page</a></div></div>
+  </div>
+</section>
+
+<section class="view hidden" id="view-cases" aria-labelledby="h-cases">
+  <div class="lead"><div><h1 id="h-cases">Cases</h1><p class="sub">High alerts open a case automatically. Suggested responses are text only: Sentinel-AI never runs them.</p></div>
+    <label class="inline">Show <select id="caseFilter"><option value="active">Not closed</option><option value="">All</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="containment_approved">Containment approved</option><option value="closed">Closed</option></select></label></div>
+  <p class="m" id="caseCounts"></p>
+  <div id="caseList">Loading cases…</div>
+</section>
+
+<section class="view hidden" id="view-verification" aria-labelledby="h-verification">
+  <div class="lead"><div><h1 id="h-verification">Verification</h1><p class="sub">Results of the project's own end-to-end check.</p></div><span class="chip" id="p7VerdictBadge">Loading</span></div>
+  <div class="card"><p id="p7Summary" class="m"></p><div class="tw"><table id="p7ChecksTable"></table></div></div>
+</section>
+
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<button id="chatFab" onclick="toggleChat()" aria-controls="chatPanel" aria-expanded="false">Ask Sentinel</button>
+<div id="chatPanel" role="dialog" aria-label="Ask Sentinel">
+  <div class="ch-head"><strong>Ask Sentinel</strong>
+    <span><label class="ch-meta" title="Off: fixed queries only, instant, and nothing is sent anywhere."><input type="checkbox" id="chatAi" checked /> Use AI</label>
+    <button class="icon-btn" onclick="toggleChat()" aria-label="Close chat"><svg class="ic"><use href="#i-close"/></svg></button></span></div>
+  <div id="chatLog" aria-live="polite"><div class="ch-a">Ask about failed logins, network attacks, users, computers or compliance. Add a time such as "last 6 hours" (normally the last 24 hours).<div class="ch-meta" id="chatMode">Read-only: it cannot change anything.</div></div></div>
+  <form onsubmit="sendChat(event)"><label class="sr" for="chatQ">Question</label><input id="chatQ" maxlength="300" placeholder="How many failed logins today?" autocomplete="off" /><button class="btn btn-primary" id="chatSend">Ask</button></form>
+</div>
+<script src="/static/dashboard.js"></script>
+<script src="/static/console.js"></script>
+</body>
+</html>
