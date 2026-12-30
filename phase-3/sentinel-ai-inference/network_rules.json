@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "trusted_sources": [],
+  "rules": {
+    "ping_sweep":       {"enabled": true, "seconds": 60, "count": 10},
+    "arp_sweep":        {"enabled": false, "seconds": 60, "count": 30},
+    "ping_flood":       {"enabled": true, "seconds": 10, "count": 100},
+    "port_scan":        {"enabled": true, "seconds": 60, "count": 15},
+    "service_sweep":    {"enabled": true, "seconds": 60, "count": 10},
+    "lateral_movement": {"enabled": true, "seconds": 60, "count": 5},
+    "syn_flood":        {"enabled": true, "seconds": 10, "count": 200},
+    "repeated_logins":  {"enabled": true, "seconds": 60, "count": 20}
+  }
+}

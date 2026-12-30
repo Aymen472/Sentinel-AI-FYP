@@ -1,0 +1,670 @@
+[
+ {
+  "recording": "home",
+  "packets": 190497,
+  "hours": 0.42,
+  "replay_seconds": 3.0,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [],
+  "outside": 0,
+  "outside_per_hour": 0.0,
+  "outside_by_rule": {},
+  "outside_top": [],
+  "outside_examples": []
+ },
+ {
+  "recording": "lab",
+  "packets": 3464433,
+  "hours": 2.37,
+  "replay_seconds": 108.4,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [
+   {
+    "attack": "A1 nmap SYN scan (-sS -T3)",
+    "labelled_flows": null,
+    "found": true,
+    "rules": {
+     "port_scan": 1
+    },
+    "first_finding_starts_s": 5.4,
+    "example": "1000 ports tried in 4 s: host-01"
+   },
+   {
+    "attack": "A2a nmap -sT -sV (host seemed down)",
+    "labelled_flows": null,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "A2b nmap -Pn -sT -sV (link degrading)",
+    "labelled_flows": null,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "A2c nmap -Pn -sT -sV retry (approx window)",
+    "labelled_flows": null,
+    "found": true,
+    "rules": {
+     "port_scan": 1,
+     "repeated_logins": 1
+    },
+    "first_finding_starts_s": 79.8,
+    "example": "1000 ports tried in 9 s: host-01"
+   },
+   {
+    "attack": "A3 nmap UDP top100",
+    "labelled_flows": null,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "A4 SMB wrong password x10 (smbclient)",
+    "labelled_flows": null,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "A5 hping3 SYN flood 445, 60 s",
+    "labelled_flows": null,
+    "found": true,
+    "rules": {
+     "repeated_logins": 1,
+     "syn_flood": 1
+    },
+    "first_finding_starts_s": 0.4,
+    "example": "886 new connections to a login service in 10 s: host-01, SMB (port 445)"
+   }
+  ],
+  "outside": 45,
+  "outside_per_hour": 19.0,
+  "outside_by_rule": {
+   "arp_sweep": 45
+  },
+  "outside_top": [
+   [
+    "arp_sweep",
+    "host-02",
+    "host-03",
+    0,
+    15
+   ],
+   [
+    "arp_sweep",
+    "host-04",
+    "host-05",
+    0,
+    13
+   ],
+   [
+    "arp_sweep",
+    "host-06",
+    "host-07",
+    0,
+    5
+   ],
+   [
+    "arp_sweep",
+    "host-06",
+    "host-08",
+    0,
+    2
+   ],
+   [
+    "arp_sweep",
+    "host-09",
+    "host-10",
+    0,
+    2
+   ],
+   [
+    "arp_sweep",
+    "host-11",
+    "host-12",
+    0,
+    2
+   ],
+   [
+    "arp_sweep",
+    "host-04",
+    "host-13",
+    0,
+    1
+   ],
+   [
+    "arp_sweep",
+    "host-14",
+    "host-08",
+    0,
+    1
+   ],
+   [
+    "arp_sweep",
+    "host-15",
+    "host-16",
+    0,
+    1
+   ],
+   [
+    "arp_sweep",
+    "host-17",
+    "host-18",
+    0,
+    1
+   ],
+   [
+    "arp_sweep",
+    "host-14",
+    "host-19",
+    0,
+    1
+   ],
+   [
+    "arp_sweep",
+    "host-20",
+    "host-18",
+    0,
+    1
+   ]
+  ],
+  "outside_examples": [
+   "54 local addresses asked for in 35 s: host-03 to host-21",
+   "33 local addresses asked for in 70 s: host-13 to host-22",
+   "172 local addresses asked for in 643 s: host-03 to host-21",
+   "190 local addresses asked for in 670 s: host-05 to host-23",
+   "192 local addresses asked for in 1252 s: host-03 to host-21",
+   "301 local addresses asked for in 1270 s: host-05 to host-23",
+   "242 local addresses asked for in 1868 s: host-03 to host-24",
+   "397 local addresses asked for in 1870 s: host-05 to host-23"
+  ]
+ },
+ {
+  "recording": "monday",
+  "packets": 11709971,
+  "hours": 8.09,
+  "replay_seconds": 497.6,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [],
+  "outside": 0,
+  "outside_per_hour": 0.0,
+  "outside_by_rule": {},
+  "outside_top": [],
+  "outside_examples": []
+ },
+ {
+  "recording": "tuesday",
+  "packets": 11551954,
+  "hours": 8.12,
+  "replay_seconds": 494.3,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [
+   {
+    "attack": "FTP-Patator",
+    "labelled_flows": 3984,
+    "found": true,
+    "rules": {
+     "repeated_logins": 7
+    },
+    "first_finding_starts_s": 87.3,
+    "example": "20 new connections to a login service in 10 s: 192.168.10.50, FTP (port 21)"
+   },
+   {
+    "attack": "SSH-Patator",
+    "labelled_flows": 2988,
+    "found": true,
+    "rules": {
+     "repeated_logins": 7
+    },
+    "first_finding_starts_s": 0.0,
+    "example": "20 new connections to a login service in 14 s: 192.168.10.50, SSH (port 22)"
+   }
+  ],
+  "outside": 1,
+  "outside_per_hour": 0.12,
+  "outside_by_rule": {
+   "port_scan": 1
+  },
+  "outside_top": [
+   [
+    "port_scan",
+    "192.168.10.51",
+    "185.170.48.239",
+    0,
+    1
+   ]
+  ],
+  "outside_examples": [
+   "32 ports tried in 19 s: 185.170.48.239"
+  ]
+ },
+ {
+  "recording": "wednesday",
+  "packets": 13788878,
+  "hours": 8.46,
+  "replay_seconds": 513.2,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [
+   {
+    "attack": "DoS Slowloris",
+    "labelled_flows": 5706,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "DoS Slowhttptest",
+    "labelled_flows": 5108,
+    "found": true,
+    "rules": {
+     "syn_flood": 2
+    },
+    "first_finding_starts_s": -0.0,
+    "example": "2808 connection attempts in 14 s: 192.168.10.50 port 80"
+   },
+   {
+    "attack": "DoS Hulk",
+    "labelled_flows": 159049,
+    "found": true,
+    "rules": {
+     "syn_flood": 1
+    },
+    "first_finding_starts_s": 1070.2,
+    "example": "266 connection attempts in 1 s: 192.168.10.50 port 80"
+   },
+   {
+    "attack": "DoS GoldenEye",
+    "labelled_flows": 7647,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "Heartbleed",
+    "labelled_flows": 11,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   }
+  ],
+  "outside": 1,
+  "outside_per_hour": 0.12,
+  "outside_by_rule": {
+   "port_scan": 1
+  },
+  "outside_top": [
+   [
+    "port_scan",
+    "192.168.10.51",
+    "185.170.48.239",
+    0,
+    1
+   ]
+  ],
+  "outside_examples": [
+   "32 ports tried in 19 s: 185.170.48.239"
+  ]
+ },
+ {
+  "recording": "thursday",
+  "packets": 9322025,
+  "hours": 8.1,
+  "replay_seconds": 255.5,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [
+   {
+    "attack": "Web Attack - Brute Force",
+    "labelled_flows": 1365,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "Infiltration",
+    "labelled_flows": 81,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "Infiltration - Portscan",
+    "labelled_flows": 71767,
+    "found": true,
+    "rules": {
+     "port_scan": 49
+    },
+    "first_finding_starts_s": 0.0,
+    "example": "735 ports tried in 11 s: 192.168.10.51"
+   },
+   {
+    "attack": "Web Attack - XSS",
+    "labelled_flows": 673,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "Web Attack - SQL Injection",
+    "labelled_flows": 18,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   }
+  ],
+  "outside": 1,
+  "outside_per_hour": 0.12,
+  "outside_by_rule": {
+   "port_scan": 1
+  },
+  "outside_top": [
+   [
+    "port_scan",
+    "192.168.10.51",
+    "185.170.48.239",
+    0,
+    1
+   ]
+  ],
+  "outside_examples": [
+   "32 ports tried in 19 s: 185.170.48.239"
+  ]
+ },
+ {
+  "recording": "friday",
+  "packets": 9997874,
+  "hours": 8.05,
+  "replay_seconds": 578.7,
+  "limits": {
+   "ping_sweep": [
+    60.0,
+    10
+   ],
+   "arp_sweep": [
+    60.0,
+    30
+   ],
+   "ping_flood": [
+    10.0,
+    100
+   ],
+   "port_scan": [
+    60.0,
+    15
+   ],
+   "service_sweep": [
+    60.0,
+    10
+   ],
+   "lateral_movement": [
+    60.0,
+    5
+   ],
+   "syn_flood": [
+    10.0,
+    200
+   ],
+   "repeated_logins": [
+    60.0,
+    20
+   ]
+  },
+  "attacks": [
+   {
+    "attack": "Botnet",
+    "labelled_flows": 4803,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   },
+   {
+    "attack": "Portscan",
+    "labelled_flows": 159066,
+    "found": true,
+    "rules": {
+     "port_scan": 3,
+     "repeated_logins": 11
+    },
+    "first_finding_starts_s": 3373.3,
+    "example": "997 ports tried in 10 s: 192.168.10.50"
+   },
+   {
+    "attack": "DDoS",
+    "labelled_flows": 95144,
+    "found": false,
+    "rules": {},
+    "first_finding_starts_s": null,
+    "example": null
+   }
+  ],
+  "outside": 1,
+  "outside_per_hour": 0.12,
+  "outside_by_rule": {
+   "port_scan": 1
+  },
+  "outside_top": [
+   [
+    "port_scan",
+    "192.168.10.51",
+    "185.170.48.239",
+    0,
+    1
+   ]
+  ],
+  "outside_examples": [
+   "32 ports tried in 20 s: 185.170.48.239"
+  ]
+ }
+]

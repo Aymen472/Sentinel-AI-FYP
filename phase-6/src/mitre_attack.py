@@ -35,6 +35,13 @@ NETWORK_FAMILY_MAP: Dict[str, Dict[str, str]] = {
     "Heartbleed": {"id": "T1190", "name": "Exploit Public-Facing Application", "tactic": "Initial Access", "confidence": "direct", "ics": "T0819 Exploit Public-Facing Application"},
     "Bot": {"id": "T1071.001", "name": "Application Layer Protocol: Web Protocols (C2)", "tactic": "Command and Control", "confidence": "approximate", "ics": "T0869 Standard Application Layer Protocol"},
     "Infiltration": {"id": "T1204.002", "name": "User Execution: Malicious File", "tactic": "Execution", "confidence": "approximate", "ics": "T0863 User Execution"},
+    # Counting rules (phase-3 network_rules.py)
+    "Ping sweep": {"id": "T1018", "name": "Remote System Discovery", "tactic": "Discovery", "confidence": "direct", "ics": "T0846 Remote System Discovery"},
+    "Network sweep": {"id": "T1018", "name": "Remote System Discovery", "tactic": "Discovery", "confidence": "direct", "ics": "T0846 Remote System Discovery"},
+    "DoS Ping flood": {"id": "T1498.001", "name": "Network Denial of Service: Direct Network Flood", "tactic": "Impact", "confidence": "direct", "ics": "T0814 Denial of Service"},
+    "DoS SYN flood": {"id": "T1499.001", "name": "Endpoint Denial of Service: OS Exhaustion Flood", "tactic": "Impact", "confidence": "direct", "ics": "T0814 Denial of Service"},
+    "Brute force login": {"id": "T1110", "name": "Brute Force", "tactic": "Credential Access", "confidence": "approximate", "ics": "T0859 Valid Accounts (follow-on)"},
+    "Lateral movement": {"id": "T1021", "name": "Remote Services", "tactic": "Lateral Movement", "confidence": "approximate", "ics": "T0886 Remote Services"},
 }
 
 
