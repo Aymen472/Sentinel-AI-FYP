@@ -666,8 +666,8 @@ def ml_metrics(src: Dict[str, Any]) -> Dict[str, Any]:
             out["network"].append(r)
     else:
         out["notes"].append("Phase 2 hybrid_results.json not available: network model metrics omitted.")
-    out["svm_note"] = ("No SVM model exists in Sentinel-AI. Phase 2 trained Random Forest, XGBoost and a DNN, combined "
-                       "in a weighted soft-voting hybrid; SVM metrics are therefore not reported (none were measured).")
+    out["svm_note"] = ("SVM is not part of Sentinel-AI's detector. Two SVMs were trained for comparison only, on the same data split; "
+                       "neither did better overall than the hybrid. Results: phase-2/sentinel-ai-ml/runs/svm_comparison_v1/SVM_COMPARISON.md.")
     for key, label, fname in (("spedia_eval", "SPEDIA 2025 (real exercise SIEM logs)", "phase-4/reports/spedia_evaluation.json"),
                               ("v3_eval", "Sentinel V3 multi-session (synthetic)", "phase-4/reports/sentinel_v3_evaluation.json")):
         ev = src.get(key)

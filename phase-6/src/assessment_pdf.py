@@ -782,7 +782,7 @@ def section_ml(d: Dict[str, Any]) -> List[Any]:
         for r in ml["network"]:
             rows.append([r["model"], r["rows"], pct(r["accuracy"]), pct(r["precision"]), pct(r["recall"]), pct(r["f1"]),
                          pct(r["fpr"]), pct(r["fnr"]), f"{r['threshold']:.4f}" if isinstance(r.get("threshold"), float) else n(r.get("threshold"))])
-        rows.append(["SVM", "-", "not trained", "-", "-", "-", "-", "-", "-"])
+        rows.append(["SVM", "-", "not used", "-", "-", "-", "-", "-", "-"])
         out.append(tbl(rows, [0.24, 0.09, 0.09, 0.09, 0.09, 0.09, 0.09, 0.09, 0.13],
                        extra=[("FONTNAME", (0, len(rows) - 2), (-1, len(rows) - 2), "Helvetica-Bold")]))
         out.append(PR(e(ml["svm_note"]), "small"))

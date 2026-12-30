@@ -134,7 +134,7 @@ class TestMlMetrics(unittest.TestCase):
         out = A.ml_metrics(src)
         self.assertEqual([r["model"] for r in out["network"]], ["Random Forest", "Hybrid (weighted soft voting)"])
         self.assertAlmostEqual(out["network"][0]["fnr"], 0.2)
-        self.assertIn("No SVM model exists", out["svm_note"])
+        self.assertIn("SVM is not part of", out["svm_note"])
         self.assertEqual(len(out["generalisation_limits"]), 1)
 
 
