@@ -1,0 +1,8 @@
+# Sentinel-AI: commands run by logged-in people, and changes to accounts, sudo and SSH settings
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k sentinel_command
+-w /etc/passwd -p wa -k sentinel_accounts
+-w /etc/shadow -p wa -k sentinel_accounts
+-w /etc/group -p wa -k sentinel_accounts
+-w /etc/sudoers -p wa -k sentinel_sudo
+-w /etc/sudoers.d/ -p wa -k sentinel_sudo
+-w /etc/ssh/sshd_config -p wa -k sentinel_ssh

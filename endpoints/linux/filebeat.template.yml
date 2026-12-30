@@ -1,0 +1,34 @@
+# Filled in by install.sh
+filebeat.inputs:
+  # Logins, sudo, user and group changes (facilities auth = 4 and authpriv = 10)
+  - type: journald
+    id: sentinel-auth
+    facilities: [4, 10]
+    since: -24h
+    seek: since
+    tags: ["linux-auth"]
+  # Warnings and errors of the system and its services (priority 0 to 4)
+  - type: journald
+    id: sentinel-system
+    include_matches.match: ["PRIORITY=0", "PRIORITY=1", "PRIORITY=2", "PRIORITY=3", "PRIORITY=4"]
+    since: -24h
+    seek: since
+    tags: ["linux-system"]
+  # Commands run by people and changes to important files, written by auditd with sentinel-audit.rules
+  - type: filestream
+    id: sentinel-audit
+    paths: ["/var/log/audit/audit.log"]
+    include_lines: ['key="sentinel_']
+    ignore_older: 48h
+    tags: ["linux-audit"]
+
+processors:
+  - add_host_metadata: ~
+
+output.logstash:
+  hosts: ["@SERVER@:5044"]
+  ssl.enabled: true
+  ssl.certificate_authorities: ["/etc/filebeat/sentinel-ca.pem"]
+  ssl.verification_mode: full
+
+logging.level: info

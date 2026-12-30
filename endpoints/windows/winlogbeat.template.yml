@@ -1,0 +1,23 @@
+# Filled in by install_endpoint.ps1
+winlogbeat.event_logs:
+  - {name: Security, ignore_older: 48h}
+  - {name: System, ignore_older: 48h}
+  - {name: Application, ignore_older: 48h}
+  - {name: Windows PowerShell, ignore_older: 48h}
+  - {name: Microsoft-Windows-Windows Defender/Operational, ignore_older: 48h}
+  - {name: Microsoft-Windows-PowerShell/Operational, ignore_older: 48h}
+  - {name: Microsoft-Windows-Windows Firewall With Advanced Security/Firewall, ignore_older: 48h}
+
+processors:
+  - add_host_metadata: ~
+
+output.logstash:
+  hosts: ["@SERVER@:5044"]
+  ssl.enabled: true
+  ssl.certificate_authorities: ["@HOME@/server-ca.pem"]
+  ssl.verification_mode: full
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: "@DATA@/logs"
