@@ -85,7 +85,7 @@ if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notlike "*O=Micr
 Write-Host ("   Sysmon {0}, SHA-256 {1}" -f (Get-Item $Exe).VersionInfo.FileVersion, (Get-FileHash $Exe -Algorithm SHA256).Hash)
 
 Write-Host "3/6 Letting the Logstash account write to sentinel-sysmon-*..." -ForegroundColor Cyan
-& $Py (Join-Path $Root "scripts\es_least_privilege.py")
+& $Py (Join-Path $Root "scripts\es_least_privilege.py") --only sentinel_logstash_writer
 if ($LASTEXITCODE -ne 0) { throw "The Elasticsearch role could not be updated." }
 
 Write-Host "4/6 Restarting Logstash so that it reads the new route..." -ForegroundColor Cyan
