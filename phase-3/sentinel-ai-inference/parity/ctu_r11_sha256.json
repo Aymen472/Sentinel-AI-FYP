@@ -1,0 +1,51 @@
+{
+  "mal_217_bikf": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-217-1/2017-02-22_win8.pcap",
+    "bytes": 162332672,
+    "sha256": "f110cc72866ff16faf27e05d7e07820b891765cdf6838dd1c8a2cd2b541d4862",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_219_kovter": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-219-1/capture_win9.pcap",
+    "bytes": 32176858,
+    "sha256": "ef6f61c1a709c7a1553fb542a3c7880376cf2711d2bdef56b94d9c760d970ede",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_224_zbot": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-224-1/capture_win11.pcap",
+    "bytes": 54874112,
+    "sha256": "182371739d1984f232ba64a7ddea770836e72fd2e8fafe22d33c0314d58dd2a5",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_231_corebot": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-231-1/2017-02-27_win15.pcap",
+    "bytes": 175153152,
+    "sha256": "046e555c87d4b9445ce7c02deb70294a776e963d261d4107d9871fedb6d695ba",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_232_taobao": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-232-1/2017-02-27_win18.pcap",
+    "bytes": 329359360,
+    "sha256": "5b192b0e3f0e5ee31f4339925f200547d2bf3b6c8b43df825f27a6c1edf73677",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "normal_12": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-12/2013-12-17_capture1.pcap",
+    "bytes": 848104029,
+    "sha256": "58aceb8f3efdb20e5c14e9635fc3fb46b2be1af3a0b46bcb8852474903077981",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_31": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-31/2017-05-01_normal.pcap",
+    "bytes": 760328169,
+    "sha256": "abbff751b6819f202447ce2ad6930686cee1a1c5d4165fe650c68f17619d4c1a",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  }
+}
