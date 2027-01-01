@@ -139,6 +139,7 @@ phase-5/docs/evidence/vulnerability_scan.json
 phase-5/docs/evidence/vulnerability_triage.md
 phase-5/docs/evidence/disk_encryption.json
 phase-5/docs/evidence/host_maintenance.json
+phase-5/docs/evidence/windows_patch_status.json
 
 # screenshots of the dashboard stay on this PC
 phase-6/reports/screenshots_*/
