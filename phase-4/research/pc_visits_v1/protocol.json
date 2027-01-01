@@ -1,0 +1,11 @@
+{
+ "name": "pc_visits_v1: rule 2.8, sign-ins on a growing number of other people's PCs (CERT scenario 4) from Windows sign-ins alone",
+ "written": "2027-01-01, after design on r4.2 and r5.2, before this rule was run on any other release",
+ "limits": {"need": 3, "past": 3, "record_days": 60, "min_main": 20, "window": 30, "before": 90},
+ "definition": "docstring of src/pc_visits.py",
+ "choice": "54 settings on r4.2 and r5.2 (18 on days at foreign PCs without a minimum record, 18 more with one, 18 on first visits). Counting first visits caught more with fewer false alarms. Among first visits with 60 days of records, need 3 and past 3 caught 29 of 30 at 0.018% alone; a record of 120 days halves the false alarms but the rule would wait twice as long",
+ "design_result": "rule alone 29/30 of scenario 4 at 0.0204% of normal user-days; with live 2.5 138/169 instead of 111/169 at 0.313%",
+ "check": "r2, r3.1, r3.2, r4.1, r5.1, r6.1, r6.2, once. PARTLY FRESH: these releases were scored on 2026-12-29 with other rules, and it is known that live 2.5 misses their three scenario 4 insiders and that away_mail catches them. How often anyone visits other PCs there has not been looked at",
+ "go_live_if": "on the seven releases together: at least 2 of 3 scenario 4 insiders, rule alone at most 0.05% of normal user-days, and live 2.5 + rule at most 0.5% pooled and in every release",
+ "known_limits": ["only 3 scenario 4 insiders in the check", "synthetic data", "silent while only one PC sends its log, as today", "the same local account name on two PCs looks like one person"]
+}

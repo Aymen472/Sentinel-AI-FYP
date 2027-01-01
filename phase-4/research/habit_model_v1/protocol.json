@@ -1,0 +1,11 @@
+{
+ "name": "habit_model_v1: a small learned model of each account's own USB and sign-in habits, added to rules 2.5 and 2.8",
+ "written": "2027-01-01, after design on r4.2 and r5.2, before this model was run on any other release",
+ "question": "live rules catch slow USB theft by people who changed their habits (scenario 2) in 4 of 30 cases on r5.2; can Windows logs alone do better at a bounded number of false alarms?",
+ "frozen": "src/habit_model.py (numbers, USB-day gate, 30 days of records, one alert per 30 days) and config/habit_model.json (80 trees of 6 leaves and the limit)",
+ "choice": "looked at on r4.2 and r5.2: an unsupervised sum of surprises, trees of two sizes, all scenarios or only scenario 2 as the target, with and without length of records, no gate / USB day / USB week, budgets 0.05 to 0.2%. Chosen: small trees, scenario 2, USB day, 0.1%. The best single number (30-day plug-ins against own past) at the same budget caught 10 of 30 on r5.2",
+ "design_result": "every account judged by trees that never saw it: with 2.5 and 2.8 69/70 at 0.428% (r4.2) and 95/99 at 0.388% (r5.2). Trained on one release only and run on the other, an earlier version without the gate caught 13 of 30 (r4.2 to r5.2) and 30 of 30 (r5.2 to r4.2) at the 0.1% budget, so part of the gain depends on having seen both",
+ "check": "r2, r3.1, r3.2, r4.1, r5.1, r6.1, r6.2, once. PARTLY FRESH: other rules were scored on them on 2026-12-29 and 2027-01-01. Only 6 scenario 2 insiders are there and live 2.5 already catches 5, so the check says much about false alarms and little about recall",
+ "go_live_if": "2.5 + 2.8 + habit at most 0.5% of normal user-days pooled and in every release, habit alone at most 0.2% pooled, and habit alone catches at least 4 of the 6 scenario 2 insiders",
+ "known_limits": ["synthetic data; the model may have learnt how the CERT generator writes scenario 2", "no real insider has been scored", "needs 30 days of records and USB plug-ins"]
+}

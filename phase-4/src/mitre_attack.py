@@ -84,6 +84,7 @@ INSIDER_REASON_MAP: List[Dict[str, Any]] = [
     {"keywords": ["data_volume_above"], "id": "T1048", "name": "Exfiltration Over Alternative Protocol", "tactic": "Exfiltration", "confidence": "approximate"},
     {"keywords": ["command_burst", "command_diversity"], "id": "T1059", "name": "Command and Scripting Interpreter", "tactic": "Execution", "confidence": "approximate"},
     {"keywords": ["file_modification_burst"], "id": "T1565.001", "name": "Data Manipulation: Stored Data Manipulation", "tactic": "Impact", "confidence": "approximate"},
+    {"keywords": ["pcs of other people for the first time"], "id": "T1078", "name": "Valid Accounts (use on other people's PCs)", "tactic": "Defense Evasion", "confidence": "approximate"},
     {"keywords": ["after a visiting account with a usb drive"], "id": "T1078", "name": "Valid Accounts (another person's account)", "tactic": "Defense Evasion", "confidence": "approximate"},
 ]
 

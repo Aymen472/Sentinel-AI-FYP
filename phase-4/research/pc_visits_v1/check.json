@@ -1,0 +1,733 @@
+{
+ "total": {
+  "live 2.5": {
+   "caught": [
+    16,
+    22
+   ],
+   "recall_95": [
+    0.51848,
+    0.86849
+   ],
+   "by_scenario": {
+    "1": [
+     7,
+     7
+    ],
+    "2": [
+     5,
+     6
+    ],
+    "3": [
+     4,
+     4
+    ],
+    "4": [
+     0,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.002821,
+   "false_alarm_rate_95": [
+    0.002663,
+    0.002988
+   ],
+   "worst_release": 0.003616,
+   "normal_users_ever_flagged": 0.1037
+  },
+  "rule 2.8 alone": {
+   "caught": [
+    3,
+    22
+   ],
+   "recall_95": [
+    0.04749,
+    0.33335
+   ],
+   "by_scenario": {
+    "1": [
+     0,
+     7
+    ],
+    "2": [
+     0,
+     6
+    ],
+    "3": [
+     0,
+     4
+    ],
+    "4": [
+     3,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.000174,
+   "false_alarm_rate_95": [
+    0.000157,
+    0.000191
+   ],
+   "worst_release": 0.000211,
+   "normal_users_ever_flagged": 0.0354
+  },
+  "2.5 + 2.8": {
+   "caught": [
+    19,
+    22
+   ],
+   "recall_95": [
+    0.66665,
+    0.95251
+   ],
+   "by_scenario": {
+    "1": [
+     7,
+     7
+    ],
+    "2": [
+     5,
+     6
+    ],
+    "3": [
+     4,
+     4
+    ],
+    "4": [
+     3,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.002993,
+   "false_alarm_rate_95": [
+    0.002832,
+    0.003162
+   ],
+   "worst_release": 0.003799,
+   "normal_users_ever_flagged": 0.1301
+  }
+ },
+ "releases": [
+  {
+   "release": "r2",
+   "chance_scenario_4": null,
+   "chance_scenario_4_both": null,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 6,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 1.8e-05,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 4,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ONS0995": 0
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 70,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 0.000211,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 50,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ONS0995": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 76,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 0.00023,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 53,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ONS0995": 0
+     }
+    }
+   }
+  },
+  {
+   "release": "r3.1",
+   "chance_scenario_4": null,
+   "chance_scenario_4_both": null,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 1229,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.003616,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 119,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "CSF0929": 0,
+      "CCH0959": 32
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 62,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.000182,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 35,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "CSF0929": null,
+      "CCH0959": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 1291,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.003799,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 141,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "CSF0929": 0,
+      "CCH0959": 32
+     }
+    }
+   }
+  },
+  {
+   "release": "r3.2",
+   "chance_scenario_4": null,
+   "chance_scenario_4_both": null,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 1152,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.003402,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 125,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "RCW0822": 0,
+      "JCE0258": 35
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 68,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.000201,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 38,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "RCW0822": null,
+      "JCE0258": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 1219,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.0036,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 147,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "RCW0822": 0,
+      "JCE0258": 35
+     }
+    }
+   }
+  },
+  {
+   "release": "r4.1",
+   "chance_scenario_4": null,
+   "chance_scenario_4_both": null,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 839,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.002452,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 100,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ABB0427": 0,
+      "HFC0492": 29,
+      "KTW0365": 0
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 60,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.000175,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 35,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ABB0427": null,
+      "HFC0492": null,
+      "KTW0365": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 899,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.002627,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 127,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ABB0427": 0,
+      "HFC0492": 29,
+      "KTW0365": 0
+     }
+    }
+   }
+  },
+  {
+   "release": "r5.1",
+   "chance_scenario_4": 0.0198,
+   "chance_scenario_4_both": 0.2723,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 1981,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.002835,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 234,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "JTC1885": 0,
+      "LBE0376": 36,
+      "BGC0686": 0,
+      "JAK0783": null
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 125,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.000179,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 71,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       0,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "JTC1885": null,
+      "LBE0376": null,
+      "BGC0686": null,
+      "JAK0783": 15
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 2105,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.003012,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 281,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "JTC1885": 0,
+      "LBE0376": 36,
+      "BGC0686": 0,
+      "JAK0783": 15
+     }
+    }
+   }
+  },
+  {
+   "release": "r6.1",
+   "chance_scenario_4": 0.0069,
+   "chance_scenario_4_both": 0.2696,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 4183,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.003,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 422,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "CSF2712": 0,
+      "JPH1910": 33,
+      "HJB0462": 0,
+      "LJO1360": null,
+      "ADC1257": null
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 197,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.000141,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 116,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       0,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "CSF2712": null,
+      "JPH1910": null,
+      "HJB0462": null,
+      "LJO1360": 48,
+      "ADC1257": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 4376,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.003139,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 509,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "CSF2712": 0,
+      "JPH1910": 33,
+      "HJB0462": 0,
+      "LJO1360": 48,
+      "ADC1257": null
+     }
+    }
+   }
+  },
+  {
+   "release": "r6.2",
+   "chance_scenario_4": 0.024,
+   "chance_scenario_4_both": 0.3338,
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 4257,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.003057,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 446,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ACM2278": 0,
+      "CMP2946": null,
+      "PLJ1771": 0,
+      "CDE1846": null,
+      "MBG3183": null
+     }
+    },
+    "rule 2.8 alone": {
+     "false_alarms": 258,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.000185,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 150,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       0,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ACM2278": null,
+      "CMP2946": null,
+      "PLJ1771": null,
+      "CDE1846": 29,
+      "MBG3183": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 4512,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.00324,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 561,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "days_to_first_alert": {
+      "ACM2278": 0,
+      "CMP2946": null,
+      "PLJ1771": 0,
+      "CDE1846": 29,
+      "MBG3183": null
+     }
+    }
+   }
+  }
+ ]
+}

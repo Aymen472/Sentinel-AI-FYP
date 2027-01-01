@@ -8,7 +8,8 @@
 Both also judge USB plug-ins (6416) against the user's own past (usb_behaviour.py) and look for a visiting account that uses USB
 on this PC (usb_visitor.py; sign-ins of the last 90 days are read again, nothing is stored). Rules 2.6 (bait_files.py): a bait file
 was opened, or protected files were read and then sent, packed or copied to USB. Rules 2.7 (upload_programs.py): a browser,
-messenger, mail or cloud sync program read a protected file.
+messenger, mail or cloud sync program read a protected file. Rule 2.8 (pc_visits.py, daily): an account signs in on more and more
+PCs of other people. Rule 2.9 (habit_live.py): a USB day that does not fit the account's own habits.
 
 Local files in data/live_baseline (git-ignored, counts only, no file names): file_days.jsonl, profile_days.jsonl, usb_days.jsonl,
 refresh_state.json.
@@ -30,6 +31,8 @@ from typing import Any, Dict, List, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_elk_pipeline as pipe  # noqa: E402
 import bait_files as bf  # noqa: E402
+import habit_live as hl  # noqa: E402
+import pc_visits as pv  # noqa: E402
 import slow_theft as st  # noqa: E402
 import upload_programs as up  # noqa: E402
 import usb_behaviour as ub  # noqa: E402
@@ -41,12 +44,14 @@ ES, INDEX, ROLE = "https://127.0.0.1:9200", "sentinel-insider-alerts", "analyst"
 DIR = BASELINE_PATH.parent
 FILE_DAYS, PROFILE_DAYS, STATE = DIR / "file_days.jsonl", DIR / "profile_days.jsonl", DIR / "refresh_state.json"
 USB_DAYS, HISTORY = DIR / "usb_days.jsonl", DIR / "history.jsonl"
-GRACE_MIN, FIRST_DAYS, VISIT_DAYS = 15, 45, 90
+GRACE_MIN, FIRST_DAYS, VISIT_DAYS, HABIT_DAYS = 15, 45, 90, 400
 FIELDS = ["@timestamp", "host.name", "user.name", "winlog.event_id", "winlog.channel", "winlog.record_id", "winlog.task",
           "winlog.event_data.ObjectName", "winlog.event_data.AccessMask", "winlog.event_data.SubjectUserName"]
-SIGN_FIELDS = ["@timestamp", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("TargetUserName", "LogonType", "LogonProcessName"))]
+SIGN_FIELDS = ["@timestamp", "host.name", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("TargetUserName", "LogonType", "LogonProcessName"))]
+SIGN_FILTER = [{"bool": {"minimum_should_match": 1, "should": [{"term": {"winlog.event_id": "4647"}}, {"bool": {"filter": [
+    {"term": {"winlog.event_id": "4624"}}, {"terms": {"winlog.event_data.LogonType.keyword": sorted(uv.PERSON_LOGONS)}}]}}]}}]
 CMD_FIELDS = [*FIELDS, "event.code", "process.command_line", "winlog.user.name", *(f"winlog.event_data.{k}" for k in ("CommandLine", "TargetUserName", "ProcessName"))]
-USB_FIELDS = ["@timestamp", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("DeviceId", "ClassName", "CompatibleIds", "VendorIds"))]
+USB_FIELDS = ["@timestamp", "host.name", "winlog.event_id", *(f"winlog.event_data.{k}" for k in ("DeviceId", "ClassName", "CompatibleIds", "VendorIds"))]
 
 
 def read_rows(path: Path) -> List[Dict[str, Any]]:
@@ -165,8 +170,7 @@ def visitor_alerts(days: List[date], now: datetime, host: str, auth, ca) -> List
     get = lambda f, names: [h["_source"] for h in pipe.fetch_all_events(  # noqa: E731
         ES, [{"term": {"host.name.keyword": host}}, *f], start.astimezone(timezone.utc).isoformat(), now.astimezone(timezone.utc).isoformat(),
         auth, ca, fields=names)[0]]
-    signs = get([{"bool": {"minimum_should_match": 1, "should": [{"term": {"winlog.event_id": "4647"}}, {"bool": {"filter": [
-        {"term": {"winlog.event_id": "4624"}}, {"terms": {"winlog.event_data.LogonType.keyword": sorted(uv.PERSON_LOGONS)}}]}}]}}], SIGN_FIELDS)
+    signs = get(SIGN_FILTER, SIGN_FIELDS)
     drives = [datetime.fromisoformat(e["@timestamp"].replace("Z", "+00:00")) for e in get([{"term": {"winlog.event_id": "6416"}}], USB_FIELDS) if is_usb_connect(e)]
     spans: uv.Spans = {}
     for r in read_rows(HISTORY):
@@ -175,6 +179,35 @@ def visitor_alerts(days: List[date], now: datetime, host: str, auth, ca) -> List
             a, b = mine.get(d, (h, h))
             mine[d] = (min(a, h), max(b, h))
     return uv.alerts(host, ROLE, uv.judge([x for x in map(uv.session_event, signs) if x], ub.plug_ins(drives), spans), days)
+
+
+def all_pcs(filters: List[Dict[str, Any]], start: datetime, end: datetime, auth, ca, names: List[str]) -> List[Dict[str, Any]]:
+    hits, complete = pipe.fetch_all_events(ES, filters, start.astimezone(timezone.utc).isoformat(), end.astimezone(timezone.utc).isoformat(), auth, ca, fields=names)
+    if not complete:
+        print("warning: not every sign-in or USB event could be read", file=sys.stderr)
+    return [h["_source"] for h in hits]
+
+
+def habit_alerts(days: List[date], now: datetime, auth, ca) -> List[Tuple[str, Dict[str, Any]]]:
+    """Rule 2.9, every PC that sends its log. The long history is only read when a drive was plugged in on one of the days."""
+    if not days:
+        return []
+    usb = [{"term": {"winlog.event_id": "6416"}}]
+    if not any(is_usb_connect(e) for e in all_pcs(usb, midnight(min(days)), now, auth, ca, USB_FIELDS)):
+        return []
+    start = midnight(max(days) - timedelta(days=HABIT_DAYS))
+    drives: Dict[str, List[datetime]] = defaultdict(list)
+    for e in all_pcs(usb, start, now, auth, ca, USB_FIELDS):
+        if is_usb_connect(e):
+            drives[str((e.get("host") or {}).get("name") or "").lower()].append(datetime.fromisoformat(e["@timestamp"].replace("Z", "+00:00")))
+    return hl.alerts(ROLE, hl.judge(all_pcs(SIGN_FILTER, start, now, auth, ca, SIGN_FIELDS), drives), days)
+
+
+def visit_alerts(days: List[date], now: datetime, auth, ca) -> List[Tuple[str, Dict[str, Any]]]:
+    """Rule 2.8, sign-ins of every PC. Silent while only one PC sends its log."""
+    if not days:
+        return []
+    return pv.alerts(ROLE, pv.judge(all_pcs(SIGN_FILTER, midnight(max(days) - timedelta(days=HABIT_DAYS)), now, auth, ca, SIGN_FIELDS)), days)
 
 
 def bait_accesses(start: datetime, end: datetime, host: str, auth, ca) -> List[bf.Access]:
@@ -248,8 +281,9 @@ def score(now: datetime, host: str, dry_run: bool) -> Dict[str, Any]:
             alerts += more
     visits = visitor_alerts(days, now, host, auth, ca)
     baits = bait_alerts(days, now, host, auth, ca)
-    alerts += visits + baits
-    return {"mode": "slow-theft", "events": n, "days": counts, "usb": usb, "usb_visitor": len(visits),
+    habits = habit_alerts(days, now, auth, ca)
+    alerts += visits + baits + habits
+    return {"mode": "slow-theft", "events": n, "days": counts, "usb": usb, "usb_visitor": len(visits), "habit": len(habits),
             "bait_or_chain": sum(not i.startswith("live-upload-") for i, _ in baits), "upload_programs": sum(i.startswith("live-upload-") for i, _ in baits), "bait_files": sum(not b["to"] for b in bf.load_baits()), **write(alerts, auth, ca, dry_run)}
 
 
@@ -278,6 +312,8 @@ def daily(now: datetime, host: str, dry_run: bool, max_seconds: float) -> Dict[s
     alerts += judge_usb(operator(host), sorted(connects), connects, last_usb, usb_since, rows)[1]
     alerts += visitor_alerts([start + timedelta(days=i) for i in range((today - start).days)], midnight(today), host, auth, ca)
     alerts += bait_alerts([start + timedelta(days=i) for i in range((today - start).days)], midnight(today), host, auth, ca)
+    alerts += habit_alerts([start + timedelta(days=i) for i in range((today - start).days)], midnight(today), auth, ca)
+    alerts += visit_alerts([start + timedelta(days=i) for i in range((today - start).days)], midnight(today), auth, ca)
 
     theft = defaultdict(set)
     for r in [*read_rows(FILE_DAYS), *new_files]:

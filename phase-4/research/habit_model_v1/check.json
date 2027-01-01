@@ -1,0 +1,973 @@
+{
+ "total": {
+  "live 2.5": {
+   "caught": [
+    16,
+    22
+   ],
+   "recall_95": [
+    0.51848,
+    0.86849
+   ],
+   "by_scenario": {
+    "1": [
+     7,
+     7
+    ],
+    "2": [
+     5,
+     6
+    ],
+    "3": [
+     4,
+     4
+    ],
+    "4": [
+     0,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.002821,
+   "false_alarm_rate_95": [
+    0.002663,
+    0.002988
+   ],
+   "worst_release": 0.003616,
+   "normal_users_ever_flagged": 0.1037
+  },
+  "2.5 + 2.8": {
+   "caught": [
+    19,
+    22
+   ],
+   "recall_95": [
+    0.66665,
+    0.95251
+   ],
+   "by_scenario": {
+    "1": [
+     7,
+     7
+    ],
+    "2": [
+     5,
+     6
+    ],
+    "3": [
+     4,
+     4
+    ],
+    "4": [
+     3,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.002993,
+   "false_alarm_rate_95": [
+    0.002832,
+    0.003162
+   ],
+   "worst_release": 0.003799,
+   "normal_users_ever_flagged": 0.1301
+  },
+  "habit alone": {
+   "caught": [
+    12,
+    22
+   ],
+   "recall_95": [
+    0.3466,
+    0.7308
+   ],
+   "by_scenario": {
+    "1": [
+     2,
+     7
+    ],
+    "2": [
+     6,
+     6
+    ],
+    "3": [
+     4,
+     4
+    ],
+    "4": [
+     0,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.001014,
+   "false_alarm_rate_95": [
+    0.000934,
+    0.001095
+   ],
+   "worst_release": 0.003812,
+   "normal_users_ever_flagged": 0.0751
+  },
+  "2.5 + 2.8 + habit": {
+   "caught": [
+    20,
+    22
+   ],
+   "recall_95": [
+    0.72185,
+    0.9747
+   ],
+   "by_scenario": {
+    "1": [
+     7,
+     7
+    ],
+    "2": [
+     6,
+     6
+    ],
+    "3": [
+     4,
+     4
+    ],
+    "4": [
+     3,
+     3
+    ],
+    "5": [
+     0,
+     2
+    ]
+   },
+   "false_alarm_rate": 0.003931,
+   "false_alarm_rate_95": [
+    0.003743,
+    0.004105
+   ],
+   "worst_release": 0.004617,
+   "normal_users_ever_flagged": 0.1717
+  }
+ },
+ "releases": [
+  {
+   "release": "r2",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 6,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 1.8e-05,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 4,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": null,
+     "days_to_first_alert": {
+      "ONS0995": 0
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 76,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 0.00023,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 53,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": null,
+     "days_to_first_alert": {
+      "ONS0995": 0
+     }
+    },
+    "habit alone": {
+     "false_alarms": 1262,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 0.003812,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 122,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": null,
+     "days_to_first_alert": {
+      "ONS0995": null
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 1336,
+     "normal_user_days": 331058,
+     "false_alarm_rate": 0.004036,
+     "normal_users": 999,
+     "normal_users_with_an_alarm": 164,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": null,
+     "days_to_first_alert": {
+      "ONS0995": 0
+     }
+    }
+   }
+  },
+  {
+   "release": "r3.1",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 1229,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.003616,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 119,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.2961,
+     "days_to_first_alert": {
+      "CSF0929": 0,
+      "CCH0959": 32
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 1291,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.003799,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 141,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3252,
+     "days_to_first_alert": {
+      "CSF0929": 0,
+      "CCH0959": 32
+     }
+    },
+    "habit alone": {
+     "false_alarms": 316,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.00093,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 81,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.2039,
+     "days_to_first_alert": {
+      "CSF0929": 0,
+      "CCH0959": 21
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 1569,
+     "normal_user_days": 339834,
+     "false_alarm_rate": 0.004617,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 185,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.5097,
+     "days_to_first_alert": {
+      "CSF0929": 0,
+      "CCH0959": 21
+     }
+    }
+   }
+  },
+  {
+   "release": "r3.2",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 1152,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.003402,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 125,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.2972,
+     "days_to_first_alert": {
+      "RCW0822": 0,
+      "JCE0258": 35
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 1219,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.0036,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 147,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3066,
+     "days_to_first_alert": {
+      "RCW0822": 0,
+      "JCE0258": 35
+     }
+    },
+    "habit alone": {
+     "false_alarms": 318,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.000939,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 75,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.1887,
+     "days_to_first_alert": {
+      "RCW0822": 0,
+      "JCE0258": 16
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 1504,
+     "normal_user_days": 338629,
+     "false_alarm_rate": 0.004441,
+     "normal_users": 998,
+     "normal_users_with_an_alarm": 187,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.4717,
+     "days_to_first_alert": {
+      "RCW0822": 0,
+      "JCE0258": 16
+     }
+    }
+   }
+  },
+  {
+   "release": "r4.1",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 839,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.002452,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 100,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.2131,
+     "days_to_first_alert": {
+      "ABB0427": 0,
+      "HFC0492": 29,
+      "KTW0365": 0
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 899,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.002627,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 127,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.2186,
+     "days_to_first_alert": {
+      "ABB0427": 0,
+      "HFC0492": 29,
+      "KTW0365": 0
+     }
+    },
+    "habit alone": {
+     "false_alarms": 273,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.000798,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 68,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.1311,
+     "days_to_first_alert": {
+      "ABB0427": null,
+      "HFC0492": 28,
+      "KTW0365": 0
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 1149,
+     "normal_user_days": 342182,
+     "false_alarm_rate": 0.003358,
+     "normal_users": 997,
+     "normal_users_with_an_alarm": 160,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3443,
+     "days_to_first_alert": {
+      "ABB0427": 0,
+      "HFC0492": 28,
+      "KTW0365": 0
+     }
+    }
+   }
+  },
+  {
+   "release": "r5.1",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 1981,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.002835,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 234,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.2977,
+     "days_to_first_alert": {
+      "JTC1885": 0,
+      "LBE0376": 36,
+      "BGC0686": 0,
+      "JAK0783": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 2105,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.003012,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 281,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3003,
+     "days_to_first_alert": {
+      "JTC1885": 0,
+      "LBE0376": 36,
+      "BGC0686": 0,
+      "JAK0783": 15
+     }
+    },
+    "habit alone": {
+     "false_alarms": 534,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.000764,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 133,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.1807,
+     "days_to_first_alert": {
+      "JTC1885": null,
+      "LBE0376": 31,
+      "BGC0686": 0,
+      "JAK0783": null
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 2595,
+     "normal_user_days": 698829,
+     "false_alarm_rate": 0.003713,
+     "normal_users": 1996,
+     "normal_users_with_an_alarm": 353,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.4453,
+     "days_to_first_alert": {
+      "JTC1885": 0,
+      "LBE0376": 31,
+      "BGC0686": 0,
+      "JAK0783": 15
+     }
+    }
+   }
+  },
+  {
+   "release": "r6.1",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 4183,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.003,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 422,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3306,
+     "days_to_first_alert": {
+      "CSF2712": 0,
+      "JPH1910": 33,
+      "HJB0462": 0,
+      "LJO1360": null,
+      "ADC1257": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 4376,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.003139,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 509,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3402,
+     "days_to_first_alert": {
+      "CSF2712": 0,
+      "JPH1910": 33,
+      "HJB0462": 0,
+      "LJO1360": 48,
+      "ADC1257": null
+     }
+    },
+    "habit alone": {
+     "false_alarms": 1115,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.0008,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 287,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.1564,
+     "days_to_first_alert": {
+      "CSF2712": null,
+      "JPH1910": 33,
+      "HJB0462": 0,
+      "LJO1360": null,
+      "ADC1257": null
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 5388,
+     "normal_user_days": 1394176,
+     "false_alarm_rate": 0.003865,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 657,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.476,
+     "days_to_first_alert": {
+      "CSF2712": 0,
+      "JPH1910": 33,
+      "HJB0462": 0,
+      "LJO1360": 48,
+      "ADC1257": null
+     }
+    }
+   }
+  },
+  {
+   "release": "r6.2",
+   "rules": {
+    "live 2.5": {
+     "false_alarms": 4257,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.003057,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 446,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3038,
+     "days_to_first_alert": {
+      "ACM2278": 0,
+      "CMP2946": null,
+      "PLJ1771": 0,
+      "CDE1846": null,
+      "MBG3183": null
+     }
+    },
+    "2.5 + 2.8": {
+     "false_alarms": 4512,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.00324,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 561,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       0,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.3179,
+     "days_to_first_alert": {
+      "ACM2278": 0,
+      "CMP2946": null,
+      "PLJ1771": 0,
+      "CDE1846": 29,
+      "MBG3183": null
+     }
+    },
+    "habit alone": {
+     "false_alarms": 1089,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.000782,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 284,
+     "by_scenario": {
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       0,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.1449,
+     "days_to_first_alert": {
+      "ACM2278": null,
+      "CMP2946": 5,
+      "PLJ1771": 0,
+      "CDE1846": null,
+      "MBG3183": null
+     }
+    },
+    "2.5 + 2.8 + habit": {
+     "false_alarms": 5475,
+     "normal_user_days": 1392615,
+     "false_alarm_rate": 0.003931,
+     "normal_users": 3995,
+     "normal_users_with_an_alarm": 694,
+     "by_scenario": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": [
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1
+      ],
+      "5": [
+       0,
+       1
+      ]
+     },
+     "chance_scenario_2": 0.4473,
+     "days_to_first_alert": {
+      "ACM2278": 0,
+      "CMP2946": 5,
+      "PLJ1771": 0,
+      "CDE1846": 29,
+      "MBG3183": null
+     }
+    }
+   }
+  }
+ ]
+}
