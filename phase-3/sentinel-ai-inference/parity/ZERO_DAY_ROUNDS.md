@@ -34,6 +34,7 @@ Rules for every round:
 | R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (1f2f319) | design failed (one run): no (B, k) keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.5-84.6% vs E2 59.5%; test set NOT scored, stays unseen |
 | R10 (29 Dec) | the R8 test set (converted and scored once in R10) | yes (6041c0e) | design passed (B=0.5%); test: malware 0.06% to 25.4%, normal FPR 2.26% to 1.73%, owner 3.84% to 2.52%, but A1/A2c missed: not live |
 | R11 (1-2 Jan 2027) | Stratosphere 217-1/219-1/224-1/231-1/232-1 + CTU-Normal-12/31 (ZERO_DAY_R11_PREREG.md) | yes (90a2f3e) | design failed (one run): JA3 novelty adds 0.03-0.06% malware flows, owner home FPR 19-23%; test set NOT scored, stays unseen |
+| R12 (2 Jan 2027) | the R11 set (never converted or scored; ZERO_DAY_R12_PREREG.md) | yes (this commit) | pending; arm A = R10 with R8 malware in training, arm B = A + v11m at a lower budget; R8 set now SEEN |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
@@ -847,3 +848,5 @@ Next idea class this points to (for a new pre-registration, not an amendment): k
 attacks that FM misses (A1/A2c) without adding back its false alarms, e.g. v11m at a much lower budget beside FM.
 
 ## R11: see ZERO_DAY_R11_PREREG.md (TLS client fingerprint novelty per host), written 1 Jan 2027 before any R11 download or run.
+
+## R12: see ZERO_DAY_R12_PREREG.md, written 2 Jan 2027 before any R12 run.
