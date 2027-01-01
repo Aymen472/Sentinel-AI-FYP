@@ -2,7 +2,7 @@
 // It only reads the same data as dashboard.js; every change still goes through the token-protected API calls there.
 const $ = id => document.getElementById(id);
 const CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const VIEWS = ['home', 'alerts', 'cases', 'network', 'industrial', 'dbdemo', 'endpoints', 'users', 'compliance', 'reports', 'verification'];
+const VIEWS = ['home', 'alerts', 'cases', 'network', 'industrial', 'dbdemo', 'endpoints', 'users', 'compliance', 'reports', 'verification', 'settings'];
 let SNAP = {}, ROWS = [], SELECTED = null;
 
 // ---------------------------------------------------------------- words
@@ -78,6 +78,7 @@ function route(first) {
   VIEWS.forEach(v => $('view-' + v).classList.toggle('hidden', v !== name));
   document.querySelectorAll('.side a[data-view]').forEach(a => a.dataset.view === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.body.classList.remove('nav-open');
+  ({settings: loadSettings, reports: loadReports, compliance: loadEvidence}[name] || (() => {}))();
   document.title = (document.querySelector(`.side a[data-view="${name}"] span`).textContent) + ' · Sentinel-AI';
   if (first !== true) { scrollTo(0, 0); $('main').focus({preventScroll: true}); }
   ({compliance: loadPolicy, industrial: loadCni, dbdemo: loadDbDemo, cases: () => loadCases()}[name] || (() => {}))();
@@ -194,8 +195,43 @@ async function createReport() {
     if (!stopped.by && $('rbStatus').textContent.startsWith('Downloaded')) try { localStorage.setItem(key, (Date.now() - t0) / 1000); } catch (e) {}
   } finally {
     clearInterval(tick); REP = null; $('rbProg').classList.add('hidden');
-    if (stopped.by) $('rbStatus').textContent = 'Cancelled. The server may still finish this report in the background.';
+    if (stopped.by) $('rbStatus').textContent = 'Cancelled. The server may still finish it; if so, it appears in the history below.';
+    loadReports();
   }
+}
+
+// ---------------------------------------------------------------- settings, activity log, report history, evidence per computer (read-only)
+async function getJson(url) {
+  const r = await fetch(url, {cache: 'no-store', credentials: 'same-origin'}); let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || `The server answered with an error (${r.status}).`);
+  return d;
+}
+async function loadReports() {
+  try { const d = await getJson('/api/assessment-reports'); $('repTable').innerHTML = table(['Report', 'Range', 'Created', 'Size', ''], d.reports.map(r => [`<code>${esc(r.id)}</code>`, esc(r.range), esc(new Date(r.created_utc).toLocaleString()), `${Math.round(r.bytes / 1024)} KB`, `<a class="btn" href="/api/assessment-reports/${encodeURIComponent(r.id)}" download="${esc(r.id)}.pdf">Download</a>`]), 'No reports yet. Create the first one above.'); }
+  catch (e) { $('repTable').innerHTML = table(['Reports'], [], esc(e.message)); }
+}
+async function loadEvidence() {
+  try {
+    const d = await getJson('/api/endpoint-evidence'), K = {met: 'ok', partial: 'warn', not_assessed: 'na', gap: 'bad'}, L = {met: 'Met', partial: 'Partly met', not_assessed: 'Not assessed', gap: 'Gap'};
+    $('epEvNote').textContent = d.note;
+    $('cmpCoverage').innerHTML = table(['Standard', 'Controls in full', 'Checked here', 'Not assessed', 'Why not'], d.coverage.map(c => [`<strong>${esc(c.name)}</strong>`, fmt(c.size), fmt(c.checked), fmt(c.not_assessed), esc(c.reason)]), 'No assessment yet.');
+    $('epEvidence').innerHTML = table(['Control', ...d.hosts.map(esc)], d.controls.map(c => [`<strong>${esc(c.name)}</strong><div class="m">${esc(c.refs)}</div>`, ...c.results.map(r => `${state(K[r.status], L[r.status])}<div class="m">${esc(r.reason)}</div>`)]), 'No computers to assess yet.');
+  } catch (e) { $('epEvidence').innerHTML = table(['Evidence'], [], esc(e.message)); }
+}
+let AUDIT = [];
+async function loadSettings() {
+  try {
+    const d = await getJson('/api/settings');
+    $('setSources').innerHTML = table(['Source', 'Status', 'Records', 'Last record'], d.sources.map(s => [esc(s.name), state(s.state, s.status), s.count == null ? '–' : fmt(s.count), s.last_utc ? when(s.last_utc) : '–']), 'No sources.');
+    $('setRules').innerHTML = table(['Rule', 'Raises an alert at', 'Status'], d.rules.map(r => [esc(r.name), esc(r.limit), state(r.on ? 'ok' : 'na', r.on ? 'On' : 'Off')]), 'The rule file is not available.');
+    $('setMisc').innerHTML = table(['Setting', 'Now', 'How to change it'], d.misc.map(r => [esc(r.name), esc(r.value), `<code>${esc(r.how)}</code>`]), '–');
+  } catch (e) { $('setSources').innerHTML = table(['Settings'], [], esc(e.message)); }
+  try { AUDIT = (await getJson('/api/activity-log')).entries; drawAudit(); } catch (e) { $('audTable').innerHTML = table(['Activity'], [], esc(e.message)); }
+}
+function drawAudit() {
+  const f = $('audFilter').value, show = a => f === 'people' ? !a.auto : f === 'refused' ? !a.ok : !f || a.kind === f;
+  $('audTable').innerHTML = table(['When', 'Who', 'What', 'About', 'Result', 'Reason'], AUDIT.filter(show).map(a => [`<span title="${esc(a.ts)}">${when(a.ts)}</span>`, esc(a.who || 'Unknown'), esc(a.what), `<code>${esc(a.about)}</code>`, state(a.ok ? 'ok' : 'bad', a.ok ? 'Done' : 'Refused'), esc(a.note)]), 'Nothing recorded yet.');
 }
 
 // ---------------------------------------------------------------- start
@@ -214,6 +250,7 @@ document.addEventListener('keydown', e => {
 $('fClear').onclick = () => { clearFilters(); $('fSt').value = 'active'; renderAlertsStream(); };
 $('globalSearch').onsubmit = e => { e.preventDefault(); clearFilters(); $('fq').value = $('gq').value; renderAlertsStream(); go('alerts'); };
 $('caseFilter').onchange = () => loadCases();
+$('audFilter').onchange = drawAudit;
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 $('navToggle').onclick = () => { const small = innerWidth <= 760, on = document.body.classList.toggle(small ? 'nav-open' : 'nav-min'); $('navToggle').setAttribute('aria-expanded', small ? on : !on); };
 segment('asub', {list: 'alertsList', attack: 'alertsAttack'}); segment('csub', {std: 'cmpStd', org: 'cmpOrg'});

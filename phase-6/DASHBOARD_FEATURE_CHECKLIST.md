@@ -32,8 +32,17 @@ Files: `src/static/dashboard.html`, `dashboard.css`, `dashboard.js`, `console.js
 | Ask Sentinel chat with AI switch | Button at the bottom right | Yes, with AI off |
 | Expired-login banner | Top of every page | Not seen: needs an expired login |
 
-Left out of their version on purpose: Incidents, Settings, activity log, sensor table (Suricata/Zeek), connected devices, report
-history. They need server code that this project does not have.
+Added on 2 January 2027 from their version, adapted (`src/soc_views.py`, all read-only, no effect on any score):
+
+| New part | Where | Note |
+|---|---|---|
+| Settings overview | Settings | Sources, network rules, notifications. No key or token is shown. Nothing can be changed here |
+| Activity log | Settings | Reviews, case changes, refused attempts. Client addresses stay in the files |
+| Report history with download | Reports | Only names of the form SAI-AR-... inside the report folder are served |
+| Evidence from each computer | Compliance | Ours counts the events that really arrived in the last 24 hours. Says "Not assessed" with the reason otherwise |
+| How much of each standard is checked | Compliance | 10 of 93 ISO 27001 controls and 19 of 106 NIST CSF subcategories |
+
+Still left out on purpose: Incidents, Suricata/Zeek sensors, and connected devices (without the hotspot there is only this PC to show).
 
 "No recent logs" means that a computer has sent nothing for 15 minutes. The page works this out itself.
 

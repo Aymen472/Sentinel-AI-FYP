@@ -26,6 +26,7 @@ from notifier import Notifier  # noqa: E402
 from playbooks import CaseManager, CaseStore, load_playbooks  # noqa: E402
 import cni_client  # noqa: E402  (industrial detector on the simulated plant, read-only, never scored)
 import db_demo_client  # noqa: E402  (citizen database demo, made-up data, read-only, never scored)
+import soc_views  # noqa: E402  (read-only data for Settings, Activity log, Report history, Evidence per computer)
 
 # Professional Cybersecurity Assessment & AI Auditing Report (time-range PDF). Optional: if its PDF library is
 # missing the endpoint answers 503 and the rest of the dashboard keeps working.
@@ -152,6 +153,28 @@ def _es_context() -> Tuple[str, Tuple[str, str], Optional[str]]:
     es = os.environ.get("ELASTICSEARCH_URL", "https://elasticsearch:9200" if in_docker else "https://127.0.0.1:9200")
     user, password = load_elastic_credentials(paths["phase1"])  # read-only dashboard account
     return es.rstrip("/"), (user, password), (str(paths["ca_path"]) if paths["ca_path"] else None)
+
+
+def _console_view(path: str) -> Dict[str, Any]:
+    """Data for the console parts of soc_views. Reads only."""
+    snap = _REFRESHER.current() or {}
+    if path == "/api/endpoint-evidence":
+        es, auth, ca = _es_context()
+        counts = soc_views.evidence_counts(lambda p, body: _es_request("POST", es, p, auth, ca, payload=body))
+        return {**soc_views.endpoint_evidence((snap.get("platform_health") or {}).get("monitored_cni_hosts") or [], counts),
+                "coverage": soc_views.coverage(snap.get("compliance_posture") or {})}
+    if path == "/api/activity-log":
+        policy_dir = os.environ.get("SENTINEL_POLICY_DATA")
+        return soc_views.activity(REPORTS_DIR, Path(policy_dir) if policy_dir else None)
+    if path == "/api/assessment-reports":
+        return soc_views.report_history(ASSESSMENT_DIR)
+    return soc_views.settings(NETWORK_RULES_FILE, snap, analysts=len(active_analysts()), notifier=_NOTIFIER.status() if _NOTIFIER else {},
+                              playbooks=len(_CASES.playbooks["playbooks"]) if _CASES else 0, ai=claude_chat.cloud_status() if claude_chat else {})
+
+
+CONSOLE_VIEWS = {"/api/endpoint-evidence", "/api/settings", "/api/activity-log", "/api/assessment-reports"}
+ASSESSMENT_DIR = Path(os.environ.get("SENTINEL_ASSESSMENT_DIR", str(PHASE6_ROOT / "reports" / "assessments")))
+NETWORK_RULES_FILE = Path(os.environ.get("SENTINEL_NETWORK_RULES", str(SRC_DIR.parents[1] / "phase-3" / "sentinel-ai-inference" / "network_rules.json")))
 
 
 def _policy_evidence_context() -> Any:
@@ -1840,6 +1863,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/assessment-report":
             self._assessment_report(parse_qs(parsed.query))
+            return
+
+        if path in CONSOLE_VIEWS:
+            try:
+                self._send_json(200, _console_view(path))
+            except Exception as exc:
+                print(f"[console] {path}: {type(exc).__name__}", flush=True)
+                self._send_json(503, {"error": "This data is not available right now. Try again in a minute."})
+            return
+
+        if path.startswith("/api/assessment-reports/"):
+            f = soc_views.report_file(ASSESSMENT_DIR, path[len("/api/assessment-reports/"):])
+            if f is None:
+                self._send_json(404, {"error": "Unknown report"})
+                return
+            self._send_bytes(200, "application/pdf", f.read_bytes(), {"Content-Disposition": f'attachment; filename="{f.name}"', "Cache-Control": "no-store"})
             return
 
         if path == "/api/cases" or path.startswith("/api/cases/"):

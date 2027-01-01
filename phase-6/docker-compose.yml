@@ -26,6 +26,7 @@ services:
       - HOST_COMPUTERNAME=${COMPUTERNAME:-DESKTOP-839O98J}
       - ES_CA_PATH=/app/external/certs/elasticsearch-ca.pem
       - SENTINEL_ANALYSTS_FILE=/app/config/analysts.json
+      - SENTINEL_NETWORK_RULES=/app/external/network_rules.json
       # Organisation Policy Compliance module (separate from Phase 5): code ro, its own data dir rw, evidence ro
       - SENTINEL_POLICY_SRC=/app/policy-module/src
       - SENTINEL_POLICY_DATA=/app/policy-module/data
@@ -53,6 +54,7 @@ services:
       - ../phase-2/sentinel-ai-ml/model_manifest.json:/app/external/phase-2-model-manifest.json:ro
       - ../phase-4/models/model_manifest.json:/app/external/phase-4-model-manifest.json:ro
       - ../phase-3/sentinel-ai-inference/reports:/app/external/phase-3-reports:ro
+      - ../phase-3/sentinel-ai-inference/network_rules.json:/app/external/network_rules.json:ro  # shown in Settings
       - ../phase-4/reports:/app/external/phase-4-reports:ro
       - ../phase-5/reports:/app/external/phase-5-reports:ro
       # compliance RAG corpus (read-only): audit results, policies, evidence, technical report

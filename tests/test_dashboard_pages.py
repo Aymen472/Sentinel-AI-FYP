@@ -26,7 +26,8 @@ class DashboardPages(unittest.TestCase):
 
     def test_same_apis_as_the_classic_page_and_all_are_served(self):
         api = lambda s: set(re.findall(r"/api/[a-z\-/]+", s))  # noqa: E731
-        assert api(JS + CONSOLE) == api(CLASSIC[CLASSIC.index("<script>"):])
+        new = {"/api/settings", "/api/activity-log", "/api/assessment-reports", "/api/assessment-reports/", "/api/endpoint-evidence"}  # only on the new page
+        assert api(JS + CONSOLE) - new == api(CLASSIC[CLASSIC.index("<script>"):])
         server = APP.replace(CLASSIC, "")
         for path in api(JS + CONSOLE):
             assert path.rstrip("/") in server
