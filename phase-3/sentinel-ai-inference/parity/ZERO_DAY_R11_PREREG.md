@@ -103,3 +103,12 @@ for names, sizes, hosts and the size of `ssl.log`; no traffic file was opened):
 - Several captures were made behind the publisher's MITM proxy; the host's ClientHello still reaches the wire, but
   this is untested.
 - Two normal captures only, and one is 21 minutes long: the normal FPR range will be wide.
+
+## Notes added 2 Jan 2027, before the design run (nothing about the R11 rule, grid or scoring changes)
+
+- Stop rule lifted by the owner (1 Jan 2027 19:06 UTC: keep going toward >95% recall and <5% FPR). If R11 fails, the
+  result is still reported as it is, and any next round needs its own pre-registration and a new unseen set.
+- The unseen captures are downloaded while the seen JA3 extraction runs (to use the night). Only the fetch script's
+  untruncated check (packet header lengths of the first 20,000 packets) and SHA-256 touch them; they are not parsed,
+  converted or scored before the design JSON is committed. If the design fails, they stay unscored.
+- Extraction runs one tshark at a time with >= 700 MB free; the design run waits for >= 2 GB free.

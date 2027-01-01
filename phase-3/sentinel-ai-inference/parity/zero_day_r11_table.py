@@ -66,11 +66,11 @@ def extract_one(pcap, out):
     tmp.replace(out)
 
 
-def extract(which, workers=2):
+def extract(which, workers=1):
     """Parallel tshark runs; each waits for AC power, >= 2 GB free RAM and no CNI test (zero_day_r6_gate)."""
     from concurrent.futures import ThreadPoolExecutor
     import zero_day_r6_gate as G
-    G.LOG, G.MIN_MB = HERE / "zero_day_r11.log", 2048
+    G.LOG, G.MIN_MB = HERE / "zero_day_r11.log", 700  # one streaming tshark at a time (about 200-300 MB)
     G.CORE |= PERMANENT
     names = list(SEEN) + list(OWNER) if which == "all" else [which]
     jobs = [(n, k, p) for n in names for k, p in pcaps(n).items()]
@@ -385,6 +385,7 @@ if __name__ == "__main__":
         G.CORE |= PERMANENT
         try:
             extract("all")
+            G.MIN_MB = 2048  # the design run itself needs >= 2 GB free
             G.wait_ok("design")
             G.log("design: start")
             design()
