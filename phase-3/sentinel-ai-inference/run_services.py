@@ -1,6 +1,7 @@
 """Keeps the network attack AI (port 8000) and the flow receiver (8001) running.
 
-No scheduled task starts it: run it by hand with the Phase 2 Python (.venv-team). Every CHECK_SECONDS it looks at both services and starts one that does not answer. A copy that somebody already started by hand is left alone.
+Started by the scheduled task "Sentinel-AI Network AI" (scripts/register_network_ai_task.ps1), or by hand with the Phase 2
+Python (.venv-team). It never starts the live capture. Every CHECK_SECONDS it looks at both services and starts one that does not answer. A copy that somebody already started by hand is left alone.
 The receiver waits until the AI has loaded its models.
 
 Logs: live_spool/service_api.log, service_receiver.log (what the services print) and service_supervisor.log (starts and stops)
