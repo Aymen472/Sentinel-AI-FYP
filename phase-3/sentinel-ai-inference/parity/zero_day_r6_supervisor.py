@@ -32,7 +32,7 @@ from dns_host_evidence import _public  # noqa: E402
 # R8 has its own test set (ZERO_DAY_ROUNDS.md R8): "python zero_day_r6_supervisor.py r8"
 ROUND = sys.argv[1] if len(sys.argv) > 1 else "r6"
 R8SET = ROUND in ("r8", "r9", "r10")  # R9 and R10 reuse the unconverted R8 test set
-R11SET = ROUND == "r11"  # R11 has its own test set (ZERO_DAY_R11_PREREG.md)
+R11SET = ROUND in ("r11", "r12")  # R11 set (ZERO_DAY_R11_PREREG.md); R12 uses it, R11 failed at design
 TS = "ctu_r11" if R11SET else "ctu_r8" if R8SET else "ctu_r6"
 PCAPS = R2.ML / "data" / TS
 OUT = Z.R11_FLOWS if R11SET else Z.R8_FLOWS if R8SET else Z.R6_FLOWS
