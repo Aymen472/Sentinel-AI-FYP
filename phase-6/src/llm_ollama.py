@@ -6,7 +6,9 @@ Rules this provider enforces:
     it never sets risk levels, compliance status or metrics.
   * every answer is checked: an IP address or Windows event ID that is not in the evidence is flagged,
     so an invented detail is visible to the reader instead of silently printed.
-  * answers are cached per incident fingerprint (reports/llm_cache.json), so regenerating a report is fast.
+  * answers are cached per incident fingerprint (reports/llm_cache.json), so regenerating a report is fast. Totals of
+    normal traffic grow every minute and are left out of the fingerprint; an answer that quotes such a total is not reused
+    once the total has changed.
 """
 
 from __future__ import annotations
@@ -77,6 +79,18 @@ def _evidence_text(inc: Dict[str, Any]) -> str:
         lines.append("Read-only investigation agent findings:")
         lines += [f"- {s.get('tool')}({s.get('arg')}): {s.get('summary')}" for s in steps]
     return "\n".join(lines)
+
+
+# Totals of scored and normal connections. Alert counts, addresses, scores and every other detail stay in the fingerprint.
+RUNNING_TOTAL = re.compile(r"\d+(?= scored network flows)|(?<=scored network flows \()\d+(?= as source)|(?<='BENIGN': )\d+|(?<='benign': )\d+")
+
+
+def _still_true(cached: Dict[str, Any], evidence: str) -> bool:
+    """False when the cached answer quotes a running total that has changed since it was written."""
+    now = set(RUNNING_TOTAL.findall(evidence))
+    # 1,234 and 1234 are the same number
+    said = set(re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d{3}\b)", "", " ".join(str(cached.get(k) or "") for k in ("text", "scenario", "impact")))))
+    return not (set(cached.get("running_totals") or []) - now) & said
 
 
 LOOPBACK = re.compile(r"(?<![\w.:])(?:127\.0\.0\.1|::1)(?![\w:])")
@@ -230,10 +244,10 @@ class OllamaInvestigator(Investigator):
 
     def explain(self, inc: Dict[str, Any]) -> Dict[str, Any]:
         evidence = _evidence_text(inc)
-        key = hashlib.sha256(f"{PROMPT_VERSION}|{self.model}|{evidence}".encode()).hexdigest()
+        key = hashlib.sha256(f"{PROMPT_VERSION}|{self.model}|{RUNNING_TOTAL.sub('#', evidence)}".encode()).hexdigest()
         with _LOCK:
             cache = _load_cache()
-            if isinstance(cache.get(key), dict):
+            if isinstance(cache.get(key), dict) and _still_true(cache[key], evidence):
                 self.cache_hits += 1
                 return {**cache[key], "cached": True}
         prompt = (evidence + "\n\nFill the JSON fields: explanation (what the detection means in plain language), "
@@ -257,7 +271,7 @@ class OllamaInvestigator(Investigator):
             text += " Why flagged: " + fields["why_suspicious"]
         res = {"status": "ok", "text": text or "(empty answer)", "scenario": fields["scenario"], "impact": fields["impact"],
                "unsupported_details": flags, "model": self.model, "seconds": round(time.monotonic() - t0, 1),
-               "eval_tokens": body.get("eval_count")}
+               "eval_tokens": body.get("eval_count"), "running_totals": sorted(set(RUNNING_TOTAL.findall(evidence)))}
         if flags:
             res["text"] += f" [Check: the model mentioned {', '.join(flags)}, which is not in the evidence.]"
         self._store(key, res)

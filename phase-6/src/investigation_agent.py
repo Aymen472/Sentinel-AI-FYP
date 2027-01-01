@@ -81,7 +81,7 @@ class Toolbox:
         return {"summary": s, "data": {"event_counts": ids, "ips": ips, "logon_types": _ids(r, "types"), "last": last}}
 
     def source_ip_activity(self, ip: str) -> Dict[str, Any]:
-        q = {"size": 0, "query": {"bool": {"filter": [_range_q(self.hist_start, self.end)],
+        q = {"size": 0, "track_total_hits": True, "query": {"bool": {"filter": [_range_q(self.hist_start, self.end)],
              "should": [{"term": {"sentinel.source_ip.keyword": ip}}, {"term": {"sentinel.destination_ip.keyword": ip}}],
              "minimum_should_match": 1}},
              "aggs": {"pred": {"terms": {"field": "sentinel.prediction.keyword", "size": 4}},
