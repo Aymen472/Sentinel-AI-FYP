@@ -61,7 +61,9 @@ def extract_one(pcap, out):
         fh.write("t,src,sport,dst,dport,ja3\n")
         fh.flush()
         r = subprocess.run(cmd, stdout=fh, stderr=subprocess.PIPE, text=True)
-    if r.returncode != 0:
+    if r.returncode != 0 and "cut short in the middle of a packet" in r.stderr:
+        (out.parent / f"{out.stem}.truncated_tail").write_text(r.stderr[-300:], encoding="utf-8")  # last packet cut
+    elif r.returncode != 0:
         raise RuntimeError(f"tshark {pcap}: {r.returncode} {r.stderr[-400:]}")
     tmp.replace(out)
 
@@ -262,22 +264,21 @@ def design():
     own_win = _owner_train_end()
     # ClientHello clock vs flow clock: offsets are estimated per capture in to_flows (label-free)
     tab = prevalence_table({n: w[1] for n, w in own_win.items()})
-    data = {}
-    for n in SEEN:
-        d = R5.setup(n)
+    # one set in memory at a time (low RAM); every p is scored on it before the next set is loaded
+    by_p = {str(p): ({}, {}) for p in GRID}
+    for n in list(SEEN) + list(OWNER):
+        d = R5.setup(n, half="train") if n in OWNER else R5.setup(n)
         e2, _ = R5.run(d, "E2")
-        data[n] = (d, e2, ports(n))
-    for n in OWNER:
-        d = R5.setup(n, half="train")
-        e2, _ = R5.run(d, "E2")
-        data[n] = (d, e2, ports(n))
+        pf = ports(n)
+        for p in GRID:
+            r, o, _ = _set_rows(n, d, e2, pf, tab, p, own_win[n] if n in OWNER else None)
+            by_p[str(p)][0].update(r)
+            by_p[str(p)][1].update(o)
+        print("set", n, "done", flush=True)
+        del d, e2, pf
     res = {"prereg": "ZERO_DAY_R11_PREREG.md", "grid": {}}
     for p in GRID:
-        rows, offs = {}, {}
-        for n, (d, e2, pf) in data.items():
-            r, o, _ = _set_rows(n, d, e2, pf, tab, p, own_win[n] if n in OWNER else None)
-            rows.update(r)
-            offs.update(o)
+        rows, offs = by_p[str(p)]
         ok = all(x["E2+JA3"]["pct"] < 5 or x["E2+JA3"]["pct"] <= x["E2"]["pct"] for x in rows.values()
                  if x["kind"] == "benign" and x["E2+JA3"]["pct"] is not None)
         key = "unlimited" if p is None else str(p)
@@ -385,7 +386,7 @@ if __name__ == "__main__":
         G.CORE |= PERMANENT
         try:
             extract("all")
-            G.MIN_MB = 2048  # the design run itself needs >= 2 GB free
+            G.MIN_MB = 700  # design loads one set at a time; equivalence shown on ctu_r2b (2 Jan 2027)
             G.wait_ok("design")
             G.log("design: start")
             design()

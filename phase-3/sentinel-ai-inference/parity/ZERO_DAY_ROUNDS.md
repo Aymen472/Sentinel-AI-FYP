@@ -33,7 +33,7 @@ Rules for every round:
 | R8 (29 Dec) | Stratosphere 262 Sennoma, 264-1 Emotet, 270 WannaCry, 274 Razy + CTU-Normal-22/32 (below) | yes (8b3bff1) | design failed in both runs (no budget keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.6-79.5% vs E2 59.5%); test set NOT scored, stays unseen |
 | R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (1f2f319) | design failed (one run): no (B, k) keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.5-84.6% vs E2 59.5%; test set NOT scored, stays unseen |
 | R10 (29 Dec) | the R8 test set (converted and scored once in R10) | yes (6041c0e) | design passed (B=0.5%); test: malware 0.06% to 25.4%, normal FPR 2.26% to 1.73%, owner 3.84% to 2.52%, but A1/A2c missed: not live |
-| R11 (1 Jan 2027) | Stratosphere 217-1/219-1/224-1/231-1/232-1 + CTU-Normal-12/31 (ZERO_DAY_R11_PREREG.md) | yes (this commit) | pending; new feature class: TLS JA3 novelty per host; stop rule: a failure ends the zero-day line |
+| R11 (1-2 Jan 2027) | Stratosphere 217-1/219-1/224-1/231-1/232-1 + CTU-Normal-12/31 (ZERO_DAY_R11_PREREG.md) | yes (90a2f3e) | design failed (one run): JA3 novelty adds 0.03-0.06% malware flows, owner home FPR 19-23%; test set NOT scored, stays unseen |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)

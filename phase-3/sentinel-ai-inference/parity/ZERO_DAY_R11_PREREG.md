@@ -112,3 +112,23 @@ for names, sizes, hosts and the size of `ssl.log`; no traffic file was opened):
   untruncated check (packet header lengths of the first 20,000 packets) and SHA-256 touch them; they are not parsed,
   converted or scored before the design JSON is committed. If the design fails, they stay unscored.
 - Extraction runs one tshark at a time with >= 700 MB free; the design run waits for >= 2 GB free.
+
+## R11 outcome (2 Jan 2027, single design run, SEEN data only): FAILED at design; the unseen set was NOT scored
+
+No p is allowed. Seen data, leave-one-capture-out prevalence:
+
+| p | Malware flows E2+JA3 (bootstrap 95%) | E2 alone | JA3 alone | Benign FPR E2+JA3 (95%) | E2 alone | Sites over 5% and above E2 |
+|---|---|---|---|---|---|---|
+| 0 | 53.43% (23.6-71.1) | 53.41% (23.6-71.1) | 0.026% | 2.69% (2.11-3.45) | 2.27% (1.84-2.83) | owner home 18.98% (E2 4.16%), CTU-Normal-14 6.78% (E2 3.59%) |
+| 1 | 53.44% | 53.41% | 0.035% | 2.71% | 2.27% | home 22.99%, Normal-14 6.78% |
+| 2, 5 | 53.44% | 53.41% | 0.035% | 2.73% | 2.27% | home 22.99%, Normal-14 7.82% |
+| unlimited | 53.46% | 53.41% | 0.059% | 2.73% | 2.27% | home 22.99%, Normal-14 7.82% |
+
+Why it fails, from the seen data:
+- Malware is almost never novel: most malware captures send only 1-3 distinct JA3s, from the start, so the learning
+  window learns them (and many use the Windows TLS stack, shared with normal programs). JA3 alone catches 0.03-0.06% of
+  malware flows; the best captures are HTBot 2.4-8.2% and Neris 0.4%.
+- Benign hosts are often novel: modern browsers reorder TLS extensions per connection, so one browser yields many JA3s
+  (owner lab: 2,814 distinct JA3s in 8,987 ClientHellos). The owner home capture rises to 19-23% FPR.
+- Clock alignment was fine (owner offsets -0.5 s and -0.3 s), so the failure is not a matching error.
+The unseen R11 captures stay unconverted and unscored; a later round with its own pre-registration may use them.
