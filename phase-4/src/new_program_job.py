@@ -3,6 +3,8 @@
   new_program_job.py [--dry-run]    startup entries of this PC compared with the last run; Sysmon Event 3 since the last run
   new_program_job.py --learn FILE   once: take the unsigned programs in FILE (JSON list of paths, from the 4688 history) as known
 
+Each run starts with the rules for Windows' own tools (system_tools.py, rules 3.1); an error there does not stop the rest.
+
 The first run only records the startup entries that exist. Connections are judged once Sysmon is installed and this account may read
 sentinel-sysmon-*; until then the result line says "sysmon": "no data".
 Local files in data/live_baseline (git-ignored): new_programs.json (known contents, startup entries, signature cache, last event time).
@@ -25,6 +27,7 @@ from typing import Any, Dict, List, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_elk_pipeline as pipe  # noqa: E402
 import new_programs as np_  # noqa: E402
+import system_tools_job as tools_job  # noqa: E402
 from live_rules import BASELINE_PATH  # noqa: E402
 
 ES, INDEX, ROLE, SYSMON = "https://127.0.0.1:9200", "sentinel-insider-alerts", "analyst", "sentinel-sysmon-*"
@@ -138,7 +141,7 @@ def started_hash(guids: set, host: str, auth, ca) -> str:
 
 
 def load() -> Dict[str, Any]:
-    empty = {"known": {}, "startup": None, "signatures": {}, "found": {}, "since": None}
+    empty = {"known": {}, "startup": None, "signatures": {}, "found": {}, "since": None, "tools_since": None}
     return {**empty, **(json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {})}
 
 
@@ -232,6 +235,29 @@ def run(now: datetime, host: str, state: Dict[str, Any], auth, ca) -> Tuple[List
                     "not_judged": unknown - left, "waiting": left + len(later), "known_unsigned": len(state["known"])}
 
 
+def write(alerts: List[Tuple[str, Dict[str, Any]]], now: datetime, auth, ca) -> int:
+    if not alerts:
+        return 0
+    for _, d in alerts:
+        d["event"]["ingested"] = now.isoformat()
+    res = pipe.index_live_docs(ES, INDEX, [d for _, d in alerts], [i for i, _ in alerts], auth, ca)
+    if res["errors"]:
+        raise RuntimeError("an alert was not written; the next run repeats it")  # the state is not saved
+    return res["indexed"]
+
+
+def system_tools(now: datetime, host: str, state: Dict[str, Any], auth, ca, dry_run: bool) -> Tuple[List[Tuple[str, Dict[str, Any]]], Dict[str, Any]]:
+    try:
+        alerts, test, out = tools_job.run(now, host, state["tools_since"], auth, ca)
+        if not dry_run:
+            write(alerts, now, auth, ca)
+            tools_job.log_test(test)
+            state["tools_since"] = now.isoformat()
+        return alerts, {**out, "system_tool_alerts": len(alerts)}
+    except Exception as exc:  # noqa: BLE001  the same hours are read again next time
+        return [], {"system_tools_error": type(exc).__name__}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true")
@@ -249,19 +275,13 @@ def main() -> int:
         return 0
     auth, ca = pipe.resolve_es_auth_and_ca(pipe.find_phase1_dir(None))
     now = datetime.now(timezone.utc)
+    tool_alerts, tools = system_tools(now, socket.gethostname(), state, auth, ca, a.dry_run)
     alerts, out = run(now, socket.gethostname(), state, auth, ca)
-    written = 0
-    if alerts and not a.dry_run:
-        for _, d in alerts:
-            d["event"]["ingested"] = now.isoformat()
-        res = pipe.index_live_docs(ES, INDEX, [d for _, d in alerts], [i for i, _ in alerts], auth, ca)
-        if res["errors"]:
-            raise RuntimeError("an alert was not written; the next run repeats it")  # the state is not saved
-        written = res["indexed"]
+    written = 0 if a.dry_run else write(alerts, now, auth, ca)
     if not a.dry_run:
         save(state)
-    print(json.dumps({**out, "alerts": len(alerts), "written": written, **({"reasons": [d["sentinel"]["reasons"] for _, d in alerts]} if a.dry_run else {})}))
-    return 0
+    print(json.dumps({**out, "alerts": len(alerts), "written": written, **({"reasons": [d["sentinel"]["reasons"] for _, d in tool_alerts + alerts]} if a.dry_run else {}), **tools}))
+    return 1 if "system_tools_error" in tools else 0
 
 
 if __name__ == "__main__":
