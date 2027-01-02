@@ -194,3 +194,31 @@ file opened). Applying the amended rule from 150 to 199, then 149 downwards, giv
 Replacements, if one of the five fails a check, are limited to what the rule still allows, and that is nothing. The
 malware part of the test is therefore **5 captures at most**. Cridex is an older name in the Dridex lineage, and Dridex
 is in training, so its result is marked "related family".
+
+## R13 design outcome (2 Jan 2027, single run, SEEN data only): FAILED, test set NOT scored
+
+| Variant | Allowed | Held-out malware flows (bootstrap 95%) | Mean over captures | Pooled benign FPR | Worst benign site | Lab steps |
+|---|---|---|---|---|---|---|
+| E2 (live rule) | reference | 51.20% (22.0-68.5) | 37.9% | 2.24% | - | A1, A2c, A3, A4, A5 |
+| B=0.2%, K=10/20/50 | no | 79.8% (54.2-94.6) | 73.5% | 3.06 / 2.22 / 1.62% | CTU-Normal-07 16.50% (E2 2.66%) | A3, A4, A5 |
+| B=0.5%, K=10/20/50 | no | 82.2% (58.5-96.1) | 77.4% | 3.34 / 2.57 / 1.92% | CTU-Normal-07 17.09% | A3, A4, A5 |
+| B=1%, K=10/20/50 | no | 89.8% (73.6-98.0) | 82.6% | 3.76 / 3.05 / 2.46% | CTU-Normal-12 17.39% | A3, A4, A5 |
+
+No (B, K) pair is allowed. Every pair fails both conditions.
+
+**1. The false-alarm rule fails.** CTU-Normal-07 reaches 16.5-17.1% and CTU-Normal-12 13.8-17.4% when each is held
+out. With the R11 set in training, the flow model now flags CTU-Normal-07 far more than in R12 (R12: 4.58%).
+Adding a second P2P-like capture did not fix the held-out CTU-Normal-12 either. Both numbers are the same for every K,
+so the scan rule is not the cause. At K=50 the scan rule lowers other sites slightly, because it changes escalation.
+
+**2. A1 and A2c are not caught.** This is not a code fault, and I checked it after the run.
+- The 21 Dec lab capture holds only 6 attack flows on 4 ports in the A1 window, and 81 flows on 9 distinct ports in
+  the A2c window. The Wi-Fi link was degrading, so most scan packets never reached the capture.
+- A port-count rule with K ≥ 10 can therefore not fire there. It does fire on A3 (24 ports).
+- The K grid was fixed before the run and is not changed now.
+
+Per the stop rule, R13 stops here.
+- The R13 test captures (Stratosphere 162-2, 169-2, 189-2, 198-1, 67-3 and the two CSE-2018 hosts) were downloaded
+  but are **never converted or scored**. They stay unseen.
+- There is no R14 without the owner's decision.
+- The live rule is unchanged.
