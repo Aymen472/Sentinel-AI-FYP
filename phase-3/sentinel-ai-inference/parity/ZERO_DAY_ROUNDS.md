@@ -35,6 +35,7 @@ Rules for every round:
 | R10 (29 Dec) | the R8 test set (converted and scored once in R10) | yes (6041c0e) | design passed (B=0.5%); test: malware 0.06% to 25.4%, normal FPR 2.26% to 1.73%, owner 3.84% to 2.52%, but A1/A2c missed: not live |
 | R11 (1-2 Jan 2027) | Stratosphere 217-1/219-1/224-1/231-1/232-1 + CTU-Normal-12/31 (ZERO_DAY_R11_PREREG.md) | yes (90a2f3e) | design failed (one run): JA3 novelty adds 0.03-0.06% malware flows, owner home FPR 19-23%; test set NOT scored, stays unseen |
 | R12 (2 Jan 2027) | the R11 set (scored once in R12; CoreBot dropped by the host check) | yes (6f61f71) | Not met. Arm A (FM in the live rule, B=0.2%): 97.64% malware flows (95% 74.7-99.997) vs live 10.18%, mean over captures 91.9% vs 6.4%, pooled normal FPR 1.60% vs 1.94%, owner 2.19% vs 3.84%; but CTU-Normal-12 13.82% (over 5%) and lab step A2c missed: not live. Arm B failed at design. Now SEEN. |
+| R13 (2 Jan 2027) | malware-traffic-analysis.net 2025 Windows infections (6, fixed rule) + 2 CSE-CIC-IDS2018 Wednesday-14-02 workstations (ZERO_DAY_R13_PREREG.md) | yes (this commit) | pending; R11 set (with P2P CTU-Normal-12) added to training, scan rule SCAN(K); no unseen P2P normal available |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
