@@ -82,3 +82,12 @@ Arm B catches all five lab steps at every b_v, but v11m's alerts lift CTU-Normal
 steps A1 and A2c, as R10 did, so it cannot meet the finish line or the live-switch condition, whatever its recall.
 Final FM trained once on all SEEN data: `_r12_cache/final_fm.pkl`, SHA-256
 881f4fbf717a1341745ca80b4ecb4e5e4b5b3f4f0de55bd9b86842af5fb016bf.
+
+## Host check (2 Jan 2027, after Java conversion, before any scoring)
+
+The R8-style host check (the README host must be the busiest private host with public traffic) failed for **231-1
+CoreBot**: README host 192.168.1.115, busiest public-traffic host 192.168.1.125 (11,094 flows). The rule replaces a
+failing capture by the next eligible capture in number order under the R11 selection rule; after 232-1 the rest of
+the 200-249 range has no eligible capture (237 Taobao again, 238-244 and 247 TrickBot, 245 Banker, 246/248/249 Dridex),
+so CoreBot is dropped without replacement. The test has 4 malware captures (BIKF, Kovter, Zbot/Gootkit, Taobao) and the
+2 normals. All other captures passed (README host = busiest host). Nothing was scored before this note.
