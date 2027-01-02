@@ -2,12 +2,13 @@
 
 Status: **prepared, not installed**. Branch: `sysmon-telemetry`.
 
-Sysmon is a free Microsoft (Sysinternals) service that writes detailed events to the Windows event log. Sentinel-AI collects three kinds:
+Sysmon is a free Microsoft (Sysinternals) service that writes detailed events to the Windows event log. Sentinel-AI collects these:
 
 | Event | What it records | Why |
 |---|---|---|
 | 1 | Process start: command line, parent, account, SHA-256 | Insider activity; adds the hash and the parent chain to what 4688 already gives |
 | 3 | Outgoing connection: program, address, port | Links a network flow to the program that made it |
+| 12-14 | Change to a registry key that starts a program (Run keys, Winlogon, services) | Programs that make themselves start with Windows |
 | 22 | DNS query: name and the program that asked | Beaconing: names behind repeated connections |
 
 Events 4, 16 and 255 (Sysmon's own state, config change, error) are collected too, so that a stopped Sysmon can be seen.
@@ -47,6 +48,9 @@ PowerShell **as administrator**:
 powershell -ExecutionPolicy Bypass -File "D:\Sentinel_AI_Project\scripts\enable_sysmon.ps1"
 ```
 
+The download continues by itself after an interruption. On a very slow line, `Sysmon.zip` from Microsoft's Sysmon page can also be saved in the
+Downloads folder first; the script then uses that file, after the same signature check.
+
 The script stops at the first problem. In order, it: checks the preconditions; downloads Sysmon from `download.sysinternals.com` and checks the
 Microsoft signature; updates the Elasticsearch role of Logstash only (its password is kept); restarts Logstash; installs Sysmon with the config; tests the new
 Winlogbeat config, saves the old one and restarts the service. If Winlogbeat does not start, the old config is put back.
@@ -55,7 +59,7 @@ Log collection pauses for a few minutes while Logstash restarts. Winlogbeat cont
 
 Expected once: the Kibana rule "New service installed" raises alerts, because Sysmon installs a service and a driver. Close them with a note.
 
-The script ends with a count for events 1, 3 and 22. Each should be above 0 within a few minutes of normal use.
+The script ends with a count for events 1, 3 and 22 (12-14 only appear when such a key changes). Each should be above 0 within a few minutes of normal use.
 
 Once Sysmon runs, keep this branch merged in whatever branch is checked out, `main` included. With an older `logstash.conf` on disk, the next
 Logstash restart would send Sysmon events to `sentinel-windows-*`, where the live rules read them.

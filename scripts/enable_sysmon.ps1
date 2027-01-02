@@ -1,4 +1,4 @@
-# Adds Sysmon telemetry (process creation 1, network connection 3, DNS query 22) to Sentinel-AI. Run as administrator.
+# Adds Sysmon telemetry (process creation 1, network connection 3, startup registry keys 12-14, DNS query 22) to Sentinel-AI. Run as administrator.
 # Logs only: no detection rule reads them yet. They go to their own index sentinel-sysmon-*, so the live insider and Kibana
 # rules, which read sentinel-windows-*, keep seeing exactly what they saw before. Full guide: docs\SYSMON_RUNBOOK.md
 #
@@ -76,8 +76,22 @@ Write-Host "2/6 Getting Sysmon from Microsoft and checking its signature..." -Fo
 if (-not (Test-Path -LiteralPath $Exe)) {
     New-Item -ItemType Directory -Force -Path $Tool | Out-Null
     $zip = Join-Path $Tool "Sysmon.zip"
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -UseBasicParsing -Uri "https://download.sysinternals.com/files/Sysmon.zip" -OutFile $zip
+    $own = Join-Path $env:USERPROFILE "Downloads\Sysmon.zip"
+    if (Test-Path -LiteralPath $own) {
+        Write-Host "   using $own"
+        Copy-Item -LiteralPath $own -Destination $zip -Force
+    } else {
+        # Slow line: each try continues where the last one stopped, also when the script is started again.
+        $part = "$zip.part"
+        for ($try = 1; $try -le 20; $try++) {
+            & curl.exe --fail --location --connect-timeout 30 --speed-limit 100 --speed-time 60 -C - -o $part "https://download.sysinternals.com/files/Sysmon.zip"
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Host "   download stopped (curl code $LASTEXITCODE), try $try of 20 continues in 5 s..."
+            Start-Sleep -Seconds 5
+        }
+        if ($LASTEXITCODE -ne 0) { throw "Sysmon could not be downloaded; nothing was changed. Run the script again to continue the download." }
+        Move-Item -LiteralPath $part -Destination $zip -Force
+    }
     Expand-Archive -LiteralPath $zip -DestinationPath $Tool -Force
 }
 $sig = Get-AuthenticodeSignature -LiteralPath $Exe
@@ -100,15 +114,13 @@ if (Get-Service -Name Sysmon64 -ErrorAction SilentlyContinue) { & $Exe -c $Confi
 if ($LASTEXITCODE -ne 0) { throw "Sysmon did not accept the config (code $LASTEXITCODE); Winlogbeat was not changed." }
 
 Write-Host "6/6 Adding the Sysmon channel to Winlogbeat..." -ForegroundColor Cyan
-if ($current -match $pattern) {
-    Write-Host "   already there"
-} else {
-    $block = @($Begin, "  - name: $Log", "    event_id: 1, 3, 4, 16, 22, 255", "    ignore_older: 48h", "    processors:",
-               "      - drop_fields:", '          fields: ["message"]', "          ignore_missing: true", $End, "") -join "`r`n"
-    $spot = [regex]::Match($current, "(?m)^path\.data:")
-    if (-not $spot.Success) { throw "path.data was not found in $Yml; the Winlogbeat config was not changed." }
-    Set-Winlogbeat ($current.Insert($spot.Index, $block))
-}
+$clean = [regex]::Replace($current, $pattern, "")   # an older Sysmon block is replaced
+$block = @($Begin, "  - name: $Log", "    event_id: 1, 3, 4, 12-14, 16, 22, 255", "    ignore_older: 48h", "    processors:",
+           "      - drop_fields:", '          fields: ["message"]', "          ignore_missing: true", $End, "") -join "`r`n"
+$spot = [regex]::Match($clean, "(?m)^path\.data:")
+if (-not $spot.Success) { throw "path.data was not found in $Yml; the Winlogbeat config was not changed." }
+$new = $clean.Insert($spot.Index, $block)
+if ($new -eq $current) { Write-Host "   already there" } else { Set-Winlogbeat $new }
 
 $t = Get-Date
 Resolve-DnsName -Name ("sysmon-check-{0}.example.com" -f (Get-Random)) -ErrorAction SilentlyContinue | Out-Null

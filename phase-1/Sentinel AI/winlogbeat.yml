@@ -5,7 +5,7 @@ winlogbeat.event_logs:
   - name: Windows PowerShell
   # Sysmon: only after scripts/enable_sysmon.ps1 has installed it (docs/SYSMON_RUNBOOK.md)
   - name: Microsoft-Windows-Sysmon/Operational
-    event_id: 1, 3, 4, 16, 22, 255
+    event_id: 1, 3, 4, 12-14, 16, 22, 255
     ignore_older: 48h
     processors:
       - drop_fields:

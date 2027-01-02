@@ -1,10 +1,11 @@
 <!--
-  Sentinel-AI Sysmon configuration: process creation (1), network connection (3), DNS query (22). Nothing else is logged,
+  Sentinel-AI Sysmon configuration: process creation (1), network connection (3), startup registry keys (12-14),
+  DNS query (22). Nothing else is logged,
   apart from Sysmon's own service state (4), config change (16) and error (255) events.
 
   The ProcessCreate and DnsQuery exclusions come from sysmon-config, source version 74, by SwiftOnSecurity
   (https://github.com/SwiftOnSecurity/sysmon-config), licence CC BY 4.0. Changes by Sentinel-AI:
-    - every other event type is switched off
+    - RegistryEvent logs only keys that start a program (Run keys, Winlogon, services, IFEO); every other event type is switched off
     - NetworkConnect logs all outgoing connections except loopback (the baseline logs only selected programs)
     - 194 DNS exclusions kept; not excluded any more: .hotmail.com, .live.com, .live.net, .trafficmanager.net, .windows.com, outlook.office365.com
     - children of svchost.exe are no longer excluded
@@ -372,7 +373,21 @@
     <RuleGroup name="" groupRelation="or"><RawAccessRead onmatch="include" /></RuleGroup>
     <RuleGroup name="" groupRelation="or"><ProcessAccess onmatch="include" /></RuleGroup>
     <RuleGroup name="" groupRelation="or"><FileCreate onmatch="include" /></RuleGroup>
-    <RuleGroup name="" groupRelation="or"><RegistryEvent onmatch="include" /></RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">Policies\Explorer\Run</TargetObject>
+        <TargetObject condition="contains">CurrentVersion\Windows\Load</TargetObject>
+        <TargetObject condition="contains">CurrentVersion\Windows\Run</TargetObject>
+        <TargetObject condition="contains">CurrentVersion\Winlogon\Shell</TargetObject>
+        <TargetObject condition="contains">CurrentVersion\Winlogon\Userinit</TargetObject>
+        <TargetObject condition="contains">CurrentVersion\Image File Execution Options\</TargetObject>
+        <TargetObject condition="contains">UserInitMprLogonScript</TargetObject>
+        <TargetObject condition="end with">user shell folders\startup</TargetObject>
+        <TargetObject condition="end with">\ServiceDll</TargetObject>
+        <TargetObject condition="end with">\ImagePath</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
     <RuleGroup name="" groupRelation="or"><FileCreateStreamHash onmatch="include" /></RuleGroup>
     <RuleGroup name="" groupRelation="or"><PipeEvent onmatch="include" /></RuleGroup>
     <RuleGroup name="" groupRelation="or"><WmiEvent onmatch="include" /></RuleGroup>
