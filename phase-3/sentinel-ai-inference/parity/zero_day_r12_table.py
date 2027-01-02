@@ -252,6 +252,103 @@ def design():
     (HERE / "zero_day_r12_design.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
 
+def _test_alerts(model, F, n, b_a, b_v, thr_own=None):
+    """E2 (live rule, as R5.run), arm A and arm B on one test set; FM thresholds fixed for the owner (thr_own)."""
+    R5 = _r5()
+    d = R5.setup(n)
+    X, _ = R8._X(n, F)
+    assert len(X) == len(d["df"])
+    p = model.predict_proba(X)[:, 1]
+    del X
+    b2b, b2l = _beacon(R5, d)
+    sc, _, op = d["S"]["v11m"]
+    sites, cal = np.asarray(d["sites"]).astype(str), np.asarray(d["cal"], bool)
+    src, secs = np.asarray(d["src"]).astype(str), np.asarray(d["secs"], float)
+    if thr_own is not None:
+        fb, flo = p >= thr_own[0], p >= thr_own[1]
+    else:
+        fb, flo = (R10.fm_flags(p, sites, cal, d["normals"], x) for x in (b_a, LOW))
+    vmlo = vm_flags(np.asarray(sc, float), op, sites, cal, d["normals"], LOW)
+    al = {"E2 (live rule)": R5.run(d, "E2")}
+    al["arm A"] = R10.esc(sites, src, secs, fb | b2b, flo | b2l)
+    if b_v is not None:
+        vb = vm_flags(np.asarray(sc, float), op, sites, cal, d["normals"], b_v)
+        al["arm B"] = R10.esc(sites, src, secs, fb | vb | b2b, flo | vmlo | b2l)
+    return d, al
+
+
+def test():
+    import zero_day_r3_table as R3
+    import zero_day_r6_table as R6
+    import zero_day_r7_table as R7
+    import zero_day_r11_table as R11
+    dz = json.loads((HERE / "zero_day_r12_design.json").read_text(encoding="utf-8"))
+    assert dz["arm_A_chosen"] is not None, "R12 failed at design: the test set stays unscored"
+    b_a, b_v = float(dz["arm_A_chosen"]), dz["arm_B_chosen"]
+    b_v = None if b_v is None else float(b_v)
+    pth = CACHE / "final_fm.pkl"
+    assert hashlib.sha256(pth.read_bytes()).hexdigest() == dz["final_model_sha256"], "final FM changed"
+    with open(pth, "rb") as fh:
+        model = pickle.load(fh)
+    F = dz["features"]
+    res = {"prereg": "ZERO_DAY_R12_PREREG.md", "arm_A_B": b_a, "arm_B_bv": b_v, "results": {}}
+    po = {}
+    for n in OWNER:
+        s = _load(n)
+        po[n] = model.predict_proba(s["X"][s["cal"]])[:, 1]
+        del s
+    thr_own = tuple(max(R8._thr(po[n], b) for n in OWNER) for b in (b_a, LOW))
+    res["owner_fm_thresholds"] = thr_own
+    runs = {TEST: _test_alerts(model, F, TEST, b_a, b_v)}
+    for n in OWNER:
+        runs[n] = _test_alerts(model, F, n, b_a, b_v, thr_own)
+    ct = runs[TEST][0]
+    res["labelled"] = {k: {"attack": int((ct["att"] & (ct["sites"] == k)).sum()),
+                           "benign": int((ct["df"]["benign"].to_numpy() & (ct["sites"] == k)).sum())} for k in Z.R11}
+    for v in runs[TEST][1]:
+        row = {}
+        for n, (d, al) in runs.items():
+            a, hosts = al[v]
+            row[n] = R3.benign_cost(d, a, hosts)
+            R7._add_cis(row[n], d, a)
+            if n == TEST:
+                row[n].update(R3.bot_metrics(d, a))
+                k_, n_ = (int(x) for x in row[n]["infected_hosts_caught"].split("/"))
+                row[n]["infected_hosts_caught_wilson95"] = wilson(k_, n_)
+                row[n]["per_normal_fpr"] = {k: rate((a & d["test"] & (d["sites"] == k)).sum(),
+                                                    (d["test"] & (d["sites"] == k)).sum()) for k in d["normals"]}
+            if n == "lab21":
+                row[n]["lab_steps"] = R3.lab_steps(d, a)
+        l_, h_ = row["lab21"]["benign_flow_fpr"], row["home23"]["benign_flow_fpr"]
+        row["owner_pooled_fpr"] = rate(l_["k"] + h_["k"], l_["n"] + h_["n"])
+        cc = row[TEST]
+        rec = [cc["recall_" + x]["pct"] for x in ct["bots"]]
+        row["capture_mean_recall"] = round(float(np.mean(rec)), 3)
+        row["capture_mean_boot95"] = R11._boot_mean(rec)
+        row["finish_line"] = bool(cc["botnet_flow_recall"]["pct"] > 95 and cc["benign_flow_fpr"]["pct"] < 5
+                                  and row["owner_pooled_fpr"]["pct"] < 5 and len(row["lab21"]["lab_steps"]) == 5)
+        res["results"][v] = row
+        print(v, cc["botnet_flow_recall"]["pct"], row["capture_mean_recall"], cc["benign_flow_fpr"]["pct"],
+              row["owner_pooled_fpr"]["pct"], row["lab21"]["lab_steps"], flush=True)
+    (HERE / "zero_day_r12_table.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
+    pc = lambda r: "-" if r is None or r.get("pct") is None else f"{r['pct']}%"  # noqa: E731
+    bots = ct["bots"]
+    lines = ["| Variant | Malware flows (capture bootstrap 95%) | Mean over captures | per capture (" +
+             " / ".join(x.split("_")[2] for x in bots) + ") | Infected hosts | Normal FPR (95%) | Normal-12 / Normal-31 "
+             "| Owner FPR (lab / home) | Lab steps | Finish line |", "|" + "---|" * 10]
+    for v, r in res["results"].items():
+        cc = r[TEST]
+        bb, fb = cc.get("botnet_recall_capture_bootstrap") or {}, cc.get("benign_flow_fpr_capture_bootstrap") or {}
+        lines.append(f"| {v} | {pc(cc['botnet_flow_recall'])} ({bb.get('ci95')}) | {r['capture_mean_recall']}% ({r['capture_mean_boot95']}) | "
+                     f"{' / '.join(pc(cc['recall_' + x]) for x in bots)} | {cc['infected_hosts_caught']} | "
+                     f"{pc(cc['benign_flow_fpr'])} ({fb.get('ci95')}) | "
+                     f"{' / '.join(pc(x) for x in cc['per_normal_fpr'].values())} | {pc(r['owner_pooled_fpr'])} "
+                     f"({pc(r['lab21']['benign_flow_fpr'])} / {pc(r['home23']['benign_flow_fpr'])}) | "
+                     f"{', '.join(r['lab21']['lab_steps'])} | {r['finish_line']} |")
+    (HERE / "zero_day_r12_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 def equiv_check():
     """groups_lazy gives the same groups as R8._groups with all sets loaded (small sets, exact array equality)."""
     names = ["ctu_r2b", "home23", "extra"]
@@ -294,6 +391,8 @@ if __name__ == "__main__":
             prep(n)
     elif cmd == "design":
         design()
+    elif cmd == "test":
+        test()
     elif cmd == "run_design":
         run_design()
     else:

@@ -66,3 +66,19 @@ If R12 misses the finish line, the result is reported as it is and no R13 starts
 - FM can learn the Stratosphere lab rather than the malware; the held-out-set folds and the owner network are the guard.
 - Memory: the laptop often has under 1 GB free. The design keeps only the training samples and one held-out set in
   memory; results do not depend on this.
+
+## R12 design (2 Jan 2027, single run, SEEN data only, leave-one-SET-out)
+
+| Variant | Allowed | Malware flows (bootstrap 95%) | Mean over captures | Benign FPR (95%) | Worst site | Lab steps |
+|---|---|---|---|---|---|---|
+| E2 (live rule) | reference | 53.41% (24.3-71.5) | 42.5% | 2.27% (1.82-2.82) | - | A1, A2c, A3, A4, A5 |
+| **arm A, B=0.2% (chosen)** | yes | **77.87% (48.7-93.6)** | 68.4% | **1.41% (1.06-1.80)** | Normal-07 4.58% | A3, A4, A5 |
+| arm A, B=0.5% | no | 79.33% | 72.2% | 1.63% | Normal-07 5.32% | A3, A4, A5 |
+| arm A, B=1% | no | 87.43% | 78.1% | 2.18% | Normal-07 7.24% | A3, A4, A5 |
+| arm B, b_v=0.05-1% (with B=0.2%) | no (FPR rule) | 80.3-81.5% | 70.8-72.1% | 1.56-2.49% | Normal-07 5.09-5.23% (live 2.66%) | A1, A2c, A3, A4, A5 |
+
+Arm B catches all five lab steps at every b_v, but v11m's alerts lift CTU-Normal-07 above 5% (and above the live rule's
+2.66%) at every b_v, so arm B fails at design and is not scored. Arm A (B=0.2%) goes to the single test; it misses lab
+steps A1 and A2c, as R10 did, so it cannot meet the finish line or the live-switch condition, whatever its recall.
+Final FM trained once on all SEEN data: `_r12_cache/final_fm.pkl`, SHA-256
+881f4fbf717a1341745ca80b4ecb4e5e4b5b3f4f0de55bd9b86842af5fb016bf.

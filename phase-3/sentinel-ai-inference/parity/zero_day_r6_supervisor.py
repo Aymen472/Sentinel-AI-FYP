@@ -24,6 +24,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import zero_day_r2_supervisor as R2  # noqa: E402
 import zero_day_r6_gate as G  # noqa: E402
+
+# permanent services since 29-30 Dec 2026 (industrial CNI detector, citizen-database demo), not lab tests
+G.CORE |= {"sentinel-testdb", "sentinel-cni-lab-screen-1", "sentinel-cni-lab-plant-1"}
 import zero_day_sets as Z  # noqa: E402
 sys.path.insert(0, str(HERE.parent))
 from dns_host_evidence import _public  # noqa: E402
