@@ -6,7 +6,7 @@
   The ProcessCreate and DnsQuery exclusions come from sysmon-config, source version 74, by SwiftOnSecurity
   (https://github.com/SwiftOnSecurity/sysmon-config), licence CC BY 4.0. Changes by Sentinel-AI:
     - RegistryEvent logs only keys that start a program (Run keys, Winlogon, services, IFEO); every other event type is switched off
-    - NetworkConnect logs all outgoing connections except loopback (the baseline logs only selected programs)
+    - NetworkConnect logs every connection except loopback, incoming ones too (the baseline logs only selected programs); an include rule on Initiated matched nothing in Sysmon 15.31 (tested 2 Jan 2027)
     - 194 DNS exclusions kept; not excluded any more: .hotmail.com, .live.com, .live.net, .trafficmanager.net, .windows.com, outlook.office365.com
     - children of svchost.exe are no longer excluded
     - SHA256 and IMPHASH only
@@ -155,18 +155,7 @@
         <CommandLine condition="begin with">"C:\Program Files\Google\Chrome\Application\chrome.exe" --type=</CommandLine>
       </ProcessCreate>
     </RuleGroup>
-    <RuleGroup name="" groupRelation="or">
-      <NetworkConnect onmatch="include">
-        <Initiated condition="is">true</Initiated>
-      </NetworkConnect>
-    </RuleGroup>
-    <RuleGroup name="" groupRelation="or">
-      <NetworkConnect onmatch="exclude">
-        <DestinationIp condition="begin with">127.</DestinationIp>
-        <DestinationIp condition="is">::1</DestinationIp>
-        <DestinationIp condition="is">0:0:0:0:0:0:0:1</DestinationIp>
-      </NetworkConnect>
-    </RuleGroup>
+    <RuleGroup name="" groupRelation="or"><NetworkConnect onmatch="exclude"><DestinationIp condition="begin with">127.</DestinationIp><DestinationIp condition="is">::1</DestinationIp><DestinationIp condition="is">0:0:0:0:0:0:0:1</DestinationIp></NetworkConnect></RuleGroup>
     <RuleGroup name="" groupRelation="or">
       <DnsQuery onmatch="exclude">
         <QueryName condition="end with">.arpa.</QueryName>

@@ -1,15 +1,18 @@
 # Sysmon telemetry: install, check, undo
 
-Status: **prepared, not installed**. Branch: `sysmon-telemetry`.
+Status: **installed on 2 January 2027** (Sysmon 15.31).
 
 Sysmon is a free Microsoft (Sysinternals) service that writes detailed events to the Windows event log. Sentinel-AI collects these:
 
 | Event | What it records | Why |
 |---|---|---|
 | 1 | Process start: command line, parent, account, SHA-256 | Insider activity; adds the hash and the parent chain to what 4688 already gives |
-| 3 | Outgoing connection: program, address, port | Links a network flow to the program that made it |
+| 3 | Connection: program, address, port, and whether this PC started it (Initiated) | Links a network flow to the program that made it |
 | 12-14 | Change to a registry key that starts a program (Run keys, Winlogon, services) | Programs that make themselves start with Windows |
 | 22 | DNS query: name and the program that asked | Beaconing: names behind repeated connections |
+
+An include rule on `Initiated` gave 0 events in Sysmon 15.31, while an exclude rule for loopback worked, so direction must be filtered in the query
+(`scripts/test_sysmon_network.ps1` repeats the test).
 
 Events 4, 16 and 255 (Sysmon's own state, config change, error) are collected too, so that a stopped Sysmon can be seen.
 
