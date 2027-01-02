@@ -1,13 +1,35 @@
 {
- "date": "2027-01-02",
- "task_added_utc": "2027-01-02T10:50:09Z",
- "alert_written_utc": "2027-01-02T10:59:47.970921+00:00",
- "run_finished_utc": "2027-01-02T11:01:07Z",
- "alerts_written": 1,
- "severity": "medium",
- "risk": 55.0,
- "reasons": [
-  "Program without a valid digital signature was added to a scheduled task (sentinel_harmless_test.exe, entry \\Sentinel-AI Harmless Test)"
- ],
- "note": "startup rule only, real scheduled run; laptop under heavy load (step took 97.5 s). Connect rule not tested live: Sysmon not installed."
+ "startup": {
+  "date": "2027-01-02",
+  "task_added_utc": "2027-01-02T10:50:09Z",
+  "alert_written_utc": "2027-01-02T10:59:47.970921+00:00",
+  "run_finished_utc": "2027-01-02T11:01:07Z",
+  "alerts_written": 1,
+  "severity": "medium",
+  "risk": 55.0,
+  "reasons": [
+   "Program without a valid digital signature was added to a scheduled task (sentinel_harmless_test.exe, entry \\Sentinel-AI Harmless Test)"
+  ],
+  "note": "startup rule only, real scheduled run; laptop under heavy load (step took 97.5 s)"
+ },
+ "connect": {
+  "date": "2027-01-02",
+  "program_ran_utc": "2027-01-02T12:27:11Z",
+  "alert_written_utc": "2027-01-02T12:44:38Z",
+  "alerts_written": 1,
+  "severity": "medium",
+  "risk": 55.0,
+  "reasons": [
+   "New program without a valid digital signature connected to the internet (Sysmon Event 3: sentinel_harmless_test.exe, 1 public address(es), port 443)"
+  ],
+  "note": "Real Sysmon event and real scheduled run. The run at 12:35 UTC did not reach the file: it checked big files first and ran out of time. Small files are now checked first."
+ },
+ "first_real_use": {
+  "sysmon_connections_since_utc": "2027-01-02T11:59:15Z",
+  "until_utc": "2027-01-02T12:47Z",
+  "other_connecting_programs": 26,
+  "false_alarms": 0,
+  "not_judged": 1,
+  "note": "less than one hour: says almost nothing about the long-term rate"
+ }
 }

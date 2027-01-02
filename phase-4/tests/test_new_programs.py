@@ -140,6 +140,10 @@ def test_the_real_helper_reads_signatures():
         with mock.patch.object(J, "helper", side_effect=AssertionError("the cache must answer")):
             assert J.check([windows, str(plain)], cache)[windows.lower()]["status"] == "Valid"
         assert len(J.check([windows], {})) == 1
+        asked = []
+        with mock.patch.object(J, "helper", side_effect=lambda mode, paths: asked.extend(paths) or []):
+            assert J.check([windows, str(plain)], {}) == {}, "nothing answered in time: both wait for the next run"
+        assert asked == [str(plain), windows], "small files first"
 
 
 if __name__ == "__main__":

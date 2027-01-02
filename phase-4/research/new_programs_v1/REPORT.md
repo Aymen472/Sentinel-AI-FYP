@@ -19,14 +19,14 @@ Programs already in use are taken as known: 68 unsigned files from the 4688 hist
 
 ## Status
 - Startup rules: live, they do not need Sysmon. They compare the startup entries every 10 minutes.
-- Connect rule: built and tested on made-up events only. It needs Sysmon and read access of the Phase 4 account to `sentinel-sysmon-*`.
+- Connect rule: live since 2027-01-02 12:35 UTC (Sysmon installed, Phase 4 account may read `sentinel-sysmon-*`).
 
 ## False alarms, from this PC's own history
 `history_count.py`, Event 4688 since 2026-12-07, first 7 days as learning, 20 days counted (including one day without data). Numbers in `history_count.json`.
 - 25 unsigned programs started for the first time, on 9 of the 20 days; most are small Git tools.
 - 40 more were already deleted when checked now, so their signature is not known. Many are temporary copies of the Visual Studio installer.
 - Together 65 in 20 days, about 3 a day, is a rough ceiling for the connect rule on this PC: starting is not connecting, and one content under many
-  paths gives one alert. Not covered: a file that changed its content under the same path. The real rate can only be counted with Sysmon.
+  paths gives one alert. Not covered: a file that changed its content under the same path. The real rate must be counted from now on. First 48 minutes with Sysmon: 26 other programs connected, 0 false alarms.
 - The startup rules have no history to replay. Their false alarms must be counted from the day they went live.
 - The exception for Store apps (Windows signs the package, not the .exe) was added after looking at this same history, so 25 is not an independent result.
 
@@ -36,8 +36,10 @@ Programs already in use are taken as known: 68 unsigned files from the 4688 hist
 - A startup entry that is added and removed between two runs; other accounts' Run keys; tasks that need admin rights to read;
   services that load only a DLL; WMI and browser extensions.
 - Files that cannot be read are counted ("not_judged"), not alerted.
-- An administrator can stop Sysmon or this job. Detection takes up to about 10 minutes, longer when the PC is busy.
+- An administrator can stop Sysmon or this job. Detection takes up to about 10 minutes, longer when the PC is busy (17 minutes in the live test;
+  files are checked smallest first, so a very large one can wait longer).
 No detection rate is claimed: no real malware was run.
 
 ## Live test
-See `live_test.json`. `harmless_test.ps1` builds our own unsigned program and adds a scheduled task without a trigger.
+See `live_test.json`. `harmless_test.ps1` builds our own unsigned program, adds a scheduled task without a trigger, and in a
+second step opens one connection to example.com. Each step gave 1 medium alert. Two builds were used, so the combined high alert was only tested on made-up events.

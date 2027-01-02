@@ -97,7 +97,7 @@ def check(paths: List[str], cache: Dict[str, Dict[str, str]]) -> Dict[str, Dict[
             out[p.lower()] = {"stamp": "", "status": "Missing", "sha256": ""}
         else:
             todo.append((p, st))
-    todo = todo[:MAX_CHECKS]
+    todo = sorted(todo, key=lambda x: int(x[1].split("-")[0] or 0))[:MAX_CHECKS]  # small first: one 300 MB file takes as long as 50 small ones
     if todo:
         stamps = dict(todo)
         for r in helper("signatures", list(stamps)):  # may be shorter than asked: see MaxSeconds there
@@ -229,7 +229,7 @@ def run(now: datetime, host: str, state: Dict[str, Any], auth, ca) -> Tuple[List
         f = state["found"][key]
         alerts.append(np_.alert(host, ROLE, f["user"], key, f["path"], f["sha256"], f["reasons"], f["places"], t["when"]))
     return alerts, {"mode": "new-programs", "first_run": first, "startup_entries": len(seen), "new_entries": len(fresh), "sysmon": sysmon, "connecting_programs": len(conns),
-                    "not_judged": unknown, "waiting": left + len(later), "known_unsigned": len(state["known"])}
+                    "not_judged": unknown - left, "waiting": left + len(later), "known_unsigned": len(state["known"])}
 
 
 def main() -> int:
