@@ -132,3 +132,65 @@ rule. The live decider is never changed without the owner's yes.
 **Risk stated in advance.** MTA infections are short, often under an hour. Much of a victim's traffic is ordinary
 Windows traffic, and it is still labelled malware. The FM was trained only on Stratosphere malware. Recall may therefore
 drop well below R12's 97.6%, which came from the same lab as training.
+
+## Amendment A (2 Jan 2027, before any test capture is downloaded; nothing converted or scored)
+
+**Malware source changed back to Stratosphere, because the non-Stratosphere source cannot be used.** On
+malware-traffic-analysis.net the 2024 and 2025 posts have two problems.
+
+- **No victim named.** None of the first 9 eligible 2025 posts names a victim IP.
+- **Password only as a picture.** The zip password follows a "new password scheme" shown only as a picture on the
+  about page. That is a deliberate anti-automation step, and I will not work around it.
+
+No other non-Stratosphere malware source with full pcaps is reachable without registration. So R13 uses the preferred
+source's fallback, stated in the brief: **unused Stratosphere malware captures, with the R11 rule moved to the range
+just before R11**.
+
+- Range: CTU-Malware-Capture-Botnet-150 to 199, in number order, taking the first **6** eligible captures.
+- One main pcap of 15-600 MB.
+- A named family. It must not be used in any earlier round, nor earlier in this list. The families added since the R11
+  list are BIKF, Kovter, Zbot/Gootkit, CoreBot and Taobao.
+- The capture's Zeek `ssl.log` must be at least 100 KB.
+- The infected host is the one named in the README.
+- The same checks and replacement rule apply: the next eligible capture in number order, continuing to 149 and below
+  if needed.
+
+This weakens the test. All the malware then comes from the same lab as the training malware, the R12 risk. This is
+stated before the run.
+
+**CSE-2018 normal hosts, rule made exact.**
+
+- Member names have no `.pcap` suffix.
+- The 14 CSE-2018 Friday-02-03 hosts that gave training samples are also excluded. Those are the IPs in
+  `data/cse2018_bot_pcap`: 172.31.66.25, 172.31.68.19, and 172.31.69.6, .8, .9, .10, .12, .13, .14, .17, .23, .26,
+  .29 and .30.
+
+Applied to the central directory of `Wednesday-14-02-2018/pcap.zip`, read on 2 Jan 2027 (39.9 GB, 449 members), the
+rule selects two hosts.
+
+- `pcap/capDESKTOP-AN3U28N-172.31.64.111`: 113 MB compressed.
+- `pcap/capDESKTOP-AN3U28N-172.31.64.115`: 79 MB compressed.
+
+**Stratosphere selection result** (2 Jan 2027, index, directory, README and Zeek `bro/` listing pages only; no traffic
+file opened). Applying the amended rule from 150 to 199, then 149 downwards, gives only **5 eligible captures**.
+
+| Key | Capture | pcap | Size | Infected host (README) | ssl.log |
+|---|---|---|---|---|---|
+| mal_162_upatre | 162-2 Upatre | 2016-05-29_capture-win5.pcap | 53 MB | 10.0.2.105 | 330 KB |
+| mal_169_miuref | 169-2 Miuref | 2016-09-02_win3.pcap | 247 MB | 192.168.1.113 | 493 KB |
+| mal_189_vawtrak | 189-2 Vawtrak | 2017-06-07_win17.pcap | 399 MB | 192.168.1.127 | 6.5 MB |
+| mal_198_allaple | 198-1 Worm.Allaple | 2016-11-4_win11.pcap | 384 MB | 192.168.1.121 | 134 KB |
+| mal_67_cridex | 67-3 Cridex | 2014-06-30_capture-win14.pcap | 242 MB | 10.0.2.28 | 2.9 MB |
+
+**Captures passed over, by the rule:**
+
+- **Too small or too large:** 150, 164, 167, 174, 189-1 and 199-1.
+- **Unnamed, a category or a heuristic label:** 159, 177 (Amonetize.heur), 178, 186, 193 (Toolbar), 195 and 83-x.
+- **Family already used:** 153 (Dridex), 165 (Zeus), the Zbot 25-x captures, and 112 (HTbot).
+- **ssl.log under 100 KB:** 169-1, 184, 187-1, 188-x, 194-1 (96 KB) and 61-1 (99 KB).
+- **README names no host:** 141-x and 140-x (Bunitu), 142-1 (Shifu) and 145.
+- **Excluded outright:** CTU-13.
+
+Replacements, if one of the five fails a check, are limited to what the rule still allows, and that is nothing. The
+malware part of the test is therefore **5 captures at most**. Cridex is an older name in the Dridex lineage, and Dridex
+is in training, so its result is marked "related family".
