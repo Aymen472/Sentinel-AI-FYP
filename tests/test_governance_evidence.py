@@ -84,5 +84,16 @@ class TestGovernanceEvidence(unittest.TestCase):
         self.assertEqual(self.run_with(good_files(), log_date="2020-01-01")["equipment_maintenance"], "Partially compliant")
 
 
+@unittest.skipUnless(importlib.util.find_spec("yaml") and importlib.util.find_spec("requests"), "PyYAML/requests missing")
+class TimestampTests(unittest.TestCase):
+    def test_powershell_timestamp_is_read_on_every_python(self):
+        made = (datetime.now(timezone.utc) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%S") + ".1892574Z"
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "disk_encryption.json").write_text(json.dumps({"generated_utc": made}), encoding="utf-8")
+            data, age = collector().load_evidence("disk_encryption.json", Path(tmp))
+        self.assertIsNotNone(data)
+        self.assertLess(age, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

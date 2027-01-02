@@ -36,11 +36,16 @@ SENTINEL_DATA_DRIVES = ("C:", "D:")
 BEATS_TLS_TIMEOUT_SEC = 20.0
 
 
+def parse_utc(iso: Any) -> datetime:
+    """PowerShell writes "...52.1892574Z"; Python before 3.11 reads neither 7 fraction digits nor the Z."""
+    return datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", str(iso)).replace("Z", "+00:00"))
+
+
 def load_evidence(name: str, evidence_dir: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], Optional[float]]:
     """Return (evidence JSON, age in days) or (None, None) when it is missing or unreadable."""
     try:
         data = json.loads(((evidence_dir or EVIDENCE_DIR) / name).read_text(encoding="utf-8"))
-        made = datetime.fromisoformat(data["generated_utc"])
+        made = parse_utc(data["generated_utc"])
         return data, (datetime.now(timezone.utc) - made).total_seconds() / 86400.0
     except (OSError, ValueError, KeyError, TypeError):
         return None, None
@@ -130,8 +135,7 @@ def evaluate_job_evidence(compose_services: List[str], evidence_dir: Optional[Pa
 
 def _days_since(iso: Any) -> Optional[float]:
     try:
-        # PowerShell writes 7 fraction digits; fromisoformat takes at most 6.
-        t = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", str(iso)).replace("Z", "+00:00"))
+        t = parse_utc(iso)
         if t.tzinfo is None:
             t = t.replace(tzinfo=timezone.utc)
         return (datetime.now(timezone.utc) - t).total_seconds() / 86400.0
