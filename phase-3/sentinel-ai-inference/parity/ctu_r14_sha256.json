@@ -1,0 +1,65 @@
+{
+  "mal_162_upatre": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-162-2/2016-05-29_capture-win5.pcap",
+    "bytes": 55242308,
+    "sha256": "c64d1a8e1b6df9712fa39604d3b986d31098cdde86954767a5ecd8a25acdd840",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_169_miuref": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-169-2/2016-09-02_win3.pcap",
+    "bytes": 259178496,
+    "sha256": "1b9810c34410a3d9228b624622780b14f68941610f343f738a9fb229f538f912",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_189_vawtrak": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-189-2/2017-06-07_win17.pcap",
+    "bytes": 418230379,
+    "sha256": "df12a7a486392782e85988c35095deb55b17a3f55f2362c455843c341eb6a1ff",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "mal_198_allaple": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-198-1/2016-11-4_win11.pcap",
+    "bytes": 402614059,
+    "sha256": "33a8d5454c0d88feb7d64c898114f79fd3ba9b4bf5abd44bea8187230103a8fe",
+    "truncated_packet_share_first_20k": 5e-05,
+    "packets_checked": 20000
+  },
+  "mal_67_cridex": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-67-3/2014-06-30_capture-win14.pcap",
+    "bytes": 253972882,
+    "sha256": "fad2e5a62431aacfa7b0398f090d09357c43489772e5d1d6a154363c3972fbf4",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_cse_64_111": {
+    "source": "https://cse-cic-ids2018.s3.ca-central-1.amazonaws.com/Original%20Network%20Traffic%20and%20Log%20data/Wednesday-14-02-2018/pcap.zip#pcap/capDESKTOP-AN3U28N-172.31.64.111",
+    "bytes": 131022934,
+    "sha256": "88b81486e1df2661bade1dd7db3fa4775c6a1bd962b7f5b6ae3acc6fe279159e",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_cse_64_115": {
+    "source": "https://cse-cic-ids2018.s3.ca-central-1.amazonaws.com/Original%20Network%20Traffic%20and%20Log%20data/Wednesday-14-02-2018/pcap.zip#pcap/capDESKTOP-AN3U28N-172.31.64.115",
+    "bytes": 97629554,
+    "sha256": "257a53b45869e7894194f47f951f465bfbaf0cfc5ccb88b81f5a161d2577244f",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_iot_echo": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-5-1/2018-09-21-capture.pcap",
+    "bytes": 381382656,
+    "sha256": "f6c2a4808a3fc3d7c01ae7656f1b341a1c7338bcd4d5a371f96280035efcbf79",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  },
+  "normal_iot_hue": {
+    "source": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-4-1/2018-10-25-14-06-32-192.168.1.132.pcap.xz",
+    "bytes": 4594492,
+    "sha256": "3fb775c0391b6ad313a3f7845e634a277b07c3f6377346c2486ba63e1c22e90c",
+    "truncated_packet_share_first_20k": 0.0,
+    "packets_checked": 20000
+  }
+}
