@@ -104,3 +104,33 @@ misses A2c.
   as in R12.
 - The learned-while-infected figure is expected to be much lower.
 - The Hue capture is very sparse, so its FPR range will be wide.
+
+## R14 design outcome (2 Jan 2027, single run, SEEN data only), round 14 of R1-R14
+
+| Variant | Allowed | Held-out malware flows (95%) | Mean over captures | Learned while infected | Benign FPR after learning | Worst assessable network | Lab steps |
+|---|---|---|---|---|---|---|---|
+| E2 (live rule) | reference | 51.20% | - | - | - | - | A1, A2c, A3, A4, A5 |
+| L30, B=0.2% | yes | 79.08% (53.1-94.1) | 71.6% | 41.3% | 1.39% | CTU-Normal-26 2.43% | A3, A4, A5 |
+| L30, B=0.5% | yes | 80.32% (54.7-95.1) | 74.7% | 42.0% | 1.78% | CTU-Normal-26 2.43% | A3, A4, A5 |
+| **L30, B=1% (chosen)** | yes | **88.12% (69.2-97.9)** | 79.7% | 42.3% | **2.16%** | CTU-Normal-22 2.72% | A3, A4, A5 |
+| L60, B=0.2% | yes | 78.74% | 71.0% | 41.6% | 1.58% | CTU-Normal-26 2.47% | A3, A4, A5 |
+| L60, B=0.5% | yes | 80.10% | 74.0% | 41.6% | 1.78% | CTU-Normal-26 2.49% | A3, A4, A5 |
+| L60, B=1% | yes | 87.05% | 78.2% | 42.4% | 2.14% | CTU-Normal-30 2.71% | A3, A4, A5 |
+
+**This must be read with its big caveat.** All six variants are "allowed" partly because the hard networks are
+**not assessable**: they have less than 30 min of traffic after the learning window.
+
+- At L=30 the 5 networks not assessable are CTU-Normal-12, CTU-Normal-28, CTU-Normal-07, CTU-Normal-21 and owner
+  home.
+- At L=60 there are 10 such networks, lab 21 Dec among them.
+- CTU-Normal-07 and CTU-Normal-12 are exactly the networks where R12 and R13 failed. **R14's design says nothing about
+  them.**
+
+On the networks that can be assessed, learned per-network thresholds keep every network at or below 2.72%.
+
+**Learned while infected.** When a malware capture learns its own thresholds while infected, recall falls to about 42%.
+That is the cost of learning on traffic that already holds malware.
+
+**Lab.** A1 and A2c are still missed (the R12 FM).
+
+The chosen variant is L30, B=1%. The test set is still unscored.
