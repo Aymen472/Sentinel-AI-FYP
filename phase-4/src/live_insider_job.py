@@ -8,8 +8,9 @@ Document ids are user + hour, so a re-run inside the same hour updates that user
 new alert; the dashboard watcher dedupes by index/_id and posts an alert once. A re-run sees more events, so its result
 normally replaces the earlier one, but a stored alert is never replaced by a lower score (run_elk_pipeline.index_live_docs).
 
-After the hours, slow_theft_job.py adds up the file events of the local day and the last 7 days (rules 2.3). Once a day after
-midnight the same script refreshes the user's own baseline; it works in short steps and its failure never stops the scoring.
+After the hours, slow_theft_job.py adds up the file events of the local day and the last 7 days (rules 2.3). new_program_job.py
+looks for unsigned programs that are new to this PC (rules 3.0, alert only). Once a day after
+midnight slow_theft_job.py refreshes the user's own baseline; it works in short steps and its failure never stops the scoring.
 
 - Frozen model only (read); nothing is trained or changed.
 - A lock file stops overlapping runs; output goes to phase-4/logs/live_insider_job.log (kept under 2 MB).
@@ -34,6 +35,7 @@ from typing import Any, Dict, List, Optional, Tuple
 PHASE4 = Path(__file__).resolve().parents[1]
 PIPELINE = PHASE4 / "src" / "run_elk_pipeline.py"
 SLOW = PHASE4 / "src" / "slow_theft_job.py"
+NEW_PROGRAMS = PHASE4 / "src" / "new_program_job.py"
 LOG = PHASE4 / "logs" / "live_insider_job.log"
 LOCK = PHASE4 / "logs" / "live_insider_job.lock"
 DAILY_STATE = PHASE4 / "logs" / "live_insider_daily.json"
@@ -43,7 +45,7 @@ PREVIOUS_HOUR_GRACE_MIN = 15
 DAILY_MAX_FAILURES = 3
 # The scheduled task is ended after 10 minutes, which would leave the lock behind, so all steps together stay below that. A step
 # that is cut off (Elasticsearch overloaded) is simply repeated by the next run, and it does not hold up the steps after it.
-WINDOW_SECONDS, SLOW_SECONDS, DAILY_SECONDS = 190, 120, 200
+WINDOW_SECONDS, SLOW_SECONDS, NEW_SECONDS, DAILY_SECONDS = 180, 110, 110, 200
 DAILY_START_WITHIN = 240  # no daily refresh when the scoring itself was slow
 
 
@@ -157,6 +159,7 @@ def run(now: Optional[datetime] = None, dry_run: bool = False) -> int:
                 cmd += ["--dry-run", "--dry-run-out", str(LOG.parent / "live_insider_job_dryrun.jsonl")]
             rc_all = _start(f"window {start:%Y-%m-%dT%H:%M}..{end:%H:%M}Z", cmd[1:], WINDOW_SECONDS) or rc_all
         rc_all = _start("slow theft", [str(SLOW)] + (["--dry-run"] if dry_run else []), SLOW_SECONDS) or rc_all
+        rc_all = _start("new programs", [str(NEW_PROGRAMS)] + (["--dry-run"] if dry_run else []), NEW_SECONDS) or rc_all
         if not dry_run and time.monotonic() - began < DAILY_START_WITHIN:
             daily(now or datetime.now(timezone.utc))
     finally:

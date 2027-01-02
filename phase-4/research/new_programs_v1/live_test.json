@@ -1,0 +1,13 @@
+{
+ "date": "2027-01-02",
+ "task_added_utc": "2027-01-02T10:50:09Z",
+ "alert_written_utc": "2027-01-02T10:59:47.970921+00:00",
+ "run_finished_utc": "2027-01-02T11:01:07Z",
+ "alerts_written": 1,
+ "severity": "medium",
+ "risk": 55.0,
+ "reasons": [
+  "Program without a valid digital signature was added to a scheduled task (sentinel_harmless_test.exe, entry \\Sentinel-AI Harmless Test)"
+ ],
+ "note": "startup rule only, real scheduled run; laptop under heavy load (step took 97.5 s). Connect rule not tested live: Sysmon not installed."
+}

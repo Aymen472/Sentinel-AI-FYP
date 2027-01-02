@@ -211,7 +211,7 @@ MAX_PAGES = 50
 
 
 def fetch_all_events(es_url: str, filters: List[Dict[str, Any]], start: str, end: str, auth: Tuple[str, str],
-                     ca_path: Path, fields: Optional[List[str]] = None) -> Tuple[List[Dict[str, Any]], bool]:
+                     ca_path: Path, fields: Optional[List[str]] = None, index: str = "sentinel-windows-*") -> Tuple[List[Dict[str, Any]], bool]:
     """Every Windows event in [start, end), newest first, and whether the list is complete.
 
     One search returns at most PAGE events. Until 2026-12-19 only that first page was scored, so in a busy hour the early
@@ -226,7 +226,7 @@ def fetch_all_events(es_url: str, filters: List[Dict[str, Any]], start: str, end
                  "query": {"bool": {"filter": [{"range": {"@timestamp": {"gte": start, **upper}}}, *filters]}}}
         if fields:  # only these fields of each event
             query["_source"] = fields
-        resp = requests.post(f"{es_url.rstrip('/')}/sentinel-windows-*/_search", json=query, auth=auth, verify=str(ca_path), timeout=120)
+        resp = requests.post(f"{es_url.rstrip('/')}/{index}/_search", json=query, auth=auth, verify=str(ca_path), timeout=120)
         resp.raise_for_status()
         page = resp.json().get("hits", {}).get("hits", [])
         new = [h for h in page if (h.get("_index"), h.get("_id") or id(h)) not in seen]

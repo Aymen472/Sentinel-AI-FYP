@@ -1,0 +1,67 @@
+{
+ "programs": 732,
+ "status_today": {
+  "Valid": 389,
+  "UnknownError": 2,
+  "NotSigned": 80,
+  "Missing": 261
+ },
+ "learning_days": 7,
+ "days_counted": 20,
+ "new_after_learning": {
+  "unsigned": 25,
+  "gone": 40
+ },
+ "days_with_at_least_one_unsigned": 9,
+ "per_day": {
+  "2026-12-14": {
+   "unsigned": 4,
+   "gone": 1
+  },
+  "2026-12-16": {
+   "gone": 1
+  },
+  "2026-12-18": {
+   "gone": 2
+  },
+  "2026-12-19": {
+   "unsigned": 7,
+   "gone": 5
+  },
+  "2026-12-20": {
+   "unsigned": 1,
+   "gone": 7
+  },
+  "2026-12-21": {
+   "gone": 1
+  },
+  "2026-12-22": {
+   "gone": 3
+  },
+  "2026-12-23": {
+   "gone": 9,
+   "unsigned": 2
+  },
+  "2026-12-24": {
+   "gone": 3
+  },
+  "2026-12-25": {
+   "unsigned": 5,
+   "gone": 4
+  },
+  "2026-12-26": {
+   "unsigned": 1
+  },
+  "2026-12-28": {
+   "unsigned": 1,
+   "gone": 1
+  },
+  "2026-12-30": {
+   "unsigned": 2,
+   "gone": 3
+  },
+  "2027-01-02": {
+   "unsigned": 2
+  }
+ }
+}

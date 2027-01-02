@@ -34,11 +34,11 @@ ROLES: Dict[str, dict] = {
         "indices": [{"names": ["sentinel-ml-alerts*"],
                      "privileges": ["create_index", "index", "read", "maintenance", "view_index_metadata", "auto_configure"]}],
     },
-    # Phase 4 UEBA: read auth/windows events, _bulk into sentinel-insider-alerts*, _count, cluster health.
+    # Phase 4 UEBA: read auth/windows/sysmon events, _bulk into sentinel-insider-alerts*, _count, cluster health.
     "sentinel_ueba_writer": {
         "cluster": ["monitor"],
         "indices": [
-            {"names": ["sentinel-auth-*", "sentinel-windows-*"], "privileges": ["read", "view_index_metadata"]},
+            {"names": ["sentinel-auth-*", "sentinel-windows-*", "sentinel-sysmon-*"], "privileges": ["read", "view_index_metadata"]},
             {"names": ["sentinel-insider-alerts*"],
              "privileges": ["create_index", "index", "read", "view_index_metadata", "auto_configure"]},
         ],
