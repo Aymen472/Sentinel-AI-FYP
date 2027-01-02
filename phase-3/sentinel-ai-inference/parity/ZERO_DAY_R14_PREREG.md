@@ -162,3 +162,41 @@ The other captures pass, with these payload shares:
 
 The test is therefore **3 malware captures** (Miuref, Allaple, Cridex, the last a related family) and **4 normal
 networks**, plus the owner halves. Nothing was scored before this note.
+
+## R14 test outcome (2 Jan 2027, scored ONCE with the frozen design L30 B=1%), round 14 of R1-R14: TARGET NOT MET
+
+| Rule | Malware flows (capture bootstrap 95%) | Mean over captures | Miuref / Allaple / Cridex | Infected hosts (Wilson 95%) | Learned while infected |
+|---|---|---|---|---|---|
+| E2 (live rule) | 5.56% (2.1-12.2) | 6.5% | 5.3 / 12.2 / 2.1% | 3/3 (44-100%) | - |
+| **R14** | **6.20% (0.2-19.0)** | 8.1% | 5.0 / 19.0 / 0.2% | 3/3 (44-100%) | 4.05% |
+
+FPR is measured after the 30-min learning window, with a 95% range over 30-min blocks.
+
+| Network | E2 (live rule) | R14 |
+|---|---|---|
+| CSE 172.31.64.111 | 2.32% (1.5-3.5) | 1.87% (1.4-2.5) |
+| CSE 172.31.64.115 | 6.39% (3.1-11.9) | 2.80% (1.5-4.5) |
+| IoT Echo Dot | 1.91% (1.0-2.8) | 1.03% (0.6-1.6) |
+| IoT Hue bridge | 27.91% (26.9-28.9) | **27.63%** (26.7-28.6) |
+| Owner lab (TEST half) | 3.81% | 2.68% |
+| Owner home (TEST half, 740 flows, one block) | 6.08% | **9.73%** |
+| Owner pooled | 3.84% | 2.78% |
+
+**Lab steps:** E2 catches A1, A2c, A3, A4 and A5. R14 catches A1, A3, A4 and A5, and misses A2c.
+
+The target is missed by a wide margin on both halves.
+
+**1. Recall is far below target.** It is 6.2% against the 95% needed: only a little above the live rule's 5.6%, and far
+below R14's own held-out design estimate of 88.1%.
+- The three malware captures (Miuref, Allaple, Cridex; 2014-2016) behave unlike the training malware. The gain R12 saw
+  (97.6%) did not carry over to these families. So the flow model's strong R12 number came from families like the
+  training ones.
+- When a capture learns its thresholds while already infected, recall is 4.05%.
+
+**2. Two networks are over 5% false alarms.**
+- The IoT Hue bridge is at 27.6%. The live rule is just as bad there (27.9%), so learning the threshold did not fix it.
+  The Hue makes many small, regular connections.
+- Owner home is at 9.7%, on only 740 flows.
+- Learned thresholds did lower FPR on the other 4 networks: CSE .115 went from 6.39% to 2.80%.
+
+Per the stop rule this is the last round. There is **no R15**. The live rule is unchanged. The R14 set is now SEEN.
