@@ -108,7 +108,8 @@ CTU_SPECS["ctu_r13"] = (R13, R13_FLOWS)
 PCAP_DIRS["ctu_r13"] = "ctu_r13"
 # R14 pre-registered final test (ZERO_DAY_R14_PREREG.md): the R13 set + two IoT-23 benign captures
 R14_FLOWS = HERE / "java_cfm_out_ctu_r14"
-R14 = {**R13, "normal_iot_echo": ("192.168.2.3", "benign"), "normal_iot_hue": ("192.168.1.132", "benign")}
+# 162-2 Upatre and 189-2 Vawtrak dropped: payload share 0.010 / 0.060 < 0.5 (ZERO_DAY_R14_PREREG.md, before scoring)
+R14 = {**{k: v for k, v in R13.items() if k not in ("mal_162_upatre", "mal_189_vawtrak")}, "normal_iot_echo": ("192.168.2.3", "benign"), "normal_iot_hue": ("192.168.1.132", "benign")}
 CTU_SPECS["ctu_r14"] = (R14, R14_FLOWS)
 PCAP_DIRS["ctu_r14"] = "ctu_r14"
 A5_SHIFT_S = 299

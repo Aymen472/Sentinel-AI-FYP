@@ -134,3 +134,31 @@ That is the cost of learning on traffic that already holds malware.
 **Lab.** A1 and A2c are still missed (the R12 FM).
 
 The chosen variant is L30, B=1%. The test set is still unscored.
+
+## Payload check (2 Jan 2027, after Java conversion, before any scoring)
+
+Two captures fall below the pre-registered payload share of 0.5 for malware.
+
+| Capture | Flows | Share with payload |
+|---|---|---|
+| 162-2 Upatre | 147,119 | 0.010 |
+| 189-2 Vawtrak | 785,990 | 0.060 |
+
+Both files are complete: the byte size equals the server's, and none of the first 20 k packets is truncated. Their flows
+are mostly empty connection attempts. By the rule they are **dropped**, and no replacement is left under the R13
+selection rule.
+
+The other captures pass, with these payload shares:
+
+| Capture | Share with payload |
+|---|---|
+| Miuref | 0.735 |
+| Allaple | 0.575 |
+| Cridex | 0.637 |
+| CSE 172.31.64.111 | 0.815 |
+| CSE 172.31.64.115 | 0.825 |
+| IoT Echo | 0.769 |
+| IoT Hue | 0.664 |
+
+The test is therefore **3 malware captures** (Miuref, Allaple, Cridex, the last a related family) and **4 normal
+networks**, plus the owner halves. Nothing was scored before this note.
