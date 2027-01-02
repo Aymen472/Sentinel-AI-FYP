@@ -106,6 +106,11 @@ R13 = {"mal_162_upatre": ("10.0.2.105", "attack"), "mal_169_miuref": ("192.168.1
        "normal_cse_64_111": ("172.31.64.111", "benign"), "normal_cse_64_115": ("172.31.64.115", "benign")}
 CTU_SPECS["ctu_r13"] = (R13, R13_FLOWS)
 PCAP_DIRS["ctu_r13"] = "ctu_r13"
+# R14 pre-registered final test (ZERO_DAY_R14_PREREG.md): the R13 set + two IoT-23 benign captures
+R14_FLOWS = HERE / "java_cfm_out_ctu_r14"
+R14 = {**R13, "normal_iot_echo": ("192.168.2.3", "benign"), "normal_iot_hue": ("192.168.1.132", "benign")}
+CTU_SPECS["ctu_r14"] = (R14, R14_FLOWS)
+PCAP_DIRS["ctu_r14"] = "ctu_r14"
 A5_SHIFT_S = 299
 JAVA_TS = "%d/%m/%Y %I:%M:%S %p"
 USECOLS = None  # all columns (v11 scoring needs the 72 flow features)

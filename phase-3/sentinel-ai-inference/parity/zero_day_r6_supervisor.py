@@ -35,13 +35,14 @@ from dns_host_evidence import _public  # noqa: E402
 # R8 has its own test set (ZERO_DAY_ROUNDS.md R8): "python zero_day_r6_supervisor.py r8"
 ROUND = sys.argv[1] if len(sys.argv) > 1 else "r6"
 R8SET = ROUND in ("r8", "r9", "r10")  # R9 and R10 reuse the unconverted R8 test set
+R14SET = ROUND == "r14"  # ZERO_DAY_R14_PREREG.md
 R13SET = ROUND == "r13"  # ZERO_DAY_R13_PREREG.md
 R11SET = ROUND in ("r11", "r12")  # R11 set (ZERO_DAY_R11_PREREG.md); R12 uses it, R11 failed at design
-TS = "ctu_r13" if R13SET else "ctu_r11" if R11SET else "ctu_r8" if R8SET else "ctu_r6"
+TS = "ctu_r14" if R14SET else "ctu_r13" if R13SET else "ctu_r11" if R11SET else "ctu_r8" if R8SET else "ctu_r6"
 PCAPS = R2.ML / "data" / TS
-OUT = Z.R13_FLOWS if R13SET else Z.R11_FLOWS if R11SET else Z.R8_FLOWS if R8SET else Z.R6_FLOWS
-README = Z.R13 if R13SET else Z.R11 if R11SET else Z.R8 if R8SET else Z.R6_README
-HOSTS_FILE = None if (R8SET or R11SET or R13SET) else Z.R6_HOSTS_FILE
+OUT = Z.R14_FLOWS if R14SET else Z.R13_FLOWS if R13SET else Z.R11_FLOWS if R11SET else Z.R8_FLOWS if R8SET else Z.R6_FLOWS
+README = Z.R14 if R14SET else Z.R13 if R13SET else Z.R11 if R11SET else Z.R8 if R8SET else Z.R6_README
+HOSTS_FILE = None if (R8SET or R11SET or R13SET or R14SET) else Z.R6_HOSTS_FILE
 # exporter memory setting (28 Dec 2026): 1200m heap gave a byte-identical CSV to 2g on mal_364_htbot
 JHEAP = os.environ.get("ZD_JHEAP", "2g")
 JMEM = os.environ.get("ZD_JMEM", "2600m")
@@ -107,7 +108,7 @@ def main():
                         ("Total Length of Fwd Packet", "Total Length of Bwd Packet"))
         nz = float((d.sum(axis=1) > 0).mean())
         log(f"payload check {key}: {len(d)} flows, non-zero payload share {nz:.3f}")
-        if nz == 0 or (R13SET and nz < 0.5):  # R13: share of flows with payload must be at least 0.5
+        if nz == 0 or (R13SET and nz < 0.5) or (R14SET and README[key][1] == "attack" and nz < 0.5):  # R13/R14 rule
             bad.append(key)
     if bad:
         log(f"STOP: captures with no payload bytes {bad}")

@@ -56,7 +56,7 @@ def _groups(sets, with_test=False):
     TEST half flows in test; history is always the whole capture in time order (causal)."""
     for name, s in sets.items():
         W = s["windows"]
-        if name in R6.CTU_SETS + ("ctu_r6", "ctu_r8", "ctu_r11", "ctu_r13"):
+        if name in R6.CTU_SETS + ("ctu_r6", "ctu_r8", "ctu_r11", "ctu_r13", "ctu_r14"):
             fl = s["flows"]["main"]
             for key in W["group"].unique():
                 k = key.split(":")[1]

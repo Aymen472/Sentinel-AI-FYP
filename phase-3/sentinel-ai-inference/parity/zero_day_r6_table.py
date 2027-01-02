@@ -88,7 +88,7 @@ def _e2(name, half=None):
 def prep(name):
     CACHE.mkdir(exist_ok=True)
     out = {"name": name}
-    if name in CTU_SETS + ("ctu_r6", "ctu_r8", "ctu_r11", "ctu_r13"):
+    if name in CTU_SETS + ("ctu_r6", "ctu_r8", "ctu_r11", "ctu_r13", "ctu_r14"):
         spec = _spec(name)
         parts = []
         for key, (host, kind) in spec.items():
@@ -134,7 +134,7 @@ def prep(name):
         del df, rows, hosts
     else:
         raise KeyError(name)
-    if name in CTU_SETS + ("ctu_r6", "ctu_r8", "ctu_r11", "ctu_r13"):
+    if name in CTU_SETS + ("ctu_r6", "ctu_r8", "ctu_r11", "ctu_r13", "ctu_r14"):
         # flow -> window rows for the flow-level metrics (rebuilt from the same files, all captures of the set)
         rr = []
         off = 0
