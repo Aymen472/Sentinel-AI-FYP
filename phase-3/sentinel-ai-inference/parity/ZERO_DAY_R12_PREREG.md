@@ -91,3 +91,29 @@ failing capture by the next eligible capture in number order under the R11 selec
 the 200-249 range has no eligible capture (237 Taobao again, 238-244 and 247 TrickBot, 245 Banker, 246/248/249 Dridex),
 so CoreBot is dropped without replacement. The test has 4 malware captures (BIKF, Kovter, Zbot/Gootkit, Taobao) and the
 2 normals. All other captures passed (README host = busiest host). Nothing was scored before this note.
+
+## R12 test outcome (2 Jan 2027, the unseen R11 set, scored ONCE with the frozen design)
+
+Test: BIKF (3,642 malware flows), Kovter (28,944), Zbot/Gootkit (820), Taobao (29,880); CTU-Normal-12 (2,500 benign
+flows, Linux P2P) and CTU-Normal-31 (64,948, Kali HTTPS); owner lab and home TEST halves. Arm B was not scored (failed at
+design).
+
+| Variant | Malware flows (capture bootstrap 95%) | Mean over captures (95%) | BIKF / Kovter / Zbot / Taobao | Infected hosts | Normal FPR pooled (95%) | Normal-12 / Normal-31 | Owner FPR (lab / home) | Lab steps |
+|---|---|---|---|---|---|---|---|---|
+| E2 (live rule) | 10.18% (0.7-13.5) | 6.4% (1.8-11.2) | 0.08 / 13.8 / 3.5 / 8.1% | 4/4 | 1.94% (1.90-2.69) | 2.69% / 1.90% | 3.84% (3.81 / 6.08) | A1, A2c, A3, A4, A5 |
+| **arm A** | **97.64% (74.7-99.997)** | **91.9% (76.7-99.9)** | 69.0 / 100.0 / 99.9 / 98.8% | 4/4 | 1.60% (1.05-13.8) | **13.82%** / 1.05% | **2.19% (2.16 / 4.46)** | A1, A3, A4, A5 |
+
+Infected hosts 4/4 under both (Wilson 95% 51-100%); arm A alerts every infected host from its first minute.
+
+**Finish line NOT met**, for two reasons stated plainly:
+1. CTU-Normal-12 (a Linux notebook running Deluge P2P) gets 13.82% false alarms under arm A (live rule 2.69%): over
+   the 5% per-network limit. The pooled normal FPR (1.60%) looks fine only because Normal-31 is 26 times larger.
+2. Lab step A2c (nmap connect/version scan) is missed; A1 is caught this time, A2c is not. The live-switch condition
+   needs A1-A5.
+So arm A is **not** switched live. On recall, arm A passes the >95% target on this unseen set (97.64% pooled; 91.9% mean
+over captures, with BIKF at 69.0%), and it lowers the owner network's false alarms (3.84% to 2.19%).
+
+Caveats: 4 malware captures only (CoreBot dropped by the host check), two of them (Kovter, Taobao) give 95% of the
+malware flows; all malware captures come from the same Stratosphere lab as the training malware, so part of the gain may
+be the lab, not the malware (stated as a risk before the run); every flow to or from the infected host counts as
+malware, as in every round. The R11 set is now SEEN.

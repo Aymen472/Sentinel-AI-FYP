@@ -34,7 +34,7 @@ Rules for every round:
 | R9 (29 Dec) | the R8 test set (never converted or scored in R8) | yes (1f2f319) | design failed (one run): no (B, k) keeps CTU-Normal-21 at or below E2 alone; held-out malware 69.5-84.6% vs E2 59.5%; test set NOT scored, stays unseen |
 | R10 (29 Dec) | the R8 test set (converted and scored once in R10) | yes (6041c0e) | design passed (B=0.5%); test: malware 0.06% to 25.4%, normal FPR 2.26% to 1.73%, owner 3.84% to 2.52%, but A1/A2c missed: not live |
 | R11 (1-2 Jan 2027) | Stratosphere 217-1/219-1/224-1/231-1/232-1 + CTU-Normal-12/31 (ZERO_DAY_R11_PREREG.md) | yes (90a2f3e) | design failed (one run): JA3 novelty adds 0.03-0.06% malware flows, owner home FPR 19-23%; test set NOT scored, stays unseen |
-| R12 (2 Jan 2027) | the R11 set (never converted or scored; ZERO_DAY_R12_PREREG.md) | yes (6f61f71) | design: arm A allowed (B=0.2%, 77.9% vs 53.4% seen, FPR 1.41% vs 2.27%, misses A1/A2c), arm B failed (Normal-07 over 5%); test pending; arm A = R10 with R8 malware in training, arm B = A + v11m at a lower budget; R8 set now SEEN |
+| R12 (2 Jan 2027) | the R11 set (scored once in R12; CoreBot dropped by the host check) | yes (6f61f71) | Not met. Arm A (FM in the live rule, B=0.2%): 97.64% malware flows (95% 74.7-99.997) vs live 10.18%, mean over captures 91.9% vs 6.4%, pooled normal FPR 1.60% vs 1.94%, owner 2.19% vs 3.84%; but CTU-Normal-12 13.82% (over 5%) and lab step A2c missed: not live. Arm B failed at design. Now SEEN. |
 
 
 ## R2 pre-registration (written 26 Dec 2026, before any R2 design or training)
